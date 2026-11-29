@@ -312,20 +312,23 @@ function HowItWorks() {
     const path = connectorRef.current;
     if (!section || !path) return;
     const length = path.getTotalLength();
-    path.style.strokeDasharray = `${length} ${length}`;
-    path.style.strokeDashoffset = String(length);
+    path.style.setProperty("stroke-dasharray", String(length));
+    path.style.setProperty("stroke-dashoffset", String(length));
     let raf = 0;
     const update = () => {
-      const rect = section.getBoundingClientRect();
-      const progress = Math.max(0, Math.min(1, (window.innerHeight - rect.top) / (rect.height + window.innerHeight)));
-      path.style.strokeDashoffset = String(length * (1 - progress));
+      const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+      const scrollStart = sectionTop - window.innerHeight * 0.65;
+      const scrollEnd = sectionTop + section.offsetHeight - window.innerHeight * 0.35;
+      const progress = Math.max(0, Math.min(1, (window.scrollY - scrollStart) / Math.max(1, scrollEnd - scrollStart)));
+      path.style.setProperty("stroke-dashoffset", String(length * (1 - progress)));
     };
     const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
-  }, []);  return <section ref={sectionRef} id="features" className="relative overflow-hidden bg-white py-16 sm:py-20 px-5">
+  }, []);
+  return <section ref={sectionRef} id="features" className="relative overflow-hidden bg-white py-16 sm:py-20 px-5">
     <div className="relative mx-auto max-w-6xl">
       <div className="relative mx-auto h-auto max-w-[1000px] md:h-[850px]">
         {/* Fine dashed connector behind the cards; no background grid. */}
