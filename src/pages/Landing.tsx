@@ -586,15 +586,15 @@ function Testimonials() {
     {day:0,hour:14,label:"Instagram",title:"A little inspiration for today",img:"https://images.unsplash.com/photo-1672588337271-045fc4e52413?auto=format&fit=crop&w=300&q=80",tag:"Lifestyle",color:"#fce7f3"},
     {day:1,hour:13,label:"TikTok",title:"Behind the scenes of our studio",img:"https://images.unsplash.com/photo-1766782620499-22d8b10c4fa0?auto=format&fit=crop&w=300&q=80",tag:"Behind the scenes",color:"#dbeafe"},
     {day:1,hour:16,label:"YouTube Shorts",title:"The creative process explained",img:"https://images.unsplash.com/photo-1671181437875-648a9c876fc9?auto=format&fit=crop&w=300&q=80",tag:"Video",color:"#fef3c7"},
-    {day:2,hour:14,label:"Instagram",title:"Product highlights and details",img:"https://images.unsplash.com/photo-1780407553141-7728f433a531?auto=format&fit=crop&w=300&q=80",tag:"Product",color:"#dcfce7"},
+    {day:2,hour:14,label:"LinkedIn",title:"Product highlights and details",img:"https://images.unsplash.com/photo-1780407553141-7728f433a531?auto=format&fit=crop&w=300&q=80",tag:"Product",color:"#dcfce7"},
     {day:2,hour:18,label:"Pinterest",title:"Ideas worth saving",img:"https://images.unsplash.com/photo-1765912854000-991719d02780?auto=format&fit=crop&w=300&q=80",tag:"Inspiration",color:"#ede9fe"},
     {day:3,hour:13,label:"Threads",title:"What are you working on?",img:"https://images.unsplash.com/photo-1741265517446-595d3d8442d6?auto=format&fit=crop&w=300&q=80",tag:"Community",color:"#e0f2fe"},
-    {day:3,hour:16,label:"Instagram",title:"A quick tip for creators",img:"https://images.unsplash.com/photo-1672588337271-045fc4e52413?auto=format&fit=crop&w=300&q=80",tag:"Tips",color:"#ffedd5"},
+    {day:3,hour:16,label:"Facebook",title:"A quick tip for creators",img:"https://images.unsplash.com/photo-1672588337271-045fc4e52413?auto=format&fit=crop&w=300&q=80",tag:"Tips",color:"#ffedd5"},
     {day:4,hour:14,label:"TikTok",title:"Short-form video inspiration",img:"https://images.unsplash.com/photo-1672841828271-54340a6fbcd3?auto=format&fit=crop&w=300&q=80",tag:"Video",color:"#fce7f3"},
     {day:4,hour:18,label:"YouTube Shorts",title:"Weekly recap and highlights",img:"https://images.unsplash.com/photo-1672841828459-bc913fdcd995?auto=format&fit=crop&w=300&q=80",tag:"Weekly recap",color:"#dbeafe"},
     {day:5,hour:13,label:"Pinterest",title:"Moodboard for the next launch",img:"https://images.unsplash.com/photo-1769175052948-368c307bb573?auto=format&fit=crop&w=300&q=80",tag:"Launch",color:"#dcfce7"},
-    {day:5,hour:16,label:"Instagram",title:"Sunday reset and planning",img:"https://images.unsplash.com/photo-1708853162956-6610d9785508?auto=format&fit=crop&w=300&q=80",tag:"Lifestyle",color:"#fef3c7"},
-    {day:6,hour:15,label:"Threads",title:"A thought to share today",img:"https://images.unsplash.com/photo-1663722091740-7a11919afc3a?auto=format&fit=crop&w=300&q=80",tag:"Community",color:"#ede9fe"},
+    {day:5,hour:16,label:"X",title:"Sunday reset and planning",img:"https://images.unsplash.com/photo-1708853162956-6610d9785508?auto=format&fit=crop&w=300&q=80",tag:"Lifestyle",color:"#fef3c7"},
+    {day:6,hour:15,label:"Bluesky",title:"A thought to share today",img:"https://images.unsplash.com/photo-1663722091740-7a11919afc3a?auto=format&fit=crop&w=300&q=80",tag:"Community",color:"#ede9fe"},
   ];
   const networkColors: Record<string,string> = {Instagram:"#e1306c",TikTok:"#111111",YouTube:"#ff0033",Pinterest:"#bd081c",Threads:"#222222"};
   return <section className="pt-20 sm:pt-24"><Container className="!max-w-[1400px]"><div className="overflow-hidden rounded-[22px] border border-black/[0.06] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)]">
