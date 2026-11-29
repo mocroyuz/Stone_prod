@@ -686,6 +686,6 @@ img,
   to { transform: translateX(-50%); }
 }
 
-.landing-marquee { animation: landing-marquee 32s linear infinite !important; will-change: transform; }
+.landing-marquee { animation: landing-marquee 48s linear infinite !important; will-change: transform; }
 
 
