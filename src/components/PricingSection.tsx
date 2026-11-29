@@ -550,9 +550,11 @@ export default function PricingSection() {
                     {value === "annual" && (
                       <span className={[
                         "rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-[0.02em] transition-colors",
-                        isDark
-                          ? "bg-white/[0.14] text-neutral-200 hover:bg-white/[0.22] hover:text-white"
-                          : "bg-black/[0.1] text-neutral-800 hover:bg-neutral-900 hover:text-white"
+                        isActive
+                          ? "bg-white text-neutral-900"
+                          : isDark
+                            ? "bg-white/[0.14] text-neutral-200 hover:bg-white/[0.22] hover:text-white"
+                            : "bg-black/[0.1] text-neutral-800 hover:bg-neutral-900 hover:text-white"
                       ].join(" ")}>
                         {c.saveBadge}
                       </span>
