@@ -168,7 +168,7 @@ function Nav() {
       <Container className="flex h-[76px] items-center justify-between">
         <a href="/" className="inline-flex items-center gap-2.5" style={{ color: INK }}>
           <img src="/images/icon.png" alt="" className="h-9 w-9 object-contain" />
-          <span className="font-sans select-none text-[18px] font-semibold leading-none tracking-tight">
+          <span className="font-display select-none text-[19px] font-medium tracking-[-0.03em]">
             {BRAND}
           </span>
         </a>
