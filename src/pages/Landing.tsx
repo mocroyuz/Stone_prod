@@ -296,6 +296,20 @@ function Pin({ className = "" }: { className?: string }) {
   return <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className={className}><path d="M16 3a1 1 0 0 1 .117 1.993l-.117.007v4.764l1.894 3.789a1 1 0 0 1 .1.331l.006.116v2a1 1 0 0 1-.883.993l-.117.007h-4v4a1 1 0 0 1-1.993.117l-.007-.117v-4h-4a1 1 0 0 1-.993-.883l-.007-.117v-2a1 1 0 0 1 .06-.34l.046-.107l1.894-3.791V5a1 1 0 0 1-.117-1.993L8 3h8z" /></svg>;
 }
 
+const steps = [
+  { title: "Connect your channels", description: "Bring your social accounts together in one place.", color: "#e8f4ec" },
+  { title: "Plan your content", description: "Organize ideas and create a consistent content plan.", color: "#eee9f8" },
+  { title: "Schedule & publish", description: "Schedule posts and publish at the right moment.", color: "#f8ece4" },
+  { title: "Track performance", description: "Understand what works with clear insights.", color: "#e7f0f8" },
+];
+
+const positions = [
+  "md:top-0 md:left-[8%]",
+  "md:top-[145px] md:right-[8%]",
+  "md:top-[430px] md:left-[8%]",
+  "md:top-[575px] md:right-[8%]",
+];
+
 function HowItWorks() {
   return <section id="features" className="relative overflow-hidden bg-white py-16 sm:py-20 px-5">
     <div className="relative mx-auto max-w-6xl">
