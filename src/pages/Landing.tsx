@@ -701,6 +701,13 @@ function Footer() {
           </form>
         </div>
 
+        <div className="mb-8 flex justify-end">
+          <div className="flex items-center gap-5 text-[11px] font-medium text-[#777]">
+            <a href="/tos" className="transition-colors hover:text-[#171717]">TOS</a>
+            <a href="/privacy" className="transition-colors hover:text-[#171717]">Privacy</a>
+            <a href="/faq" className="transition-colors hover:text-[#171717]">FAQs</a>
+          </div>
+        </div>
         <div className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-[#e0e0dd] pt-6 text-[10.5px] text-[#9a9eab]">
           <div className="flex gap-6">
             <a href="/privacy" className="hover:text-[#1c2233]">
