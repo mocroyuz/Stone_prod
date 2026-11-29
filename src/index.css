@@ -683,11 +683,12 @@ img,
 /* Défilement infini des réseaux sociaux (landing) */
 @keyframes landing-marquee {
   from { transform: translateX(0); }
-  to { transform: translateX(calc(-1 * var(--marquee-distance, 0px))); }
+  to { transform: translateX(-50%); }
 }
 
 .landing-marquee {
-  animation: landing-marquee 40s linear infinite;
+  animation: landing-marquee 32s linear infinite;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
