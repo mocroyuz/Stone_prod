@@ -202,19 +202,17 @@ function MarqueeRow() {
       }}
     >
       <div className="landing-marquee flex w-max items-center group-hover:[animation-play-state:paused]">
-        {[0, 1].map((group) => (
-          <ul key={group} aria-hidden={group === 1} className="flex shrink-0 items-center">
-            {[0, 1].flatMap((rep) =>
-              CHANNELS.map(({ key, name, icon: Icon }) => (
-                <li
-                  key={`${rep}-${key}`}
-                  title={name}
-                  className="mx-4 flex h-[64px] w-[64px] items-center justify-center rounded-full border border-[#efeff4] bg-white/70 sm:mx-5"
-                >
-                  <Icon className="h-8 w-8" size={32} />
-                </li>
-              ))
-            )}
+        {[0, 1].map((copy) => (
+          <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center">
+            {CHANNELS.map(({ key, name, icon: Icon }) => (
+              <li
+                key={key}
+                title={name}
+                className="mx-4 flex h-[64px] w-[64px] items-center justify-center rounded-full border border-[#efeff4] bg-white/70 sm:mx-5"
+              >
+                <Icon className="h-8 w-8" size={32} />
+              </li>
+            ))}
           </ul>
         ))}
       </div>
