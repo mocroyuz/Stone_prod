@@ -671,9 +671,9 @@ function Footer() {
           <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:linkedin" width="20" height="20" /></a>
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#e0e0dd] pt-6 text-[11px] text-[#777]">
+        <div className="mt-8 flex flex-wrap items-center justify-start gap-8 sm:gap-12 border-t border-[#e0e0dd] pt-6 text-[11px] text-[#777]">
           <span>© {BRAND_COPY}. 2024</span>
-          <nav aria-label="Legal links" className="ml-auto flex items-center gap-6 sm:gap-8">
+          <nav aria-label="Legal links" className="flex items-center gap-6 sm:gap-8">
             <a href="/tos" className="transition-colors hover:text-[#171717]">TOS</a>
             <a href="/privacy" className="transition-colors hover:text-[#171717]">Privacy</a>
             <a href="/faq" className="transition-colors hover:text-[#171717]">FAQs</a>
