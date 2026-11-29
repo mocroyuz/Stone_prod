@@ -529,7 +529,7 @@ function ActivityByDayPreview() {
         </div><span className="text-[10px] font-medium text-[#777]">{day}</span>
       </div>)}
     </div>
-    <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-[#eee] pt-3 text-[11px] text-[#777]"><span className="flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-[3px] bg-[#111]"/>Reactions</span><span className="flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-[3px] bg-[#999]"/>Comments</span></div>
+    <div className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-2 border-t border-[#eee] pt-3 text-[11px] text-[#777]"><span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[3px] bg-[#111]"/>Reactions</span><span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[3px] bg-[#999]"/>Comments</span></div>
     <div className="mt-3 rounded-xl bg-[#f7f7f7] px-3 py-2.5"><p className="text-[10px] text-[#777]">Most active day</p><p className="mt-1 text-[14px] font-semibold text-[#171717]">Wednesday</p></div>
   </div>;
 }
