@@ -297,6 +297,7 @@ function Pin({ className = "" }: { className?: string }) {
 }
 
 function HowItWorks() {
+  const sectionRef = useRef<HTMLElement>(null);
   const connectorRef = useRef<SVGPathElement>(null);
   const steps = [
     { title: "Connect your channels", description: "Bring all your social accounts together in one workspace.", color: "#d9f0e8" },
@@ -307,24 +308,24 @@ function HowItWorks() {
   const positions = ["md:top-0 md:left-[8%]", "md:top-[145px] md:right-[8%]", "md:top-[430px] md:left-[8%]", "md:top-[575px] md:right-[8%]"];
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const section = sectionRef.current;
     const path = connectorRef.current;
-    if (!path) return;
+    if (!section || !path) return;
     const length = path.getTotalLength();
     path.style.strokeDasharray = `${length} ${length}`;
     path.style.strokeDashoffset = String(length);
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        path.style.transition = "stroke-dashoffset 1.8s cubic-bezier(.22,.61,.36,1)";
-        path.style.strokeDashoffset = "0";
-      } else {
-        path.style.transition = "none";
-        path.style.strokeDashoffset = String(length);
-      }
-    }, { threshold: 0.15 });
-    observer.observe(path);
-    return () => observer.disconnect();
-  }, []);
-  return <section id="features" className="relative overflow-hidden bg-white py-16 sm:py-20 px-5">
+    let raf = 0;
+    const update = () => {
+      const rect = section.getBoundingClientRect();
+      const progress = Math.max(0, Math.min(1, (window.innerHeight - rect.top) / (rect.height + window.innerHeight)));
+      path.style.strokeDashoffset = String(length * (1 - progress));
+    };
+    const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+  }, []);  return <section ref={sectionRef} id="features" className="relative overflow-hidden bg-white py-16 sm:py-20 px-5">
     <div className="relative mx-auto max-w-6xl">
       <div className="relative mx-auto h-auto max-w-[1000px] md:h-[850px]">
         {/* Fine dashed connector behind the cards; no background grid. */}
