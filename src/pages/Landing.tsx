@@ -495,7 +495,7 @@ function BalanceCard() {
   );
 }
 
-function BestTimePreview() {
+function BestTimePreview({ compact = false }: { compact?: boolean }) {
   const samplePosts = Array.from({ length: 28 }, (_, i) => {
     const date = new Date(2026, 10, 2 + i);
     date.setHours([8, 12, 16, 17, 18, 19, 20][i % 7], 0, 0, 0);
@@ -503,16 +503,16 @@ function BestTimePreview() {
   });
   const heatmap = buildBestTimes(samplePosts, "default", "en");
   const ink = insightInk(false);
-  return <BestTimeCard heatmap={heatmap} c={COPY.en} note={COPY.en.bestTime.noteBaseline} ink={ink} isDark={false} isMobile={false} onSchedule={() => {}} />;
+  return <BestTimeCard heatmap={heatmap} c={COPY.en} note={COPY.en.bestTime.noteBaseline} ink={ink} isDark={false} isMobile={compact} onSchedule={() => {}} />;
 }
 
 function Features() {
   return (
     <section className="pt-20 sm:pt-24">
       <Container className="space-y-20 sm:space-y-24">
-        <div className="grid items-center gap-10 md:grid-cols-[1.5fr_0.8fr] md:gap-12">
+        <div className="grid items-center gap-10 md:grid-cols-[1.8fr_0.65fr] md:gap-10">
           <div className="min-w-0 overflow-hidden rounded-[22px] border border-[#e5e5e5] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)]">
-            <BestTimePreview />
+            <BestTimePreview compact />
           </div>
           <FeatureText title={<>Find your best time to post</>} />
         </div>
