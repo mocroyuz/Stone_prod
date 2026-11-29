@@ -9,6 +9,8 @@ import { ink as insightInk } from "../components/insights/theme";
 import { CHANNELS } from "../data/channelConfig";
 import {
   Cloud,
+  CalendarDays,
+  Bookmark,
   Ellipsis,
   Fingerprint,
   Handshake,
