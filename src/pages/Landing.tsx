@@ -191,20 +191,8 @@ function Nav() {
   );
 }
 
-/** Une ligne de logos qui défile vers la gauche, en boucle continue. */
+/** Logos défilants : deux ensembles identiques, animés sur la largeur d'un ensemble. */
 function MarqueeRow() {
-  const trackRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const firstSet = track.querySelector("ul");
-    if (!firstSet) return;
-    const distance = firstSet.getBoundingClientRect().width;
-    track.style.setProperty("--marquee-distance", `${distance}px`);
-  }, []);
-
   return (
     <div
       className="group overflow-hidden"
@@ -213,14 +201,14 @@ function MarqueeRow() {
         maskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)",
       }}
     >
-      <div ref={trackRef} className="landing-marquee flex w-max items-center group-hover:[animation-play-state:paused]">
-        {[0, 1, 2].map((copy) => (
-          <ul key={copy} aria-hidden={copy !== 0} className="flex shrink-0 items-center">
+      <div className="landing-marquee flex w-max items-center group-hover:[animation-play-state:paused]">
+        {[0, 1].map((copy) => (
+          <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center">
             {CHANNELS.map(({ key, name, icon: Icon }) => (
               <li
                 key={key}
                 title={copy === 0 ? name : undefined}
-                className="mx-4 flex h-[64px] w-[64px] items-center justify-center rounded-full border border-[#efeff4] bg-white/70 sm:mx-5"
+                className="mx-8 flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-full border border-[#efeff4] bg-white/70 sm:mx-12"
               >
                 <Icon className="h-8 w-8" size={32} />
               </li>
