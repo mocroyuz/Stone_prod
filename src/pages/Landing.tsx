@@ -659,26 +659,25 @@ function Footer() {
   return (
     <footer className="pb-8 pt-16 sm:pt-20">
       <Container>
-
-        <form className="mx-auto mt-20 w-full max-w-[360px]" onSubmit={(e) => e.preventDefault()}>
+        <form className="mx-auto mt-12 w-full max-w-[360px]" onSubmit={(e) => e.preventDefault()}>
           <p className="text-center text-[12.5px] font-semibold" style={{ ...FONT, color: INK }}>Subscribe our newsletter</p>
           <input type="email" placeholder="Enter your email address" aria-label="Email address" className="mt-3 h-[40px] w-full rounded-[8px] border border-[#d6d6d3] bg-white px-3 text-[11px] outline-none placeholder:text-[#b6b9c3] focus:border-[#111111]" />
           <button type="submit" className="mt-2.5 h-[40px] w-full rounded-[8px] text-[12px] font-semibold text-white" style={{ background: INK }}>Subscribe Now</button>
         </form>
 
-                <div className="mt-14 flex items-center justify-between">
-          <div className="flex items-center gap-8 sm:gap-12">
-            <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:x" width="20" height="20" /></a>
-            <a href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:tiktok" width="20" height="20" /></a>
-            <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:linkedin" width="20" height="20" /></a>
-          </div>
-        </div>\n        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#e0e0dd] pt-6 text-[10.5px] text-[#9a9eab]">
+        <div className="mt-12 flex items-center justify-start gap-8 sm:gap-12">
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:x" width="20" height="20" /></a>
+          <a href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:tiktok" width="20" height="20" /></a>
+          <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:linkedin" width="20" height="20" /></a>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#e0e0dd] pt-6 text-[11px] text-[#777]">
           <span>© {BRAND_COPY}. 2024</span>
-          <div className="flex gap-6">
-            <a href="/tos" className="hover:text-[#1c2233]">TOS</a>
-            <a href="/privacy" className="hover:text-[#1c2233]">Privacy</a>
-            <a href="/faq" className="hover:text-[#1c2233]">FAQs</a>
-          </div>
+          <nav aria-label="Legal links" className="ml-auto flex items-center gap-6 sm:gap-8">
+            <a href="/tos" className="transition-colors hover:text-[#171717]">TOS</a>
+            <a href="/privacy" className="transition-colors hover:text-[#171717]">Privacy</a>
+            <a href="/faq" className="transition-colors hover:text-[#171717]">FAQs</a>
+          </nav>
         </div>
       </Container>
     </footer>
