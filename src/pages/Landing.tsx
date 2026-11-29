@@ -550,15 +550,15 @@ function TrendsPreview() {
 function Features() {
   return (
     <section className="pt-20 sm:pt-24">
-      <Container className="space-y-20 sm:space-y-24">
-        <div className="grid items-center gap-10 md:grid-cols-[2fr_0.6fr] md:gap-10">
+      <Container className="!max-w-[1500px] space-y-20 sm:space-y-24">
+        <div className="grid items-center gap-10 md:grid-cols-[minmax(0,3fr)_minmax(240px,0.55fr)] md:gap-10">
           <div className="min-w-0 overflow-hidden rounded-[22px] border border-[#e5e5e5] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)]">
             <BestTimePreview compact />
           </div>
           <FeatureText title={<>Find your best time to post</>} />
         </div>
 
-        <div className="grid items-center gap-10 md:grid-cols-[0.8fr_1.5fr] md:gap-12">
+        <div className="grid items-center gap-10 md:grid-cols-[minmax(240px,0.55fr)_minmax(0,3fr)] md:gap-12">
           <div className="order-2 md:order-1"><FeatureText title={<>Understand your activity by day</>} /></div>
           <div className="order-1 md:order-2 min-w-0 overflow-hidden">
             <div className="rounded-[22px] border border-[#e5e5e5] bg-white p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)] sm:p-6">
@@ -568,7 +568,7 @@ function Features() {
           </div>
         </div>
 
-        <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+        <div className="grid items-center gap-10 md:grid-cols-[minmax(0,3fr)_minmax(240px,0.55fr)] md:gap-16">
           <div className="min-w-0 overflow-hidden rounded-[22px] border border-[#e5e5e5] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)]">
             <TrendsPreview />
           </div>
