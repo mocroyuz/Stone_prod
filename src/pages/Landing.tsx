@@ -67,10 +67,34 @@ const TESTIMONIALS = [
 ];
 
 const FOOTER_COLS = [
-  { title: "Solution", links: ["Payroll", "Payout", "Tranctions"] },
-  { title: "Resources", links: ["News & Media", "Culture", "Blog"] },
-  { title: "Support", links: ["Pricing", "Faqs", "Support"] },
-  { title: "Company", links: ["About us", "Features", "Contact"] },
+  {
+    title: "Product",
+    links: [
+      { label: "Features", href: "#features" },
+      { label: "Pricing", href: "/pricing" },
+      { label: "Get started", href: "/signup" },
+    ],
+  },
+  {
+    title: "Support",
+    links: [
+      { label: "FAQs", href: "/faq" },
+      { label: "Sign in", href: "/signin" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Terms of Service", href: "/tos" },
+      { label: "Privacy Policy", href: "/privacy" },
+    ],
+  },
+];
+
+const FOOTER_SOCIALS = [
+  { label: "X", href: "https://x.com", icon: "simple-icons:x" },
+  { label: "TikTok", href: "https://www.tiktok.com", icon: "simple-icons:tiktok" },
+  { label: "LinkedIn", href: "https://www.linkedin.com", icon: "simple-icons:linkedin" },
 ];
 
 
@@ -656,30 +680,80 @@ function Cta() {
 }
 
 function Footer() {
+  const linkCls = "text-[13px] text-[#6b6f7b] transition-colors hover:text-[#111111]";
   return (
-    <footer className="pb-8 pt-16 sm:pt-20">
+    <footer className="pb-8 pt-20 sm:pt-28">
       <Container>
-        <form className="mx-auto mt-12 w-full max-w-[360px]" onSubmit={(e) => e.preventDefault()}>
-          <p className="text-center text-[12.5px] font-semibold" style={{ ...FONT, color: INK }}>Subscribe our newsletter</p>
-          <input type="email" placeholder="Enter your email address" aria-label="Email address" className="mt-3 h-[40px] w-full rounded-[8px] border border-[#d6d6d3] bg-white px-3 text-[11px] outline-none placeholder:text-[#b6b9c3] focus:border-[#111111]" />
-          <button type="submit" className="mt-2.5 h-[40px] w-full rounded-[8px] text-[12px] font-semibold text-white" style={{ background: INK }}>Subscribe Now</button>
-        </form>
+        <div className="grid gap-12 border-t border-[#e0e0dd] pt-12 md:grid-cols-[1.3fr_2fr]">
+          <div>
+            <a href="/" className="inline-flex items-center gap-1.5" style={{ color: INK }}>
+              <img src="/images/icon.png" alt="" className="h-8 w-8 shrink-0 object-contain" />
+              <span className="font-display select-none text-[19px] font-semibold leading-none tracking-[-0.03em]">
+                {BRAND}
+              </span>
+            </a>
+            <p className="mt-4 max-w-[300px] text-[13px] leading-[1.6] text-[#6b6f7b]">
+              Create, schedule and track your social content from one simple, organised workspace.
+            </p>
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-6 border-t border-[#e0e0dd] pt-6">
-          <div className="flex items-center gap-8 sm:gap-12">
-            <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:x" width="20" height="20" /></a>
-            <a href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:tiktok" width="20" height="20" /></a>
-            <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:linkedin" width="20" height="20" /></a>
+            <form
+              className="mt-6 flex max-w-[340px] items-center gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
+                window.location.href = `/signup?email=${encodeURIComponent(email)}`;
+              }}
+            >
+              <input
+                name="email"
+                type="email"
+                required
+                placeholder="Your email address"
+                aria-label="Email address"
+                className="h-[42px] min-w-0 flex-1 rounded-[10px] border border-[#d6d6d3] bg-white px-3.5 text-[12.5px] outline-none placeholder:text-[#b6b9c3] focus:border-[#111111]"
+              />
+              <button
+                type="submit"
+                className="h-[42px] shrink-0 rounded-[10px] px-4 text-[12.5px] font-semibold text-white transition-transform hover:-translate-y-0.5"
+                style={{ background: INK }}
+              >
+                Get started
+              </button>
+            </form>
           </div>
-          <nav aria-label="Legal links" className="flex items-center gap-6 sm:gap-8 text-[11px] text-[#777]">
-            <a href="/tos" className="transition-colors hover:text-[#171717]">TOS</a>
-            <a href="/privacy" className="transition-colors hover:text-[#171717]">Privacy</a>
-            <a href="/faq" className="transition-colors hover:text-[#171717]">FAQs</a>
-          </nav>
+
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+            {FOOTER_COLS.map((col) => (
+              <nav key={col.title} aria-label={col.title}>
+                <h3 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#111111]">{col.title}</h3>
+                <ul className="mt-4 flex flex-col gap-3">
+                  {col.links.map((link) => (
+                    <li key={link.label}>
+                      <a href={link.href} className={linkCls}>{link.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
         </div>
 
-        <div className="mt-6 border-t border-[#e0e0dd] pt-5 text-[11px] text-[#777]">
-          <span>© {BRAND_COPY}. 2024</span>
+        <div className="mt-12 flex flex-col-reverse gap-5 border-t border-[#e0e0dd] pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-[12px] text-[#777]">© {new Date().getFullYear()} {BRAND_COPY}. All rights reserved.</span>
+          <div className="flex items-center gap-5">
+            {FOOTER_SOCIALS.map((s) => (
+              <a
+                key={s.label}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={s.label}
+                className="text-[#777] transition-colors hover:text-black"
+              >
+                <Icon icon={s.icon} width="18" height="18" />
+              </a>
+            ))}
+          </div>
         </div>
       </Container>
     </footer>
