@@ -1,1470 +1,645 @@
+import type { CSSProperties, ReactNode } from "react";
 import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Asterisk,
-  Bot,
-  ChartColumn,
-  ClipboardList,
+  Cloud,
   Ellipsis,
-  Globe,
-  Menu,
-  Repeat,
-  X,
-  type LucideIcon,
+  Fingerprint,
+  Handshake,
+  Lock,
+  Quote,
+  Sparkles,
+  TrendingUp,
+  Wallet,
+  Coins,
 } from "lucide-react";
-import {
-  DotField,
-  LogoBurst,
-  LogoHues,
-  LogoInvert,
-  LogoOrbit,
-  LogoPollinate,
-  LogoWaves,
-} from "../components/landing/LandingGraphics";
-import { useLandingMotion } from "../hooks/useLandingMotion";
-import { CHANNELS } from "../data/channelConfig";
-import HeroMockup from "../components/landing/HeroMockup";
-import { Icon } from "@iconify/react";
-import {
-  SiClaude,
-  SiGooglegemini,
-  SiPerplexity,
-} from "@icons-pack/react-simple-icons";
-
 
 /* ============================================================
    CONTENU
 ============================================================ */
 
-const IMG = {
-  heroPortrait: "/images/landing/hero-portrait.jpg",
-  heroCard: "/images/landing/hero-card.jpg",
-  avatars: [
-    "/images/landing/avatar-1.jpg",
-    "/images/landing/avatar-2.jpg",
-    "/images/landing/avatar-3.jpg",
-  ],
-  analyticsPortrait: "/images/landing/analytics-portrait.jpg",
-  hands: "/images/landing/hands.jpg",
-  stoneMark: "/images/landing/stone-mark.png",
-};
+const BRAND = "Orga.";
+const BRAND_COPY = "Orga";
 
-type NavLink =
-  | { label: string; section: string }
-  | { label: string; href: string };
+const NAV = ["Home", "Product", "Solution", "Resources", "Pricing"];
 
-const NAV_LINKS: NavLink[] = [
-  { label: "Home", section: "top" },
-  { label: "Solutions", section: "features" },
-  { label: "Technology", section: "workflows" },
-  { label: "Pricing", href: "/pricing" },
-  { label: "About", section: "analytics" },
+const BODY =
+  "The Stacks series of products: Stacks: Landing Page Kit, Stacks: Portfolio Kit,  Stacks: eCommerce Kit. “Stacks is a production-ready library of stackable content";
+
+const SERVICES = [
+  { title: "EASY TO USE", icon: Fingerprint, tint: "#dbeafe" },
+  { title: "SECURE & DEPENDABLE", icon: Lock, tint: "#fbe0f6" },
+  { title: "PLATFORM-AGNOSTIC", icon: Wallet, tint: "#fde5c8" },
 ];
 
-const PARTNERS: Array<{ key: string; node: ReactNode }> = [
-  { key: "orbit", node: <LogoOrbit className="h-8 w-8" /> },
-  {
-    key: "invert",
-    node: (
-      <span className="flex items-center gap-1.5">
-        <LogoInvert className="h-[22px] w-[22px]" />
-        <span className="text-[19px] font-semibold tracking-[-0.03em]">Invert</span>
-      </span>
-    ),
-  },
-  { key: "burst", node: <LogoBurst className="h-10 w-10" /> },
-  {
-    key: "hues",
-    node: (
-      <span className="flex items-center gap-1">
-        <LogoHues className="h-[18px] w-[18px]" />
-        <span className="text-[20px] font-semibold tracking-[-0.04em]">hues</span>
-      </span>
-    ),
-  },
-  { key: "waves", node: <LogoWaves className="h-8 w-8" /> },
-  {
-    key: "pollinate",
-    node: (
-      <span className="flex items-center gap-1.5">
-        <LogoPollinate className="h-6 w-6" />
-        <span className="text-[17px] font-semibold tracking-[-0.03em]">Pollinate</span>
-      </span>
-    ),
-  },
+const COUNTRIES = [
+  { name: "United States", pct: 50, color: "#2e2a8c", flag: "us" },
+  { name: "United States", pct: 50, color: "#e0342b", flag: "ca" },
+  { name: "India", pct: 30, color: "#27a844", flag: "in" },
+  { name: "United Kingdom", pct: 20, color: "#1d4fa8", flag: "gb" },
 ];
 
-const FEATURES: Array<{ icon: LucideIcon; title: string; text: string }> = [
-  {
-    icon: Asterisk,
-    title: "AI Symptom Checker",
-    text: "Get accurate suggestions within seconds. AI workflows that connect to your data.",
-  },
-  {
-    icon: ClipboardList,
-    title: "Smart Health Reports",
-    text: "AI-generated summaries and next steps that connect to your data and tools.",
-  },
-  {
-    icon: Bot,
-    title: "24/7 Virtual Health Assistant",
-    text: "Answering all health queries anytime, connected to your data and tools.",
-  },
+const BARS = [
+  { label: "Jan", value: 58, dark: false },
+  { label: "Feb", value: 80, dark: true },
+  { label: "Mat", value: 42, dark: false },
+  { label: "Apr", value: 66, dark: true },
+  { label: "May", value: 50, dark: false },
 ];
 
-const FAQS = [
-  "Is the AI diagnosis accurate?",
-  "Will my health data stay private and secure?",
-  "Can I consult a real doctor after the AI report?",
-  "How does the AI symptom checker work?",
-  "Can the AI help in emergency situations?",
+const TESTIMONIALS = [
+  { bg: "#fef0dc", tone: "#e9d7bb", avatar: "#c9b79d" },
+  { bg: "#e3f0fd", tone: "#c3d9ef", avatar: "#d6b995" },
+  { bg: "#fbe8fb", tone: "#ecc9ec", avatar: "#b9b3c4" },
 ];
 
-const FOOTER_COLUMNS: Array<{
-  title: string;
-  links: Array<{ label: string; href?: string }>;
-}> = [
-  {
-    title: "Platform",
-    links: [
-      { label: "Data warehouse" },
-      { label: "Product Analytics" },
-      { label: "Session Replay" },
-      { label: "Data warehouse" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { label: "About Us" },
-      { label: "Careers" },
-      { label: "Resources", href: "/faq" },
-      { label: "Terms", href: "/tos" },
-      { label: "Web Analytics" },
-    ],
-  },
-  {
-    title: "Platform",
-    links: [
-      { label: "Startup Program" },
-      { label: "Privacy Policy", href: "/privacy" },
-      { label: "Join Community" },
-      { label: "Events" },
-      { label: "Status" },
-      { label: "Data warehouse" },
-    ],
-  },
+const FOOTER_COLS = [
+  { title: "Solution", links: ["Payroll", "Payout", "Tranctions"] },
+  { title: "Resources", links: ["News & Media", "Culture", "Blog"] },
+  { title: "Support", links: ["Pricing", "Faqs", "Support"] },
+  { title: "Company", links: ["About us", "Features", "Contact"] },
 ];
+
+const PARTNERS = ["Ohms", ".inc", "GREEN", "NROK", "CWBANK"];
 
 /* ============================================================
    PRIMITIVES
 ============================================================ */
 
-const HAIR = "border-black/[0.075]";
+const FONT: CSSProperties = {
+  fontFamily: "'Urbanist', 'Inter', ui-sans-serif, system-ui, sans-serif",
+};
 
-const FOCUS =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white";
+const INK = "#0a1020";
 
-/* Les ombres gardent le même nombre de couches entre repos et survol :
-   c'est ce qui permet au navigateur de les interpoler proprement. */
-const PRESS =
-  "transition-[background-color,box-shadow,translate,scale] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px active:translate-y-px active:scale-[0.985]";
+function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`mx-auto w-full max-w-[1040px] px-5 sm:px-6 ${className}`}>{children}</div>;
+}
 
-const BTN_DARK =
-  "bg-[#0c0c0d] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_1px_2px_rgba(0,0,0,0.28),0_10px_22px_-10px_rgba(0,0,0,0.5)] hover:bg-[#1d1d20] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_4px_rgba(0,0,0,0.28),0_16px_28px_-10px_rgba(0,0,0,0.55)] " +
-  PRESS;
-
-const BTN_LIGHT =
-  "bg-white text-neutral-900 shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.05),0_8px_20px_-12px_rgba(0,0,0,0.18)] hover:shadow-[0_0_0_1px_rgba(0,0,0,0.09),0_2px_4px_rgba(0,0,0,0.06),0_14px_26px_-12px_rgba(0,0,0,0.22)] " +
-  PRESS;
-
-/** Délai d'apparition (ms) lu par le CSS via --reveal-delay. */
-const d = (ms: number): CSSProperties =>
-  ({ "--reveal-delay": `${ms}ms` }) as CSSProperties;
-
-/** Délai + variables libres (index de cascade, durée de flottement…). */
-const dv = (ms: number, vars: Record<string, string | number>): CSSProperties =>
-  ({
-    "--reveal-delay": `${ms}ms`,
-    ...Object.fromEntries(Object.entries(vars).map(([k, v]) => [`--${k}`, v])),
-  }) as CSSProperties;
-
-const SOFT_CARD =
-  "bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.05),0_2px_4px_rgba(0,0,0,0.03),0_16px_32px_-16px_rgba(0,0,0,0.14)]";
-
-/** Colonne centrale (sans filets latéraux). */
-function Col({
-  children,
-  className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+function PrimaryButton({ children, href = "/signup" }: { children: ReactNode; href?: string }) {
   return (
-    <div
-      className={["mx-auto w-full max-w-[1313px]", className].join(" ")}
+    <a
+      href={href}
+      className="inline-flex h-[46px] items-center justify-center rounded-[10px] px-6 text-[15px] font-semibold text-white transition-transform hover:-translate-y-0.5"
+      style={{ background: INK }}
     >
+      {children}
+    </a>
+  );
+}
+
+function OutlineButton({ children, href = "#features" }: { children: ReactNode; href?: string }) {
+  return (
+    <a
+      href={href}
+      className="inline-flex h-[46px] items-center justify-center rounded-[10px] border border-[#e6e4ee] bg-white px-6 text-[15px] font-semibold transition-transform hover:-translate-y-0.5"
+      style={{ color: INK }}
+    >
+      {children}
+    </a>
+  );
+}
+
+/** Titre avec deux pastilles icône insérées dans la phrase. */
+function InlineIcon({ children }: { children: ReactNode }) {
+  return (
+    <span
+      aria-hidden
+      className="mx-[0.12em] inline-flex h-[0.74em] w-[0.74em] items-center justify-center rounded-[0.16em] border border-[#e4e4ea] bg-white/80 align-[-0.04em] text-[#c9cbd6]"
+    >
+      <span className="block h-[62%] w-[62%] [&>svg]:h-full [&>svg]:w-full">{children}</span>
+    </span>
+  );
+}
+
+function PlanHeading() {
+  return (
+    <h2
+      className="text-center text-[34px] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[48px]"
+      style={{ ...FONT, color: INK }}
+    >
+      Ensuring your
+      <InlineIcon>
+        <TrendingUp className="text-[#e88b8b]" />
+      </InlineIcon>
+      financial
+      <br />
+      plan
+      <InlineIcon>
+        <Cloud className="" />
+      </InlineIcon>
+      stays organized
+    </h2>
+  );
+}
+
+function Panel({ bg, children, className = "" }: { bg: string; children: ReactNode; className?: string }) {
+  return (
+    <div className={`rounded-[22px] p-4 sm:p-5 ${className}`} style={{ background: bg }}>
       {children}
     </div>
   );
 }
 
-/** Rangée pleine largeur (le filet traverse les marges). */
-function Bleed({
-  children,
-  className = "",
-  id,
-}: {
-  children: ReactNode;
-  className?: string;
-  id?: string;
-}) {
+function FeatureText({ title }: { title: ReactNode }) {
   return (
-    <section id={id} className={["border-b", HAIR, className].join(" ")}>
-      {children}
+    <div>
+      <h3
+        className="text-[34px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[42px]"
+        style={{ ...FONT, color: INK }}
+      >
+        {title}
+      </h3>
+      <p className="mt-5 max-w-[420px] text-[14.5px] leading-[1.6] text-[#6b6f7b]">{BODY}</p>
+      <div className="mt-6">
+        <OutlineButton href="/signup">Learn More</OutlineButton>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   SECTIONS
+============================================================ */
+
+function Nav() {
+  return (
+    <header className="relative z-20">
+      <Container className="flex h-[76px] items-center justify-between">
+        <a href="/" className="text-[22px] font-bold tracking-[-0.04em]" style={{ ...FONT, color: INK }}>
+          {BRAND}
+        </a>
+        <nav className="hidden items-center gap-9 md:flex">
+          {NAV.map((label) => (
+            <a
+              key={label}
+              href={label === "Pricing" ? "/pricing" : label === "Home" ? "/" : "#features"}
+              className="text-[13px] font-medium text-[#1c2233] transition-colors hover:text-black"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <a
+          href="/signin"
+          className="inline-flex h-10 items-center rounded-[8px] px-5 text-[12.5px] font-semibold text-white"
+          style={{ background: INK }}
+        >
+          Contact Us
+        </a>
+      </Container>
+    </header>
+  );
+}
+
+function Hero() {
+  return (
+    <section className="relative overflow-hidden">
+      {/* fond dégradé flou */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="absolute -left-24 top-[160px] h-[360px] w-[420px] rounded-full bg-[#ffd9a8] opacity-70 blur-[90px]" />
+        <div className="absolute left-[18%] top-[20px] h-[320px] w-[460px] rounded-full bg-[#ffd0d6] opacity-70 blur-[90px]" />
+        <div className="absolute left-[42%] top-[90px] h-[300px] w-[420px] rounded-full bg-[#ffe3da] opacity-60 blur-[90px]" />
+        <div className="absolute right-[8%] top-[170px] h-[300px] w-[360px] rounded-full bg-[#d9c4f7] opacity-70 blur-[90px]" />
+        <div className="absolute -right-24 top-[20px] h-[340px] w-[420px] rounded-full bg-[#dce8ff] opacity-80 blur-[90px]" />
+        <div className="absolute inset-x-0 bottom-0 h-[160px] bg-gradient-to-b from-transparent to-white" />
+      </div>
+
+      <Nav />
+
+      <Container className="relative z-10 pb-14 pt-10 text-center sm:pt-14">
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/60 px-3.5 py-1.5 text-[11px] font-medium text-[#1c2233] shadow-[0_1px_8px_rgba(160,140,220,0.18)] backdrop-blur">
+          <Sparkles className="h-3.5 w-3.5 text-[#8a5cf6]" fill="currentColor" />
+          Supported by many international
+        </span>
+
+        <h1
+          className="mx-auto mt-6 max-w-[680px] text-[40px] font-semibold leading-[1.06] tracking-[-0.04em] sm:text-[56px]"
+          style={{ ...FONT, color: INK }}
+        >
+          Ensuring your
+          <InlineIcon>
+            <TrendingUp className="text-[#e88b8b]" />
+          </InlineIcon>
+          financial
+          <br className="hidden sm:block" /> plan
+          <InlineIcon>
+            <Cloud className="" />
+          </InlineIcon>
+          stays organized
+        </h1>
+
+        <p className="mx-auto mt-6 max-w-[520px] text-[13.5px] leading-[1.7] text-[#5d6170]">{BODY}</p>
+
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <PrimaryButton>Get Started</PrimaryButton>
+          <OutlineButton>How it works</OutlineButton>
+        </div>
+
+        <p className="mt-[88px] text-[11.5px] font-semibold uppercase tracking-[0.02em] text-[#1c2233]">
+          Our recent clients &amp; partners
+        </p>
+
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-x-0 gap-y-4 sm:justify-between">
+          {PARTNERS.map((p, i) => (
+            <div key={p} className="flex items-center">
+              {i > 0 && <span className="mx-5 hidden h-4 w-px bg-[#e3e3ea] sm:block lg:mx-7" />}
+              <span
+                className="flex items-center gap-1.5 px-3 text-[20px] font-semibold tracking-[-0.03em] text-[#b9bbc4] sm:px-0"
+                style={FONT}
+              >
+                <span className="h-5 w-5 rounded-full border-[5px] border-[#c9cad2]" />
+                {p}
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="mt-10 h-px w-full bg-[#ececf1]" />
+      </Container>
     </section>
   );
 }
 
-/** Pastille « New · texte » / « AI · texte ». */
-function Badge({ chip, label }: { chip: string; label: string }) {
+function Services() {
   return (
-    <span
-      className={[
-        "inline-flex items-center gap-2 rounded-full p-[3px] pr-3.5 text-[12px] font-medium text-neutral-700",
-        SOFT_CARD,
-      ].join(" ")}
-    >
-      <span className="rounded-full bg-[#f7cfcf] px-2.5 py-[3px] text-[10px] font-semibold uppercase tracking-[0.04em] text-[#9b3a3a] shadow-[inset_0_0_0_1px_rgba(155,58,58,0.12)]">
-        {chip}
-      </span>
-      {label}
-    </span>
-  );
-}
-
-function TextLink({ children }: { children: ReactNode }) {
-  return (
-    <a
-      href="/signup"
-      className={[
-        "group inline-flex items-center gap-2 rounded-md text-[14px] font-medium text-neutral-900",
-        FOCUS,
-      ].join(" ")}
-    >
-      {children}
-      <ArrowRight
-        className="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
-        strokeWidth={1.8}
-      />
-    </a>
-  );
-}
-
-function MiniTag({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
-  return (
-    <span className="inline-flex items-center gap-2 text-[11.5px] font-medium text-neutral-800">
-      <Icon className="h-3.5 w-3.5 text-neutral-600" strokeWidth={1.6} />
-      {label}
-    </span>
-  );
-}
-
-function StoneLogoMark() {
-  return (
-    <img
-      src={IMG.stoneMark}
-      alt=""
-      aria-hidden="true"
-      decoding="async"
-      className="h-6 w-auto"
-    />
-  );
-}
-
-/* Défilement vers une ancre : courbe ease-in-out cubique, durée proportionnelle
-   à la distance, interrompu dès que l'utilisateur reprend la main. */
-let scrollFrame = 0;
-let stopScroll: (() => void) | null = null;
-
-function smoothScrollTo(targetY: number) {
-  stopScroll?.();
-
-  const root = document.documentElement;
-  const to = Math.max(0, Math.min(targetY, root.scrollHeight - window.innerHeight));
-  const from = window.scrollY;
-  const distance = to - from;
-  if (Math.abs(distance) < 2) return;
-
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    window.scrollTo(0, to);
-    return;
-  }
-
-  const duration = Math.min(1200, Math.max(600, Math.abs(distance) * 0.5));
-  const previousBehavior = root.style.scrollBehavior;
-  // Le CSS global met `scroll-behavior: smooth` : sans ça, chaque image du
-  // tween serait elle-même lissée par le navigateur et on aurait du retard.
-  root.style.scrollBehavior = "auto";
-
-  const interrupts = ["wheel", "touchstart", "keydown", "mousedown"] as const;
-  const finish = () => {
-    cancelAnimationFrame(scrollFrame);
-    root.style.scrollBehavior = previousBehavior;
-    for (const type of interrupts) window.removeEventListener(type, finish);
-    stopScroll = null;
-  };
-  stopScroll = finish;
-  for (const type of interrupts) {
-    window.addEventListener(type, finish, { passive: true });
-  }
-
-  const start = performance.now();
-  const step = (now: number) => {
-    const t = Math.min(1, (now - start) / duration);
-    const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    window.scrollTo(0, from + distance * eased);
-    if (t < 1) scrollFrame = requestAnimationFrame(step);
-    else finish();
-  };
-  scrollFrame = requestAnimationFrame(step);
-}
-
-function scrollToSection(id: string) {
-  if (id === "top") {
-    smoothScrollTo(0);
-    return;
-  }
-  const el = document.getElementById(id);
-  if (!el) return;
-  // On respecte le scroll-margin-top (scroll-mt-24) déjà posé sur les sections.
-  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-  smoothScrollTo(el.getBoundingClientRect().top + window.scrollY - margin);
-}
-
-/* ============================================================
-   HEADER
-============================================================ */
-
-const SPY_SECTIONS = ["features", "workflows", "analytics"];
-const EASE_SOFT = "ease-[cubic-bezier(0.22,1,0.36,1)]";
-const MENU_EXIT_MS = 300;
-
-function Header() {
-  const [open, setOpen] = useState(false);
-  const [closing, setClosing] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState("top");
-  const [hovered, setHovered] = useState<number | null>(null);
-
-  const navRef = useRef<HTMLElement>(null);
-  const pillRef = useRef<HTMLSpanElement>(null);
-  const itemRefs = useRef<Array<HTMLElement | null>>([]);
-  const pillPlaced = useRef(false);
-  const closeTimer = useRef(0);
-
-  /* Ombre / compaction du header + section courante (scroll-spy). */
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      setScrolled(window.scrollY > 8);
-      let current = "top";
-      for (const id of SPY_SECTIONS) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= 160) current = id;
-      }
-      setActiveSection(current);
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  /* Fermeture du menu mobile avec animation de sortie. */
-  const closeMenu = useCallback(() => {
-    if (!open || closing) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setOpen(false);
-      return;
-    }
-    setClosing(true);
-    closeTimer.current = window.setTimeout(() => {
-      setOpen(false);
-      setClosing(false);
-    }, MENU_EXIT_MS);
-  }, [open, closing]);
-
-  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeMenu();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, closeMenu]);
-
-  const go = (id: string) => {
-    closeMenu();
-    scrollToSection(id);
-  };
-
-  /* Pastille de navigation : glisse sous le lien survolé, sinon sous la
-     section visible. Position écrite directement dans le DOM (pas de
-     re-render), et la toute première pose se fait sans transition. */
-  const activeIndex = NAV_LINKS.findIndex(
-    (link) => "section" in link && link.section === activeSection,
-  );
-  const highlight = hovered ?? activeIndex;
-
-  useEffect(() => {
-    const place = () => {
-      const pill = pillRef.current;
-      const item = itemRefs.current[highlight];
-      if (!pill || !item) return;
-      const first = !pillPlaced.current;
-      if (first) pill.style.transition = "none";
-      pill.style.width = `${item.offsetWidth}px`;
-      pill.style.transform = `translateX(${item.offsetLeft}px)`;
-      if (first) {
-        void pill.offsetWidth;
-        pill.style.transition = "";
-        pill.style.opacity = "1";
-        pillPlaced.current = true;
-      }
-    };
-    place();
-    const nav = navRef.current;
-    if (!nav || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(place);
-    observer.observe(nav);
-    return () => observer.disconnect();
-  }, [highlight]);
-
-  return (
-    <>
-    <header
-      className={[
-        "header-in fixed inset-x-0 top-0 z-50 border-b backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow] duration-500",
-        EASE_SOFT,
-        HAIR,
-        scrolled
-          ? "bg-white/65 shadow-[0_10px_30px_-18px_rgba(0,0,0,0.18)]"
-          : "bg-white/35 shadow-[0_10px_30px_-18px_rgba(0,0,0,0)]",
-      ].join(" ")}
-    >
-      <Col
-        className={[
-          "relative flex h-[72px] max-w-[1800px] items-center justify-between px-8 transition-[height] duration-500 sm:px-12 lg:px-16",
-          EASE_SOFT,
-          scrolled ? "lg:h-[72px]" : "lg:h-[90px]",
-        ].join(" ")}
-      >
-        <a
-          href="/"
-          onClick={(e) => {
-            e.preventDefault();
-            go("top");
-          }}
-          aria-label="Stone — home"
-          className={["flex items-center gap-2 rounded-md", FOCUS].join(" ")}
-        >          <StoneLogoMark />
-          <span className="text-[20px] font-bold tracking-[-0.04em]">
-            Stone
-          </span>
-        </a>
-
-        <nav
-          ref={navRef}
-          aria-label="Main"
-          onMouseLeave={() => setHovered(null)}
-          className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 rounded-full p-1 shadow-[0_0_0_1px_rgba(0,0,0,0.05),0_1px_2px_rgba(0,0,0,0.03)] md:flex"
-        >
-          <span
-            ref={pillRef}
-            aria-hidden="true"
-            className={[
-              "pointer-events-none absolute inset-y-1 left-0 w-0 rounded-full bg-[#0c0c0d] opacity-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_6px_-1px_rgba(0,0,0,0.35)] transition-[transform,width] duration-500",
-              EASE_SOFT,
-            ].join(" ")}
-          />
-          {NAV_LINKS.map((link, index) => {
-            const cls = [
-              "relative z-10 rounded-full px-[18px] py-2 text-[13px] font-medium tracking-[-0.01em] transition-colors duration-300",
-              FOCUS,
-              index === highlight ? "text-white" : "text-neutral-400",
-            ].join(" ");
-            const hover = {
-              onMouseEnter: () => setHovered(index),
-              onFocus: (e: { currentTarget: HTMLElement }) => {
-                if (e.currentTarget.matches(":focus-visible")) setHovered(index);
-              },
-              onBlur: () => setHovered(null),
-            };
-            return "href" in link ? (
-              <a
-                key={link.label}
-                href={link.href}
-                ref={(el) => {
-                  itemRefs.current[index] = el;
-                }}
-                className={cls}
-                {...hover}
-              >
-                {link.label}
-              </a>
-            ) : (
-              <button
-                key={link.label}
-                type="button"
-                ref={(el) => {
-                  itemRefs.current[index] = el;
-                }}
-                onClick={() => go(link.section)}
-                className={cls}
-                {...hover}
-              >
-                {link.label}
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <a
-            href="/signup"
-            className={[
-              "inline-flex h-12 items-center justify-center rounded-full bg-white px-7 text-[14px] font-semibold normal-case tracking-[-0.02em] text-[#111] shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_2px_4px_rgba(0,0,0,0.05),0_8px_20px_-12px_rgba(0,0,0,0.18)] hover:bg-neutral-100 hover:shadow-[0_0_0_1px_rgba(0,0,0,0.09),0_2px_4px_rgba(0,0,0,0.06),0_12px_24px_-12px_rgba(0,0,0,0.22)]",
-              PRESS,
-              FOCUS,
-            ].join(" ")}
-          >
-            Get started
-            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} />
-          </a>
-          <button
-            type="button"
-            aria-label={open && !closing ? "Close menu" : "Open menu"}
-            aria-expanded={open && !closing}
-            aria-controls="landing-mobile-menu"
-            onClick={() => (open ? closeMenu() : setOpen(true))}
-            className={[
-              "flex h-11 w-11 items-center justify-center rounded-full md:hidden",
-              BTN_LIGHT,
-              FOCUS,
-            ].join(" ")}
-          >
-            {open && !closing ? (
-              <X className="h-4 w-4" />
-            ) : (
-              <Menu className="h-4 w-4" />
-            )}
-          </button>
-        </div>
-
-      </Col>
-    </header>
-    {open && (
-      <div className="fixed inset-0 z-[60] md:hidden">
-        <button
-          type="button"
-          aria-label="Close menu"
-          onClick={closeMenu}
-          data-state={closing ? "closing" : "open"}
-          className="menu-backdrop absolute inset-0 bg-black/35 backdrop-blur-[2px]"
-        />
-        <MobileMenuSheet closing={closing} onClose={closeMenu} go={go} />
-      </div>
-    )}
-  </>
-  );
-}
-
-function MobileMenuSheet({
-  closing,
-  onClose,
-  go,
-}: {
-  closing: boolean;
-  onClose: () => void;
-  go: (id: string) => void;
-}) {
-  const dragStartY = useRef<number | null>(null);
-  const [expanded, setExpanded] = useState(false);
-
-  const handleDragEnd = (endY: number) => {
-    if (dragStartY.current === null) return;
-    const delta = endY - dragStartY.current;
-    if (delta > 75) onClose();
-    else if (delta < -55) setExpanded(true);
-    else if (delta > 30) setExpanded(false);
-    dragStartY.current = null;
-  };
-
-  return (
-    <div
-      id="landing-mobile-menu"
-      data-state={closing ? "closing" : "open"}
-      className={[
-        "menu-sheet absolute inset-x-0 bottom-0 flex flex-col overflow-hidden rounded-t-[28px] border border-black/[0.06] bg-white shadow-[0_-18px_60px_-20px_rgba(0,0,0,0.3)] transition-[height] duration-500",
-        EASE_SOFT,
-        expanded ? "h-[85dvh]" : "h-[50dvh]",
-      ].join(" ")}
-    >
-      <div
-        className="flex shrink-0 touch-none cursor-grab justify-center pb-3 pt-4 active:cursor-grabbing"
-        onPointerDown={(event) => { dragStartY.current = event.clientY; }}
-        onPointerUp={(event) => handleDragEnd(event.clientY)}
-        onPointerCancel={() => { dragStartY.current = null; }}
-      >
-        <span className="h-1.5 w-10 rounded-full bg-neutral-300" />
-      </div>
-      <nav aria-label="Mobile navigation" className="min-h-0 flex-1 overflow-y-auto px-5 pb-8">
-        {NAV_LINKS.map((link, index) =>
-          "href" in link ? (
-            <a
-              key={link.label}
-              href={link.href}
-              style={{ "--i": index } as CSSProperties}
-              className="menu-item block rounded-xl px-5 py-4 text-[17px] font-medium text-neutral-800 transition-colors duration-300 hover:bg-neutral-100"
-            >
-              {link.label}
-            </a>
-          ) : (
-            <button
-              key={link.label}
-              type="button"
-              onClick={() => go(link.section)}
-              style={{ "--i": index } as CSSProperties}
-              className="menu-item block w-full rounded-xl px-5 py-4 text-left text-[17px] font-medium text-neutral-800 transition-colors duration-300 hover:bg-neutral-100"
-            >
-              {link.label}
-            </button>
-          )
-        )}
-      </nav>
-    </div>
-  );
-}
-
-/* ============================================================
-   HERO
-============================================================ */
-
-function Hero() {
-  return (
-    <Bleed>
-      <Col className="relative overflow-hidden">
-        <div className="relative grid grid-cols-1 items-center lg:grid-cols-[minmax(0,48%)_minmax(0,52%)]">
-          <div className="relative z-10 px-5 pb-6 pt-12 sm:px-7 lg:py-[88px]">
-            <div data-reveal="up" style={d(0)}>
-              <Badge chip="New" label="Trusted by 45+ expert medical teams" />
-            </div>
-
-            <h1
-              data-reveal="up"
-              style={d(120)}
-              className="mt-6 text-[clamp(40px,4.9vw,70px)] font-medium leading-[1.06] tracking-[-0.05em] text-[#0c0c0d]"
-            >
-              <span className="block sm:whitespace-nowrap">Revolutionizing</span>
-              <span className="block sm:whitespace-nowrap">Healthcare with AI</span>
-            </h1>
-
-            <p
-              data-reveal="up"
-              style={d(380)}
-              className="mt-7 max-w-[500px] text-[16.5px] leading-[1.7] tracking-[-0.01em] text-neutral-500"
-            >
-              Automated workflows, AI-powered reporting, and real-time decision
-              support so your clinical team can do what they were trained to do.
-            </p>
-
-            <div
-              data-reveal="up"
-              style={d(500)}
-              className="mt-7 flex flex-wrap items-center gap-3"
-            >
-              <a
-                href="/signup"
-                className={[
-                  "inline-flex h-[54px] items-center rounded-full px-8 text-[12px] font-semibold uppercase tracking-[0.03em]",
-                  BTN_DARK,
-                  FOCUS,
-                ].join(" ")}
-              >
-                Start diagnosis
-              </a>
-              <a
-                href="/signin"
-                className={[
-                  "inline-flex h-[54px] items-center rounded-full px-8 text-[12px] font-semibold uppercase tracking-[0.03em]",
-                  BTN_LIGHT,
-                  FOCUS,
-                ].join(" ")}
-              >
-                Talk to AI doctor
-              </a>
-            </div>
-          </div>
-
-          <div
-            data-reveal="image"
-            data-parallax="0.04"
-            style={d(150)}
-            className="relative flex w-full items-center justify-center pl-0 pr-0 pb-4 sm:pl-0 lg:py-4 lg:ml-12"
-          >
-            <img
-              src="/images/hero.jpg"
-              alt="Stone social media scheduling interface"
-              className="hero-float relative z-10 h-auto w-full max-w-[860px] scale-[1.1] rounded-2xl object-contain shadow-[0_28px_70px_-28px_rgba(0,0,0,0.28)] lg:max-w-none lg:w-[125%]"
-              style={{
-                WebkitMaskImage:
-                  "linear-gradient(to bottom, #000 0%, #000 68%, rgba(0,0,0,0.98) 75%, rgba(0,0,0,0.91) 82%, rgba(0,0,0,0.76) 88%, rgba(0,0,0,0.52) 93%, rgba(0,0,0,0.25) 97%, transparent 100%)",
-                maskImage:
-                  "linear-gradient(to bottom, #000 0%, #000 68%, rgba(0,0,0,0.98) 75%, rgba(0,0,0,0.91) 82%, rgba(0,0,0,0.76) 88%, rgba(0,0,0,0.52) 93%, rgba(0,0,0,0.25) 97%, transparent 100%)",
-              }}
-              loading="eager"
-            />
-          </div>
-
-        </div>
-      </Col>
-    </Bleed>
-  );
-}
-
-/* ============================================================
-   BANDEAU DE LOGOS
-============================================================ */
-
-function TrustedBy() {
-  return (
-    <Bleed>
-      <Col>
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7">
-          <div
-            className={[
-              "col-span-2 flex items-center px-7 py-8 sm:col-span-4 lg:col-span-1 lg:h-[200px] lg:py-0",
-            ].join(" ")}
-          >
-            <p
-              data-reveal="up"
-              className="max-w-[140px] text-[14px] leading-[1.35] tracking-[-0.02em] text-neutral-700"
-            >
-              Trusted by medical teams and hospitals
-            </p>
-          </div>
-          {PARTNERS.map((partner, index) => (
-            <div
-              key={partner.key}
-              className={[
-                "flex h-[110px] items-center justify-center border-l text-[#0c0c0d] transition-colors duration-500 hover:bg-neutral-50/80 lg:h-[200px]",
-                HAIR,
-              ].join(" ")}
-            >
-              <div data-reveal="up" style={d(index * 70)}>
-                {partner.node}
-              </div>
-            </div>
-          ))}
-        </div>
-      </Col>
-    </Bleed>
-  );
-}
-
-/* ============================================================
-   INTERMÈDE : fleur + « 01 / 05 · FEATURES »
-============================================================ */
-
-/* ============================================================
-   FONCTIONNALITÉS
-============================================================ */
-
-function Features() {
-  const [active, setActive] = useState<number | null>(null);
-
-  return (
-    <Bleed id="features" className="scroll-mt-24">
-      <Col>
-        <div className={["border-b px-5 pb-14 pt-16 text-center sm:px-7 lg:pb-[64px] lg:pt-[84px]", HAIR].join(" ")}>
-          <div data-reveal="up">
-            <Badge chip="AI" label="AI Support" />
-          </div>
+    <section id="features" className="pt-20 sm:pt-24">
+      <Container>
+        <div className="text-center">
           <h2
-            data-reveal="up"
-            style={d(100)}
-            className="mt-6 text-[clamp(34px,4vw,56px)] font-medium leading-[1.05] tracking-[-0.05em] text-[#0c0c0d]"
+            className="text-[34px] font-semibold tracking-[-0.035em] sm:text-[44px]"
+            style={{ ...FONT, color: INK }}
           >
-            AI-powered healthcare support.
+            Exceptional Financial Services
           </h2>
-          <p
-            data-reveal="up"
-            style={d(320)}
-            className="mx-auto mt-5 max-w-[560px] text-[15px] leading-[1.7] tracking-[-0.01em] text-neutral-500"
-          >
-            Stone pairs powerful AI with governance, security and workflow
-            integrations so your team can automate support without losing your
-            voice.
+          <p className="mt-3 text-[12px] text-[#6b6f7b]">
+            We offer the best financial services for you in terms that our services are secure
           </p>
         </div>
 
-        <ul
-          className="grid md:grid-cols-3"
-          onMouseLeave={() => setActive(null)}
-        >
-          {FEATURES.map(({ icon: Icon, title, text }, index) => {
-            const isActive = active === index;
-            return (
-              <li
-                key={title}
-                className={[
-                  "relative p-2.5 md:p-[22px]",
-                  index > 0 ? `border-t md:border-l md:border-t-0 ${HAIR}` : "",
-                ].join(" ")}
-                onMouseEnter={() => setActive(index)}
-                onFocus={() => setActive(index)}
+        <div className="mt-14 grid gap-5 md:grid-cols-3">
+          {SERVICES.map(({ title, icon: Icon, tint }) => (
+            <div key={title} className="rounded-[14px] border border-[#efeff4] bg-white p-6 sm:p-7">
+              <span
+                className="flex h-[52px] w-[52px] items-center justify-center rounded-full text-[#1c2233]"
+                style={{ background: tint }}
               >
-                <div data-reveal="up" style={d(index * 120)}>
-                <div
-                  tabIndex={0}
-                  className={[
-                    "flex min-h-[300px] flex-col items-center rounded-[26px] px-8 pt-[62px] text-center outline-none transition-[translate,background-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:min-h-[300px]",
-                    isActive
-                      ? "-translate-y-1.5 bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.05),0_4px_8px_rgba(0,0,0,0.04),0_28px_48px_-20px_rgba(0,0,0,0.2)]"
-                      : "translate-y-0 bg-white/0 shadow-[0_0_0_1px_rgba(0,0,0,0),0_4px_8px_rgba(0,0,0,0),0_28px_48px_-20px_rgba(0,0,0,0)]",
-                  ].join(" ")}
-                >
-                  <Icon
-                    className={[
-                      "h-7 w-7 transition-[transform,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                      isActive ? "scale-110 text-neutral-900" : "text-neutral-700",
-                    ].join(" ")}
-                    strokeWidth={1.3}
-                    aria-hidden="true"
-                  />
-                  <h3 className="mt-[34px] text-[21px] font-medium leading-tight tracking-[-0.035em] text-[#0c0c0d]">
-                    {title}
-                  </h3>
-                  <p className="mt-3.5 max-w-[290px] text-[13.5px] leading-[1.65] text-neutral-500">                    {text}
-                  </p>
-                </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </Col>
-    </Bleed>
-  );
-}
-
-/* ============================================================
-   WORKFLOWS (deux cartes)
-============================================================ */
-
-/* Assistants : pastilles flottantes, même vocabulaire que le hero (cartes
-   blanches arrondies, pastille active noire comme la nav, puce rose « New »).
-   Une IA travaille à la fois ; l'anneau autour de son logo se remplit, puis le
-   relais passe à la suivante. */
-const AI_ROWS: Array<{ key: string; name: string; role: string; doing: string; icon: ReactNode }> = [
-  { key: "claude", name: "Claude", role: "Writes captions in your voice", doing: "Drafting", icon: <SiClaude color="currentColor" className="h-[18px] w-[18px]" aria-hidden="true" /> },
-  { key: "chatgpt", name: "ChatGPT", role: "Turns one idea into a series", doing: "Writing", icon: <Icon icon="simple-icons:openai" color="currentColor" className="h-[18px] w-[18px]" aria-hidden="true" /> },
-  { key: "gemini", name: "Gemini", role: "Adapts media to each channel", doing: "Resizing", icon: <SiGooglegemini color="currentColor" className="h-[18px] w-[18px]" aria-hidden="true" /> },
-  { key: "perplexity", name: "Perplexity", role: "Researches before you post", doing: "Searching", icon: <SiPerplexity color="currentColor" className="h-[18px] w-[18px]" aria-hidden="true" /> },
-];
-const AI_STEP_MS = 3200;
-
-function OrbitVisual() {
-  const [active, setActive] = useState(0);
-  useEffect(() => {
-    const id = window.setInterval(() => setActive((i) => (i + 1) % AI_ROWS.length), AI_STEP_MS);
-    return () => window.clearInterval(id);
-  }, []);
-
-  return (
-    <div className="relative flex h-[360px] items-center justify-center overflow-hidden bg-[#f6f6f6] px-4 sm:h-[448px] sm:px-8">
-      <DotField
-        className="left-1/2 top-1/2 h-[340px] w-[440px] -translate-x-1/2 -translate-y-1/2"
-        strength={0.12}
-        mask="radial-gradient(ellipse, #000 15%, transparent 76%)"
-      />
-      <ul className="relative flex w-full max-w-[340px] flex-col gap-3">
-        {AI_ROWS.map((row, i) => {
-          const on = i === active;
-          return (
-            <li
-              key={row.key}
-              data-reveal="up"
-              style={d(i * 110)}
-              className={i % 2 === 0 ? "-translate-x-2.5 sm:-translate-x-6" : "translate-x-2.5 sm:translate-x-6"}
-            >
-              <div
-                className={[
-                  "flex h-[60px] items-center gap-3 rounded-full py-2.5 pl-2.5 pr-3.5 transition-[background-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                  on
-                    ? "bg-[#0c0c0d] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_1px_2px_rgba(0,0,0,0.28),0_14px_26px_-12px_rgba(0,0,0,0.55)]"
-                    : "bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.05),0_2px_4px_rgba(0,0,0,0.03),0_16px_32px_-16px_rgba(0,0,0,0.14)]",
-                ].join(" ")}
-              >
-                <span
-                  className={[
-                    "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-[background-color,color,box-shadow] duration-500",
-                    on
-                      ? "bg-white/10 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.14)]"
-                      : "bg-[#f6f6f6] text-[#0c0c0d] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]",
-                  ].join(" ")}
-                >
-                  {row.icon}
-                  {on && (
-                    <svg key={active} aria-hidden="true" viewBox="0 0 46 46" className="absolute -inset-[3px] h-[46px] w-[46px] -rotate-90">
-                      <circle className="ai-ring" cx="23" cy="23" r="22" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="1.5" strokeLinecap="round" />
-                    </svg>
-                  )}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className={["block text-[13.5px] font-medium leading-tight tracking-[-0.02em] transition-colors duration-500", on ? "text-white" : "text-[#0c0c0d]"].join(" ")}>
-                    {row.name}
-                  </span>
-                  <span className={["mt-0.5 block truncate text-[11.5px] leading-snug transition-colors duration-500", on ? "text-white/60" : "text-neutral-500"].join(" ")}>
-                    {row.role}
-                  </span>
-                </span>
-                {on && (
-                  <span className="shrink-0 rounded-full bg-[#f7cfcf] px-2.5 py-[3px] text-[10px] font-semibold uppercase tracking-[0.04em] text-[#9b3a3a] shadow-[inset_0_0_0_1px_rgba(155,58,58,0.12)]">
-                    {row.doing}
-                  </span>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
-function NetworkVisual() {
-  // Social platforms on both sides, arranged in the same vertical layout.
-  const left = CHANNELS.filter((item) => ["Instagram", "TikTok", "YouTube Shorts", "Facebook"].includes(item.name));
-  const right = CHANNELS.filter((item) => ["Threads", "Pinterest", "LinkedIn", "X"].includes(item.name));
-  // Mirrored positions: equal spacing vertically and identical horizontal offsets.
-  const positions = [16, 34, 66, 84];
-  const points = [
-    ...left.map((item, i) => ({ icon: item.icon, x: ["YouTube Shorts", "Facebook"].includes(item.name) ? 18 : 14, y: positions[i], side: "left" })),
-    ...right.map((item, i) => ({ icon: item.icon, x: ["Pinterest", "LinkedIn"].includes(item.name) ? 82 : 86, y: positions[i], side: "right" })),
-  ];
-
-  return (
-    <div className="relative h-[360px] overflow-hidden bg-[#f6f6f6] sm:h-[448px]">
-      <DotField
-        className="left-1/2 top-1/2 h-[280px] w-[340px] -translate-x-1/2 -translate-y-1/2"
-        strength={0.12}
-        mask="radial-gradient(ellipse, #000 15%, transparent 76%)"
-      />
-      <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-        {points.map(({x,y,side},i) => {
-          const isLeft = side === "left";
-          const sx = isLeft ? x+3 : x-3;
-          const cx = isLeft ? 35 : 65;
-          return <path key={i} d={`M ${sx} ${y} C ${cx} ${y}, ${isLeft?43:57} 50, ${isLeft?47:53} 50`} fill="none" stroke="#111111" strokeWidth="0.24" strokeLinecap="round" />;
-        })}
-      </svg>
-      {points.map(({ icon: Icon, x, y }, index) => (
-        <span
-          key={index}
-          data-reveal="pop"
-          className="float-soft absolute flex h-[38px] w-[38px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-black/[0.04] bg-white text-neutral-700 shadow-[0_0_0_1px_rgba(0,0,0,0.04),0_2px_4px_rgba(0,0,0,0.04),0_10px_20px_-10px_rgba(0,0,0,0.16)] sm:h-[42px] sm:w-[42px]"
-          style={{
-            ...dv(250 + index * 30, {
-              "float-dur": `${6.5 + (index % 4) * 0.8}s`,
-              "float-delay": `${1.6 + index * 0.15}s`,
-            }),
-            left: `${x}%`,
-            top: `${y}%`,
-          }}
-        >
-          <Icon className="h-[18px] w-[18px]" />
-        </span>
-      ))}
-      <span data-reveal="pop" style={d(100)} className="absolute left-1/2 top-1/2 z-20 flex h-[54px] -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-[#0c0c0d] px-6 text-[14px] font-medium tracking-[-0.02em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_14px_28px_-10px_rgba(0,0,0,0.55)]">
-        <span aria-hidden="true" className="text-white/50">‹</span>
-        Stone
-        <span aria-hidden="true" className="text-white/50">›</span>
-      </span>
-    </div>
-  );
-}
-
-function WorkflowCard({
-  visual,
-  tag,
-  title,
-  text,
-  delay = 0,
-}: {
-  visual: ReactNode;
-  tag: { icon: LucideIcon; label: string };
-  title: string;
-  text: string;
-  delay?: number;
-}) {
-  return (
-    <article data-reveal="up" style={d(delay)} className="flex flex-col bg-white">
-      {visual}
-      <div className="flex flex-1 flex-col px-7 pb-10 pt-[72px] sm:px-[46px]">
-        <MiniTag icon={tag.icon} label={tag.label} />
-        <h3 className="mt-[26px] text-[clamp(22px,2vw,28px)] font-medium leading-tight tracking-[-0.04em] text-[#0c0c0d]">
-          {title}
-        </h3>
-        <p className="mt-3.5 max-w-[470px] text-[14.5px] leading-[1.65] text-neutral-500">
-          {text}
-        </p>
-        <div className="mt-[52px]">
-          <TextLink>View docs</TextLink>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function Workflows() {
-  return (
-    <Bleed id="workflows" className="scroll-mt-24">
-      <Col className="py-3 sm:py-4">
-        <div className="grid grid-cols-1 gap-3 sm:gap-[23px] lg:grid-cols-2">
-          <WorkflowCard
-            visual={<OrbitVisual />}
-            tag={{ icon: Repeat, label: "Looping interface" }}
-            title="AI-powered medical workflows"
-            text="These workflows streamline complex hospital processes — from patient registration and appointment scheduling to clinical follow-up."
-          />
-          <WorkflowCard
-            visual={<NetworkVisual />}
-            tag={{ icon: Globe, label: "Up to date" }}
-            title="Support evidence-based decision-making"
-            text="Automated workflows in healthcare refer to the use of AI and digital systems to manage, execute, and optimize routine medical tasks."
-            delay={140}
-          />
-        </div>
-      </Col>
-    </Bleed>
-  );
-}
-
-/* ============================================================
-   ANALYTICS
-============================================================ */
-
-function ReportChart() {
-  const days = [
-    { day: "Mon", a: 42, b: 26 },
-    { day: "Tue", a: 58, b: 36 },
-    { day: "Wed", a: 34, b: 20 },
-    { day: "Thu", a: 76, b: 48 },
-    { day: "Fri", a: 62, b: 38 },
-    { day: "Sat", a: 28, b: 18 },
-    { day: "Sun", a: 44, b: 30 },
-  ];
-  const [hover, setHover] = useState<number | null>(null);
-  const max = Math.max(1, ...days.flatMap((day) => [day.a, day.b]));
-  const focus = hover ?? 3;
-  const f = days[focus];
-
-  return (
-    <div data-reveal="chart" style={d(200)} className="mt-7">
-      <div className="bg-transparent">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h4 className="text-[14px] font-medium tracking-[-0.02em] text-neutral-900">Activity by day</h4>
-            <p className="mt-1 text-[12px] text-neutral-400">26 Oct – 24 Nov 2026</p>
-          </div>
-          <div className="flex shrink-0 flex-col items-end gap-2 text-[12px] text-neutral-500">
-            <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[#171717]" />Reactions</span>
-            <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[#c7c7c7]" />Comments</span>
-          </div>
-        </div>
-        <div data-chart-area className="mt-6 grid grid-cols-7 gap-1.5 sm:gap-3" onPointerLeave={() => setHover(null)}>
-          {days.map((day, i) => {
-            const on = i === focus;
-            return (
-              <div key={day.day} onPointerEnter={() => setHover(i)} className="flex min-w-0 flex-col items-center gap-2">
-                <div className="flex h-[132px] sm:h-[168px] w-full items-end justify-center gap-[3px]">
-                  <span className="chart-bar w-full max-w-[12px] rounded-t-[5px]" style={{ "--h": Math.max(3, (day.a / max) * 100) + "%", "--i": i * 2, background: "#171717", opacity: on ? 1 : 0.22 } as CSSProperties} />
-                  <span className="chart-bar w-full max-w-[12px] rounded-t-[5px]" style={{ "--h": Math.max(3, (day.b / max) * 100) + "%", "--i": i * 2 + 1, background: "#c7c7c7", opacity: on ? 1 : 0.5 } as CSSProperties} />
-                </div>
-                <span className={`text-[11px] transition-colors duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] sm:text-[12px] ${on ? "font-medium text-neutral-900" : "text-neutral-400"}`}>{day.day}</span>
-              </div>
-            );
-          })}
-        </div>
-        <div className="mt-4 flex items-center justify-between gap-3 border-t border-neutral-100 pt-3 text-[12px] sm:text-[13px] text-neutral-500">
-          <span className="font-medium text-neutral-900">{f.day}</span>
-          <span className="text-right tabular-nums"><span className="text-neutral-700">{f.a}</span> reactions <span className="mx-1 text-neutral-300">·</span> <span className="text-neutral-700">{f.b}</span> comments</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-function Analytics() {
-  return (
-    <Bleed id="analytics" className="scroll-mt-24">
-      <Col>
-        <div className="px-5 pb-[34px] pt-[70px] sm:px-7 lg:pb-[34px] lg:pt-[88px]">
-          
-        </div>
-
-        <div className="grid lg:grid-cols-[minmax(0,44%)_minmax(0,56%)]">
-          <div className="flex flex-col">
-            <div className={["px-5 pb-6 pt-3 sm:px-[57px]", "border-b", HAIR].join(" ")}>
-              <div
-                data-reveal="up"
-                style={d(80)}
-                className="flex flex-wrap items-center justify-between gap-3"
-              >
-                <h3 className="text-[20px] font-medium tracking-[-0.04em] text-[#0c0c0d]">
-                  Mental Health Report
-                </h3>
-                <Ellipsis className="h-4 w-4 text-neutral-900" aria-hidden="true" />
-              </div>
-
-              <div
-                data-reveal="up"
-                style={d(200)}
-                className="mt-8 grid grid-cols-[34px_minmax(0,1fr)] gap-3"
-              >
-                <div
-                  aria-hidden="true"
-                  className="flex flex-col justify-between pb-1 pt-1 text-[9px] tabular-nums text-neutral-400"
-                >
-                  <span>100</span>
-                  <span>75</span>
-                  <span>50</span>
-                  <span>25</span>
-                </div>
-                <div>
-
-                  <ReportChart />
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-1 flex-col px-5 pb-8 pt-9 sm:px-[57px] lg:pb-0">
-              <div data-reveal="rise">
-                <MiniTag icon={ChartColumn} label="Insights" />
-              </div>
-              <h3
-                data-reveal="up"
-                style={d(100)}
-                className="mt-[22px] text-[clamp(22px,2vw,28px)] font-medium leading-tight tracking-[-0.04em] text-[#0c0c0d]"
-              >
-                Understand your activity
-              </h3>
-              <p
-                data-reveal="up"
-                style={d(200)}
-                className="mt-3.5 max-w-[470px] text-[14.5px] leading-[1.65] text-neutral-500"
-              >
-                A hospital uses an AI-driven workflow to automatically route lab
-                results to the right physician and update the patient’s EHR.
-              </p>
-              <div data-reveal="up" style={d(300)} className="mt-11">
-                <TextLink>View docs</TextLink>
-              </div>
-            </div>
-          </div>
-
-          <div
-            data-reveal="fade"
-            style={d(150)}
-            className="relative min-h-[360px] sm:min-h-[440px] lg:min-h-[580px]"
-          >
-            <div className="absolute inset-0 bg-[#f5f5f5]">
-              <img
-                src={IMG.analyticsPortrait}
-                alt="Black and white profile portrait of a man looking upward"
-                width={1024}
-                height={804}
-                loading="lazy"
-                decoding="async"
-                className="absolute inset-0 h-full w-full object-cover object-[60%_50%]"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="h-[56px] lg:h-[90px]" />
-      </Col>
-    </Bleed>
-  );
-}
-
-/* ============================================================
-   FAQ
-============================================================ */
-
-function Faq() {
-  return (
-    <Bleed id="faq" className="scroll-mt-24">
-      <Col>
-        <div className="px-5 pb-12 pt-[56px] text-center sm:px-7 lg:pb-[58px] lg:pt-[62px]">
-          
-          <h2
-            data-reveal="up"
-            style={d(100)}
-            className="mt-5 text-[clamp(34px,4vw,56px)] font-medium leading-[1.05] tracking-[-0.05em] text-[#0c0c0d]"
-          >
-            Curious About Something?
-          </h2>
-        </div>
-
-        <div className="grid lg:grid-cols-2">
-          <div className="relative min-h-[300px] overflow-hidden sm:min-h-[420px] lg:min-h-[620px]">
-            <img
-              src={IMG.hands}
-              alt="A robotic hand reaching toward a human hand"
-              width={760}
-              height={800}
-              loading="lazy"              decoding="async"
-              data-reveal="image"
-              className="absolute left-[8%] top-[4%] w-[78%] max-w-[520px] mix-blend-multiply"
-            />
-          </div>
-
-          <div className={["flex items-start px-5 pb-12 sm:px-7 lg:items-center lg:border-l lg:px-[36px] lg:py-0", HAIR].join(" ")}>
-            <ol
-              className={[
-                "w-full overflow-hidden rounded-[22px] border",
-                HAIR,
-              ].join(" ")}
-            >
-              {FAQS.map((question, index) => (
-                <li
-                  key={question}
-                  data-reveal="rise"
-                  style={d(index * 90)}
-                  className={index > 0 ? `border-t ${HAIR}` : ""}
-                >
-                  <div className="group flex min-h-[76px] items-center px-6 text-[17px] tracking-[-0.025em] text-neutral-600 transition-colors duration-300 hover:bg-neutral-50 hover:text-neutral-900 sm:px-10 lg:min-h-[109px]">
-                    <span className="mr-2 tabular-nums">{index + 1}.</span>
-                    <span className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1">
-                      {question}
-                    </span>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </Col>
-    </Bleed>
-  );
-}
-
-/* ============================================================
-   CTA
-============================================================ */
-
-function CallToAction() {
-  return (
-    <Bleed>
-      <Col>
-        <div className="grid lg:grid-cols-[22%_56%_22%]">
-          <div className={["relative hidden lg:block", ""].join(" ")}>
-            <DotField
-              className="inset-[14%_12%]"
-              mask="radial-gradient(closest-side, #000 10%, transparent 100%)"
-              strength={0.12}
-            />
-          </div>
-          <div className={["flex flex-col items-center px-6 py-14 text-center lg:border-x lg:py-[54px]", HAIR].join(" ")}>
-            <p
-              data-reveal="up"
-              className="max-w-[580px] text-[clamp(16px,1.35vw,19px)] leading-[1.55] tracking-[-0.02em] text-neutral-500"
-            >
-              Our AI is trained with verified medical data and provides highly
-              accurate symptom analysis
-            </p>
-            <div data-reveal="up" style={d(140)} className="mt-7">
-              <a
-                href="/faq"
-                className={[
-                  "inline-flex h-14 items-center rounded-full px-10 text-[13.5px] font-medium tracking-[-0.01em]",
-                  BTN_DARK,
-                  FOCUS,
-                ].join(" ")}
-              >
-                Ask questions
-              </a>
-            </div>
-          </div>
-          <div className="relative hidden lg:block">
-            <DotField
-              className="inset-[14%_12%]"
-              mask="radial-gradient(closest-side, #000 10%, transparent 100%)"
-              strength={0.12}
-            />
-          </div>
-        </div>
-      </Col>
-    </Bleed>
-  );
-}
-
-/* ============================================================
-   FOOTER
-============================================================ */
-
-function FooterLink({ label, href }: { label: string; href?: string }) {
-  const cls = "text-[14px] tracking-[-0.01em] text-neutral-400";
-  return href ? (
-    <a
-      href={href}
-      className={[
-        cls,
-        "rounded transition-colors duration-300 hover:text-neutral-900",
-        FOCUS,
-      ].join(" ")}
-    >
-      {label}
-    </a>
-  ) : (
-    <span className={cls}>{label}</span>
-  );
-}
-
-function SiteFooter() {
-  const [email, setEmail] = useState("");
-
-  return (
-    <footer>
-      <Col>
-        <div className="grid grid-cols-1 gap-12 px-5 pb-[72px] pt-[56px] sm:px-7 lg:grid-cols-[1.55fr_1fr_1fr_1fr] lg:gap-0 lg:px-12 lg:pb-[112px] lg:pt-[72px]">
-          <div data-reveal="up">
-            <a
-              href="/"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection("top");
-              }}
-              aria-label="Stone — back to top"
-              className={["inline-flex items-center gap-2 rounded-md", FOCUS].join(" ")}
-            >
-              <StoneLogoMark />
-              <span className="text-[21px] font-medium tracking-[-0.04em]">
-                Stone
+                <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />
               </span>
-            </a>
-
-            <h2 className="mt-7 text-[21px] font-medium tracking-[-0.035em] text-[#0c0c0d]">
-              Subscribe newsletter
-            </h2>
-            <form
-              className="mt-5 flex max-w-[358px] items-center rounded-full p-1 shadow-[0_0_0_1px_rgba(0,0,0,0.07),0_1px_2px_rgba(0,0,0,0.04)] focus-within:shadow-[0_0_0_1px_rgba(0,0,0,0.25),0_1px_2px_rgba(0,0,0,0.04)]"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (email.trim()) setEmail("");
-              }}
-            >
-              <label htmlFor="landing-newsletter" className="sr-only">
-                Email address
-              </label>
-              <input
-                id="landing-newsletter"
-                type="email"
-                required
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email"
-                className="min-w-0 flex-1 bg-transparent px-4 text-[13px] text-neutral-900 outline-none placeholder:text-neutral-400"
-              />
-              <button
-                type="submit"
-                className={[
-                  "h-[42px] shrink-0 rounded-full px-6 text-[13px] font-medium",
-                  BTN_DARK,
-                  FOCUS,
-                ].join(" ")}
-              >
-                Subscribe
-              </button>
-            </form>
-          </div>
-
-          {FOOTER_COLUMNS.map((column, index) => (
-            <nav
-              key={`${column.title}-${index}`}
-              aria-label={column.title}
-              data-reveal="up"
-              style={d(110 * (index + 1))}
-              className="lg:border-l lg:border-black/[0.075] lg:pl-10"
-            >
-              <h2 className="text-[18px] font-medium tracking-[-0.035em] text-[#0c0c0d]">
-                {column.title}
-              </h2>
-              <ul className="mt-6 flex flex-col gap-[22px]">
-                {column.links.map((link, i) => (
-                  <li key={`${link.label}-${i}`}>
-                    <FooterLink label={link.label} href={link.href} />
-                  </li>
-                ))}
-              </ul>
-            </nav>
+              <h3 className="mt-8 text-[14px] font-bold tracking-[0.01em]" style={{ ...FONT, color: INK }}>
+                {title}
+              </h3>
+              <p className="mt-3 text-[12.5px] leading-[1.65] text-[#6b6f7b]">
+                The Stacks series of products: Stacks is a production-ready library of stackable content
+              </p>
+            </div>
           ))}
         </div>
+      </Container>
+    </section>
+  );
+}
 
-        <div
-          className={[
-            "relative grid grid-cols-1 items-center gap-2 border-y px-5 py-4 text-center text-[13px] text-neutral-400 sm:px-7 lg:h-[44px] lg:grid-cols-3 lg:gap-0 lg:px-[88px] lg:py-0",
-            HAIR,
-          ].join(" ")}
-        >
-          <a
-            href="/privacy"
-            className={["justify-self-center rounded transition-colors hover:text-neutral-900 lg:justify-self-start", FOCUS].join(" ")}
-          >
-            Privacy policy
-          </a>
-          <span className="relative z-10 justify-self-center">
-            All Rights Reserved 2026
-          </span>
-          <a
-            href="/tos"
-            className={["justify-self-center rounded transition-colors hover:text-neutral-900 lg:justify-self-end", FOCUS].join(" ")}
-          >
-            Terms of use
-          </a>
+function Intro() {
+  return (
+    <section className="pt-24 sm:pt-32">
+      <Container className="text-center">
+        <PlanHeading />
+        <p className="mx-auto mt-6 max-w-[520px] text-[13.5px] leading-[1.7] text-[#5d6170]">{BODY}</p>
+      </Container>
+    </section>
+  );
+}
 
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 411 44"
-            className="pointer-events-none absolute left-1/2 top-0 hidden h-[44px] w-[411px] -translate-x-1/2 lg:block"
-            fill="none"
-            stroke="rgba(0,0,0,0.075)"
-          >
-            <path d="M71 0 L0 44" />
-            <path d="M340 0 L411 44" />
-          </svg>
+function StatCard() {
+  return (
+    <Panel bg="#fdeaf6">
+      <div className="rounded-[14px] bg-white p-5">
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="text-[10px] text-[#444a58]">Total New Users</p>
+            <p className="mt-1 text-[28px] font-semibold tracking-[-0.03em]" style={{ ...FONT, color: INK }}>
+              10,000+
+            </p>
+          </div>
+          <div className="flex items-center gap-2 pt-1 text-[13px] text-[#222838]">
+            0.68%
+            <span className="h-5 w-5 rounded-full bg-[#f3b6e6]" />
+          </div>
         </div>
-        <div className="h-8" />
-      </Col>
+      </div>
+
+      <div className="mt-3 rounded-[14px] bg-white p-5">
+        <div className="flex items-center justify-between">
+          <p className="text-[13px] font-semibold" style={{ ...FONT, color: INK }}>
+            Active users right now
+          </p>
+          <Ellipsis className="h-4 w-4 rotate-90 text-[#9a9eab]" />
+        </div>
+        <ul className="mt-5 space-y-[18px]">
+          {COUNTRIES.map((c, i) => (
+            <li key={i} className="flex items-center gap-3">
+              <Flag code={c.flag} />
+              <div className="min-w-0 flex-1">
+                <p className="text-[8.5px] text-[#444a58]">{c.name}</p>
+                <div className="mt-1.5 h-[5px] w-full overflow-hidden rounded-full bg-[#ececf0]">
+                  <div className="h-full rounded-full" style={{ width: `${c.pct}%`, background: c.color }} />
+                </div>
+              </div>
+              <span className="w-8 text-right text-[9px] text-[#6b6f7b]">{c.pct}%</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Panel>
+  );
+}
+
+const FLAGS: Record<string, string> = {
+  us: "linear-gradient(180deg,#d33 0 33%,#fff 33% 66%,#3a3f9a 66%)",
+  ca: "linear-gradient(90deg,#d62d2d 0 30%,#fff 30% 70%,#d62d2d 70%)",
+  in: "linear-gradient(180deg,#f2902b 0 33%,#fff 33% 66%,#2a9a4a 66%)",
+  gb: "linear-gradient(135deg,#2a4b9b 0 40%,#fff 40% 46%,#d33 46% 54%,#fff 54% 60%,#2a4b9b 60%)",
+};
+
+function Flag({ code }: { code: string }) {
+  return <span className="h-5 w-5 shrink-0 rounded-full border border-black/5" style={{ background: FLAGS[code] }} />;
+}
+
+function BarCard() {
+  return (
+    <Panel bg="#e2effc" className="shadow-[0_24px_40px_-20px_rgba(120,150,200,0.35)]">
+      <div className="rounded-[14px] bg-white p-5">
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="text-[10px] text-[#444a58]">Total New Users</p>
+            <p className="mt-1 text-[28px] font-semibold tracking-[-0.03em]" style={{ ...FONT, color: INK }}>
+              10,000+
+            </p>
+          </div>
+          <div className="flex items-center gap-2 pt-1 text-[13px] text-[#222838]">
+            0.68%
+            <span className="h-5 w-5 rounded-full bg-[#b8d3f0]" />
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-3 rounded-[14px] bg-white p-5">
+        <div className="flex items-start justify-between">
+          <p className="text-[13px] font-semibold leading-[1.25]" style={{ ...FONT, color: INK }}>
+            How do you
+            <br />
+            acquire users?
+          </p>
+          <Ellipsis className="h-4 w-4 rotate-90 text-[#9a9eab]" />
+        </div>
+        <div className="mt-2 flex justify-end gap-3 text-[8px] text-[#444a58]">
+          <span className="flex items-center gap-1">
+            <i className="h-1.5 w-1.5 rounded-full bg-[#0f1115]" /> Cash
+          </span>
+          <span className="flex items-center gap-1">
+            <i className="h-1.5 w-1.5 rounded-full bg-[#b8d3f0]" /> Bank
+          </span>
+        </div>
+        <div className="mt-3 flex h-[110px] items-end justify-between gap-3">
+          {BARS.map((b) => (
+            <div key={b.label} className="flex h-full flex-1 flex-col items-center justify-end">
+              <div className="flex w-full flex-1 items-end rounded-[7px] bg-[#f3f6fa]">
+                <div
+                  className="w-full rounded-[7px]"
+                  style={{ height: `${b.value}%`, background: b.dark ? "#0f1115" : "#b8d3f0" }}
+                />
+              </div>
+              <span className="mt-2 text-[9px] text-[#6b6f7b]">{b.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
+function BalanceCard() {
+  return (
+    <Panel bg="#feeed9">
+      <div className="rounded-[14px] bg-white p-5">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-[10px] text-[#444a58]">Total balance</p>
+            <p className="mt-1 text-[26px] font-semibold tracking-[-0.03em]" style={{ ...FONT, color: INK }}>
+              $80,300
+            </p>
+          </div>
+          <span className="rounded-full bg-[#dbe9fb] px-5 py-2.5 text-[11px] font-semibold text-[#2b3550]">
+            Transfer
+          </span>
+        </div>
+
+        <div className="mt-4 border-t border-[#eeeef2] pt-3">
+          <p className="text-[7.5px] font-semibold uppercase text-[#444a58]">Total estimate</p>
+          <div className="relative mt-2 h-[30px] rounded-[8px] bg-[#f3f6fb]">
+            <div className="flex h-full w-[62%] items-center rounded-[8px] bg-[#0f1115] pl-3 text-[9px] font-medium text-white">
+              $60,230/m
+            </div>
+            <span className="absolute left-[62%] top-[-2px] h-[34px] w-[6px] -translate-x-1/2 rounded-full bg-[#0f1115]" />
+          </div>
+          <p className="mt-3 text-[8.5px] leading-[1.5] text-[#b1b4be]">
+            The Stacks series of products: Stacks: Landing Page Kit, Stacks: Portfolio Kit
+          </p>
+        </div>
+
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <div className="rounded-[10px] bg-[#f6f7fb] p-3">
+            <p className="text-[8.5px] text-[#444a58]">Main balance</p>
+            <p className="mt-1.5 text-[20px] font-semibold tracking-[-0.03em]" style={{ ...FONT, color: INK }}>
+              $73,300
+            </p>
+          </div>
+          <div className="rounded-[10px] bg-[#f6f7fb] p-3">
+            <p className="text-[8.5px] text-[#444a58]">Credit balance</p>
+            <p className="mt-1.5 text-[20px] font-semibold tracking-[-0.03em]" style={{ ...FONT, color: INK }}>
+              $6,300
+            </p>
+          </div>
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
+function Features() {
+  return (
+    <section className="pt-20 sm:pt-24">
+      <Container className="space-y-20 sm:space-y-24">
+        <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+          <div className="max-w-[420px]">
+            <StatCard />
+          </div>
+          <FeatureText title={<>Everything is based on data not assumptions</>} />
+        </div>
+
+        <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+          <div className="order-2 md:order-1">
+            <FeatureText title={<>Analyze and track your income and expenditures</>} />
+          </div>
+          <div className="order-1 md:order-2 md:ml-auto md:max-w-[420px]">
+            <BarCard />
+          </div>
+        </div>
+
+        <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+          <div className="max-w-[420px]">
+            <BalanceCard />
+          </div>
+          <FeatureText title={<>Accuracy reliability without relying on assumptions.</>} />
+        </div>
+
+        <div className="h-px w-full bg-[#ececf1]" />
+      </Container>
+    </section>
+  );
+}
+
+function Testimonials() {
+  return (
+    <section className="pt-20 sm:pt-24">
+      <Container>
+        <div className="text-center">
+          <h2
+            className="text-[34px] font-semibold tracking-[-0.035em] sm:text-[44px]"
+            style={{ ...FONT, color: INK }}
+          >
+            Get to know our clients
+          </h2>
+          <p className="mx-auto mt-4 max-w-[520px] text-[13px] leading-[1.7] text-[#5d6170]">{BODY}</p>
+        </div>
+
+        <div className="mt-12 grid gap-4 md:grid-cols-3">
+          {TESTIMONIALS.map((t, i) => (
+            <figure key={i} className="rounded-[14px] p-6 sm:p-7" style={{ background: t.bg }}>
+              <Quote className="h-9 w-9" style={{ color: t.tone }} strokeWidth={1.4} />
+              <blockquote className="mt-7 text-[12.5px] leading-[1.65] text-[#2c3140]">
+                The Stacks series of products: Stacks: Landing Page Kit, Stacks: Portfolio Kit, Stacks: eCommerce
+                Kit. “Stacks is a production-ready library of stackable content of {BRAND_COPY}.
+              </blockquote>
+              <figcaption className="mt-5 flex items-center gap-3">
+                <span
+                  className="h-9 w-9 shrink-0 rounded-full border-2 border-white"
+                  style={{ background: t.avatar }}
+                />
+                <span>
+                  <span className="block text-[11.5px] font-semibold" style={{ color: INK }}>
+                    Richards Hawkins
+                  </span>
+                  <span className="block text-[9.5px] text-[#9a9eab]">Marketing Manager of {BRAND_COPY}.</span>
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+function Cta() {
+  return (
+    <section className="pt-20 sm:pt-28">
+      <Container>
+        <div className="relative overflow-hidden rounded-[18px] px-6 py-16 text-center sm:py-20">
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[#fff6ef]">
+            <div className="absolute -left-10 top-4 h-[220px] w-[300px] rounded-full bg-[#fde2b8] opacity-80 blur-[70px]" />
+            <div className="absolute left-[22%] top-0 h-[200px] w-[260px] rounded-full bg-[#e9f5c4] opacity-70 blur-[70px]" />
+            <div className="absolute right-[10%] bottom-0 h-[220px] w-[320px] rounded-full bg-[#ffc4de] opacity-80 blur-[70px]" />
+            <div className="absolute -right-10 top-6 h-[220px] w-[280px] rounded-full bg-[#fdd7ee] opacity-70 blur-[70px]" />
+          </div>
+
+          <div className="relative">
+            <h2
+              className="mx-auto max-w-[560px] text-[34px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[44px]"
+              style={{ ...FONT, color: INK }}
+            >
+              Collaborate
+              <InlineIcon>
+                <Coins className="text-[#8aa34a]" />
+              </InlineIcon>
+              with your team
+              <InlineIcon>
+                <Handshake className="text-[#e0a24a]" />
+              </InlineIcon>
+              anytime, anywhere.
+            </h2>
+            <p className="mx-auto mt-5 max-w-[360px] text-[12px] leading-[1.7] text-[#5d6170]">
+              See which work apps your team is working in and join them with a click shared course equals better
+              than sreen- shareing.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <PrimaryButton>Get Started</PrimaryButton>
+              <OutlineButton href="/signup">Learn More</OutlineButton>
+            </div>
+          </div>
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="pb-8 pt-16 sm:pt-20">
+      <Container>
+        <div className="grid gap-10 lg:grid-cols-[1fr_300px] lg:gap-16">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+            {FOOTER_COLS.map((col) => (
+              <div key={col.title}>
+                <p className="text-[12.5px] font-semibold" style={{ ...FONT, color: INK }}>
+                  {col.title}
+                </p>
+                <ul className="mt-3 space-y-2.5">
+                  {col.links.map((l) => (
+                    <li key={l}>
+                      <a
+                        href={l === "Faqs" ? "/faq" : l === "Pricing" ? "/pricing" : "#"}
+                        className="text-[11px] text-[#9a9eab] transition-colors hover:text-[#1c2233]"
+                      >
+                        {l}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          <form className="w-full" onSubmit={(e) => e.preventDefault()}>
+            <p className="text-[12.5px] font-semibold" style={{ ...FONT, color: INK }}>
+              Subscribe our newsletter
+            </p>
+            <input
+              type="email"
+              placeholder="Enter your email address"
+              aria-label="Email address"
+              className="mt-3 h-[40px] w-full rounded-[8px] border border-[#e6e4ee] bg-white px-3 text-[11px] outline-none placeholder:text-[#b6b9c3] focus:border-[#0a1020]"
+            />
+            <button
+              type="submit"
+              className="mt-2.5 h-[40px] w-full rounded-[8px] text-[12px] font-semibold text-white"
+              style={{ background: INK }}
+            >
+              Subscribe Now
+            </button>
+          </form>
+        </div>
+
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-[#ececf1] pt-6 text-[10.5px] text-[#9a9eab]">
+          <div className="flex gap-6">
+            <a href="/privacy" className="hover:text-[#1c2233]">
+              Privacy Policy
+            </a>
+            <a href="/tos" className="hover:text-[#1c2233]">
+              Terms &amp; Conditions
+            </a>
+          </div>
+          <span>© {BRAND_COPY}. 2024</span>
+        </div>
+      </Container>
     </footer>
   );
 }
@@ -1474,31 +649,15 @@ function SiteFooter() {
 ============================================================ */
 
 export default function Landing() {
-  const rootRef = useRef<HTMLDivElement>(null);
-  useLandingMotion(rootRef);
-
   return (
-    <div
-      ref={rootRef}
-      id="top"
-      className="min-h-screen bg-white font-display text-[#0c0c0d] antialiased selection:bg-[#0c0c0d] selection:text-white"
-    >
-      <Header />
-      {/* La barre est en position fixe : on réserve sa hauteur. */}
-      <div aria-hidden="true" className="h-[73px] lg:h-[91px]" />
-      <main>
-        <Hero />
-        <TrustedBy />
-        <Features />
-        <Workflows />
-        <Analytics />
-        <Faq />
-        <CallToAction />
-      </main>
-      <SiteFooter />
-      {/* Voile blanc : halo permanent + version d'arrivée qui se retire. */}
-      <div aria-hidden="true" data-bottom-glow className="bottom-glow" />
-      <div aria-hidden="true" className="bottom-glow-intro" />
-    </div>
+    <main className="bg-white" style={FONT}>
+      <Hero />
+      <Services />
+      <Intro />
+      <Features />
+      <Testimonials />
+      <Cta />
+      <Footer />
+    </main>
   );
 }
