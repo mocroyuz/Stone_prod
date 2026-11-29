@@ -27,9 +27,9 @@ const BODY =
   "The Stacks series of products: Stacks: Landing Page Kit, Stacks: Portfolio Kit,  Stacks: eCommerce Kit. “Stacks is a production-ready library of stackable content";
 
 const SERVICES = [
-  { title: "EASY TO USE", icon: Fingerprint, tint: "#e5e5e5" },
-  { title: "SECURE & DEPENDABLE", icon: Lock, tint: "#e8e8e6" },
-  { title: "PLATFORM-AGNOSTIC", icon: Wallet, tint: "#e2e2df" },
+  { title: "EASY TO USE", icon: Fingerprint, tint: "#e5e5e5", color: "#4F86D9" },
+  { title: "SECURE & DEPENDABLE", icon: Lock, tint: "#e8e8e6", color: "#8B72C9" },
+  { title: "PLATFORM-AGNOSTIC", icon: Wallet, tint: "#e2e2df", color: "#D49A3A" },
 ];
 
 const COUNTRIES = [
@@ -119,13 +119,13 @@ function PlanHeading() {
     >
       Ensuring your
       <InlineIcon>
-        <TrendingUp className="text-[#555555]" />
+        <TrendingUp className="text-[#239B68]" />
       </InlineIcon>
       financial
       <br />
       plan
       <InlineIcon>
-        <Cloud className="" />
+        <Cloud className="text-[#4A9FE3]" />
       </InlineIcon>
       stays organized
     </h2>
@@ -238,7 +238,7 @@ function Hero() {
 
       <Container className="relative z-10 pb-14 pt-10 text-center sm:pt-14">
         <span className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-[#fafaf9]/60 px-3.5 py-1.5 text-[11px] font-medium text-[#1c2233] shadow-[0_1px_8px_rgba(160,140,220,0.18)] backdrop-blur">
-          <Sparkles className="h-3.5 w-3.5 text-[#444444]" fill="currentColor" />
+          <Sparkles className="h-3.5 w-3.5 text-[#9A78D0]" fill="currentColor" />
           Supported by many international
         </span>
 
@@ -295,11 +295,11 @@ function Services() {
         </div>
 
         <div className="mt-14 grid gap-5 md:grid-cols-3">
-          {SERVICES.map(({ title, icon: Icon, tint }) => (
+          {SERVICES.map(({ title, icon: Icon, tint, color }) => (
             <div key={title} className="rounded-[14px] border border-[#e2e2df] bg-white p-6 sm:p-7">
               <span
-                className="flex h-[52px] w-[52px] items-center justify-center rounded-full text-[#1c2233]"
-                style={{ background: tint }}
+                className="flex h-[52px] w-[52px] items-center justify-center rounded-full"
+                style={{ background: tint, color }}
               >
                 <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />
               </span>
@@ -339,9 +339,9 @@ function StatCard() {
               10,000+
             </p>
           </div>
-          <div className="flex items-center gap-2 pt-1 text-[13px] text-[#222838]">
+          <div className="flex items-center gap-2 pt-1 text-[13px] text-[#23875A]">
             0.68%
-            <span className="h-5 w-5 rounded-full bg-[#a9a9a6]" />
+            <span className="h-5 w-5 rounded-full bg-[#55B88A]" />
           </div>
         </div>
       </div>
@@ -578,11 +578,11 @@ function Cta() {
             >
               Collaborate
               <InlineIcon>
-                <Coins className="text-[#555555]" />
+                <Coins className="text-[#D49A3A]" />
               </InlineIcon>
               with your team
               <InlineIcon>
-                <Handshake className="text-[#666666]" />
+                <Handshake className="text-[#4F86D9]" />
               </InlineIcon>
               anytime, anywhere.
             </h2>
