@@ -687,11 +687,21 @@ img,
 }
 
 .landing-marquee {
-  animation: landing-marquee 45s linear infinite;
+  animation: landing-marquee 40s linear infinite;
+}
+
+@keyframes landing-marquee-reverse {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+.landing-marquee-reverse {
+  animation: landing-marquee-reverse 40s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .landing-marquee {
+  .landing-marquee,
+  .landing-marquee-reverse {
     animation: none;
   }
 }

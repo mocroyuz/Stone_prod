@@ -94,7 +94,6 @@ const SOCIALS: Array<{ name: string; Icon: (props: SocialIconProps) => ReactNode
   { name: "Reddit", Icon: RedditIcon },
   { name: "Google Business", Icon: GoogleBusinessIcon },
   { name: "Snapchat", Icon: brand("logos:snapchat", "Snapchat") },
-  { name: "WhatsApp", Icon: brand("logos:whatsapp-icon", "WhatsApp") },
   { name: "Telegram", Icon: brand("logos:telegram", "Telegram") },
   { name: "Twitch", Icon: brand("logos:twitch", "Twitch") },
   { name: "Tumblr", Icon: brand("logos:tumblr-icon", "Tumblr") },
@@ -233,6 +232,40 @@ function Nav() {
   );
 }
 
+/** Une ligne de logos qui défile en boucle (sens normal ou inverse). */
+function MarqueeRow({ items, reverse = false }: { items: typeof SOCIALS; reverse?: boolean }) {
+  return (
+    <div
+      className="group overflow-hidden"
+      style={{
+        WebkitMaskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)",
+        maskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)",
+      }}
+    >
+      <div
+        className={`flex w-max items-center group-hover:[animation-play-state:paused] ${
+          reverse ? "landing-marquee-reverse" : "landing-marquee"
+        }`}
+      >
+        {[0, 1].map((group) => (
+          <ul key={group} aria-hidden={group === 1} className="flex shrink-0 items-center">
+            {[0, 1].flatMap((rep) =>
+              items.map(({ name, Icon }) => (
+                <li
+                  key={`${rep}-${name}`}
+                  className="flex h-[60px] w-[60px] items-center justify-center rounded-full border border-[#efeff4] bg-white/70 mx-4 sm:mx-5"
+                >
+                  <Icon className="h-7 w-7" size={28} />
+                </li>
+              ))
+            )}
+          </ul>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Hero() {
   return (
     <section className="relative overflow-hidden">
@@ -281,24 +314,9 @@ function Hero() {
           Publish on all your social networks
         </p>
 
-        <div
-          className="group relative left-1/2 mt-7 w-screen -translate-x-1/2 overflow-hidden"
-          style={{
-            WebkitMaskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)",
-            maskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)",
-          }}
-        >
-          <div className="landing-marquee flex w-max items-center group-hover:[animation-play-state:paused]">
-            {[0, 1].map((copy) => (
-              <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center">
-                {SOCIALS.map(({ name, Icon }) => (
-                  <li key={name} className="flex items-center px-8 sm:px-11">
-                    <Icon className="h-8 w-8" size={32} />
-                  </li>
-                ))}
-              </ul>
-            ))}
-          </div>
+        <div className="relative left-1/2 mt-7 w-screen -translate-x-1/2 space-y-5">
+          <MarqueeRow items={SOCIALS.filter((_, i) => i % 2 === 0)} />
+          <MarqueeRow items={SOCIALS.filter((_, i) => i % 2 === 1)} reverse />
         </div>
         <div className="mt-10 h-px w-full bg-[#ececf1]" />
       </Container>
