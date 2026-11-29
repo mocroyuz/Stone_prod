@@ -283,14 +283,6 @@ function Hero() {
           <OutlineButton>How it works</OutlineButton>
         </div>
 
-        <p className="mt-[88px] text-[11.5px] font-semibold uppercase tracking-[0.02em] text-[#1c2233]">
-          Publish on all your social networks
-        </p>
-
-        <div className="relative left-1/2 mt-7 w-screen -translate-x-1/2">
-          <MarqueeRow />
-        </div>
-
       </Container>
     </section>
   );
