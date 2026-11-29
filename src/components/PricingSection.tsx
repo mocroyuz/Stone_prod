@@ -595,7 +595,7 @@ export default function PricingSection() {
                   <div className="mb-[clamp(8px,1.2vh,16px)]">
                     <div className="flex items-baseline gap-1">
                       <span className={["text-[clamp(28px,4vh,40px)] font-semibold tracking-[-0.03em]", strongClass(isDark)].join(" ")}>
-                        €${period === "monthly" ? starterPlan.monthly : starterPlan.annual}
+                        €{period === "monthly" ? starterPlan.monthly : starterPlan.annual}
                       </span>
                       <span className={["text-[13px]", softClass(isDark)].join(" ")}>{c.perMonth}</span>
                     </div>
@@ -657,7 +657,7 @@ export default function PricingSection() {
                     <div className="mb-[clamp(8px,1.2vh,16px)]">
                       <div className="flex items-baseline gap-1">
                         <span className={["text-[clamp(32px,4.5vh,48px)] font-semibold tracking-[-0.03em]", strongClass(isDark)].join(" ")}>
-                          €${period === "monthly" ? proPlan.monthly : proPlan.annual}
+                          €{period === "monthly" ? proPlan.monthly : proPlan.annual}
                         </span>
                         <span className={["text-[13px]", softClass(isDark)].join(" ")}>{c.perMonth}</span>
                       </div>
@@ -711,7 +711,7 @@ export default function PricingSection() {
                     <div className="mb-[clamp(8px,1.2vh,16px)]">
                       <div className="flex items-baseline gap-1">
                         <span className={["text-[clamp(32px,4.5vh,48px)] font-semibold tracking-[-0.03em]", strongClass(isDark)].join(" ")}>
-                          €${period === "monthly" ? enterprisePlan.monthly : enterprisePlan.annual}
+                          €{period === "monthly" ? enterprisePlan.monthly : enterprisePlan.annual}
                         </span>
                         <span className={["text-[13px]", softClass(isDark)].join(" ")}>{c.perMonth}</span>
                       </div>
