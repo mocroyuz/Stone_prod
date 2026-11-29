@@ -544,7 +544,7 @@ function ActivityByDayPreview() {
 
 function TrendsPreview() {
   const [metric, setMetric] = useState<"reactions" | "comments" | "posts">("reactions");
-  const [compare, setCompare] = useState(false);
+  const [compare, setCompare] = useState(true);
   const metrics = [{ key: "reactions" as const, label: "Reactions" }, { key: "comments" as const, label: "Comments" }, { key: "posts" as const, label: "Posts" }];
   const values = metric === "reactions" ? [24,38,31,55,42,68,61,83,72,96,88,112] : metric === "comments" ? [8,12,10,18,15,23,19,28,24,32,29,38] : [2,3,2,4,3,5,4,6,5,7,6,8];
   const chartData = values.map((value, i) => ({ label: String(i * 2 + 1), full: "Nov " + (i * 2 + 1), value, prev: Math.round(value * (0.65 + (i % 3) * 0.1)) }));
