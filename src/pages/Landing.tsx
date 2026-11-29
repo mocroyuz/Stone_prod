@@ -311,16 +311,12 @@ function HowItWorks() {
     const section = sectionRef.current;
     const path = connectorRef.current;
     if (!section || !path) return;
-    const length = path.getTotalLength();
-    path.style.setProperty("stroke-dasharray", String(length));
-    path.style.setProperty("stroke-dashoffset", String(length));
+    path.style.setProperty("stroke-dasharray", "7 7");
     let raf = 0;
     const update = () => {
       const sectionTop = section.getBoundingClientRect().top + window.scrollY;
-      const scrollStart = sectionTop - window.innerHeight * 0.65;
-      const scrollEnd = sectionTop + section.offsetHeight - window.innerHeight * 0.35;
-      const progress = Math.max(0, Math.min(1, (window.scrollY - scrollStart) / Math.max(1, scrollEnd - scrollStart)));
-      path.style.setProperty("stroke-dashoffset", String(length * (1 - progress)));
+      const scrollOffset = (window.scrollY - sectionTop) * 0.45;
+      path.style.setProperty("stroke-dashoffset", String(-scrollOffset));
     };
     const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
     update();
