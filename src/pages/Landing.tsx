@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import Lenis from "lenis";
-import PricingSection from "../components/PricingSection";
+import PricingSection from "../components/PricingSection";\nimport BestTimeCard from "../components/insights/BestTimeCard";\nimport { COPY } from "../components/insights/copy";\nimport { buildBestTimes } from "../components/insights/data";\nimport { ink as insightInk } from "../components/insights/theme";
 import { CHANNELS } from "../data/channelConfig";
 import {
   Cloud,
@@ -491,21 +491,24 @@ function BalanceCard() {
   );
 }
 
+function BestTimePreview() {
+  const samplePosts = Array.from({ length: 28 }, (_, i) => {
+    const date = new Date(2026, 10, 2 + i);
+    date.setHours([8, 12, 16, 17, 18, 19, 20][i % 7], 0, 0, 0);
+    return { id: String(i), label: "Sample post", date, media: "image" as const, reactions: 45 + (i % 9) * 13, comments: 5 + (i % 5) * 3, engRate: 4, videoViews: 900 + i * 30 };
+  });
+  const heatmap = buildBestTimes(samplePosts, "default", "en");
+  const ink = insightInk(false);
+  return <BestTimeCard heatmap={heatmap} c={COPY.en} note={COPY.en.bestTime.noteBaseline} ink={ink} isDark={false} isMobile={false} onSchedule={() => {}} />;
+}
+
 function Features() {
   return (
     <section className="pt-20 sm:pt-24">
       <Container className="space-y-20 sm:space-y-24">
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
-          <div className="max-w-[420px]">
-            <div className="rounded-[22px] border border-[#e5e5e5] bg-white p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)] sm:p-6">
-              <div className="flex items-center justify-between"><div><p className="text-[13px] font-semibold text-[#171717]">Best Time to Post</p><p className="mt-1 text-[11px] text-[#777]">Audience activity by hour</p></div><span className="rounded-full bg-[#f5f5f5] px-3 py-1 text-[10px] font-medium text-[#555]">Weekly</span></div>
-              <div className="mt-5 grid grid-cols-[28px_repeat(7,minmax(0,1fr))] gap-[3px]">
-                {["","M","T","W","T","F","S","S"].map((x,i)=><span key={i} className="pb-1 text-center text-[9px] text-[#777]">{x}</span>)}
-                {Array.from({length:12},(_,row)=>Array.from({length:7},(_,col)=>{const v=(row*13+col*7+row*col)%9;return <span key={row+"-"+col} className="aspect-square rounded-[3px]" style={{background:v>6?"#111":v>4?"#777":v>2?"#c5c5c5":"#ededed"}}/>})).flat()}
-              </div>
-              <div className="mt-3 flex justify-end gap-1.5 text-[9px] text-[#777]"><span>Less</span>{["#ededed","#c5c5c5","#777","#111"].map(c=><span key={c} className="h-2.5 w-2.5 rounded-[2px]" style={{background:c}} />)}<span>More</span></div>
-              <div className="mt-4 rounded-xl bg-[#f7f7f7] px-3 py-2.5"><p className="text-[10px] text-[#777]">Suggested time</p><p className="mt-1 text-[14px] font-semibold text-[#171717]">Wednesday · 6:00 PM</p></div>
-            </div>
+          <div className="min-w-0 overflow-hidden rounded-[22px] border border-[#e5e5e5] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)]">
+            <BestTimePreview />
           </div>
           <FeatureText title={<>Find your best time to post</>} />
         </div>
