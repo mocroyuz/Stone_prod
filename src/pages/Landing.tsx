@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Icon } from "@iconify/react";
 import Lenis from "lenis";
 import PricingSection from "../components/PricingSection";
 import BestTimeCard from "../components/insights/BestTimeCard";
@@ -659,26 +660,16 @@ function Footer() {
     <footer className="pb-8 pt-16 sm:pt-20">
       <Container>
         <div className="grid gap-10 lg:grid-cols-[1fr_360px_1fr] lg:gap-12">
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-start-1">
-            {FOOTER_COLS.map((col) => (
-              <div key={col.title}>
-                <p className="text-[12.5px] font-semibold" style={{ ...FONT, color: INK }}>
-                  {col.title}
-                </p>
-                <ul className="mt-3 space-y-2.5">
-                  {col.links.map((l) => (
-                    <li key={l}>
-                      <a
-                        href={l === "Faqs" ? "/faq" : l === "Pricing" ? "/pricing" : "#"}
-                        className="text-[11px] text-[#9a9eab] transition-colors hover:text-[#1c2233]"
-                      >
-                        {l}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          <div className="flex items-center gap-5 lg:col-start-1">
+            <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X" className="text-[#777] transition-colors hover:text-black">
+              <Icon icon="simple-icons:x" width="20" height="20" />
+            </a>
+            <a href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="text-[#777] transition-colors hover:text-black">
+              <Icon icon="simple-icons:tiktok" width="20" height="20" />
+            </a>
+            <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-[#777] transition-colors hover:text-black">
+              <Icon icon="simple-icons:linkedin" width="20" height="20" />
+            </a>
           </div>
 
           <form className="w-full lg:col-start-2 lg:row-start-1 lg:self-center" onSubmit={(e) => e.preventDefault()}>
