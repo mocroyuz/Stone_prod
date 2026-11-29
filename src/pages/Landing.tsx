@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "@iconify/react";
 import Lenis from "lenis";
-import PricingSection from "../components/PricingSection";
 import BestTimeCard from "../components/insights/BestTimeCard";
 import TrendCard from "../components/insights/TrendCard";
 import { COPY } from "../components/insights/copy";
@@ -16,14 +15,9 @@ import {
   Tag as TagLucide,
   CalendarDays,
   Bookmark,
-  Ellipsis,
-  Fingerprint,
   Handshake,
-  Lock,
-  Quote,
   Sparkles,
   TrendingUp,
-  Wallet,
   Coins,
 } from "lucide-react";
 
@@ -38,33 +32,6 @@ const NAV = ["Home", "Product", "Solution", "Resources", "Pricing"];
 
 const BODY =
   "The Stacks series of products: Stacks: Landing Page Kit, Stacks: Portfolio Kit,  Stacks: eCommerce Kit. “Stacks is a production-ready library of stackable content";
-
-const SERVICES = [
-  { title: "EASY TO USE", icon: Fingerprint, tint: "#e5e5e5", color: "#4F86D9" },
-  { title: "SECURE & DEPENDABLE", icon: Lock, tint: "#e8e8e6", color: "#8B72C9" },
-  { title: "PLATFORM-AGNOSTIC", icon: Wallet, tint: "#e2e2df", color: "#D49A3A" },
-];
-
-const COUNTRIES = [
-  { name: "United States", pct: 50, color: "#242424", flag: "us" },
-  { name: "United States", pct: 50, color: "#555555", flag: "ca" },
-  { name: "India", pct: 30, color: "#777777", flag: "in" },
-  { name: "United Kingdom", pct: 20, color: "#333333", flag: "gb" },
-];
-
-const BARS = [
-  { label: "Jan", value: 58, dark: false },
-  { label: "Feb", value: 80, dark: true },
-  { label: "Mat", value: 42, dark: false },
-  { label: "Apr", value: 66, dark: true },
-  { label: "May", value: 50, dark: false },
-];
-
-const TESTIMONIALS = [
-  { bg: "#e8e7e4", tone: "#c6c5c2", avatar: "#a8a7a4" },
-  { bg: "#e1e1df", tone: "#bdbdbb", avatar: "#a8a7a4" },
-  { bg: "#e6e5e3", tone: "#c9c8c6", avatar: "#a8a7a4" },
-];
 
 const FOOTER_COLS = [
   {
@@ -166,14 +133,6 @@ function PlanHeading() {
       </InlineIcon>
       stays organized
     </h2>
-  );
-}
-
-function Panel({ bg, children, className = "" }: { bg: string; children: ReactNode; className?: string }) {
-  return (
-    <div className={`rounded-[22px] p-4 sm:p-5 ${className}`} style={{ background: bg }}>
-      {children}
-    </div>
   );
 }
 
@@ -370,162 +329,6 @@ function Intro() {
   );
 }
 
-function StatCard() {
-  return (
-    <Panel bg="#e6e6e3">
-      <div className="rounded-[14px] bg-white p-5">
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-[10px] text-[#444a58]">Total New Users</p>
-            <p className="mt-1 text-[28px] font-semibold tracking-[-0.03em]" style={{ ...FONT, color: INK }}>
-              10,000+
-            </p>
-          </div>
-          <div className="flex items-center gap-2 pt-1 text-[13px] text-[#23875A]">
-            0.68%
-            <span className="h-5 w-5 rounded-full bg-[#55B88A]" />
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-3 rounded-[14px] bg-white p-5">
-        <div className="flex items-center justify-between">
-          <p className="text-[13px] font-semibold" style={{ ...FONT, color: INK }}>
-            Active users right now
-          </p>
-          <Ellipsis className="h-4 w-4 rotate-90 text-[#9a9eab]" />
-        </div>
-        <ul className="mt-5 space-y-[18px]">
-          {COUNTRIES.map((c, i) => (
-            <li key={i} className="flex items-center gap-3">
-              <Flag code={c.flag} />
-              <div className="min-w-0 flex-1">
-                <p className="text-[8.5px] text-[#444a58]">{c.name}</p>
-                <div className="mt-1.5 h-[5px] w-full overflow-hidden rounded-full bg-[#ececf0]">
-                  <div className="h-full rounded-full" style={{ width: `${c.pct}%`, background: c.color }} />
-                </div>
-              </div>
-              <span className="w-8 text-right text-[9px] text-[#6b6f7b]">{c.pct}%</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </Panel>
-  );
-}
-
-const FLAGS: Record<string, string> = {
-  us: "linear-gradient(180deg,#555555 0 33%,#fff 33% 66%,#333333 66%)",
-  ca: "linear-gradient(90deg,#555555 0 30%,#fff 30% 70%,#555555 70%)",
-  in: "linear-gradient(180deg,#999999 0 33%,#fff 33% 66%,#666666 66%)",
-  gb: "linear-gradient(135deg,#333333 0 40%,#fff 40% 46%,#555555 46% 54%,#fff 54% 60%,#333333 60%)",
-};
-
-function Flag({ code }: { code: string }) {
-  return <span className="h-5 w-5 shrink-0 rounded-full border border-black/5" style={{ background: FLAGS[code] }} />;
-}
-
-function BarCard() {
-  return (
-    <Panel bg="#e2e2df" className="shadow-[0_24px_40px_-20px_rgba(120,150,200,0.35)]">
-      <div className="rounded-[14px] bg-white p-5">
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-[10px] text-[#444a58]">Total New Users</p>
-            <p className="mt-1 text-[28px] font-semibold tracking-[-0.03em]" style={{ ...FONT, color: INK }}>
-              10,000+
-            </p>
-          </div>
-          <div className="flex items-center gap-2 pt-1 text-[13px] text-[#222838]">
-            0.68%
-            <span className="h-5 w-5 rounded-full bg-[#a5a5a2]" />
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-3 rounded-[14px] bg-white p-5">
-        <div className="flex items-start justify-between">
-          <p className="text-[13px] font-semibold leading-[1.25]" style={{ ...FONT, color: INK }}>
-            How do you
-            <br />
-            acquire users?
-          </p>
-          <Ellipsis className="h-4 w-4 rotate-90 text-[#9a9eab]" />
-        </div>
-        <div className="mt-2 flex justify-end gap-3 text-[8px] text-[#444a58]">
-          <span className="flex items-center gap-1">
-            <i className="h-1.5 w-1.5 rounded-full bg-[#111111]" /> Cash
-          </span>
-          <span className="flex items-center gap-1">
-            <i className="h-1.5 w-1.5 rounded-full bg-[#a5a5a2]" /> Bank
-          </span>
-        </div>
-        <div className="mt-3 flex h-[110px] items-end justify-between gap-3">
-          {BARS.map((b) => (
-            <div key={b.label} className="flex h-full flex-1 flex-col items-center justify-end">
-              <div className="flex w-full flex-1 items-end rounded-[7px] bg-[#eeeeec]">
-                <div
-                  className="w-full rounded-[7px]"
-                  style={{ height: `${b.value}%`, background: b.dark ? "#111111" : "#a5a5a2" }}
-                />
-              </div>
-              <span className="mt-2 text-[9px] text-[#6b6f7b]">{b.label}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </Panel>
-  );
-}
-
-function BalanceCard() {
-  return (
-    <Panel bg="#e7e7e4">
-      <div className="rounded-[14px] bg-white p-5">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-[10px] text-[#444a58]">Total balance</p>
-            <p className="mt-1 text-[26px] font-semibold tracking-[-0.03em]" style={{ ...FONT, color: INK }}>
-              $80,300
-            </p>
-          </div>
-          <span className="rounded-full bg-[#d1d1ce] px-5 py-2.5 text-[11px] font-semibold text-[#333333]">
-            Transfer
-          </span>
-        </div>
-
-        <div className="mt-4 border-t border-[#eeeef2] pt-3">
-          <p className="text-[7.5px] font-semibold uppercase text-[#444a58]">Total estimate</p>
-          <div className="relative mt-2 h-[30px] rounded-[8px] bg-[#eeeeec]">
-            <div className="flex h-full w-[62%] items-center rounded-[8px] bg-[#111111] pl-3 text-[9px] font-medium text-white">
-              $60,230/m
-            </div>
-            <span className="absolute left-[62%] top-[-2px] h-[34px] w-[6px] -translate-x-1/2 rounded-full bg-[#111111]" />
-          </div>
-          <p className="mt-3 text-[8.5px] leading-[1.5] text-[#b1b4be]">
-            The Stacks series of products: Stacks: Landing Page Kit, Stacks: Portfolio Kit
-          </p>
-        </div>
-
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <div className="rounded-[10px] bg-[#eeeeec] p-3">
-            <p className="text-[8.5px] text-[#444a58]">Main balance</p>
-            <p className="mt-1.5 text-[20px] font-semibold tracking-[-0.03em]" style={{ ...FONT, color: INK }}>
-              $73,300
-            </p>
-          </div>
-          <div className="rounded-[10px] bg-[#eeeeec] p-3">
-            <p className="text-[8.5px] text-[#444a58]">Credit balance</p>
-            <p className="mt-1.5 text-[20px] font-semibold tracking-[-0.03em]" style={{ ...FONT, color: INK }}>
-              $6,300
-            </p>
-          </div>
-        </div>
-      </div>
-    </Panel>
-  );
-}
-
 function BestTimePreview({ compact = false }: { compact?: boolean }) {
   const samplePosts = Array.from({ length: 28 }, (_, i) => {
     const date = new Date(2026, 10, 2 + i);
@@ -628,11 +431,10 @@ function Testimonials() {
     {day:5,hour:16,label:"X",title:"Sunday reset and planning",img:"https://images.unsplash.com/photo-1708853162956-6610d9785508?auto=format&fit=crop&w=300&q=80",tag:"Lifestyle",color:"#fef3c7"},
     {day:6,hour:15,label:"Bluesky",title:"A thought to share today",img:"https://images.unsplash.com/photo-1663722091740-7a11919afc3a?auto=format&fit=crop&w=300&q=80",tag:"Community",color:"#ede9fe"},
   ];
-  const networkColors: Record<string,string> = {Instagram:"#e1306c",TikTok:"#111111",YouTube:"#ff0033",Pinterest:"#bd081c",Threads:"#222222"};
   return <section className="pt-24 sm:pt-32"><Container className="!max-w-[1400px]"><div className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between"><div className="max-w-[620px]"><h2 className="text-[34px] font-semibold leading-tight tracking-[-0.04em] text-[#171717] sm:text-[44px]">Your entire week,<br className="hidden sm:block"/> at a glance.</h2><p className="mt-4 max-w-[500px] text-[14px] leading-6 text-neutral-500">Keep every channel organized. Plan ahead, spot gaps and make your publishing workflow feel effortless.</p></div><div className="flex flex-wrap gap-2 text-xs text-neutral-600"><span className="rounded-full border border-neutral-200 px-3 py-2">↗ Multi-channel</span><span className="rounded-full border border-neutral-200 px-3 py-2">◷ Smart scheduling</span></div></div><div className="overflow-hidden rounded-[24px] border border-black/[0.07] bg-white shadow-[0_28px_80px_-42px_rgba(0,0,0,0.28)]">
     <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-5 sm:px-7"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f3f3f2]"><CalendarDays className="h-5 w-5 text-neutral-700"/></span><div><h3 className="text-[16px] font-semibold text-[#171717]">Publishing calendar</h3><p className="mt-0.5 text-[11px] text-neutral-500">Plan and manage upcoming posts</p></div></div><Bookmark className="h-4 w-4 text-neutral-500"/></div>
     <div className="flex flex-wrap items-center justify-between gap-3 bg-[#fafafa] px-4 py-4 sm:px-6"><div className="flex items-center gap-2"><button className="rounded-lg px-2 py-1 text-neutral-500">‹</button><button className="rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-neutral-800 shadow-sm ring-1 ring-black/[0.04]">November 2026</button><button className="rounded-lg px-2 py-1 text-neutral-500">›</button><button className="ml-2 rounded-lg border border-black/[0.06] px-3 py-2 text-xs font-medium text-neutral-700">Today</button><span className="ml-2 text-sm text-neutral-700">Week⌄</span></div><div className="flex flex-wrap items-center gap-2 text-xs text-neutral-600"><span className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5"><Globe className="h-3.5 w-3.5 text-neutral-500"/>Paris <ChevronDown className="h-3 w-3 text-neutral-400"/></span><span className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5"><SlidersHorizontal className="h-3.5 w-3.5"/>Filters</span><span className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5"><TagLucide className="h-3.5 w-3.5"/>Tags</span></div></div>
-    <div className="overflow-x-auto bg-white"><div className="min-w-[900px]"><div className="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] border-t border-[#f0f0f0]"><div></div>{days.map((d,i)=><div key={d.name} className="border-l border-[#f3f3f3] py-2 text-center"><div className="text-[11px] font-medium text-neutral-500">{d.name}<span className="ml-2 text-neutral-400">{d.date}</span></div></div>)}
+    <div className="overflow-x-auto bg-white"><div className="min-w-[900px]"><div className="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] border-t border-[#f0f0f0]"><div></div>{days.map((d)=><div key={d.name} className="border-l border-[#f3f3f3] py-2 text-center"><div className="text-[11px] font-medium text-neutral-500">{d.name}<span className="ml-2 text-neutral-400">{d.date}</span></div></div>)}
       <div>{hours.map(h=><div key={h} className="h-[56px] border-t border-[#f5f5f5] pr-2 pt-1 text-right text-[10px] text-neutral-400">{h}:00</div>)}</div>
       {days.map((d,di)=><div key={d.name} className="relative border-l border-[#f3f3f3]">{hours.map(h=><div key={h} className="h-[56px] border-t border-[#f5f5f5]"/>)}{posts.filter(p=>p.day===di).map((p,j)=>{const Icon=CHANNELS.find(({name})=>name===p.label)?.icon;return <div key={j} className="absolute left-1 right-1 overflow-hidden rounded-[12px] border border-[#e5e1dc] bg-white px-2.5 py-2 shadow-[0_1px_3px_rgba(0,0,0,0.03)]" style={{top:(p.hour-13)*56+3,minHeight:82}}><div className="flex h-full min-w-0 items-center gap-2"><div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[7px] bg-white">{Icon&&<Icon size={20} className="h-5 w-5" />}</span><span className="truncate text-[11px] font-bold tabular-nums text-[#333]">{p.hour===13?"9:30 AM":p.hour===14?"10:30 AM":p.hour===15?"11:30 AM":p.hour===16?"12:30 PM":p.hour+":00"}</span></div><p className="mt-1.5 line-clamp-2 text-[12px] font-medium leading-[1.25] text-[#333]">{p.title}</p><div className="mt-1.5 flex items-center gap-1.5"><span className="h-2 w-2 shrink-0 rounded-full" style={{background:p.tag==="Lifestyle"?"#f59e0b":p.tag==="Behind the scenes"?"#8b5cf6":p.tag==="Video"?"#ef4444":p.tag==="Product"?"#10b981":p.tag==="Inspiration"?"#6366f1":p.tag==="Community"?"#0ea5e9":p.tag==="Tips"?"#f97316":"#a3a3a3"}}/><span className="truncate text-[9px] font-medium text-neutral-500">{p.tag}</span></div></div><img src={p.img} alt="" className="h-[44px] w-[44px] shrink-0 rounded-[9px] object-cover"/></div></div>})}</div>)}
     </div></div></div></div></Container></section>;
@@ -795,22 +597,6 @@ function useSmoothScroll(target: React.RefObject<HTMLElement | null>) {
       if (el) el.style.filter = "";
     };
   }, [target]);
-}
-
-/** Voile blanc flou fixé en bas de l'écran. */
-function BottomFade() {
-  return (
-    <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-[140px]">
-      <div
-        className="absolute inset-0 backdrop-blur-[14px]"
-        style={{
-          WebkitMaskImage: "linear-gradient(to top, #000 0%, transparent 100%)",
-          maskImage: "linear-gradient(to top, #000 0%, transparent 100%)",
-        }}
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#fafaf9] via-[#fafaf9]/70 to-transparent" />
-    </div>
-  );
 }
 
 export default function Landing() {
