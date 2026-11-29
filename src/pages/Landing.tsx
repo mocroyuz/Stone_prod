@@ -771,7 +771,6 @@ export default function Landing() {
         <Cta />
         <Footer />
       </main>
-      <BottomFade />
     </>
   );
 }
