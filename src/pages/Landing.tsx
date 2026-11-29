@@ -1,20 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import Lenis from "lenis";
-import { Icon } from "@iconify/react";
-import {
-  BlueskyIcon,
-  FacebookIcon,
-  GoogleBusinessIcon,
-  InstagramIcon,
-  LinkedInIcon,
-  MastodonIcon,
-  PinterestIcon,
-  RedditIcon,
-  ThreadsIcon,
-  TikTokIcon,
-  XIcon,
-  YouTubeIcon,
-} from "../components/IntegrationIcons";
+import { CHANNELS } from "../data/channelConfig";
 import {
   Cloud,
   Ellipsis,
@@ -74,33 +60,6 @@ const FOOTER_COLS = [
   { title: "Company", links: ["About us", "Features", "Contact"] },
 ];
 
-type SocialIconProps = { className?: string; size?: number };
-const brand = (icon: string, name: string) =>
-  function BrandLogo({ className = "h-8 w-8", size = 32 }: SocialIconProps) {
-    return <Icon icon={icon} width={size} height={size} className={className} aria-label={name} role="img" />;
-  };
-
-const SOCIALS: Array<{ name: string; Icon: (props: SocialIconProps) => ReactNode }> = [
-  { name: "Instagram", Icon: InstagramIcon },
-  { name: "TikTok", Icon: TikTokIcon },
-  { name: "YouTube", Icon: YouTubeIcon },
-  { name: "Facebook", Icon: FacebookIcon },
-  { name: "Pinterest", Icon: PinterestIcon },
-  { name: "Threads", Icon: ThreadsIcon },
-  { name: "X", Icon: XIcon },
-  { name: "LinkedIn", Icon: LinkedInIcon },
-  { name: "Bluesky", Icon: BlueskyIcon },
-  { name: "Mastodon", Icon: MastodonIcon },
-  { name: "Reddit", Icon: RedditIcon },
-  { name: "Google Business", Icon: GoogleBusinessIcon },
-  { name: "Snapchat", Icon: brand("logos:snapchat", "Snapchat") },
-  { name: "Telegram", Icon: brand("logos:telegram", "Telegram") },
-  { name: "Twitch", Icon: brand("logos:twitch", "Twitch") },
-  { name: "Tumblr", Icon: brand("logos:tumblr-icon", "Tumblr") },
-  { name: "Medium", Icon: brand("logos:medium-icon", "Medium") },
-  { name: "Vimeo", Icon: brand("logos:vimeo-icon", "Vimeo") },
-  { name: "Discord", Icon: brand("logos:discord-icon", "Discord") },
-];
 
 /* ============================================================
    PRIMITIVES
@@ -232,8 +191,8 @@ function Nav() {
   );
 }
 
-/** Une ligne de logos qui défile en boucle (sens normal ou inverse). */
-function MarqueeRow({ items, reverse = false }: { items: typeof SOCIALS; reverse?: boolean }) {
+/** Une ligne de logos qui défile vers la gauche, en boucle continue. */
+function MarqueeRow() {
   return (
     <div
       className="group overflow-hidden"
@@ -242,20 +201,17 @@ function MarqueeRow({ items, reverse = false }: { items: typeof SOCIALS; reverse
         maskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)",
       }}
     >
-      <div
-        className={`flex w-max items-center group-hover:[animation-play-state:paused] ${
-          reverse ? "landing-marquee-reverse" : "landing-marquee"
-        }`}
-      >
+      <div className="landing-marquee flex w-max items-center group-hover:[animation-play-state:paused]">
         {[0, 1].map((group) => (
           <ul key={group} aria-hidden={group === 1} className="flex shrink-0 items-center">
             {[0, 1].flatMap((rep) =>
-              items.map(({ name, Icon }) => (
+              CHANNELS.map(({ key, name, icon: Icon }) => (
                 <li
-                  key={`${rep}-${name}`}
-                  className="flex h-[60px] w-[60px] items-center justify-center rounded-full border border-[#efeff4] bg-white/70 mx-4 sm:mx-5"
+                  key={`${rep}-${key}`}
+                  title={name}
+                  className="mx-4 flex h-[64px] w-[64px] items-center justify-center rounded-full border border-[#efeff4] bg-white/70 sm:mx-5"
                 >
-                  <Icon className="h-7 w-7" size={28} />
+                  <Icon className="h-8 w-8" size={32} />
                 </li>
               ))
             )}
@@ -314,9 +270,8 @@ function Hero() {
           Publish on all your social networks
         </p>
 
-        <div className="relative left-1/2 mt-7 w-screen -translate-x-1/2 space-y-5">
-          <MarqueeRow items={SOCIALS.filter((_, i) => i % 2 === 0)} />
-          <MarqueeRow items={SOCIALS.filter((_, i) => i % 2 === 1)} reverse />
+        <div className="relative left-1/2 mt-7 w-screen -translate-x-1/2">
+          <MarqueeRow />
         </div>
         <div className="mt-10 h-px w-full bg-[#ececf1]" />
       </Container>
