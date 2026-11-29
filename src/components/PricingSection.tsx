@@ -227,8 +227,7 @@ const COPY: Record<Lang, Copy> = {
    THEME HELPERS — noir & blanc légèrement grisé
    ============================================================ */
 
-const pageBgClass = (isDark: boolean) =>
-  isDark ? "bg-[#0e0e0f]" : "bg-[#ebebeb]";
+const pageBgClass = (_isDark: boolean) => "bg-transparent";
 
 const starterBgClass = (isDark: boolean) =>
   isDark ? "bg-[#161617] border-white/[0.07]" : "bg-[#dcdcdc] border-black/[0.07]";
