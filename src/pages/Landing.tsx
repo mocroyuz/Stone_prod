@@ -9,6 +9,9 @@ import { ink as insightInk } from "../components/insights/theme";
 import { CHANNELS } from "../data/channelConfig";
 import {
   Cloud,
+  Globe,
+  SlidersHorizontal,
+  Tag as TagLucide,
   CalendarDays,
   Bookmark,
   Ellipsis,
