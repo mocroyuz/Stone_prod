@@ -185,10 +185,10 @@ function Nav() {
         </nav>
         <a
           href="/signup"
-          className="inline-flex h-10 items-center rounded-[8px] px-5 text-[12.5px] font-semibold text-white"
+          className="inline-flex h-10 items-center rounded-full px-6 text-[12.5px] font-semibold text-white"
           style={{ background: INK }}
         >
-          Signup
+          Get started
         </a>
       </Container>
     </header>
