@@ -660,12 +660,12 @@ function Footer() {
     <footer className="pb-8 pt-16 sm:pt-20">
       <Container>
         <div className="flex items-start justify-between">
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-8 sm:gap-12">
             <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:x" width="20" height="20" /></a>
             <a href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:tiktok" width="20" height="20" /></a>
             <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:linkedin" width="20" height="20" /></a>
           </div>
-          <div className="flex items-center gap-5 text-[11px] font-medium text-[#777]">
+          <div className="flex items-center gap-8 sm:gap-12 text-[11px] font-medium text-[#777]">
             <a href="/tos" className="transition-colors hover:text-[#171717]">TOS</a>
             <a href="/privacy" className="transition-colors hover:text-[#171717]">Privacy</a>
             <a href="/faq" className="transition-colors hover:text-[#171717]">FAQs</a>
