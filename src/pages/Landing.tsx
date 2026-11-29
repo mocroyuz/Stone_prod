@@ -582,47 +582,18 @@ function Features() {
 }
 
 function Testimonials() {
-  const days = Array.from({ length: 35 }, (_, i) => i - 2);
-  const scheduled: Record<number, { label: string; tone: string }[]> = {
-    3: [{ label: "Instagram · 9:00", tone: "bg-[#f1e7df]" }],
-    5: [{ label: "TikTok · 12:30", tone: "bg-[#e8e8e8]" }],
-    8: [{ label: "LinkedIn · 10:00", tone: "bg-[#e7e7e7]" }, { label: "Instagram · 18:00", tone: "bg-[#f1e7df]" }],
-    11: [{ label: "YouTube · 14:00", tone: "bg-[#e8e8e8]" }],
-    14: [{ label: "Instagram · 11:00", tone: "bg-[#f1e7df]" }],
-    17: [{ label: "TikTok · 16:00", tone: "bg-[#e8e8e8]" }],
-    19: [{ label: "LinkedIn · 9:30", tone: "bg-[#e7e7e7]" }],
-    22: [{ label: "Instagram · 13:00", tone: "bg-[#f1e7df]" }],
-    25: [{ label: "YouTube · 17:00", tone: "bg-[#e8e8e8]" }],
-    28: [{ label: "TikTok · 10:00", tone: "bg-[#e8e8e8]" }],
-  };
-  return (
-    <section className="pt-20 sm:pt-24">
-      <Container className="!max-w-[1400px]">
-        <div className="overflow-hidden rounded-[24px] border border-[#e5e5e5] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)]">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#eee] px-5 py-5 sm:px-7">
-            <div><h2 className="text-[22px] font-semibold tracking-tight text-[#171717]">Your content calendar</h2><p className="mt-1 text-[13px] text-[#777]">Plan, organize and publish across your channels.</p></div>
-            <div className="flex items-center gap-2"><button className="rounded-lg border border-[#e5e5e5] px-3 py-2 text-[12px] text-[#555]">Today</button><button className="rounded-lg bg-[#111] px-4 py-2 text-[12px] font-medium text-white">+ New post</button></div>
-          </div>
-          <div className="p-4 sm:p-7">
-            <div className="mb-5 flex items-center justify-between"><p className="text-[17px] font-semibold text-[#171717]">November 2026</p><div className="flex gap-2"><span className="rounded-lg border border-[#eee] px-3 py-1.5 text-xs text-[#666]">Week</span><span className="rounded-lg border border-[#eee] px-3 py-1.5 text-xs text-[#666]">Month</span></div></div>
-            <div className="grid grid-cols-7 border-l border-t border-[#eee]">
-              {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(day=><div key={day} className="border-b border-r border-[#eee] py-2 text-center text-[11px] font-medium text-[#777] sm:py-3 sm:text-xs">{day}</div>)}
-              {days.map((day,i)=>{
-                const date=day+1;
-                const inMonth=day>=0&&day<30;
-                const items=inMonth?(scheduled[date]||[]):[];
-                return <div key={i} className={`min-h-[75px] border-b border-r border-[#eee] p-1.5 sm:min-h-[110px] sm:p-2.5 ${inMonth?"bg-white":"bg-[#fafafa]"}`}>
-                  <span className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] sm:text-xs ${date===29?"bg-[#111] text-white":inMonth?"text-[#555]":"text-[#bbb]"}`}>{inMonth?date:day<0?29+i:date-30}</span>
-                  {items.map((item,j)=><div key={j} className={`mt-1 hidden truncate rounded-md px-1.5 py-1 text-[9px] text-[#333] sm:block ${item.tone}`}>{item.label}</div>)}
-                  {items.length>0&&<div className="mt-1 flex gap-1 sm:hidden"><span className="h-1.5 w-1.5 rounded-full bg-[#111]"/><span className="h-1.5 w-1.5 rounded-full bg-[#999]"/></div>}
-                </div>;
-              })}
-            </div>
-          </div>
-        </div>
-      </Container>
-    </section>
-  );
+  const hours = Array.from({ length: 12 }, (_, i) => i + 8);
+  const days = [{name:"Mon",date:23},{name:"Tue",date:24},{name:"Wed",date:25},{name:"Thu",date:26},{name:"Fri",date:27}];
+  const posts = [{day:0,hour:9,label:"Instagram",title:"Morning inspiration",tone:"bg-[#f4e9e2]",accent:"#c77b50"},{day:1,hour:11,label:"LinkedIn",title:"Behind the scenes",tone:"bg-[#e9edf3]",accent:"#597aab"},{day:1,hour:15,label:"TikTok",title:"A quick tip",tone:"bg-[#e9e9e9]",accent:"#333"},{day:2,hour:10,label:"Instagram",title:"Product update",tone:"bg-[#f4e9e2]",accent:"#c77b50"},{day:2,hour:14,label:"YouTube",title:"New video",tone:"bg-[#f0e5e5]",accent:"#a45d5d"},{day:3,hour:12,label:"LinkedIn",title:"Weekly recap",tone:"bg-[#e9edf3]",accent:"#597aab"},{day:4,hour:9,label:"Instagram",title:"Community post",tone:"bg-[#f4e9e2]",accent:"#c77b50"},{day:4,hour:16,label:"TikTok",title:"Trending format",tone:"bg-[#e9e9e9]",accent:"#333"}];
+  return <section className="pt-20 sm:pt-24"><Container className="!max-w-[1400px]"><div className="overflow-hidden rounded-[22px] border border-black/[0.06] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)]">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] px-4 py-4 sm:px-6"><div><h2 className="text-[20px] font-semibold text-[#171717]">Publish</h2><p className="mt-1 text-[12px] text-neutral-500">Content calendar</p></div><div className="flex flex-wrap items-center gap-2"><button className="rounded-lg border border-black/[0.07] px-3 py-1.5 text-xs text-neutral-600">Today</button><button className="rounded-lg border border-black/[0.07] px-3 py-1.5 text-xs text-neutral-600">All posts</button><button className="rounded-lg border border-black/[0.07] px-3 py-1.5 text-xs text-neutral-600">Filters</button><button className="rounded-lg bg-[#111] px-3 py-1.5 text-xs font-medium text-white">+ New post</button></div></div>
+    <div className="px-3 py-4 sm:px-6 sm:py-5"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2"><button className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/[0.06] text-neutral-600">‹</button><button className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/[0.06] text-neutral-600">›</button><p className="ml-1 text-sm font-semibold text-[#171717]">23 – 27 November 2026</p></div><div className="flex gap-1 rounded-lg border border-black/[0.06] p-1"><span className="rounded-md px-2 py-1 text-[11px] text-neutral-500">3 Days</span><span className="rounded-md bg-[#111] px-2 py-1 text-[11px] text-white">Week</span><span className="rounded-md px-2 py-1 text-[11px] text-neutral-500">Month</span></div></div>
+    <div className="overflow-x-auto"><div className="min-w-[760px]"><div className="grid grid-cols-[52px_repeat(5,minmax(0,1fr))]"><div className="border-b border-[#eee]"></div>{days.map((d,i)=><div key={d.name} className="border-b border-l border-[#eee] py-3 text-center"><div className="text-[10px] font-medium text-neutral-500">{d.name}</div><div className={`mx-auto mt-1 flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ${i===2?"bg-black text-white":"text-neutral-700"}`}>{d.date}</div></div>)}
+      <div className="relative">{hours.map(h=><div key={h} className="h-[68px] border-b border-[#eee] pr-2 pt-[-4px] text-right text-[10px] text-neutral-400">{h}:00</div>)}</div>
+      {days.map((d,di)=><div key={d.name} className="relative border-l border-[#eee]">{hours.map(h=><div key={h} className="h-[68px] border-b border-[#eee]"/>)}
+        {posts.filter(p=>p.day===di).map((p,j)=><div key={j} className={`absolute left-1 right-1 overflow-hidden rounded-lg border border-black/[0.04] px-2 py-2 ${p.tone}`} style={{top:(p.hour-8)*68+4,height:60}}><div className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full" style={{background:p.accent}}/><span className="truncate text-[9px] font-semibold text-neutral-600">{p.label} · {p.hour}:00</span></div><p className="mt-1 truncate text-[10px] font-medium text-neutral-800">{p.title}</p></div>)}
+      </div>)}
+    </div></div></div></div></div></Container></section>;
 }
 
 function Cta() {
