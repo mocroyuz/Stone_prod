@@ -27,16 +27,16 @@ const BODY =
   "The Stacks series of products: Stacks: Landing Page Kit, Stacks: Portfolio Kit,  Stacks: eCommerce Kit. “Stacks is a production-ready library of stackable content";
 
 const SERVICES = [
-  { title: "EASY TO USE", icon: Fingerprint, tint: "#dbeafe" },
-  { title: "SECURE & DEPENDABLE", icon: Lock, tint: "#fbe0f6" },
-  { title: "PLATFORM-AGNOSTIC", icon: Wallet, tint: "#fde5c8" },
+  { title: "EASY TO USE", icon: Fingerprint, tint: "#e5e5e5" },
+  { title: "SECURE & DEPENDABLE", icon: Lock, tint: "#e8e8e6" },
+  { title: "PLATFORM-AGNOSTIC", icon: Wallet, tint: "#e2e2df" },
 ];
 
 const COUNTRIES = [
-  { name: "United States", pct: 50, color: "#2e2a8c", flag: "us" },
-  { name: "United States", pct: 50, color: "#e0342b", flag: "ca" },
-  { name: "India", pct: 30, color: "#27a844", flag: "in" },
-  { name: "United Kingdom", pct: 20, color: "#1d4fa8", flag: "gb" },
+  { name: "United States", pct: 50, color: "#242424", flag: "us" },
+  { name: "United States", pct: 50, color: "#555555", flag: "ca" },
+  { name: "India", pct: 30, color: "#777777", flag: "in" },
+  { name: "United Kingdom", pct: 20, color: "#333333", flag: "gb" },
 ];
 
 const BARS = [
@@ -48,9 +48,9 @@ const BARS = [
 ];
 
 const TESTIMONIALS = [
-  { bg: "#fef0dc", tone: "#e9d7bb", avatar: "#c9b79d" },
-  { bg: "#e3f0fd", tone: "#c3d9ef", avatar: "#d6b995" },
-  { bg: "#fbe8fb", tone: "#ecc9ec", avatar: "#b9b3c4" },
+  { bg: "#e8e7e4", tone: "#c6c5c2", avatar: "#a8a7a4" },
+  { bg: "#e1e1df", tone: "#bdbdbb", avatar: "#a8a7a4" },
+  { bg: "#e6e5e3", tone: "#c9c8c6", avatar: "#a8a7a4" },
 ];
 
 const FOOTER_COLS = [
@@ -69,7 +69,7 @@ const FONT: CSSProperties = {
   fontFamily: "'Urbanist', 'Inter', ui-sans-serif, system-ui, sans-serif",
 };
 
-const INK = "#0a1020";
+const INK = "#111111";
 
 function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`mx-auto w-full max-w-[1040px] px-5 sm:px-6 ${className}`}>{children}</div>;
@@ -91,7 +91,7 @@ function OutlineButton({ children, href = "#features" }: { children: ReactNode; 
   return (
     <a
       href={href}
-      className="inline-flex h-[46px] items-center justify-center rounded-[10px] border border-[#e6e4ee] bg-white px-6 text-[15px] font-semibold transition-transform hover:-translate-y-0.5"
+      className="inline-flex h-[46px] items-center justify-center rounded-[10px] border border-[#d6d6d3] bg-[#fafaf9] px-6 text-[15px] font-semibold transition-transform hover:-translate-y-0.5"
       style={{ color: INK }}
     >
       {children}
@@ -104,7 +104,7 @@ function InlineIcon({ children }: { children: ReactNode }) {
   return (
     <span
       aria-hidden
-      className="mx-[0.12em] inline-flex h-[0.74em] w-[0.74em] items-center justify-center rounded-[0.16em] border border-[#e4e4ea] bg-white/80 align-[-0.04em] text-[#c9cbd6]"
+      className="mx-[0.12em] inline-flex h-[0.74em] w-[0.74em] items-center justify-center rounded-[0.16em] border border-[#d6d6d3] bg-[#fafaf9]/80 align-[-0.04em] text-[#8a8a88]"
     >
       <span className="block h-[62%] w-[62%] [&>svg]:h-full [&>svg]:w-full">{children}</span>
     </span>
@@ -119,7 +119,7 @@ function PlanHeading() {
     >
       Ensuring your
       <InlineIcon>
-        <TrendingUp className="text-[#e88b8b]" />
+        <TrendingUp className="text-[#555555]" />
       </InlineIcon>
       financial
       <br />
@@ -226,19 +226,19 @@ function Hero() {
     <section className="relative overflow-hidden">
       {/* fond dégradé flou */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-24 top-[160px] h-[360px] w-[420px] rounded-full bg-[#ffd9a8] opacity-70 blur-[90px]" />
-        <div className="absolute left-[18%] top-[20px] h-[320px] w-[460px] rounded-full bg-[#ffd0d6] opacity-70 blur-[90px]" />
-        <div className="absolute left-[42%] top-[90px] h-[300px] w-[420px] rounded-full bg-[#ffe3da] opacity-60 blur-[90px]" />
-        <div className="absolute right-[8%] top-[170px] h-[300px] w-[360px] rounded-full bg-[#d9c4f7] opacity-70 blur-[90px]" />
-        <div className="absolute -right-24 top-[20px] h-[340px] w-[420px] rounded-full bg-[#dce8ff] opacity-80 blur-[90px]" />
-        <div className="absolute inset-x-0 bottom-0 h-[160px] bg-gradient-to-b from-transparent to-white" />
+        <div className="absolute -left-24 top-[160px] h-[360px] w-[420px] rounded-full bg-[#d5d5d2] opacity-70 blur-[90px]" />
+        <div className="absolute left-[18%] top-[20px] h-[320px] w-[460px] rounded-full bg-[#d8d8d5] opacity-70 blur-[90px]" />
+        <div className="absolute left-[42%] top-[90px] h-[300px] w-[420px] rounded-full bg-[#e0e0dd] opacity-60 blur-[90px]" />
+        <div className="absolute right-[8%] top-[170px] h-[300px] w-[360px] rounded-full bg-[#c9c9c6] opacity-70 blur-[90px]" />
+        <div className="absolute -right-24 top-[20px] h-[340px] w-[420px] rounded-full bg-[#d0d0cd] opacity-80 blur-[90px]" />
+        <div className="absolute inset-x-0 bottom-0 h-[160px] bg-gradient-to-b from-transparent to-[#fafaf9]" />
       </div>
 
       <Nav />
 
       <Container className="relative z-10 pb-14 pt-10 text-center sm:pt-14">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/60 px-3.5 py-1.5 text-[11px] font-medium text-[#1c2233] shadow-[0_1px_8px_rgba(160,140,220,0.18)] backdrop-blur">
-          <Sparkles className="h-3.5 w-3.5 text-[#8a5cf6]" fill="currentColor" />
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-[#fafaf9]/60 px-3.5 py-1.5 text-[11px] font-medium text-[#1c2233] shadow-[0_1px_8px_rgba(160,140,220,0.18)] backdrop-blur">
+          <Sparkles className="h-3.5 w-3.5 text-[#444444]" fill="currentColor" />
           Supported by many international
         </span>
 
@@ -248,7 +248,7 @@ function Hero() {
         >
           Ensuring your
           <InlineIcon>
-            <TrendingUp className="text-[#e88b8b]" />
+            <TrendingUp className="text-[#555555]" />
           </InlineIcon>
           financial
           <br className="hidden sm:block" /> plan
@@ -272,7 +272,7 @@ function Hero() {
         <div className="relative left-1/2 mt-7 w-screen -translate-x-1/2">
           <MarqueeRow />
         </div>
-        <div className="mt-10 h-px w-full bg-[#ececf1]" />
+        <div className="mt-10 h-px w-full bg-[#e0e0dd]" />
       </Container>
     </section>
   );
@@ -296,7 +296,7 @@ function Services() {
 
         <div className="mt-14 grid gap-5 md:grid-cols-3">
           {SERVICES.map(({ title, icon: Icon, tint }) => (
-            <div key={title} className="rounded-[14px] border border-[#efeff4] bg-white p-6 sm:p-7">
+            <div key={title} className="rounded-[14px] border border-[#e2e2df] bg-white p-6 sm:p-7">
               <span
                 className="flex h-[52px] w-[52px] items-center justify-center rounded-full text-[#1c2233]"
                 style={{ background: tint }}
@@ -330,7 +330,7 @@ function Intro() {
 
 function StatCard() {
   return (
-    <Panel bg="#fdeaf6">
+    <Panel bg="#e6e6e3">
       <div className="rounded-[14px] bg-white p-5">
         <div className="flex items-start justify-between">
           <div>
@@ -341,7 +341,7 @@ function StatCard() {
           </div>
           <div className="flex items-center gap-2 pt-1 text-[13px] text-[#222838]">
             0.68%
-            <span className="h-5 w-5 rounded-full bg-[#f3b6e6]" />
+            <span className="h-5 w-5 rounded-full bg-[#a9a9a6]" />
           </div>
         </div>
       </div>
@@ -373,10 +373,10 @@ function StatCard() {
 }
 
 const FLAGS: Record<string, string> = {
-  us: "linear-gradient(180deg,#d33 0 33%,#fff 33% 66%,#3a3f9a 66%)",
-  ca: "linear-gradient(90deg,#d62d2d 0 30%,#fff 30% 70%,#d62d2d 70%)",
-  in: "linear-gradient(180deg,#f2902b 0 33%,#fff 33% 66%,#2a9a4a 66%)",
-  gb: "linear-gradient(135deg,#2a4b9b 0 40%,#fff 40% 46%,#d33 46% 54%,#fff 54% 60%,#2a4b9b 60%)",
+  us: "linear-gradient(180deg,#555555 0 33%,#fff 33% 66%,#333333 66%)",
+  ca: "linear-gradient(90deg,#555555 0 30%,#fff 30% 70%,#555555 70%)",
+  in: "linear-gradient(180deg,#999999 0 33%,#fff 33% 66%,#666666 66%)",
+  gb: "linear-gradient(135deg,#333333 0 40%,#fff 40% 46%,#555555 46% 54%,#fff 54% 60%,#333333 60%)",
 };
 
 function Flag({ code }: { code: string }) {
@@ -385,7 +385,7 @@ function Flag({ code }: { code: string }) {
 
 function BarCard() {
   return (
-    <Panel bg="#e2effc" className="shadow-[0_24px_40px_-20px_rgba(120,150,200,0.35)]">
+    <Panel bg="#e2e2df" className="shadow-[0_24px_40px_-20px_rgba(120,150,200,0.35)]">
       <div className="rounded-[14px] bg-white p-5">
         <div className="flex items-start justify-between">
           <div>
@@ -396,7 +396,7 @@ function BarCard() {
           </div>
           <div className="flex items-center gap-2 pt-1 text-[13px] text-[#222838]">
             0.68%
-            <span className="h-5 w-5 rounded-full bg-[#b8d3f0]" />
+            <span className="h-5 w-5 rounded-full bg-[#a5a5a2]" />
           </div>
         </div>
       </div>
@@ -412,19 +412,19 @@ function BarCard() {
         </div>
         <div className="mt-2 flex justify-end gap-3 text-[8px] text-[#444a58]">
           <span className="flex items-center gap-1">
-            <i className="h-1.5 w-1.5 rounded-full bg-[#0f1115]" /> Cash
+            <i className="h-1.5 w-1.5 rounded-full bg-[#111111]" /> Cash
           </span>
           <span className="flex items-center gap-1">
-            <i className="h-1.5 w-1.5 rounded-full bg-[#b8d3f0]" /> Bank
+            <i className="h-1.5 w-1.5 rounded-full bg-[#a5a5a2]" /> Bank
           </span>
         </div>
         <div className="mt-3 flex h-[110px] items-end justify-between gap-3">
           {BARS.map((b) => (
             <div key={b.label} className="flex h-full flex-1 flex-col items-center justify-end">
-              <div className="flex w-full flex-1 items-end rounded-[7px] bg-[#f3f6fa]">
+              <div className="flex w-full flex-1 items-end rounded-[7px] bg-[#eeeeec]">
                 <div
                   className="w-full rounded-[7px]"
-                  style={{ height: `${b.value}%`, background: b.dark ? "#0f1115" : "#b8d3f0" }}
+                  style={{ height: `${b.value}%`, background: b.dark ? "#111111" : "#a5a5a2" }}
                 />
               </div>
               <span className="mt-2 text-[9px] text-[#6b6f7b]">{b.label}</span>
@@ -438,7 +438,7 @@ function BarCard() {
 
 function BalanceCard() {
   return (
-    <Panel bg="#feeed9">
+    <Panel bg="#e7e7e4">
       <div className="rounded-[14px] bg-white p-5">
         <div className="flex items-center justify-between">
           <div>
@@ -447,18 +447,18 @@ function BalanceCard() {
               $80,300
             </p>
           </div>
-          <span className="rounded-full bg-[#dbe9fb] px-5 py-2.5 text-[11px] font-semibold text-[#2b3550]">
+          <span className="rounded-full bg-[#d1d1ce] px-5 py-2.5 text-[11px] font-semibold text-[#333333]">
             Transfer
           </span>
         </div>
 
         <div className="mt-4 border-t border-[#eeeef2] pt-3">
           <p className="text-[7.5px] font-semibold uppercase text-[#444a58]">Total estimate</p>
-          <div className="relative mt-2 h-[30px] rounded-[8px] bg-[#f3f6fb]">
-            <div className="flex h-full w-[62%] items-center rounded-[8px] bg-[#0f1115] pl-3 text-[9px] font-medium text-white">
+          <div className="relative mt-2 h-[30px] rounded-[8px] bg-[#eeeeec]">
+            <div className="flex h-full w-[62%] items-center rounded-[8px] bg-[#111111] pl-3 text-[9px] font-medium text-white">
               $60,230/m
             </div>
-            <span className="absolute left-[62%] top-[-2px] h-[34px] w-[6px] -translate-x-1/2 rounded-full bg-[#0f1115]" />
+            <span className="absolute left-[62%] top-[-2px] h-[34px] w-[6px] -translate-x-1/2 rounded-full bg-[#111111]" />
           </div>
           <p className="mt-3 text-[8.5px] leading-[1.5] text-[#b1b4be]">
             The Stacks series of products: Stacks: Landing Page Kit, Stacks: Portfolio Kit
@@ -466,13 +466,13 @@ function BalanceCard() {
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-3">
-          <div className="rounded-[10px] bg-[#f6f7fb] p-3">
+          <div className="rounded-[10px] bg-[#eeeeec] p-3">
             <p className="text-[8.5px] text-[#444a58]">Main balance</p>
             <p className="mt-1.5 text-[20px] font-semibold tracking-[-0.03em]" style={{ ...FONT, color: INK }}>
               $73,300
             </p>
           </div>
-          <div className="rounded-[10px] bg-[#f6f7fb] p-3">
+          <div className="rounded-[10px] bg-[#eeeeec] p-3">
             <p className="text-[8.5px] text-[#444a58]">Credit balance</p>
             <p className="mt-1.5 text-[20px] font-semibold tracking-[-0.03em]" style={{ ...FONT, color: INK }}>
               $6,300
@@ -511,7 +511,7 @@ function Features() {
           <FeatureText title={<>Accuracy reliability without relying on assumptions.</>} />
         </div>
 
-        <div className="h-px w-full bg-[#ececf1]" />
+        <div className="h-px w-full bg-[#e0e0dd]" />
       </Container>
     </section>
   );
@@ -564,11 +564,11 @@ function Cta() {
     <section className="pt-20 sm:pt-28">
       <Container>
         <div className="relative overflow-hidden rounded-[18px] px-6 py-16 text-center sm:py-20">
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[#fff6ef]">
-            <div className="absolute -left-10 top-4 h-[220px] w-[300px] rounded-full bg-[#fde2b8] opacity-80 blur-[70px]" />
-            <div className="absolute left-[22%] top-0 h-[200px] w-[260px] rounded-full bg-[#e9f5c4] opacity-70 blur-[70px]" />
-            <div className="absolute right-[10%] bottom-0 h-[220px] w-[320px] rounded-full bg-[#ffc4de] opacity-80 blur-[70px]" />
-            <div className="absolute -right-10 top-6 h-[220px] w-[280px] rounded-full bg-[#fdd7ee] opacity-70 blur-[70px]" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[#f5f5f3]">
+            <div className="absolute -left-10 top-4 h-[220px] w-[300px] rounded-full bg-[#d5d5d2] opacity-80 blur-[70px]" />
+            <div className="absolute left-[22%] top-0 h-[200px] w-[260px] rounded-full bg-[#e1e1df] opacity-70 blur-[70px]" />
+            <div className="absolute right-[10%] bottom-0 h-[220px] w-[320px] rounded-full bg-[#d0d0cd] opacity-80 blur-[70px]" />
+            <div className="absolute -right-10 top-6 h-[220px] w-[280px] rounded-full bg-[#e0e0dd] opacity-70 blur-[70px]" />
           </div>
 
           <div className="relative">
@@ -578,11 +578,11 @@ function Cta() {
             >
               Collaborate
               <InlineIcon>
-                <Coins className="text-[#8aa34a]" />
+                <Coins className="text-[#555555]" />
               </InlineIcon>
               with your team
               <InlineIcon>
-                <Handshake className="text-[#e0a24a]" />
+                <Handshake className="text-[#666666]" />
               </InlineIcon>
               anytime, anywhere.
             </h2>
@@ -636,7 +636,7 @@ function Footer() {
               type="email"
               placeholder="Enter your email address"
               aria-label="Email address"
-              className="mt-3 h-[40px] w-full rounded-[8px] border border-[#e6e4ee] bg-white px-3 text-[11px] outline-none placeholder:text-[#b6b9c3] focus:border-[#0a1020]"
+              className="mt-3 h-[40px] w-full rounded-[8px] border border-[#d6d6d3] bg-white px-3 text-[11px] outline-none placeholder:text-[#b6b9c3] focus:border-[#111111]"
             />
             <button
               type="submit"
@@ -648,7 +648,7 @@ function Footer() {
           </form>
         </div>
 
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-[#ececf1] pt-6 text-[10.5px] text-[#9a9eab]">
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-[#e0e0dd] pt-6 text-[10.5px] text-[#9a9eab]">
           <div className="flex gap-6">
             <a href="/privacy" className="hover:text-[#1c2233]">
               Privacy Policy
@@ -712,7 +712,7 @@ function BottomFade() {
           maskImage: "linear-gradient(to top, #000 0%, transparent 100%)",
         }}
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-white via-white/70 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#fafaf9] via-[#fafaf9]/70 to-transparent" />
     </div>
   );
 }
