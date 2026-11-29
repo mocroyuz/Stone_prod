@@ -793,7 +793,6 @@ export default function Landing() {
         <Services />
         <Intro />
         <Features />
-        <PricingSection />
         <Testimonials />
         <Cta />
         <Footer />
