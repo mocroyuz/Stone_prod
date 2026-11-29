@@ -467,6 +467,7 @@ export default function PricingSection() {
         pageBgClass(isDark),
         strongClass(isDark),
       ].join(" ")}
+      style={{ fontFamily: "'Urbanist', 'Inter', ui-sans-serif, system-ui, sans-serif" }}
     >
       <style>{`
         .pricing-reveal {
