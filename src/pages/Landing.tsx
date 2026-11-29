@@ -1,6 +1,10 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import Lenis from "lenis";
-import PricingSection from "../components/PricingSection";\nimport BestTimeCard from "../components/insights/BestTimeCard";\nimport { COPY } from "../components/insights/copy";\nimport { buildBestTimes } from "../components/insights/data";\nimport { ink as insightInk } from "../components/insights/theme";
+import PricingSection from "../components/PricingSection";
+import BestTimeCard from "../components/insights/BestTimeCard";
+import { COPY } from "../components/insights/copy";
+import { buildBestTimes } from "../components/insights/data";
+import { ink as insightInk } from "../components/insights/theme";
 import { CHANNELS } from "../data/channelConfig";
 import {
   Cloud,
