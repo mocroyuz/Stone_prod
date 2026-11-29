@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import Lenis from "lenis";
+import PricingSection from "../components/PricingSection";
 import { CHANNELS } from "../data/channelConfig";
 import {
   Cloud,
@@ -734,6 +735,7 @@ export default function Landing() {
         <Services />
         <Intro />
         <Features />
+        <PricingSection />
         <Testimonials />
         <Cta />
         <Footer />
