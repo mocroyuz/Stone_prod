@@ -316,12 +316,12 @@ function HowItWorks() {
           <path d="M 300 110 C 450 130, 570 160, 700 245 S 550 430, 300 520 S 550 600, 700 680" fill="none" stroke="#d4d4d4" strokeWidth="1.25" strokeDasharray="5 5" strokeLinecap="round" />
         </svg>
         <div className="relative z-10">
-          {steps.map((step,i)=><div key={step.title} className={`relative mx-auto mb-8 w-full max-w-[280px] transition-transform duration-300 hover:z-30 hover:scale-105 md:absolute md:mb-0 ${positions[i]}`} style={{transform: i%2===0?"rotate(3deg)":"rotate(-3deg)"}}>
-            <div className="rounded-[25px] border border-neutral-100 bg-white p-2 shadow-[0px_10px_20px_0px_#D3D3D3]">
-              <Pin className="mx-auto mb-5 h-8 w-8 text-neutral-500" />
-              <div className="relative flex h-[210px] flex-col overflow-hidden rounded-[15px] border border-neutral-200 p-[15px]" style={{background:step.color}}>
-                <span className="mb-5 text-4xl font-semibold text-neutral-500" style={{fontFamily:'"Comic Sans MS", "Chalkboard SE", sans-serif'}}>0{i+1}</span>
-                <h3 className="mb-[10px] text-2xl font-semibold leading-none text-neutral-800">{step.title}</h3>
+          {steps.map((step,i)=><div key={step.title} className={`relative mx-auto mb-8 w-full max-w-[250px] transition-transform duration-300 hover:z-30 hover:scale-105 md:absolute md:mb-0 ${positions[i]}`} style={{transform: i%2===0?"rotate(3deg)":"rotate(-3deg)"}}>
+            <div className="rounded-[22px] border border-neutral-100 bg-white p-2 shadow-[0px_10px_20px_0px_#D3D3D3]">
+              <Pin className="mx-auto mb-4 h-7 w-7 text-neutral-500" />
+              <div className="relative flex h-[185px] flex-col overflow-hidden rounded-[15px] border border-neutral-200 p-[13px]" style={{background:step.color}}>
+                <span className="mb-4 text-3xl font-semibold text-neutral-500" style={{fontFamily:'"Comic Sans MS", "Chalkboard SE", sans-serif'}}>0{i+1}</span>
+                <h3 className="mb-[8px] text-xl font-semibold leading-none text-neutral-800">{step.title}</h3>
                 <p className="text-sm leading-5 tracking-tight text-neutral-500">{step.description}</p>
               </div>
             </div>
