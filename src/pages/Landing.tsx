@@ -240,11 +240,11 @@ function Hero() {
     <section className="relative overflow-hidden">
       {/* fond dégradé flou */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-24 top-[160px] h-[360px] w-[420px] rounded-full bg-[#d5d5d2] opacity-70 blur-[90px]" />
-        <div className="absolute left-[18%] top-[20px] h-[320px] w-[460px] rounded-full bg-[#d8d8d5] opacity-70 blur-[90px]" />
-        <div className="absolute left-[42%] top-[90px] h-[300px] w-[420px] rounded-full bg-[#e0e0dd] opacity-60 blur-[90px]" />
-        <div className="absolute right-[8%] top-[170px] h-[300px] w-[360px] rounded-full bg-[#c9c9c6] opacity-70 blur-[90px]" />
-        <div className="absolute -right-24 top-[20px] h-[340px] w-[420px] rounded-full bg-[#d0d0cd] opacity-80 blur-[90px]" />
+        <div className="absolute -left-24 top-[160px] h-[360px] w-[420px] rounded-full bg-[#bdbdbd] opacity-85 blur-[90px]" />
+        <div className="absolute left-[18%] top-[20px] h-[320px] w-[460px] rounded-full bg-[#c3c3c3] opacity-85 blur-[90px]" />
+        <div className="absolute left-[42%] top-[90px] h-[300px] w-[420px] rounded-full bg-[#bfbfbd] opacity-75 blur-[90px]" />
+        <div className="absolute right-[8%] top-[170px] h-[300px] w-[360px] rounded-full bg-[#b8b8b6] opacity-85 blur-[90px]" />
+        <div className="absolute -right-24 top-[20px] h-[340px] w-[420px] rounded-full bg-[#b5b5b3] opacity-85 blur-[90px]" />
         <div
           className="absolute inset-x-0 bottom-0 h-[380px]"
           style={{
