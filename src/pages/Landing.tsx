@@ -659,54 +659,29 @@ function Footer() {
   return (
     <footer className="pb-8 pt-16 sm:pt-20">
       <Container>
-        <div className="grid gap-10 lg:grid-cols-[1fr_360px_1fr] lg:gap-12">
-          <div className="flex items-center gap-5 lg:col-start-1">
-            <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X" className="text-[#777] transition-colors hover:text-black">
-              <Icon icon="simple-icons:x" width="20" height="20" />
-            </a>
-            <a href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="text-[#777] transition-colors hover:text-black">
-              <Icon icon="simple-icons:tiktok" width="20" height="20" />
-            </a>
-            <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-[#777] transition-colors hover:text-black">
-              <Icon icon="simple-icons:linkedin" width="20" height="20" />
-            </a>
+        <div className="flex items-start justify-between">
+          <div className="flex items-center gap-5">
+            <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:x" width="20" height="20" /></a>
+            <a href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:tiktok" width="20" height="20" /></a>
+            <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:linkedin" width="20" height="20" /></a>
           </div>
-
-          <form className="w-full lg:col-start-2 lg:row-start-1 lg:self-center" onSubmit={(e) => e.preventDefault()}>
-            <p className="text-center text-[12.5px] font-semibold" style={{ ...FONT, color: INK }}>
-              Subscribe our newsletter
-            </p>
-            <input
-              type="email"
-              placeholder="Enter your email address"
-              aria-label="Email address"
-              className="mt-3 h-[40px] w-full rounded-[8px] border border-[#d6d6d3] bg-white px-3 text-[11px] outline-none placeholder:text-[#b6b9c3] focus:border-[#111111]"
-            />
-            <button
-              type="submit"
-              className="mt-2.5 h-[40px] w-full rounded-[8px] text-[12px] font-semibold text-white"
-              style={{ background: INK }}
-            >
-              Subscribe Now
-            </button>
-          </form>
-        </div>
-
-        <div className="mb-8 flex justify-end">
           <div className="flex items-center gap-5 text-[11px] font-medium text-[#777]">
             <a href="/tos" className="transition-colors hover:text-[#171717]">TOS</a>
             <a href="/privacy" className="transition-colors hover:text-[#171717]">Privacy</a>
             <a href="/faq" className="transition-colors hover:text-[#171717]">FAQs</a>
           </div>
         </div>
+
+        <form className="mx-auto mt-20 w-full max-w-[360px]" onSubmit={(e) => e.preventDefault()}>
+          <p className="text-center text-[12.5px] font-semibold" style={{ ...FONT, color: INK }}>Subscribe our newsletter</p>
+          <input type="email" placeholder="Enter your email address" aria-label="Email address" className="mt-3 h-[40px] w-full rounded-[8px] border border-[#d6d6d3] bg-white px-3 text-[11px] outline-none placeholder:text-[#b6b9c3] focus:border-[#111111]" />
+          <button type="submit" className="mt-2.5 h-[40px] w-full rounded-[8px] text-[12px] font-semibold text-white" style={{ background: INK }}>Subscribe Now</button>
+        </form>
+
         <div className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-[#e0e0dd] pt-6 text-[10.5px] text-[#9a9eab]">
           <div className="flex gap-6">
-            <a href="/privacy" className="hover:text-[#1c2233]">
-              Privacy Policy
-            </a>
-            <a href="/tos" className="hover:text-[#1c2233]">
-              Terms &amp; Conditions
-            </a>
+            <a href="/privacy" className="hover:text-[#1c2233]">Privacy Policy</a>
+            <a href="/tos" className="hover:text-[#1c2233]">Terms &amp; Conditions</a>
           </div>
           <span>© {BRAND_COPY}. 2024</span>
         </div>
