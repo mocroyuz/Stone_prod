@@ -260,7 +260,7 @@ function Hero() {
           financial
           <br className="hidden sm:block" /> plan
           <InlineIcon>
-            <Cloud className="" />
+            <Cloud className="text-sky-300" />
           </InlineIcon>
           stays organized
         </h1>
