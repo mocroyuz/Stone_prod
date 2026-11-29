@@ -550,7 +550,7 @@ function TrendsPreview() {
 function Features() {
   return (
     <section className="pt-20 sm:pt-24">
-      <Container className="!max-w-[1500px] space-y-20 sm:space-y-24">
+      <Container className="!max-w-[1400px] space-y-20 sm:space-y-24">
         <div className="grid items-center gap-10 md:grid-cols-[minmax(0,3fr)_minmax(240px,0.55fr)] md:gap-10">
           <div className="min-w-0 overflow-hidden rounded-[22px] border border-[#e5e5e5] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)]">
             <BestTimePreview compact />
