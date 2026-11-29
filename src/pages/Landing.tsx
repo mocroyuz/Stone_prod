@@ -723,15 +723,15 @@ function useSmoothScroll(target: React.RefObject<HTMLElement | null>) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const el = target.current;
-    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: true });
+    const lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.85, anchors: true });
     let raf = 0;
     let blur = 0;
 
     const frame = (time: number) => {
       lenis.raf(time);
       // vitesse lissée -> flou vertical, plafonné
-      const goal = Math.min(Math.abs(lenis.velocity) * 0.16, 3.2);
-      blur += (goal - blur) * 0.2;
+      const goal = Math.min(Math.abs(lenis.velocity) * 0.08, 1.2);
+      blur += (goal - blur) * 0.16;
       if (el) {
         el.style.filter = blur > 0.08 ? `blur(${blur.toFixed(2)}px)` : "";
       }
@@ -766,11 +766,29 @@ function BottomFade() {
 export default function Landing() {
   const mainRef = useRef<HTMLElement>(null);
   useSmoothScroll(mainRef);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const root = mainRef.current;
+    if (!root) return;
+    const targets = root.querySelectorAll(":scope > section, :scope > footer");
+    targets.forEach((node) => node.classList.add("stone-scroll-reveal"));
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("stone-scroll-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    targets.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <>
       <Nav />
       <main ref={mainRef} className="bg-white will-change-[filter]" style={FONT}>
+        <style>{`.stone-scroll-reveal{opacity:0;transform:translateY(18px);transition:opacity 650ms ease,transform 650ms cubic-bezier(.22,.61,.36,1)}.stone-scroll-reveal.stone-scroll-visible{opacity:1;transform:translateY(0)}@media(prefers-reduced-motion:reduce){.stone-scroll-reveal{opacity:1;transform:none;transition:none}}`}</style>
         <Hero />
         <HowItWorks />
         <Intro />
