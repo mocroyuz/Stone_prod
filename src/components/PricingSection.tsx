@@ -478,8 +478,23 @@ export default function PricingSection() {
           opacity: 1;
           transform: translate3d(0, 0, 0);
         }
+        [data-pricing-card] {
+          opacity: 0;
+          transform: translate3d(0, 26px, 0) scale(0.985);
+        }
+        .pricing-reveal-visible [data-pricing-card] {
+          animation: pricing-card-enter 780ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .pricing-reveal-visible [data-pricing-card="starter"] { animation-delay: 80ms; }
+        .pricing-reveal-visible [data-pricing-card="pro"] { animation-delay: 200ms; }
+        .pricing-reveal-visible [data-pricing-card="enterprise"] { animation-delay: 320ms; }
+        @keyframes pricing-card-enter {
+          from { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.985); }
+          to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
         @media (prefers-reduced-motion: reduce) {
           .pricing-reveal { opacity: 1; transform: none; transition: none; }
+          [data-pricing-card] { opacity: 1; transform: none; animation: none !important; }
         }
       `}</style>
 
@@ -561,7 +576,7 @@ export default function PricingSection() {
             <div className="flex w-full flex-col items-stretch justify-center gap-[clamp(12px,1.8vh,24px)] lg:flex-row">
 
               {/* STARTER CARD — icône supprimée */}
-              <div className="flex flex-col justify-between p-[clamp(12px,2vh,24px)] lg:w-[30%]">
+              <div data-pricing-card="starter" className="flex flex-col justify-between p-[clamp(12px,2vh,24px)] lg:w-[30%]">
                 <div>
                   <div className="mb-[clamp(8px,1.2vh,16px)] flex items-center">
                     <h3 className={["text-xl font-medium capitalize", strongClass(isDark)].join(" ")}>{starterPlan.key}</h3>
@@ -620,7 +635,7 @@ export default function PricingSection() {
               ].join(" ")}>
 
                 {/* Pro Column */}
-                <div className={[
+                <div data-pricing-card="pro" className={[
                   "flex flex-1 flex-col justify-between border-b pb-[clamp(12px,2vh,24px)] md:border-b-0 md:border-r md:pb-0 md:pr-[clamp(16px,2.5vh,32px)]",
                   isDark ? "border-white/[0.08]" : "border-black/[0.08]"
                 ].join(" ")}>
@@ -677,7 +692,7 @@ export default function PricingSection() {
                 </div>
 
                 {/* Enterprise Column */}
-                <div className="flex flex-1 flex-col justify-between">
+                <div data-pricing-card="enterprise" className="flex flex-1 flex-col justify-between">
                   <div>
                     <div className="mb-[clamp(8px,1.2vh,16px)] flex items-center">
                       <h3 className={["text-2xl font-medium capitalize", strongClass(isDark)].join(" ")}>{enterprisePlan.key}</h3>
