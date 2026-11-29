@@ -473,6 +473,9 @@ export default function PricingSection() {
         #pricing,
         #pricing * {
           font-family: 'Urbanist', 'Inter', ui-sans-serif, system-ui, sans-serif !important;
+          font-stretch: 100% !important;
+          font-kerning: normal;
+          font-optical-sizing: auto;
         }
         .pricing-reveal {
           opacity: 0;
@@ -508,13 +511,13 @@ export default function PricingSection() {
 
           {/* Header compact */}
           <div className="text-center mb-[clamp(8px,1.5vh,24px)]">
-            <p className={["mb-[clamp(4px,1vh,12px)] text-[11px] font-semibold uppercase tracking-[0.02em]", softClass(isDark)].join(" ")}>
+            <p className={["mb-[clamp(4px,1vh,12px)] text-[11.5px] font-semibold uppercase tracking-[0.02em]", softClass(isDark)].join(" ")}>
               {c.eyebrow}
             </p>
             <h2 className={["text-[34px] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[44px]", strongClass(isDark)].join(" ")}>
               {c.title}
             </h2>
-            <p className={["mx-auto mt-[clamp(4px,1vh,12px)] max-w-md text-[clamp(12px,1.6vh,14px)]", softClass(isDark)].join(" ")}>
+            <p className={["mx-auto mt-[clamp(4px,1vh,12px)] max-w-[520px] text-[13.5px] leading-[1.7]", softClass(isDark)].join(" ")}>
               {c.subtitle}
             </p>
           </div>
@@ -535,7 +538,7 @@ export default function PricingSection() {
                     aria-pressed={isActive}
                     onClick={() => setPeriod(value)}
                     className={[
-                      "inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
+                      "inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors",
                       focusRingClass(isDark),
                       isActive
                         ? isDark ? "bg-neutral-100 text-neutral-900" : "bg-neutral-900 text-neutral-100"
@@ -546,7 +549,7 @@ export default function PricingSection() {
 
                     {value === "annual" && (
                       <span className={[
-                        "rounded-full px-2 py-0.5 text-[10px] font-bold",
+                        "rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-[0.02em]",
                         isDark ? "bg-white/[0.14] text-neutral-200" : "bg-black/[0.1] text-neutral-800"
                       ].join(" ")}>
                         {c.saveBadge}
@@ -561,7 +564,7 @@ export default function PricingSection() {
           {/* Messages */}
           {returnBanner === "success" && (
             <p className={[
-              "mb-[clamp(8px,2vh,24px)] rounded-xl border px-4 py-2 text-center text-sm",
+              "mb-[clamp(8px,2vh,24px)] rounded-xl border px-4 py-2 text-center text-[13.5px] leading-[1.6]",
               isDark ? "border-white/15 bg-white/[0.07] text-neutral-200" : "border-black/10 bg-black/[0.05] text-neutral-800"
             ].join(" ")}>
               {c.returnSuccess}
@@ -569,7 +572,7 @@ export default function PricingSection() {
           )}
           {returnBanner === "cancel" && (
             <p className={[
-              "mb-[clamp(8px,2vh,24px)] rounded-xl border px-4 py-2 text-center text-sm",
+              "mb-[clamp(8px,2vh,24px)] rounded-xl border px-4 py-2 text-center text-[13.5px] leading-[1.6]",
               isDark ? "border-white/10 bg-white/[0.04] text-neutral-300" : "border-black/10 bg-[#f6f6f6] text-neutral-700"
             ].join(" ")}>
               {c.returnCancel}
@@ -584,15 +587,15 @@ export default function PricingSection() {
               <div data-pricing-card="starter" className="flex flex-col justify-between p-[clamp(12px,2vh,24px)] lg:w-[30%]">
                 <div>
                   <div className="mb-[clamp(8px,1.2vh,16px)] flex items-center">
-                    <h3 className={["text-xl font-medium capitalize", strongClass(isDark)].join(" ")}>{starterPlan.key}</h3>
+                    <h3 className={["text-[20px] font-semibold capitalize tracking-[-0.02em]", strongClass(isDark)].join(" ")}>{starterPlan.key}</h3>
                   </div>
 
                   <div className="mb-[clamp(8px,1.2vh,16px)]">
                     <div className="flex items-baseline gap-1">
-                      <span className={["text-[clamp(28px,4vh,40px)] font-medium tracking-[-0.03em]", strongClass(isDark)].join(" ")}>
+                      <span className={["text-[clamp(28px,4vh,40px)] font-semibold tracking-[-0.03em]", strongClass(isDark)].join(" ")}>
                         €${period === "monthly" ? starterPlan.monthly : starterPlan.annual}
                       </span>
-                      <span className={["text-sm", softClass(isDark)].join(" ")}>{c.perMonth}</span>
+                      <span className={["text-[13px]", softClass(isDark)].join(" ")}>{c.perMonth}</span>
                     </div>
                     {period === "annual" && (
                       <p className={["mt-1 text-xs", softClass(isDark)].join(" ")}>
@@ -603,13 +606,13 @@ export default function PricingSection() {
                     )}
                   </div>
 
-                  <p className={["mb-[clamp(12px,2vh,24px)] text-[13px] leading-relaxed", isDark ? "text-neutral-300" : "text-neutral-600"].join(" ")}>
+                  <p className={["mb-[clamp(12px,2vh,24px)] text-[13.5px] leading-[1.7]", isDark ? "text-neutral-300" : "text-neutral-600"].join(" ")}>
                     {starterCopy.description}
                   </p>
 
                   <ul className="mb-[clamp(12px,2vh,24px)] space-y-[clamp(4px,1vh,12px)]">
                     {starterCopy.features.map((feature) => (
-                      <li key={feature} className={["flex items-center gap-3 text-[13px]", isDark ? "text-neutral-300" : "text-neutral-700"].join(" ")}>
+                      <li key={feature} className={["flex items-center gap-3 text-[13px] leading-[1.6]", isDark ? "text-neutral-300" : "text-neutral-700"].join(" ")}>
                         <CheckIcon isDark={isDark} />
                         <span>{feature}</span>
                       </li>
@@ -622,7 +625,7 @@ export default function PricingSection() {
                   onClick={() => handlePlanClick(starterPlan)}
                   disabled={loadingPlan !== null || userLoading}
                   className={[
-                    "w-full rounded-full py-[clamp(8px,1.4vh,14px)] text-sm font-medium transition-colors disabled:opacity-70 shadow-lg",
+                    "w-full rounded-full py-[clamp(8px,1.4vh,14px)] text-[15px] font-semibold transition-colors disabled:opacity-70 shadow-lg",
                     focusRingClass(isDark),
                     isDark
                       ? "bg-neutral-100 text-neutral-900 hover:bg-neutral-300 shadow-none"
@@ -646,15 +649,15 @@ export default function PricingSection() {
                 ].join(" ")}>
                   <div>
                     <div className="mb-[clamp(8px,1.2vh,16px)] flex items-center">
-                      <h3 className={["text-2xl font-medium capitalize", strongClass(isDark)].join(" ")}>{proPlan.key}</h3>
+                      <h3 className={["text-[20px] font-semibold capitalize tracking-[-0.02em]", strongClass(isDark)].join(" ")}>{proPlan.key}</h3>
                     </div>
 
                     <div className="mb-[clamp(8px,1.2vh,16px)]">
                       <div className="flex items-baseline gap-1">
-                        <span className={["text-[clamp(32px,4.5vh,48px)] font-medium tracking-[-0.03em]", strongClass(isDark)].join(" ")}>
+                        <span className={["text-[clamp(32px,4.5vh,48px)] font-semibold tracking-[-0.03em]", strongClass(isDark)].join(" ")}>
                           €${period === "monthly" ? proPlan.monthly : proPlan.annual}
                         </span>
-                        <span className={["text-sm", softClass(isDark)].join(" ")}>{c.perMonth}</span>
+                        <span className={["text-[13px]", softClass(isDark)].join(" ")}>{c.perMonth}</span>
                       </div>
                       {period === "annual" && (
                         <p className={["mt-1 text-xs", softClass(isDark)].join(" ")}>
@@ -665,13 +668,13 @@ export default function PricingSection() {
                       )}
                     </div>
 
-                    <p className={["mb-[clamp(12px,2vh,24px)] text-sm leading-relaxed", softClass(isDark)].join(" ")}>
+                    <p className={["mb-[clamp(12px,2vh,24px)] text-[13.5px] leading-[1.7]", softClass(isDark)].join(" ")}>
                       {proCopy.description}
                     </p>
 
                     <ul className="mb-[clamp(12px,2vh,24px)] space-y-[clamp(6px,1.2vh,14px)]">
                       {proCopy.features.map((feature) => (
-                        <li key={feature} className={["flex items-center gap-3 text-sm", isDark ? "text-neutral-300" : "text-neutral-700"].join(" ")}>
+                        <li key={feature} className={["flex items-center gap-3 text-[13px] leading-[1.6]", isDark ? "text-neutral-300" : "text-neutral-700"].join(" ")}>
                           <CheckIcon isDark={isDark} />
                           <span>{feature}</span>
                         </li>
@@ -684,7 +687,7 @@ export default function PricingSection() {
                     onClick={() => handlePlanClick(proPlan)}
                     disabled={loadingPlan !== null || userLoading}
                     className={[
-                      "inline-flex w-fit items-center gap-2 rounded-full border px-7 py-[clamp(8px,1.4vh,12px)] text-sm font-medium transition-colors disabled:opacity-70",
+                      "inline-flex w-fit items-center gap-2 rounded-full border px-7 py-[clamp(8px,1.4vh,12px)] text-[15px] font-semibold transition-colors disabled:opacity-70",
                       focusRingClass(isDark),
                       isDark
                         ? "border-white/15 text-neutral-100 hover:bg-white/[0.08]"
@@ -700,15 +703,15 @@ export default function PricingSection() {
                 <div data-pricing-card="enterprise" className="flex flex-1 flex-col justify-between">
                   <div>
                     <div className="mb-[clamp(8px,1.2vh,16px)] flex items-center">
-                      <h3 className={["text-2xl font-medium capitalize", strongClass(isDark)].join(" ")}>{enterprisePlan.key}</h3>
+                      <h3 className={["text-[20px] font-semibold capitalize tracking-[-0.02em]", strongClass(isDark)].join(" ")}>{enterprisePlan.key}</h3>
                     </div>
 
                     <div className="mb-[clamp(8px,1.2vh,16px)]">
                       <div className="flex items-baseline gap-1">
-                        <span className={["text-[clamp(32px,4.5vh,48px)] font-medium tracking-[-0.03em]", strongClass(isDark)].join(" ")}>
+                        <span className={["text-[clamp(32px,4.5vh,48px)] font-semibold tracking-[-0.03em]", strongClass(isDark)].join(" ")}>
                           €${period === "monthly" ? enterprisePlan.monthly : enterprisePlan.annual}
                         </span>
-                        <span className={["text-sm", softClass(isDark)].join(" ")}>{c.perMonth}</span>
+                        <span className={["text-[13px]", softClass(isDark)].join(" ")}>{c.perMonth}</span>
                       </div>
                       {period === "annual" && (
                         <p className={["mt-1 text-xs", softClass(isDark)].join(" ")}>
@@ -719,13 +722,13 @@ export default function PricingSection() {
                       )}
                     </div>
 
-                    <p className={["mb-[clamp(12px,2vh,24px)] text-sm leading-relaxed", softClass(isDark)].join(" ")}>
+                    <p className={["mb-[clamp(12px,2vh,24px)] text-[13.5px] leading-[1.7]", softClass(isDark)].join(" ")}>
                       {enterpriseCopy.description}
                     </p>
 
                     <ul className="mb-[clamp(12px,2vh,24px)] space-y-[clamp(6px,1.2vh,14px)]">
                       {enterpriseCopy.features.map((feature) => (
-                        <li key={feature} className={["flex items-start gap-3 text-sm", isDark ? "text-neutral-300" : "text-neutral-700"].join(" ")}>
+                        <li key={feature} className={["flex items-start gap-3 text-[13px] leading-[1.6]", isDark ? "text-neutral-300" : "text-neutral-700"].join(" ")}>
                           <div className="mt-0.5"><CheckIcon isDark={isDark} /></div>
                           <span>{feature}</span>
                         </li>
@@ -738,7 +741,7 @@ export default function PricingSection() {
                     onClick={() => handlePlanClick(enterprisePlan)}
                     disabled={loadingPlan !== null || userLoading}
                     className={[
-                      "inline-flex w-fit items-center gap-2 rounded-full border px-7 py-[clamp(8px,1.4vh,12px)] text-sm font-medium transition-colors disabled:opacity-70",
+                      "inline-flex w-fit items-center gap-2 rounded-full border px-7 py-[clamp(8px,1.4vh,12px)] text-[15px] font-semibold transition-colors disabled:opacity-70",
                       focusRingClass(isDark),
                       isDark
                         ? "border-white/15 text-neutral-100 hover:bg-white/[0.08]"
@@ -758,7 +761,7 @@ export default function PricingSection() {
             <p className={["mt-[clamp(6px,1.2vh,16px)] text-center text-sm", isDark ? "text-rose-400" : "text-red-600"].join(" ")}>{checkoutError}</p>
           )}
 
-          <p className={["mt-[clamp(6px,1.2vh,16px)] text-center text-xs", mutedClass(isDark)].join(" ")}>
+          <p className={["mt-[clamp(6px,1.2vh,16px)] text-center text-[12px]", mutedClass(isDark)].join(" ")}>
             {c.footerNote}
           </p>
         </Reveal>
