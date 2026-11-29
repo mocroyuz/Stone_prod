@@ -166,9 +166,9 @@ function Nav() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-black/[0.04] bg-transparent backdrop-blur-xl backdrop-saturate-150">
       <Container className="flex h-[76px] items-center justify-between">
-        <a href="/" className="inline-flex items-center gap-2.5" style={{ color: INK }}>
-          <img src="/images/icon.png" alt="" className="h-9 w-9 object-contain" />
-          <span className="font-display select-none text-[19px] font-semibold tracking-[-0.03em]">
+        <a href="/" className="inline-flex items-center gap-1.5" style={{ color: INK }}>
+          <img src="/images/icon.png" alt="" className="h-8 w-8 shrink-0 object-contain" />
+          <span className="font-display select-none text-[19px] font-semibold leading-none tracking-[-0.03em]">
             {BRAND}
           </span>
         </a>
