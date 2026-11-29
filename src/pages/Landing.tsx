@@ -9,6 +9,7 @@ import { ink as insightInk } from "../components/insights/theme";
 import { CHANNELS } from "../data/channelConfig";
 import {
   Cloud,
+  ChevronDown,
   Globe,
   SlidersHorizontal,
   Tag as TagLucide,
