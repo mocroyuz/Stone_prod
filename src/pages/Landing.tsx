@@ -1,6 +1,19 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import Lenis from "lenis";
 import {
+  BlueskyIcon,
+  FacebookIcon,
+  InstagramIcon,
+  LinkedInIcon,
+  MastodonIcon,
+  PinterestIcon,
+  RedditIcon,
+  ThreadsIcon,
+  TikTokIcon,
+  XIcon,
+  YouTubeIcon,
+} from "../components/IntegrationIcons";
+import {
   Cloud,
   Ellipsis,
   Fingerprint,
@@ -59,7 +72,19 @@ const FOOTER_COLS = [
   { title: "Company", links: ["About us", "Features", "Contact"] },
 ];
 
-const PARTNERS = ["Ohms", ".inc", "GREEN", "NROK", "CWBANK"];
+const SOCIALS: Array<{ name: string; Icon: (props: { className?: string; size?: number }) => ReactNode }> = [
+  { name: "Instagram", Icon: InstagramIcon },
+  { name: "TikTok", Icon: TikTokIcon },
+  { name: "YouTube", Icon: YouTubeIcon },
+  { name: "Facebook", Icon: FacebookIcon },
+  { name: "Pinterest", Icon: PinterestIcon },
+  { name: "Threads", Icon: ThreadsIcon },
+  { name: "X", Icon: XIcon },
+  { name: "LinkedIn", Icon: LinkedInIcon },
+  { name: "Bluesky", Icon: BlueskyIcon },
+  { name: "Mastodon", Icon: MastodonIcon },
+  { name: "Reddit", Icon: RedditIcon },
+];
 
 /* ============================================================
    PRIMITIVES
@@ -236,22 +261,33 @@ function Hero() {
         </div>
 
         <p className="mt-[88px] text-[11.5px] font-semibold uppercase tracking-[0.02em] text-[#1c2233]">
-          Our recent clients &amp; partners
+          Publish on all your social networks
         </p>
 
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-x-0 gap-y-4 sm:justify-between">
-          {PARTNERS.map((p, i) => (
-            <div key={p} className="flex items-center">
-              {i > 0 && <span className="mx-5 hidden h-4 w-px bg-[#e3e3ea] sm:block lg:mx-7" />}
-              <span
-                className="flex items-center gap-1.5 px-3 text-[20px] font-semibold tracking-[-0.03em] text-[#b9bbc4] sm:px-0"
-                style={FONT}
-              >
-                <span className="h-5 w-5 rounded-full border-[5px] border-[#c9cad2]" />
-                {p}
-              </span>
-            </div>
-          ))}
+        <div
+          className="group relative mt-7 overflow-hidden"
+          style={{
+            WebkitMaskImage: "linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)",
+            maskImage: "linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)",
+          }}
+        >
+          <div className="landing-marquee flex w-max items-center group-hover:[animation-play-state:paused]">
+            {[0, 1].map((copy) => (
+              <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center">
+                {SOCIALS.map(({ name, Icon }) => (
+                  <li key={name} className="flex items-center gap-2.5 px-7 sm:px-9">
+                    <Icon className="h-7 w-7" size={28} />
+                    <span
+                      className="text-[19px] font-semibold tracking-[-0.03em] text-[#8e919d]"
+                      style={FONT}
+                    >
+                      {name}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
         </div>
         <div className="mt-10 h-px w-full bg-[#ececf1]" />
       </Container>

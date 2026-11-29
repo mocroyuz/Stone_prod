@@ -679,3 +679,19 @@ img,
 @media (prefers-reduced-motion: reduce) {
   .hero-float { animation: none; translate: none; }
 }
+
+/* Défilement infini des réseaux sociaux (landing) */
+@keyframes landing-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.landing-marquee {
+  animation: landing-marquee 38s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-marquee {
+    animation: none;
+  }
+}
