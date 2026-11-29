@@ -510,7 +510,7 @@ function Features() {
   return (
     <section className="pt-20 sm:pt-24">
       <Container className="space-y-20 sm:space-y-24">
-        <div className="grid items-center gap-10 md:grid-cols-[1.8fr_0.65fr] md:gap-10">
+        <div className="grid items-center gap-10 md:grid-cols-[2fr_0.6fr] md:gap-10">
           <div className="min-w-0 overflow-hidden rounded-[22px] border border-[#e5e5e5] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)]">
             <BestTimePreview compact />
           </div>
