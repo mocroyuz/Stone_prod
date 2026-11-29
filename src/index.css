@@ -687,7 +687,7 @@ img,
 }
 
 .landing-marquee {
-  animation: landing-marquee 38s linear infinite;
+  animation: landing-marquee 45s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

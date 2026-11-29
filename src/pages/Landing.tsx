@@ -1,8 +1,10 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import Lenis from "lenis";
+import { Icon } from "@iconify/react";
 import {
   BlueskyIcon,
   FacebookIcon,
+  GoogleBusinessIcon,
   InstagramIcon,
   LinkedInIcon,
   MastodonIcon,
@@ -72,7 +74,13 @@ const FOOTER_COLS = [
   { title: "Company", links: ["About us", "Features", "Contact"] },
 ];
 
-const SOCIALS: Array<{ name: string; Icon: (props: { className?: string; size?: number }) => ReactNode }> = [
+type SocialIconProps = { className?: string; size?: number };
+const brand = (icon: string, name: string) =>
+  function BrandLogo({ className = "h-8 w-8", size = 32 }: SocialIconProps) {
+    return <Icon icon={icon} width={size} height={size} className={className} aria-label={name} role="img" />;
+  };
+
+const SOCIALS: Array<{ name: string; Icon: (props: SocialIconProps) => ReactNode }> = [
   { name: "Instagram", Icon: InstagramIcon },
   { name: "TikTok", Icon: TikTokIcon },
   { name: "YouTube", Icon: YouTubeIcon },
@@ -84,6 +92,15 @@ const SOCIALS: Array<{ name: string; Icon: (props: { className?: string; size?: 
   { name: "Bluesky", Icon: BlueskyIcon },
   { name: "Mastodon", Icon: MastodonIcon },
   { name: "Reddit", Icon: RedditIcon },
+  { name: "Google Business", Icon: GoogleBusinessIcon },
+  { name: "Snapchat", Icon: brand("logos:snapchat", "Snapchat") },
+  { name: "WhatsApp", Icon: brand("logos:whatsapp-icon", "WhatsApp") },
+  { name: "Telegram", Icon: brand("logos:telegram", "Telegram") },
+  { name: "Twitch", Icon: brand("logos:twitch", "Twitch") },
+  { name: "Tumblr", Icon: brand("logos:tumblr-icon", "Tumblr") },
+  { name: "Medium", Icon: brand("logos:medium-icon", "Medium") },
+  { name: "Vimeo", Icon: brand("logos:vimeo-icon", "Vimeo") },
+  { name: "Discord", Icon: brand("logos:discord-icon", "Discord") },
 ];
 
 /* ============================================================
@@ -265,24 +282,18 @@ function Hero() {
         </p>
 
         <div
-          className="group relative mt-7 overflow-hidden"
+          className="group relative left-1/2 mt-7 w-screen -translate-x-1/2 overflow-hidden"
           style={{
-            WebkitMaskImage: "linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)",
-            maskImage: "linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)",
+            WebkitMaskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)",
+            maskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)",
           }}
         >
           <div className="landing-marquee flex w-max items-center group-hover:[animation-play-state:paused]">
             {[0, 1].map((copy) => (
               <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center">
                 {SOCIALS.map(({ name, Icon }) => (
-                  <li key={name} className="flex items-center gap-2.5 px-7 sm:px-9">
-                    <Icon className="h-7 w-7" size={28} />
-                    <span
-                      className="text-[19px] font-semibold tracking-[-0.03em] text-[#8e919d]"
-                      style={FONT}
-                    >
-                      {name}
-                    </span>
+                  <li key={name} className="flex items-center px-8 sm:px-11">
+                    <Icon className="h-8 w-8" size={32} />
                   </li>
                 ))}
               </ul>
