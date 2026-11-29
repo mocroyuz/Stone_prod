@@ -470,6 +470,10 @@ export default function PricingSection() {
       style={{ fontFamily: "'Urbanist', 'Inter', ui-sans-serif, system-ui, sans-serif" }}
     >
       <style>{`
+        #pricing,
+        #pricing * {
+          font-family: 'Urbanist', 'Inter', ui-sans-serif, system-ui, sans-serif !important;
+        }
         .pricing-reveal {
           opacity: 0;
           transform: translate3d(0, 18px, 0);
