@@ -231,7 +231,13 @@ function Hero() {
         <div className="absolute left-[42%] top-[90px] h-[300px] w-[420px] rounded-full bg-[#e0e0dd] opacity-60 blur-[90px]" />
         <div className="absolute right-[8%] top-[170px] h-[300px] w-[360px] rounded-full bg-[#c9c9c6] opacity-70 blur-[90px]" />
         <div className="absolute -right-24 top-[20px] h-[340px] w-[420px] rounded-full bg-[#d0d0cd] opacity-80 blur-[90px]" />
-        <div className="absolute inset-x-0 bottom-0 h-[240px] bg-gradient-to-b from-transparent via-white/75 to-white" />
+        <div
+          className="absolute inset-x-0 bottom-0 h-[380px]"
+          style={{
+            background:
+              "linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.08) 20%, rgba(255, 255, 255, 0.32) 45%, rgba(255, 255, 255, 0.72) 72%, #ffffff 100%)",
+          }}
+        />
       </div>
 
       <Nav />
