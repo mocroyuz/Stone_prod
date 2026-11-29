@@ -255,7 +255,7 @@ function Hero() {
         >
           Ensuring your
           <InlineIcon>
-            <TrendingUp className="text-rose-500" />
+            <TrendingUp className="text-rose-300" />
           </InlineIcon>
           financial
           <br className="hidden sm:block" /> plan
