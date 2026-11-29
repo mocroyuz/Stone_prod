@@ -538,7 +538,7 @@ export default function PricingSection() {
                     aria-pressed={isActive}
                     onClick={() => setPeriod(value)}
                     className={[
-                      "inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors",
+                      "inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors",
                       focusRingClass(isDark),
                       isActive
                         ? isDark ? "bg-neutral-100 text-neutral-900" : "bg-neutral-900 text-neutral-100"
@@ -549,8 +549,10 @@ export default function PricingSection() {
 
                     {value === "annual" && (
                       <span className={[
-                        "rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-[0.02em]",
-                        isDark ? "bg-white/[0.14] text-neutral-200" : "bg-black/[0.1] text-neutral-800"
+                        "rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-[0.02em] transition-colors",
+                        isDark
+                          ? "bg-white/[0.14] text-neutral-200 hover:bg-white/[0.22] hover:text-white"
+                          : "bg-black/[0.1] text-neutral-800 hover:bg-neutral-900 hover:text-white"
                       ].join(" ")}>
                         {c.saveBadge}
                       </span>
