@@ -278,7 +278,7 @@ function Hero() {
         <div className="relative left-1/2 mt-7 w-screen -translate-x-1/2">
           <MarqueeRow />
         </div>
-        <div className="mt-10 h-px w-full bg-[#e0e0dd]" />
+
       </Container>
     </section>
   );
