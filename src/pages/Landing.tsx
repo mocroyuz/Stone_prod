@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Lenis from "lenis";
+import { LazyMotion, domAnimation, m } from "motion/react";
 import PricingSection from "../components/PricingSection";
 import BestTimeCard from "../components/insights/BestTimeCard";
 import TrendCard from "../components/insights/TrendCard";
@@ -296,43 +297,40 @@ function Hero() {
   );
 }
 
-function Services() {
-  return (
-    <section id="features" className="pt-20 sm:pt-24">
-      <Container>
-        <div className="text-center">
-          <h2
-            className="text-[34px] font-semibold tracking-[-0.035em] sm:text-[44px]"
-            style={{ ...FONT, color: INK }}
-          >
-            Exceptional Financial Services
-          </h2>
-          <p className="mt-3 text-[12px] text-[#6b6f7b]">
-            We offer the best financial services for you in terms that our services are secure
-          </p>
-        </div>
+function Pin({ className = "" }: { className?: string }) {
+  return <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className={className}><path d="M16 3a1 1 0 0 1 .117 1.993l-.117.007v4.764l1.894 3.789a1 1 0 0 1 .1.331l.006.116v2a1 1 0 0 1-.883.993l-.117.007h-4v4a1 1 0 0 1-1.993.117l-.007-.117v-4h-4a1 1 0 0 1-.993-.883l-.007-.117v-2a1 1 0 0 1 .06-.34l.046-.107l1.894-3.791V5a1 1 0 0 1-.117-1.993L8 3h8z" /></svg>;
+}
 
-        <div className="mt-14 grid gap-5 md:grid-cols-3">
-          {SERVICES.map(({ title, icon: Icon, tint, color }) => (
-            <div key={title} className="rounded-[14px] border border-[#e2e2df] bg-white p-6 sm:p-7">
-              <span
-                className="flex h-[52px] w-[52px] items-center justify-center rounded-full"
-                style={{ background: tint, color }}
-              >
-                <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />
-              </span>
-              <h3 className="mt-8 text-[14px] font-bold tracking-[0.01em]" style={{ ...FONT, color: INK }}>
-                {title}
-              </h3>
-              <p className="mt-3 text-[12.5px] leading-[1.65] text-[#6b6f7b]">
-                The Stacks series of products: Stacks is a production-ready library of stackable content
-              </p>
+function HowItWorks() {
+  const steps = [
+    { title: "Connect your channels", description: "Bring all your social accounts together in one workspace.", color: "#e5e5e5" },
+    { title: "Plan your content", description: "Organize ideas and posts in a clear visual calendar.", color: "#dbeafe" },
+    { title: "Schedule & publish", description: "Prepare posts and publish across your connected platforms.", color: "#ede9fe" },
+    { title: "Track performance", description: "Understand what works with insights and engagement data.", color: "#dcfce7" },
+  ];
+  const positions = ["md:top-0 md:left-[8%]", "md:top-[145px] md:right-[8%]", "md:top-[430px] md:left-[8%]", "md:top-[575px] md:right-[8%]"];
+  return <section id="features" className="relative overflow-hidden bg-white py-16 sm:py-20 px-5">
+    <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{backgroundImage:"linear-gradient(#000 1px, transparent 1px)",backgroundSize:"100% 32px"}} />
+    <div className="relative mx-auto max-w-6xl">
+      <div className="relative mx-auto h-auto max-w-[1000px] md:h-[850px]">
+        <LazyMotion features={domAnimation}>
+          <svg className="absolute inset-0 hidden h-full w-full pointer-events-none md:block" viewBox="0 0 1000 850" preserveAspectRatio="none">
+            <m.path d="M 300 130 C 500 130, 550 250, 700 260 C 850 260, 500 360, 300 430 C 300 580, 550 690, 700 700" stroke="currentColor" className="text-neutral-300" strokeWidth="2" strokeDasharray="8 6" fill="none" strokeLinecap="round" initial={{strokeDashoffset:0}} animate={{strokeDashoffset:-140}} transition={{duration:3,repeat:Infinity,ease:"linear"}} />
+          </svg>
+          {steps.map((step,i)=><div key={step.title} className={`relative mx-auto mb-8 w-full max-w-[280px] transition-transform duration-300 hover:z-30 hover:scale-105 md:absolute md:mb-0 ${positions[i]}`} style={{transform: i%2===0?"rotate(3deg)":"rotate(-3deg)"}}>
+            <div className="rounded-[25px] border border-neutral-100 bg-white p-2 shadow-[0px_10px_20px_0px_#D3D3D3]">
+              <Pin className="mx-auto mb-5 h-8 w-8 text-neutral-500" />
+              <div className="relative flex h-[210px] flex-col overflow-hidden rounded-[15px] border border-neutral-200 p-[15px]" style={{background:step.color}}>
+                <span className="mb-5 text-4xl font-semibold text-neutral-500" style={{fontFamily:'"Comic Sans MS", "Chalkboard SE", sans-serif'}}>0{i+1}</span>
+                <h3 className="mb-[10px] text-2xl font-semibold leading-none text-neutral-800">{step.title}</h3>
+                <p className="text-sm leading-5 tracking-tight text-neutral-500">{step.description}</p>
+              </div>
             </div>
-          ))}
-        </div>
-      </Container>
-    </section>
-  );
+          </div>)}
+        </LazyMotion>
+      </div>
+    </div>
+  </section>;
 }
 
 function Intro() {
@@ -780,7 +778,7 @@ export default function Landing() {
       <Nav />
       <main ref={mainRef} className="bg-white will-change-[filter]" style={FONT}>
         <Hero />
-        <Services />
+        <HowItWorks />
         <Intro />
         <Features />
         <Testimonials />
