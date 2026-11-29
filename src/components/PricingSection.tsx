@@ -549,7 +549,7 @@ export default function PricingSection() {
 
                     {value === "annual" && (
                       <span className={[
-                        "rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-[0.02em] transition-colors",
+                        "rounded-full px-2 py-0.5 text-[10px] font-extrabold tracking-[0.02em] transition-colors",
                         isActive
                           ? "bg-white text-neutral-900"
                           : isDark
