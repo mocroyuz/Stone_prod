@@ -1,4 +1,5 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import Lenis from "lenis";
 import {
   Cloud,
   Ellipsis,
@@ -648,16 +649,71 @@ function Footer() {
    PAGE
 ============================================================ */
 
-export default function Landing() {
+/**
+ * Défilement fluide (inertie) + flou de mouvement proportionnel à la vitesse.
+ * Désactivé si l'utilisateur préfère réduire les animations.
+ */
+function useSmoothScroll(target: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const el = target.current;
+    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: true });
+    let raf = 0;
+    let blur = 0;
+
+    const frame = (time: number) => {
+      lenis.raf(time);
+      // vitesse lissée -> flou vertical, plafonné
+      const goal = Math.min(Math.abs(lenis.velocity) * 0.16, 3.2);
+      blur += (goal - blur) * 0.2;
+      if (el) {
+        el.style.filter = blur > 0.08 ? `blur(${blur.toFixed(2)}px)` : "";
+      }
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      lenis.destroy();
+      if (el) el.style.filter = "";
+    };
+  }, [target]);
+}
+
+/** Voile blanc flou fixé en bas de l'écran. */
+function BottomFade() {
   return (
-    <main className="bg-white" style={FONT}>
-      <Hero />
-      <Services />
-      <Intro />
-      <Features />
-      <Testimonials />
-      <Cta />
-      <Footer />
-    </main>
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-[140px]">
+      <div
+        className="absolute inset-0 backdrop-blur-[14px]"
+        style={{
+          WebkitMaskImage: "linear-gradient(to top, #000 0%, transparent 100%)",
+          maskImage: "linear-gradient(to top, #000 0%, transparent 100%)",
+        }}
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-white via-white/70 to-transparent" />
+    </div>
+  );
+}
+
+export default function Landing() {
+  const mainRef = useRef<HTMLElement>(null);
+  useSmoothScroll(mainRef);
+
+  return (
+    <>
+      <main ref={mainRef} className="bg-white will-change-[filter]" style={FONT}>
+        <Hero />
+        <Services />
+        <Intro />
+        <Features />
+        <Testimonials />
+        <Cta />
+        <Footer />
+      </main>
+      <BottomFade />
+    </>
   );
 }
