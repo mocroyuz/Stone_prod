@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import Lenis from "lenis";
 import PricingSection from "../components/PricingSection";
 import BestTimeCard from "../components/insights/BestTimeCard";
+import TrendCard from "../components/insights/TrendCard";
 import { COPY } from "../components/insights/copy";
 import { buildBestTimes } from "../components/insights/data";
 import { ink as insightInk } from "../components/insights/theme";
@@ -535,6 +536,17 @@ function ActivityByDayPreview() {
   </div>;
 }
 
+
+function TrendsPreview() {
+  const [metric, setMetric] = useState<"reactions" | "comments" | "posts">("reactions");
+  const [compare, setCompare] = useState(false);
+  const metrics = [{ key: "reactions" as const, label: "Reactions" }, { key: "comments" as const, label: "Comments" }, { key: "posts" as const, label: "Posts" }];
+  const values = metric === "reactions" ? [24,38,31,55,42,68,61,83,72,96,88,112] : metric === "comments" ? [8,12,10,18,15,23,19,28,24,32,29,38] : [2,3,2,4,3,5,4,6,5,7,6,8];
+  const chartData = values.map((value, i) => ({ label: String(i * 2 + 1), full: "Nov " + (i * 2 + 1), value, prev: Math.round(value * (0.65 + (i % 3) * 0.1)) }));
+  const ink = insightInk(false);
+  return <TrendCard title="Trends" subtitle="Day-by-day performance · Last 30 days" metrics={metrics} metric={metric} onMetric={setMetric} metricAria="Metric to display" compare={compare} onCompare={setCompare} compareLabel="Compare" data={chartData} seriesLabel={metrics.find(m => m.key === metric)?.label ?? "Reactions"} prevLabel="Previous" ink={ink} isDark={false} locale="en-US" />;
+}
+
 function Features() {
   return (
     <section className="pt-20 sm:pt-24">
@@ -557,8 +569,8 @@ function Features() {
         </div>
 
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
-          <div className="max-w-[420px]">
-            <BalanceCard />
+          <div className="min-w-0 overflow-hidden rounded-[22px] border border-[#e5e5e5] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)]">
+            <TrendsPreview />
           </div>
           <FeatureText title={<>Trends</>} />
         </div>
