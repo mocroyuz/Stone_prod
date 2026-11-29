@@ -497,17 +497,28 @@ function Features() {
       <Container className="space-y-20 sm:space-y-24">
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
           <div className="max-w-[420px]">
-            <StatCard />
+            <div className="rounded-[22px] border border-[#e5e5e5] bg-white p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)] sm:p-6">
+              <div className="flex items-center justify-between"><div><p className="text-[13px] font-semibold text-[#171717]">Best Time to Post</p><p className="mt-1 text-[11px] text-[#777]">Audience activity by hour</p></div><span className="rounded-full bg-[#f5f5f5] px-3 py-1 text-[10px] font-medium text-[#555]">Weekly</span></div>
+              <div className="mt-5 grid grid-cols-[28px_repeat(7,minmax(0,1fr))] gap-[3px]">
+                {["","M","T","W","T","F","S","S"].map((x,i)=><span key={i} className="pb-1 text-center text-[9px] text-[#777]">{x}</span>)}
+                {Array.from({length:12},(_,row)=>Array.from({length:7},(_,col)=>{const v=(row*13+col*7+row*col)%9;return <span key={row+"-"+col} className="aspect-square rounded-[3px]" style={{background:v>6?"#111":v>4?"#777":v>2?"#c5c5c5":"#ededed"}}/>})).flat()}
+              </div>
+              <div className="mt-3 flex justify-end gap-1.5 text-[9px] text-[#777]"><span>Less</span>{["#ededed","#c5c5c5","#777","#111"].map(c=><span key={c} className="h-2.5 w-2.5 rounded-[2px]" style={{background:c}/>)}<span>More</span></div>
+              <div className="mt-4 rounded-xl bg-[#f7f7f7] px-3 py-2.5"><p className="text-[10px] text-[#777]">Suggested time</p><p className="mt-1 text-[14px] font-semibold text-[#171717]">Wednesday · 6:00 PM</p></div>
+            </div>
           </div>
-          <FeatureText title={<>Everything is based on data not assumptions</>} />
+          <FeatureText title={<>Find your best time to post</>} />
         </div>
 
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
-          <div className="order-2 md:order-1">
-            <FeatureText title={<>Analyze and track your income and expenditures</>} />
-          </div>
+          <div className="order-2 md:order-1"><FeatureText title={<>Understand your activity by day</>} /></div>
           <div className="order-1 md:order-2 md:ml-auto md:max-w-[420px]">
-            <BarCard />
+            <div className="rounded-[22px] border border-[#e5e5e5] bg-white p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)] sm:p-6">
+              <div className="flex items-start justify-between"><div><p className="text-[13px] font-semibold text-[#171717]">Activity by Day</p><p className="mt-1 text-[11px] text-[#777]">Engagement this week</p></div><span className="text-[11px] text-[#777]">Last 7 days</span></div>
+              <div className="mt-5 flex items-end justify-between gap-2">{["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((day,i)=>{const a=[42,62,82,52,70,32,48][i],b=[25,40,52,30,44,20,34][i],active=i===2;return <div key={day} className="flex flex-1 flex-col items-center gap-2"><div className="flex h-[140px] w-full items-end justify-center gap-[3px]"><span className="w-full max-w-[14px] rounded-t-[4px]" style={{height:a+"%",background:"#111",opacity:active?1:0.35}}/><span className="w-full max-w-[14px] rounded-t-[4px]" style={{height:b+"%",background:"#999",opacity:active?1:0.65}}/></div><span className="text-[9px] font-medium" style={{color:active?"#111":"#888"}}>{day}</span></div>})}</div>
+              <div className="mt-4 flex items-center justify-between border-t border-[#eee] pt-3 text-[10px] text-[#777]"><span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-[2px] bg-[#111]"/>Reactions</span><span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-[2px] bg-[#999]"/>Comments</span></div>
+              <div className="mt-3 rounded-xl bg-[#f7f7f7] px-3 py-2.5"><p className="text-[10px] text-[#777]">Most active day</p><p className="mt-1 text-[14px] font-semibold text-[#171717]">Wednesday</p></div>
+            </div>
           </div>
         </div>
 
