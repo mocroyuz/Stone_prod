@@ -480,13 +480,6 @@ img,
     transform: rotate(360deg);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .mock-orbit,
-  .mock-orbit-tile,
-  .mock-bob {
-    animation: none;
-  }
-}
 .mock-bob {
   animation: mock-bob 8s ease-in-out infinite;
 }
