@@ -297,6 +297,7 @@ function Pin({ className = "" }: { className?: string }) {
 }
 
 function HowItWorks() {
+  const connectorRef = useRef<SVGPathElement>(null);
   const steps = [
     { title: "Connect your channels", description: "Bring all your social accounts together in one workspace.", color: "#d9f0e8" },
     { title: "Plan your content", description: "Organize ideas and posts in a clear visual calendar.", color: "#e5e0ff" },
@@ -304,12 +305,31 @@ function HowItWorks() {
     { title: "Track performance", description: "Understand what works with insights and engagement data.", color: "#dceeff" },
   ];
   const positions = ["md:top-0 md:left-[8%]", "md:top-[145px] md:right-[8%]", "md:top-[430px] md:left-[8%]", "md:top-[575px] md:right-[8%]"];
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const path = connectorRef.current;
+    if (!path) return;
+    const length = path.getTotalLength();
+    path.style.strokeDasharray = `${length} ${length}`;
+    path.style.strokeDashoffset = String(length);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        path.style.transition = "stroke-dashoffset 1.8s cubic-bezier(.22,.61,.36,1)";
+        path.style.strokeDashoffset = "0";
+      } else {
+        path.style.transition = "none";
+        path.style.strokeDashoffset = String(length);
+      }
+    }, { threshold: 0.15 });
+    observer.observe(path);
+    return () => observer.disconnect();
+  }, []);
   return <section id="features" className="relative overflow-hidden bg-white py-16 sm:py-20 px-5">
     <div className="relative mx-auto max-w-6xl">
       <div className="relative mx-auto h-auto max-w-[1000px] md:h-[850px]">
         {/* Fine dashed connector behind the cards; no background grid. */}
         <svg aria-hidden="true" className="pointer-events-none absolute inset-0 hidden h-full w-full md:block" viewBox="0 0 1000 850" preserveAspectRatio="none">
-          <path className="stone-card-connector" d="M 300 110 C 450 130, 570 160, 700 245 S 550 430, 300 520 S 550 600, 700 680" fill="none" stroke="#c7c7c7" strokeWidth="1.5" strokeDasharray="7 7" strokeLinecap="round" />
+          <path ref={connectorRef} className="stone-card-connector" d="M 300 110 C 450 130, 570 160, 700 245 S 550 430, 300 520 S 550 600, 700 680" fill="none" stroke="#c7c7c7" strokeWidth="1.5" strokeDasharray="7 7" strokeLinecap="round" />
         </svg>
         <div className="relative z-10">
           {steps.map((step,i)=><div key={step.title} className={`relative mx-auto mb-8 w-full max-w-[250px] transition-transform duration-300 hover:z-30 hover:scale-105 md:absolute md:mb-0 ${positions[i]}`} style={{transform: i%2===0?"rotate(3deg)":"rotate(-3deg)"}}>
@@ -788,7 +808,7 @@ export default function Landing() {
     <>
       <Nav />
       <main ref={mainRef} className="bg-white will-change-[filter]" style={FONT}>
-        <style>{`@keyframes stone-connector-flow{to{stroke-dashoffset:-56}}.stone-card-connector{animation:stone-connector-flow 3.2s linear infinite}@media(prefers-reduced-motion:reduce){.stone-card-connector{animation:none}}.stone-scroll-reveal{opacity:0;transform:translateY(18px);transition:opacity 650ms ease,transform 650ms cubic-bezier(.22,.61,.36,1)}.stone-scroll-reveal.stone-scroll-visible{opacity:1;transform:translateY(0)}@media(prefers-reduced-motion:reduce){.stone-scroll-reveal{opacity:1;transform:none;transition:none}}`}</style>
+        <style>{`.stone-card-connector{@media(prefers-reduced-motion:reduce){.stone-card-connector{animation:none}}.stone-scroll-reveal{opacity:0;transform:translateY(18px);transition:opacity 650ms ease,transform 650ms cubic-bezier(.22,.61,.36,1)}.stone-scroll-reveal.stone-scroll-visible{opacity:1;transform:translateY(0)}@media(prefers-reduced-motion:reduce){.stone-scroll-reveal{opacity:1;transform:none;transition:none}}`}</style>
         <Hero />
         <HowItWorks />
         <Intro />
