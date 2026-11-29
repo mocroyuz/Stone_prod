@@ -166,9 +166,11 @@ function Nav() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-black/[0.04] bg-transparent backdrop-blur-xl backdrop-saturate-150">
       <Container className="flex h-[76px] items-center justify-between">
-        <a href="/" className="inline-flex items-center gap-2.5 text-[26px] font-bold tracking-[-0.04em]" style={{ ...FONT, color: INK }}>
+        <a href="/" className="inline-flex items-center gap-2.5" style={{ color: INK }}>
           <img src="/images/icon.png" alt="" className="h-9 w-9 object-contain" />
-          {BRAND}
+          <span className="font-sans select-none text-[18px] font-semibold leading-none tracking-tight">
+            {BRAND}
+          </span>
         </a>
         <nav className="hidden items-center gap-9 md:flex">
           {NAV.map((label) => (
