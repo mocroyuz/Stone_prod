@@ -311,7 +311,11 @@ function HowItWorks() {
   return <section id="features" className="relative overflow-hidden bg-white py-16 sm:py-20 px-5">
     <div className="relative mx-auto max-w-6xl">
       <div className="relative mx-auto h-auto max-w-[1000px] md:h-[850px]">
-        <div>
+        {/* Fine dashed connector behind the cards; no background grid. */}
+        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 hidden h-full w-full md:block" viewBox="0 0 1000 850" preserveAspectRatio="none">
+          <path d="M 300 110 C 450 130, 570 160, 700 245 S 550 430, 300 520 S 550 600, 700 680" fill="none" stroke="#d4d4d4" strokeWidth="1.25" strokeDasharray="5 5" strokeLinecap="round" />
+        </svg>
+        <div className="relative z-10">
           {steps.map((step,i)=><div key={step.title} className={`relative mx-auto mb-8 w-full max-w-[280px] transition-transform duration-300 hover:z-30 hover:scale-105 md:absolute md:mb-0 ${positions[i]}`} style={{transform: i%2===0?"rotate(3deg)":"rotate(-3deg)"}}>
             <div className="rounded-[25px] border border-neutral-100 bg-white p-2 shadow-[0px_10px_20px_0px_#D3D3D3]">
               <Pin className="mx-auto mb-5 h-8 w-8 text-neutral-500" />
@@ -327,7 +331,6 @@ function HowItWorks() {
     </div>
   </section>;
 }
-
 function Intro() {
   return (
     <section className="pt-24 sm:pt-32">
