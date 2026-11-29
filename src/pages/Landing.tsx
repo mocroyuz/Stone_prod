@@ -283,6 +283,10 @@ function Hero() {
           <OutlineButton>How it works</OutlineButton>
         </div>
 
+        <div className="mx-auto mt-12 max-w-[900px]">
+          <MarqueeRow />
+        </div>
+
       </Container>
     </section>
   );
