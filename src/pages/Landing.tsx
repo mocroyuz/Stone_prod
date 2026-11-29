@@ -20,6 +20,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import HeroOrbit from "../components/landing/HeroOrbit";
 import { DotField } from "../components/landing/LandingGraphics";
 import { useLandingMotion } from "../hooks/useLandingMotion";
 import { CHANNELS } from "../data/channelConfig";
@@ -659,6 +660,7 @@ function Hero({ variant }: { variant: HeroVariant }) {
             style={d(150)}
             className="relative flex w-full items-center justify-center pl-0 pr-0 pb-4 sm:pl-0 lg:py-4 lg:ml-12"
           >
+            <HeroOrbit layer="arcs" />
             <picture>
               <source
                 type="image/webp"
@@ -672,10 +674,11 @@ function Hero({ variant }: { variant: HeroVariant }) {
                 height={1536}
                 fetchPriority="high"
                 decoding="async"
-                className="hero-float relative z-10 h-auto w-full max-w-[860px] scale-[1.1] rounded-2xl object-contain shadow-[0_28px_70px_-28px_rgba(0,0,0,0.28)] lg:max-w-none lg:w-[125%]"
+                className="hero-float relative z-10 mix-blend-multiply h-auto w-full max-w-[860px] scale-[1.1] rounded-2xl object-contain shadow-[0_28px_70px_-28px_rgba(0,0,0,0.28)] lg:max-w-none lg:w-[125%]"
                 style={{ WebkitMaskImage: HERO_MASK, maskImage: HERO_MASK }}
               />
             </picture>
+            <HeroOrbit layer="tiles" />
           </div>
         </div>
       </Col>
