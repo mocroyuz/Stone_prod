@@ -513,7 +513,8 @@ function ActivityByDayPreview() {
     const node = chartRef.current;
     if (!node) return;
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { setVisible(true); observer.disconnect(); }
+      // Reset outside the viewport so the bars animate again on every re-entry.
+      setVisible(entry.isIntersecting);
     }, { threshold: 0.25 });
     observer.observe(node);
     return () => observer.disconnect();
