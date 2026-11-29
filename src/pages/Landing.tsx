@@ -658,8 +658,8 @@ function Footer() {
   return (
     <footer className="pb-8 pt-16 sm:pt-20">
       <Container>
-        <div className="grid gap-10 lg:grid-cols-[1fr_300px] lg:gap-16">
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+        <div className="grid gap-10 lg:grid-cols-[1fr_360px_1fr] lg:gap-12">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-start-1">
             {FOOTER_COLS.map((col) => (
               <div key={col.title}>
                 <p className="text-[12.5px] font-semibold" style={{ ...FONT, color: INK }}>
@@ -681,8 +681,8 @@ function Footer() {
             ))}
           </div>
 
-          <form className="w-full" onSubmit={(e) => e.preventDefault()}>
-            <p className="text-[12.5px] font-semibold" style={{ ...FONT, color: INK }}>
+          <form className="w-full lg:col-start-2 lg:row-start-1 lg:self-center" onSubmit={(e) => e.preventDefault()}>
+            <p className="text-center text-[12.5px] font-semibold" style={{ ...FONT, color: INK }}>
               Subscribe our newsletter
             </p>
             <input
