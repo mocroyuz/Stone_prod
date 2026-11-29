@@ -665,19 +665,21 @@ function Footer() {
           <button type="submit" className="mt-2.5 h-[40px] w-full rounded-[8px] text-[12px] font-semibold text-white" style={{ background: INK }}>Subscribe Now</button>
         </form>
 
-        <div className="mt-12 flex items-center justify-start gap-8 sm:gap-12">
-          <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:x" width="20" height="20" /></a>
-          <a href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:tiktok" width="20" height="20" /></a>
-          <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:linkedin" width="20" height="20" /></a>
-        </div>
-
-        <div className="mt-8 flex flex-wrap items-center justify-start gap-8 sm:gap-12 border-t border-[#e0e0dd] pt-6 text-[11px] text-[#777]">
-          <span>© {BRAND_COPY}. 2024</span>
-          <nav aria-label="Legal links" className="flex items-center gap-6 sm:gap-8">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-6 border-t border-[#e0e0dd] pt-6">
+          <div className="flex items-center gap-8 sm:gap-12">
+            <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:x" width="20" height="20" /></a>
+            <a href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:tiktok" width="20" height="20" /></a>
+            <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-[#777] transition-colors hover:text-black"><Icon icon="simple-icons:linkedin" width="20" height="20" /></a>
+          </div>
+          <nav aria-label="Legal links" className="flex items-center gap-6 sm:gap-8 text-[11px] text-[#777]">
             <a href="/tos" className="transition-colors hover:text-[#171717]">TOS</a>
             <a href="/privacy" className="transition-colors hover:text-[#171717]">Privacy</a>
             <a href="/faq" className="transition-colors hover:text-[#171717]">FAQs</a>
           </nav>
+        </div>
+
+        <div className="mt-6 border-t border-[#e0e0dd] pt-5 text-[11px] text-[#777]">
+          <span>© {BRAND_COPY}. 2024</span>
         </div>
       </Container>
     </footer>
