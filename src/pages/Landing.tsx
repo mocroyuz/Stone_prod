@@ -18,8 +18,8 @@ import {
    CONTENU
 ============================================================ */
 
-const BRAND = "Orga.";
-const BRAND_COPY = "Orga";
+const BRAND = "Stone.";
+const BRAND_COPY = "Stone";
 
 const NAV = ["Home", "Product", "Solution", "Resources", "Pricing"];
 
