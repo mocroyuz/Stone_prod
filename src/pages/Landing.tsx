@@ -560,7 +560,7 @@ function Features() {
           <div className="max-w-[420px]">
             <BalanceCard />
           </div>
-          <FeatureText title={<>Accuracy reliability without relying on assumptions.</>} />
+          <FeatureText title={<>Trends</>} />
         </div>
 
         <div className="h-px w-full bg-[#e0e0dd]" />
