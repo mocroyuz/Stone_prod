@@ -508,10 +508,10 @@ export default function PricingSection() {
 
           {/* Header compact */}
           <div className="text-center mb-[clamp(8px,1.5vh,24px)]">
-            <p className={["mb-[clamp(4px,1vh,12px)] text-[11px] font-semibold uppercase tracking-[0.18em]", softClass(isDark)].join(" ")}>
+            <p className={["mb-[clamp(4px,1vh,12px)] text-[11px] font-semibold uppercase tracking-[0.02em]", softClass(isDark)].join(" ")}>
               {c.eyebrow}
             </p>
-            <h2 className={["text-[clamp(24px,3.2vh,42px)] font-bold leading-tight tracking-[-0.045em]", strongClass(isDark)].join(" ")}>
+            <h2 className={["text-[34px] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[44px]", strongClass(isDark)].join(" ")}>
               {c.title}
             </h2>
             <p className={["mx-auto mt-[clamp(4px,1vh,12px)] max-w-md text-[clamp(12px,1.6vh,14px)]", softClass(isDark)].join(" ")}>
@@ -589,7 +589,7 @@ export default function PricingSection() {
 
                   <div className="mb-[clamp(8px,1.2vh,16px)]">
                     <div className="flex items-baseline gap-1">
-                      <span className={["text-[clamp(28px,4vh,40px)] font-medium tracking-tight", strongClass(isDark)].join(" ")}>
+                      <span className={["text-[clamp(28px,4vh,40px)] font-medium tracking-[-0.03em]", strongClass(isDark)].join(" ")}>
                         €${period === "monthly" ? starterPlan.monthly : starterPlan.annual}
                       </span>
                       <span className={["text-sm", softClass(isDark)].join(" ")}>{c.perMonth}</span>
@@ -651,7 +651,7 @@ export default function PricingSection() {
 
                     <div className="mb-[clamp(8px,1.2vh,16px)]">
                       <div className="flex items-baseline gap-1">
-                        <span className={["text-[clamp(32px,4.5vh,48px)] font-medium tracking-tight", strongClass(isDark)].join(" ")}>
+                        <span className={["text-[clamp(32px,4.5vh,48px)] font-medium tracking-[-0.03em]", strongClass(isDark)].join(" ")}>
                           €${period === "monthly" ? proPlan.monthly : proPlan.annual}
                         </span>
                         <span className={["text-sm", softClass(isDark)].join(" ")}>{c.perMonth}</span>
@@ -705,7 +705,7 @@ export default function PricingSection() {
 
                     <div className="mb-[clamp(8px,1.2vh,16px)]">
                       <div className="flex items-baseline gap-1">
-                        <span className={["text-[clamp(32px,4.5vh,48px)] font-medium tracking-tight", strongClass(isDark)].join(" ")}>
+                        <span className={["text-[clamp(32px,4.5vh,48px)] font-medium tracking-[-0.03em]", strongClass(isDark)].join(" ")}>
                           €${period === "monthly" ? enterprisePlan.monthly : enterprisePlan.annual}
                         </span>
                         <span className={["text-sm", softClass(isDark)].join(" ")}>{c.perMonth}</span>
