@@ -166,7 +166,7 @@ function Nav() {
     <header className="relative z-20">
       <Container className="flex h-[76px] items-center justify-between">
         <a href="/" className="inline-flex items-center gap-2 text-[22px] font-bold tracking-[-0.04em]" style={{ ...FONT, color: INK }}>
-          <img src="/images/icon_browser.png" alt="" className="h-7 w-7 object-contain" />
+          <img src="/images/icon.png" alt="" className="h-7 w-7 object-contain" />
           {BRAND}
         </a>
         <nav className="hidden items-center gap-9 md:flex">
