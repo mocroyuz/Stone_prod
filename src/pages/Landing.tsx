@@ -503,7 +503,7 @@ function Features() {
                 {["","M","T","W","T","F","S","S"].map((x,i)=><span key={i} className="pb-1 text-center text-[9px] text-[#777]">{x}</span>)}
                 {Array.from({length:12},(_,row)=>Array.from({length:7},(_,col)=>{const v=(row*13+col*7+row*col)%9;return <span key={row+"-"+col} className="aspect-square rounded-[3px]" style={{background:v>6?"#111":v>4?"#777":v>2?"#c5c5c5":"#ededed"}}/>})).flat()}
               </div>
-              <div className="mt-3 flex justify-end gap-1.5 text-[9px] text-[#777]"><span>Less</span>{["#ededed","#c5c5c5","#777","#111"].map(c=><span key={c} className="h-2.5 w-2.5 rounded-[2px]" style={{background:c}/>)}<span>More</span></div>
+              <div className="mt-3 flex justify-end gap-1.5 text-[9px] text-[#777]"><span>Less</span>{["#ededed","#c5c5c5","#777","#111"].map(c=><span key={c} className="h-2.5 w-2.5 rounded-[2px]" style={{background:c}} />)}<span>More</span></div>
               <div className="mt-4 rounded-xl bg-[#f7f7f7] px-3 py-2.5"><p className="text-[10px] text-[#777]">Suggested time</p><p className="mt-1 text-[14px] font-semibold text-[#171717]">Wednesday · 6:00 PM</p></div>
             </div>
           </div>
