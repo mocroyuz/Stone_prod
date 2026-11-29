@@ -309,13 +309,9 @@ function HowItWorks() {
   ];
   const positions = ["md:top-0 md:left-[8%]", "md:top-[145px] md:right-[8%]", "md:top-[430px] md:left-[8%]", "md:top-[575px] md:right-[8%]"];
   return <section id="features" className="relative overflow-hidden bg-white py-16 sm:py-20 px-5">
-    <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{backgroundImage:"linear-gradient(#000 1px, transparent 1px)",backgroundSize:"100% 32px"}} />
     <div className="relative mx-auto max-w-6xl">
       <div className="relative mx-auto h-auto max-w-[1000px] md:h-[850px]">
         <div>
-          <svg className="absolute inset-0 hidden h-full w-full pointer-events-none md:block" viewBox="0 0 1000 850" preserveAspectRatio="none">
-            <path d="M 300 130 C 500 130, 550 250, 700 260 C 850 260, 500 360, 300 430 C 300 580, 550 690, 700 700" stroke="currentColor" className="text-neutral-300" strokeWidth="2" strokeDasharray="8 6" fill="none" strokeLinecap="round"  />
-          </svg>
           {steps.map((step,i)=><div key={step.title} className={`relative mx-auto mb-8 w-full max-w-[280px] transition-transform duration-300 hover:z-30 hover:scale-105 md:absolute md:mb-0 ${positions[i]}`} style={{transform: i%2===0?"rotate(3deg)":"rotate(-3deg)"}}>
             <div className="rounded-[25px] border border-neutral-100 bg-white p-2 shadow-[0px_10px_20px_0px_#D3D3D3]">
               <Pin className="mx-auto mb-5 h-8 w-8 text-neutral-500" />
