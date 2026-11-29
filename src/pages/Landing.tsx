@@ -582,41 +582,43 @@ function Features() {
 }
 
 function Testimonials() {
+  const days = Array.from({ length: 35 }, (_, i) => i - 2);
+  const scheduled: Record<number, { label: string; tone: string }[]> = {
+    3: [{ label: "Instagram · 9:00", tone: "bg-[#f1e7df]" }],
+    5: [{ label: "TikTok · 12:30", tone: "bg-[#e8e8e8]" }],
+    8: [{ label: "LinkedIn · 10:00", tone: "bg-[#e7e7e7]" }, { label: "Instagram · 18:00", tone: "bg-[#f1e7df]" }],
+    11: [{ label: "YouTube · 14:00", tone: "bg-[#e8e8e8]" }],
+    14: [{ label: "Instagram · 11:00", tone: "bg-[#f1e7df]" }],
+    17: [{ label: "TikTok · 16:00", tone: "bg-[#e8e8e8]" }],
+    19: [{ label: "LinkedIn · 9:30", tone: "bg-[#e7e7e7]" }],
+    22: [{ label: "Instagram · 13:00", tone: "bg-[#f1e7df]" }],
+    25: [{ label: "YouTube · 17:00", tone: "bg-[#e8e8e8]" }],
+    28: [{ label: "TikTok · 10:00", tone: "bg-[#e8e8e8]" }],
+  };
   return (
     <section className="pt-20 sm:pt-24">
-      <Container>
-        <div className="text-center">
-          <h2
-            className="text-[34px] font-semibold tracking-[-0.035em] sm:text-[44px]"
-            style={{ ...FONT, color: INK }}
-          >
-            Get to know our clients
-          </h2>
-          <p className="mx-auto mt-4 max-w-[520px] text-[13px] leading-[1.7] text-[#5d6170]">{BODY}</p>
-        </div>
-
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
-          {TESTIMONIALS.map((t, i) => (
-            <figure key={i} className="rounded-[14px] p-6 sm:p-7" style={{ background: t.bg }}>
-              <Quote className="h-9 w-9" style={{ color: t.tone }} strokeWidth={1.4} />
-              <blockquote className="mt-7 text-[12.5px] leading-[1.65] text-[#2c3140]">
-                The Stacks series of products: Stacks: Landing Page Kit, Stacks: Portfolio Kit, Stacks: eCommerce
-                Kit. “Stacks is a production-ready library of stackable content of {BRAND_COPY}.
-              </blockquote>
-              <figcaption className="mt-5 flex items-center gap-3">
-                <span
-                  className="h-9 w-9 shrink-0 rounded-full border-2 border-white"
-                  style={{ background: t.avatar }}
-                />
-                <span>
-                  <span className="block text-[11.5px] font-semibold" style={{ color: INK }}>
-                    Richards Hawkins
-                  </span>
-                  <span className="block text-[9.5px] text-[#9a9eab]">Marketing Manager of {BRAND_COPY}.</span>
-                </span>
-              </figcaption>
-            </figure>
-          ))}
+      <Container className="!max-w-[1400px]">
+        <div className="overflow-hidden rounded-[24px] border border-[#e5e5e5] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)]">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#eee] px-5 py-5 sm:px-7">
+            <div><h2 className="text-[22px] font-semibold tracking-tight text-[#171717]">Your content calendar</h2><p className="mt-1 text-[13px] text-[#777]">Plan, organize and publish across your channels.</p></div>
+            <div className="flex items-center gap-2"><button className="rounded-lg border border-[#e5e5e5] px-3 py-2 text-[12px] text-[#555]">Today</button><button className="rounded-lg bg-[#111] px-4 py-2 text-[12px] font-medium text-white">+ New post</button></div>
+          </div>
+          <div className="p-4 sm:p-7">
+            <div className="mb-5 flex items-center justify-between"><p className="text-[17px] font-semibold text-[#171717]">November 2026</p><div className="flex gap-2"><span className="rounded-lg border border-[#eee] px-3 py-1.5 text-xs text-[#666]">Week</span><span className="rounded-lg border border-[#eee] px-3 py-1.5 text-xs text-[#666]">Month</span></div></div>
+            <div className="grid grid-cols-7 border-l border-t border-[#eee]">
+              {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(day=><div key={day} className="border-b border-r border-[#eee] py-2 text-center text-[11px] font-medium text-[#777] sm:py-3 sm:text-xs">{day}</div>)}
+              {days.map((day,i)=>{
+                const date=day+1;
+                const inMonth=day>=0&&day<30;
+                const items=inMonth?(scheduled[date]||[]):[];
+                return <div key={i} className={`min-h-[75px] border-b border-r border-[#eee] p-1.5 sm:min-h-[110px] sm:p-2.5 ${inMonth?"bg-white":"bg-[#fafafa]"}`}>
+                  <span className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] sm:text-xs ${date===29?"bg-[#111] text-white":inMonth?"text-[#555]":"text-[#bbb]"}`}>{inMonth?date:day<0?29+i:date-30}</span>
+                  {items.map((item,j)=><div key={j} className={`mt-1 hidden truncate rounded-md px-1.5 py-1 text-[9px] text-[#333] sm:block ${item.tone}`}>{item.label}</div>)}
+                  {items.length>0&&<div className="mt-1 flex gap-1 sm:hidden"><span className="h-1.5 w-1.5 rounded-full bg-[#111]"/><span className="h-1.5 w-1.5 rounded-full bg-[#999]"/></div>}
+                </div>;
+              })}
+            </div>
+          </div>
         </div>
       </Container>
     </section>
