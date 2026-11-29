@@ -283,7 +283,7 @@ function Hero() {
           <OutlineButton>How it works</OutlineButton>
         </div>
 
-        <div className="mx-auto mt-12 max-w-[900px]">
+        <div className="mx-auto mt-12 w-full max-w-[1200px]">
           <MarqueeRow />
         </div>
 
