@@ -302,10 +302,10 @@ function Pin({ className = "" }: { className?: string }) {
 
 function HowItWorks() {
   const steps = [
-    { title: "Connect your channels", description: "Bring all your social accounts together in one workspace.", color: "#e5e5e5" },
-    { title: "Plan your content", description: "Organize ideas and posts in a clear visual calendar.", color: "#dbeafe" },
-    { title: "Schedule & publish", description: "Prepare posts and publish across your connected platforms.", color: "#ede9fe" },
-    { title: "Track performance", description: "Understand what works with insights and engagement data.", color: "#dcfce7" },
+    { title: "Connect your channels", description: "Bring all your social accounts together in one workspace.", color: "#d9f0e8" },
+    { title: "Plan your content", description: "Organize ideas and posts in a clear visual calendar.", color: "#e5e0ff" },
+    { title: "Schedule & publish", description: "Prepare posts and publish across your connected platforms.", color: "#ffe6d7" },
+    { title: "Track performance", description: "Understand what works with insights and engagement data.", color: "#dceeff" },
   ];
   const positions = ["md:top-0 md:left-[8%]", "md:top-[145px] md:right-[8%]", "md:top-[430px] md:left-[8%]", "md:top-[575px] md:right-[8%]"];
   return <section id="features" className="relative overflow-hidden bg-white py-16 sm:py-20 px-5">
