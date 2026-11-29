@@ -164,7 +164,7 @@ function FeatureText({ title }: { title: ReactNode }) {
 
 function Nav() {
   return (
-    <header className="relative z-20">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-black/[0.04] bg-white/70 backdrop-blur-xl backdrop-saturate-150">
       <Container className="flex h-[76px] items-center justify-between">
         <a href="/" className="inline-flex items-center gap-2.5 text-[26px] font-bold tracking-[-0.04em]" style={{ ...FONT, color: INK }}>
           <img src="/images/icon.png" alt="" className="h-9 w-9 object-contain" />
@@ -241,9 +241,7 @@ function Hero() {
         />
       </div>
 
-      <Nav />
-
-      <Container className="relative z-10 pb-14 pt-10 text-center sm:pt-14">
+      <Container className="relative z-10 pb-14 pt-[116px] text-center sm:pt-[132px]">
         <span className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-[#fafaf9]/60 px-3.5 py-1.5 text-[11px] font-medium text-[#1c2233] shadow-[0_1px_8px_rgba(160,140,220,0.18)] backdrop-blur">
           <Sparkles className="h-3.5 w-3.5 text-[#9A78D0]" fill="currentColor" />
           Supported by many international
@@ -730,6 +728,7 @@ export default function Landing() {
 
   return (
     <>
+      <Nav />
       <main ref={mainRef} className="bg-white will-change-[filter]" style={FONT}>
         <Hero />
         <Services />
