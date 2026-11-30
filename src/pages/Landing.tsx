@@ -207,7 +207,7 @@ function MarqueeRow() {
               <li
                 key={key}
                 title={copy === 0 ? name : undefined}
-                className="mx-8 flex h-[64px] w-[64px] shrink-0 items-center justify-center sm:mx-12"
+                className="mx-2 flex h-[64px] w-[64px] shrink-0 items-center justify-center sm:mx-3"
               >
                 <Icon className="h-8 w-8" size={32} />
               </li>
