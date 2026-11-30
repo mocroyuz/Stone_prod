@@ -335,7 +335,8 @@ function Nav() {
 
       {/* Panneau déroulant, centré sous la barre */}
       <div
-        className={`absolute inset-x-0 top-full hidden px-5 pt-2.5 transition-all duration-200 md:block ${
+        style={{ top: "calc(100% - 16px)" }}
+        className={`absolute inset-x-0 hidden px-5 pt-2.5 transition-all duration-200 md:block ${
           open ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0"
         }`}
         onMouseEnter={() => window.clearTimeout(closeTimer.current)}
