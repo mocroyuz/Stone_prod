@@ -445,8 +445,15 @@ export function ThreadsIcon({
   title = "Threads",
   mono,
 }: BrandIconProps) {
+  const { theme } = useTheme();
   const color =
-    mono === "black" ? MONO_BLACK : mono === "white" ? MONO_WHITE : "currentColor";
+    mono === "black"
+      ? MONO_BLACK
+      : mono === "white"
+        ? MONO_WHITE
+        : theme === "dark"
+          ? MONO_WHITE
+          : MONO_BLACK;
   return (
     <SiThreads
       className={className}
