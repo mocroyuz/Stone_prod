@@ -2,7 +2,6 @@
 import DashboardSidebar from "../components/Navbar";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { navigate } from "../hooks/useHashRoute";
-import { useTheme } from "../hooks/useTheme";
 // ⚠️ À adapter : `useUser` doit exposer `user` et `loading`
 import { useUser } from "../contexts/UserContext";
 
@@ -213,9 +212,7 @@ function buildTokens(isDark: boolean): FaqTokens {
 
 export default function Faq() {
   const { user, loading } = useUser();
-  const { theme, toggle: toggleTheme } = useTheme();
-  const isDark = theme === "dark";
-  const t = useMemo(() => buildTokens(isDark), [isDark]);
+  const t = useMemo(() => buildTokens(false), []);
 
   const [query, setQuery] = useState("");
 
@@ -268,7 +265,7 @@ export default function Faq() {
       {/* Connecté → flèche retour vers /home. Non connecté → navbar.
           Pendant le chargement de la session, on n'affiche rien
           pour éviter un flash de la navbar. */}
-      {!loading && !user && <DashboardSidebar theme={theme} onToggleTheme={toggleTheme} />}
+      {!loading && !user && <DashboardSidebar theme="light" onToggleTheme={() => {}} showThemeToggle={false} />}
 
       {!loading && user && (
         <button
