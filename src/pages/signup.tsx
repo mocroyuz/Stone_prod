@@ -227,7 +227,7 @@ function Field({
     <div className="block">
       <label
         htmlFor={id}
-        className="mb-1.5 block text-[clamp(11.5px,0.95vw,13px)] font-medium text-neutral-700"
+        className="mb-1.5 block text-[clamp(11.5px,0.95vw,13px)] font-medium text-neutral-200"
       >
         {label}
       </label>
@@ -324,7 +324,7 @@ function isExistingAccountError(error: unknown): boolean {
 
 export default function Signup() {
   const { refreshUser } = useUser();
-  const isDark = false;
+  const isDark = true;
 
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
@@ -620,7 +620,7 @@ export default function Signup() {
           onClick={() => navigate("")}
           aria-label="Back to home"
           title="Back to home"
-          className="back-button flex h-[clamp(36px,3.4vw,44px)] w-[clamp(36px,3.4vw,44px)] cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white/80 text-neutral-900 backdrop-blur-md transition-colors duration-200 hover:bg-white"
+          className="back-button flex h-[clamp(36px,3.4vw,44px)] w-[clamp(36px,3.4vw,44px)] cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-white backdrop-blur-md transition-colors duration-200 hover:bg-white/10"
         >
           <svg
             viewBox="0 0 24 24"
@@ -775,7 +775,7 @@ export default function Signup() {
                     type="button"
                     onClick={handleGoogle}
                     disabled={googleLoading || githubLoading || loading}
-                    className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-black/10 bg-[#ffffff] py-2 text-[13px] font-medium text-neutral-800 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#f5f4f0] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/15 bg-[#151515] py-2 text-[13px] font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#222222] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <GoogleIcon />
                     <span>
@@ -787,7 +787,7 @@ export default function Signup() {
                     type="button"
                     onClick={handleGithub}
                     disabled={githubLoading || googleLoading || loading}
-                    className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-black/10 bg-[#ffffff] py-2 text-[13px] font-medium text-neutral-800 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#f5f4f0] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/15 bg-[#151515] py-2 text-[13px] font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#222222] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <GithubIcon />
                     <span>
