@@ -281,7 +281,7 @@ function Nav() {
         <nav className="hidden items-center gap-8 md:flex">
           {NAV.map((label) => (
             <a key={label} href={label === "Pricing" ? "/pricing" : label === "Home" ? "/" : "#features"}
-              className="rounded-lg px-2 py-2 text-[13px] font-bold text-[#1c2233] transition-colors hover:text-black">
+              className="rounded-lg px-2 py-2 text-[13px] font-extrabold text-black transition-colors hover:text-black">
               {label}
             </a>
           ))}
