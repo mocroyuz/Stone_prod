@@ -178,10 +178,14 @@ const MADE_FOR: MenuLink[] = [
   { label: "Médias", href: "#features", hint: "Un seul endroit pour gérer les réseaux sociaux de tous vos titres" },
 ];
 
-const RESOURCE_LINKS: MenuLink[] = [
-  { label: "Pricing", href: "/pricing", hint: "Plans and limits" },
-  { label: "Terms of Service", href: "/tos" },
-  { label: "Privacy Policy", href: "/privacy" },
+const RESOURCES: MenuLink[] = [
+  { label: "Blog", href: "#features", hint: "Témoignages et ressources concrètes pour développer une audience engagée" },
+  { label: "Modèles", href: "#features", hint: "Des modèles de contenu prêts à l’emploi pour démarrer votre planification" },
+  { label: "Outils gratuits", href: "#features", hint: "Des outils simples à utiliser pour développer votre présence sur les réseaux sociaux" },
+  { label: "Notre communauté", href: "#features", hint: "Apprenez, échangez et progressez avec des créateur·rices du monde entier" },
+  { label: "Support", href: "#features", hint: `Articles d’aide et tutoriels pour tirer le meilleur de ${BRAND}` },
+  { label: "Documentation développeur·ses", href: "#features", hint: `Connectez ${BRAND} à vos agents, outils d’automatisation, ou créez quelque chose d’entièrement nouveau` },
+  { label: "Études de cas", href: "#features", hint: `Comment les utilisateur·rices expérimenté·es tirent le meilleur de ${BRAND}` },
 ];
 
 function NavTrigger({ label, open }: { label: string; open: boolean }) {
@@ -251,29 +255,14 @@ function MegaPanel({ menu }: { menu: MenuKey }) {
     );
   }
 
-  if (menu === "Made for") {
-    return (
-      <ul className="grid grid-cols-2 gap-x-2 gap-y-1">
-        {MADE_FOR.map(({ label, href, hint }) => (
-          <li key={label} className="w-[300px]">
-            <a href={href} className="block h-full rounded-xl px-4 py-3.5 transition-colors hover:bg-black/[0.04]">
-              <span className="block text-[14.5px] font-semibold text-[#111]">{label}</span>
-              <span className="mt-1 block text-[13.5px] leading-snug text-[#5d6170]">{hint}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    );
-  }
-
-  const links = RESOURCE_LINKS;
+  const items = menu === "Made for" ? MADE_FOR : RESOURCES;
   return (
-    <ul className="grid min-w-[260px] grid-cols-1 gap-1">
-      {links.map(({ label, href, hint }) => (
-        <li key={label}>
-          <a href={href} className="block rounded-xl px-3 py-3 transition-colors hover:bg-black/[0.04]">
-            <span className="block text-[14px] font-medium text-[#111]">{label}</span>
-            {hint && <span className="mt-0.5 block text-[12.5px] text-[#5d6170]">{hint}</span>}
+    <ul className="grid grid-cols-2 gap-x-2 gap-y-1">
+      {items.map(({ label, href, hint }) => (
+        <li key={label} className="w-[300px]">
+          <a href={href} className="block h-full rounded-xl px-4 py-3.5 transition-colors hover:bg-black/[0.04]">
+            <span className="block text-[14.5px] font-semibold text-[#111]">{label}</span>
+            <span className="mt-1 block text-[13.5px] leading-snug text-[#5d6170]">{hint}</span>
           </a>
         </li>
       ))}
