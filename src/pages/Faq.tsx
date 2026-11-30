@@ -265,7 +265,7 @@ export default function Faq() {
       {/* Connecté → flèche retour vers /home. Non connecté → navbar.
           Pendant le chargement de la session, on n'affiche rien
           pour éviter un flash de la navbar. */}
-      {!loading && !user && <DashboardSidebar theme="light" onToggleTheme={() => {}} showThemeToggle={false} />}
+      {!loading && !user && <DashboardSidebar theme="light" onToggleTheme={() => {}} showThemeToggle={false} lightAppearance />}
 
       {!loading && user && (
         <button
