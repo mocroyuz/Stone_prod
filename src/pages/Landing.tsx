@@ -29,7 +29,7 @@ import {
 const BRAND = "Stone";
 const BRAND_COPY = "Stone";
 
-const NAV = ["Home", "Product", "Solution", "Resources", "Pricing"];
+const NAV = ["Home", "Product", "Made for", "Resources", "Pricing"];
 
 const BODY =
   "The Stacks series of products: Stacks: Landing Page Kit, Stacks: Portfolio Kit,  Stacks: eCommerce Kit. “Stacks is a production-ready library of stackable content";
@@ -159,7 +159,7 @@ function FeatureText({ title }: { title: ReactNode }) {
 ============================================================ */
 
 type MenuLink = { label: string; href: string; hint?: string };
-type MenuKey = "Product" | "Solution" | "Resources";
+type MenuKey = "Product" | "Made for" | "Resources";
 
 const TOOLS: { name: string; icon: (p: { className?: string }) => ReactNode }[] = [
   { name: "Canva", icon: CanvaIcon },
@@ -168,10 +168,14 @@ const TOOLS: { name: string; icon: (p: { className?: string }) => ReactNode }[] 
   { name: "Claude", icon: ClaudeIcon },
 ];
 
-const SOLUTION_LINKS: MenuLink[] = [
-  { label: "Creators", href: "#features", hint: "Plan and post everywhere in one place" },
-  { label: "Small businesses", href: "#features", hint: "Stay consistent without a team" },
-  { label: "Agencies", href: "#features", hint: "Manage several brands at once" },
+const MADE_FOR: MenuLink[] = [
+  { label: "Créateur·rices", href: "#features", hint: "Développez votre communauté avec confiance, sans complexité" },
+  { label: "Petites entreprises", href: "#features", hint: "Une façon plus simple de gérer les réseaux sociaux de votre petite entreprise" },
+  { label: "Agences", href: "#features", hint: "Gérez les réseaux sociaux de chaque client·e en toute clarté" },
+  { label: "Associations", href: "#features", hint: "Conçu pour les petites équipes qui font de grandes choses" },
+  { label: "Enseignement supérieur", href: "#features", hint: "Une gestion des réseaux sociaux pensée pour les écoles et les universités" },
+  { label: "Développeur·ses", href: "#features", hint: "Ajoutez une couche sociale à tout ce que vous construisez" },
+  { label: "Médias", href: "#features", hint: "Un seul endroit pour gérer les réseaux sociaux de tous vos titres" },
 ];
 
 const RESOURCE_LINKS: MenuLink[] = [
@@ -247,9 +251,24 @@ function MegaPanel({ menu }: { menu: MenuKey }) {
     );
   }
 
-  const links = menu === "Solution" ? SOLUTION_LINKS : RESOURCE_LINKS;
+  if (menu === "Made for") {
+    return (
+      <ul className="grid grid-cols-2 gap-x-2 gap-y-1">
+        {MADE_FOR.map(({ label, href, hint }) => (
+          <li key={label} className="w-[300px]">
+            <a href={href} className="block h-full rounded-xl px-4 py-3.5 transition-colors hover:bg-black/[0.04]">
+              <span className="block text-[14.5px] font-semibold text-[#111]">{label}</span>
+              <span className="mt-1 block text-[13.5px] leading-snug text-[#5d6170]">{hint}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  const links = RESOURCE_LINKS;
   return (
-    <ul className="grid max-w-[640px] grid-cols-1 gap-1">
+    <ul className="grid min-w-[260px] grid-cols-1 gap-1">
       {links.map(({ label, href, hint }) => (
         <li key={label}>
           <a href={href} className="block rounded-xl px-3 py-3 transition-colors hover:bg-black/[0.04]">
@@ -302,7 +321,7 @@ function Nav() {
         </a>
         <nav className="hidden items-center gap-3 md:flex">
           {NAV.map((label) =>
-            label === "Product" || label === "Solution" || label === "Resources" ? (
+            label === "Product" || label === "Made for" || label === "Resources" ? (
               <button
                 key={label}
                 type="button"
@@ -343,7 +362,7 @@ function Nav() {
         }`}
         onMouseEnter={() => window.clearTimeout(closeTimer.current)}
       >
-        <div className="mx-auto max-w-[1100px] rounded-[28px] border border-black/10 bg-white px-7 pb-6 pt-6 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.25)]">
+        <div className="mx-auto w-fit max-w-full rounded-[28px] border border-black/10 bg-white px-7 pb-6 pt-6 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.25)]">
           {open && <MegaPanel menu={open} />}
         </div>
       </div>
