@@ -287,7 +287,9 @@ function Nav() {
 
   return (
     <header
-      className="fixed inset-x-0 top-0 z-50 border-b border-black/[0.04] bg-transparent backdrop-blur-xl backdrop-saturate-150"
+      className={`fixed inset-x-0 top-0 z-50 border-b bg-transparent backdrop-blur-xl backdrop-saturate-150 transition-colors duration-200 ${
+        open ? "border-transparent" : "border-black/[0.04]"
+      }`}
       onMouseLeave={hide}
       onMouseEnter={() => window.clearTimeout(closeTimer.current)}
     >
