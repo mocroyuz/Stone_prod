@@ -1,6 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 
-import Navbar from "./components/Navbar";
 import StoneBoot from "./components/StoneBoot";
 import StoneLoading from "./components/StoneLoading";
 import CheckoutReturnModal from "./components/CheckoutReturnModal";
@@ -1023,7 +1022,6 @@ function AppContentInner({
   if (isUnknown) {
     return (
       <div className="tint relative min-h-screen w-full overflow-x-hidden bg-white font-sans dark:bg-[#050505]">
-        <Navbar theme={theme} onToggleTheme={toggle} />
         <NotFound />
       </div>
     );
