@@ -29,7 +29,7 @@ import {
 const BRAND = "Stone";
 const BRAND_COPY = "Stone";
 
-const NAV = ["Home", "Product", "Made for", "Resources", "Pricing"];
+const NAV = ["Product", "Resources", "How we works"];
 
 const BODY =
   "The Stacks series of products: Stacks: Landing Page Kit, Stacks: Portfolio Kit,  Stacks: eCommerce Kit. “Stacks is a production-ready library of stackable content";
