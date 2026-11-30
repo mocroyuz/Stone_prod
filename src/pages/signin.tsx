@@ -77,7 +77,7 @@ function PasswordField({
       <div className="mb-1.5 flex items-center justify-between">
         <label
           htmlFor="signin-password"
-          className="text-[clamp(11.5px,0.95vw,13px)] font-medium text-neutral-700"
+          className="text-[clamp(11.5px,0.95vw,13px)] font-medium text-neutral-200"
         >
           Password
         </label>
@@ -167,7 +167,7 @@ function readOAuthErrorFromHash(): string | null {
 export default function Signin() {
   const { refreshUser } = useUser();
 
-  const isDark = false;
+  const isDark = true;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -317,7 +317,7 @@ export default function Signin() {
           onClick={() => navigate("")}
           aria-label="Back to home"
           title="Back to home"
-          className="back-button flex h-[clamp(36px,3.4vw,44px)] w-[clamp(36px,3.4vw,44px)] cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition-colors duration-200"
+          className="back-button flex h-[clamp(36px,3.4vw,44px)] w-[clamp(36px,3.4vw,44px)] cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-white backdrop-blur-md transition-colors duration-200 hover:bg-white/10"
         >
           <svg
             viewBox="0 0 24 24"
@@ -440,9 +440,9 @@ export default function Signin() {
                 </div>
 
                 <div className="my-4 flex items-center gap-3">
-                  <span className="h-px flex-1 bg-black/10" />
+                  <span className="h-px flex-1 bg-white/15" />
                   <span className="text-[11px] text-neutral-500">Or</span>
-                  <span className="h-px flex-1 bg-black/10" />
+                  <span className="h-px flex-1 bg-white/15" />
                 </div>
 
                 {serverError && (
@@ -456,7 +456,7 @@ export default function Signin() {
 
                 <form onSubmit={submit} noValidate className="space-y-3.5">
                   <label className="block">
-                    <span className="mb-1.5 block text-[clamp(11.5px,0.95vw,13px)] font-medium text-neutral-700">
+                    <span className="mb-1.5 block text-[clamp(11.5px,0.95vw,13px)] font-medium text-neutral-200">
                       Email
                     </span>
 
