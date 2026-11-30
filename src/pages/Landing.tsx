@@ -271,90 +271,23 @@ function MegaPanel({ menu }: { menu: MenuKey }) {
 }
 
 function Nav() {
-  const [open, setOpen] = useState<MenuKey | null>(null);
-  const closeTimer = useRef<number | undefined>(undefined);
-
-  const show = (menu: MenuKey) => {
-    window.clearTimeout(closeTimer.current);
-    setOpen(menu);
-  };
-  // Petit délai pour traverser l'espace entre le lien et le panneau sans le fermer.
-  const hide = () => {
-    window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(() => setOpen(null), 120);
-  };
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.clearTimeout(closeTimer.current);
-    };
-  }, []);
-
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 border-b bg-transparent backdrop-blur-xl backdrop-saturate-150 transition-colors duration-200 ${
-        open ? "border-transparent" : "border-black/[0.04]"
-      }`}
-      onMouseLeave={hide}
-      onMouseEnter={() => window.clearTimeout(closeTimer.current)}
-    >
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-black/[0.04] bg-transparent backdrop-blur-xl backdrop-saturate-150">
       <Container className="flex h-[76px] items-center justify-between">
         <a href="/" className="inline-flex items-center gap-1.5" style={{ color: INK }}>
           <img src="/images/icon.png" alt="" className="h-8 w-8 shrink-0 object-contain" />
-          <span className="font-display select-none text-[19px] font-semibold leading-none tracking-[-0.03em]">
-            {BRAND}
-          </span>
+          <span className="font-display select-none text-[19px] font-semibold leading-none tracking-[-0.03em]">{BRAND}</span>
         </a>
-        <nav className="hidden items-center gap-3 md:flex">
-          {NAV.map((label) =>
-            label === "Product" || label === "Made for" || label === "Resources" ? (
-              <button
-                key={label}
-                type="button"
-                aria-haspopup="true"
-                aria-expanded={open === label}
-                onMouseEnter={() => show(label)}
-                onFocus={() => show(label)}
-                onClick={() => setOpen(open === label ? null : label)}
-              >
-                <NavTrigger label={label} open={open === label} />
-              </button>
-            ) : (
-              <a
-                key={label}
-                href={label === "Pricing" ? "/pricing" : "/"}
-                onMouseEnter={hide}
-                className="rounded-lg px-3 py-2 text-[13px] font-medium text-[#1c2233] transition-colors hover:text-black"
-              >
-                {label}
-              </a>
-            ),
-          )}
+        <nav className="hidden items-center gap-8 md:flex">
+          {NAV.map((label) => (
+            <a key={label} href={label === "Pricing" ? "/pricing" : label === "Home" ? "/" : "#features"}
+              className="rounded-lg px-2 py-2 text-[13px] font-bold text-[#1c2233] transition-colors hover:text-black">
+              {label}
+            </a>
+          ))}
         </nav>
-        <a
-          href="/signup"
-          className="inline-flex h-10 items-center rounded-full px-6 text-[12.5px] font-semibold text-white"
-          style={{ background: INK }}
-        >
-          Get started
-        </a>
+        <a href="/signup" className="inline-flex h-10 items-center rounded-full px-7 text-[12.5px] font-semibold text-white" style={{ background: INK }}>Get started</a>
       </Container>
-
-      {/* Panneau déroulant, centré sous la barre */}
-      <div
-        style={{ top: "calc(100% - 16px)" }}
-        className={`absolute inset-x-0 hidden px-5 pt-2.5 transition-all duration-200 md:block ${
-          open ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0"
-        }`}
-        onMouseEnter={() => window.clearTimeout(closeTimer.current)}
-      >
-        <div className="mx-auto w-fit max-w-full rounded-[28px] border border-black/10 bg-white px-7 pb-6 pt-6 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.25)]">
-          {open && <MegaPanel menu={open} />}
-        </div>
-      </div>
     </header>
   );
 }
