@@ -76,12 +76,14 @@ type Props = {
   theme: Theme;
   onToggleTheme: (origin?: { x: number; y: number }) => void;
   showThemeToggle?: boolean;
+  lightAppearance?: boolean;
 };
 
 export default function Navbar({
   theme,
   onToggleTheme,
   showThemeToggle = true,
+  lightAppearance = false,
 }: Props) {
   const [open, setOpen] = useState(false);
   const isDark = theme === "dark";
@@ -137,7 +139,12 @@ export default function Navbar({
           e.preventDefault();
           go(label);
         }}
-        className="block select-none text-center text-[clamp(12px,1.2vw,15px)] font-medium text-white/85 transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+        className={[
+          "block select-none text-center text-[clamp(12px,1.2vw,15px)] font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4",
+          lightAppearance
+            ? "text-neutral-700 hover:text-neutral-950 focus-visible:outline-neutral-900"
+            : "text-white/85 hover:text-white focus-visible:outline-white",
+        ].join(" ")}
       >
         {label}
       </a>
@@ -156,24 +163,34 @@ export default function Navbar({
         {/* top bar */}
         <div className="relative flex items-stretch justify-center gap-[clamp(4px,0.5vw,7px)]">
           {/* pill */}
-          <div className="relative flex h-[clamp(38px,4.1vw,50px)] items-center rounded-full bg-[#3d3d3d] p-[clamp(3px,0.4vw,5px)] pl-[clamp(11px,1.3vw,17px)] shadow-[0_14px_32px_-16px_rgba(0,0,0,0.5)] ring-1 ring-black/5 dark:ring-white/10">
+          <div
+            className={[
+              "relative flex h-[clamp(38px,4.1vw,50px)] items-center rounded-full p-[clamp(3px,0.4vw,5px)] pl-[clamp(11px,1.3vw,17px)] shadow-[0_14px_32px_-16px_rgba(0,0,0,0.12)]",
+              lightAppearance ? "bg-white ring-1 ring-black/10" : "bg-[#3d3d3d] ring-1 ring-black/5 dark:ring-white/10",
+            ].join(" ")}
+          >
             <button
               type="button"
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
               aria-controls="nav-panel"
-              className="group flex select-none items-center gap-[clamp(6px,0.7vw,9px)] pr-[clamp(8px,1vw,13px)] text-white"
+              className={[
+                "group flex select-none items-center gap-[clamp(6px,0.7vw,9px)] pr-[clamp(8px,1vw,13px)]",
+                lightAppearance ? "text-neutral-900" : "text-white",
+              ].join(" ")}
             >
               <span className="relative block h-[clamp(10px,1.1vw,14px)] w-[clamp(14px,1.45vw,18px)] select-none">
                 <span
                   className={[
-                    "absolute left-0 h-[2px] w-full rounded-full bg-white transition-all duration-300 ease-out",
+                    "absolute left-0 h-[2px] w-full rounded-full transition-all duration-300 ease-out",
+                    lightAppearance ? "bg-neutral-900" : "bg-white",
                     open ? "top-1/2 -translate-y-1/2 rotate-45" : "top-[15%] rotate-0",
                   ].join(" ")}
                 />
                 <span
                   className={[
-                    "absolute left-0 h-[2px] w-full rounded-full bg-white transition-all duration-300 ease-out",
+                    "absolute left-0 h-[2px] w-full rounded-full transition-all duration-300 ease-out",
+                    lightAppearance ? "bg-neutral-900" : "bg-white",
                     open ? "top-1/2 -translate-y-1/2 -rotate-45" : "top-[75%] rotate-0",
                   ].join(" ")}
                 />
@@ -264,7 +281,8 @@ export default function Navbar({
           <div className="min-h-0">
             <nav
               className={[
-                "mx-auto mt-[clamp(6px,0.7vw,10px)] w-[min(100%,340px)] rounded-[clamp(18px,2vw,26px)] bg-[#3d3d3d] px-[clamp(14px,2vw,26px)] py-[clamp(14px,1.9vw,24px)] shadow-[0_24px_54px_-24px_rgba(0,0,0,0.5)] ring-1 ring-black/5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] dark:ring-white/10",
+                "mx-auto mt-[clamp(6px,0.7vw,10px)] w-[min(100%,340px)] rounded-[clamp(18px,2vw,26px)] px-[clamp(14px,2vw,26px)] py-[clamp(14px,1.9vw,24px)] shadow-[0_24px_54px_-24px_rgba(0,0,0,0.12)] ring-1 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                lightAppearance ? "bg-white ring-black/10" : "bg-[#3d3d3d] ring-black/5 dark:ring-white/10",
                 open ? "translate-y-0" : "-translate-y-3",
               ].join(" ")}
             >
