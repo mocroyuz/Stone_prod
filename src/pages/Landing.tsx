@@ -7,6 +7,7 @@ import { COPY } from "../components/insights/copy";
 import { buildBestTimes } from "../components/insights/data";
 import { ink as insightInk } from "../components/insights/theme";
 import { CHANNELS } from "../data/channelConfig";
+import { CanvaIcon, ClaudeIcon, NotionIcon, ZapierIcon } from "../components/IntegrationIcons";
 import {
   Cloud,
   ChevronDown,
@@ -157,9 +158,139 @@ function FeatureText({ title }: { title: ReactNode }) {
    SECTIONS
 ============================================================ */
 
-function Nav() {
+type MenuLink = { label: string; href: string; hint?: string };
+type MenuKey = "Product" | "Solution" | "Resources";
+
+const TOOLS: { name: string; icon: (p: { className?: string }) => ReactNode }[] = [
+  { name: "Canva", icon: CanvaIcon },
+  { name: "Notion", icon: NotionIcon },
+  { name: "Zapier", icon: ZapierIcon },
+  { name: "Claude", icon: ClaudeIcon },
+];
+
+const SOLUTION_LINKS: MenuLink[] = [
+  { label: "Creators", href: "#features", hint: "Plan and post everywhere in one place" },
+  { label: "Small businesses", href: "#features", hint: "Stay consistent without a team" },
+  { label: "Agencies", href: "#features", hint: "Manage several brands at once" },
+];
+
+const RESOURCE_LINKS: MenuLink[] = [
+  { label: "Pricing", href: "/pricing", hint: "Plans and limits" },
+  { label: "Terms of Service", href: "/tos" },
+  { label: "Privacy Policy", href: "/privacy" },
+];
+
+function NavTrigger({ label, open }: { label: string; open: boolean }) {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-black/[0.04] bg-transparent backdrop-blur-xl backdrop-saturate-150">
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-medium text-[#1c2233] transition-colors ${
+        open ? "bg-black/[0.06]" : "hover:text-black"
+      }`}
+    >
+      {label}
+      <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+    </span>
+  );
+}
+
+function MegaPanel({ menu }: { menu: MenuKey }) {
+  if (menu === "Product") {
+    return (
+      <div className="grid grid-cols-[1fr_auto_minmax(0,320px)] gap-10">
+        <div>
+          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8a8f9c]">Channels</p>
+          <ul className="grid grid-cols-3 gap-x-8 gap-y-1">
+            {CHANNELS.map(({ key, name, subtitle, icon: ChannelIcon }) => (
+              <li key={key}>
+                <a
+                  href="#features"
+                  className="flex items-center gap-3 rounded-xl px-2 py-2.5 text-[14px] font-medium text-[#111] transition-colors hover:bg-black/[0.04]"
+                >
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center">
+                    <ChannelIcon className="h-6 w-6" size={24} mono="black" />
+                  </span>
+                  <span className="leading-tight">{name}</span>
+                  {subtitle.includes("Bientôt") && (
+                    <span className="shrink-0 rounded-full bg-black/[0.06] px-2 py-0.5 text-[10px] font-medium text-[#5d6170]">
+                      Soon
+                    </span>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div aria-hidden className="w-px bg-black/10" />
+        <div>
+          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8a8f9c]">Tools</p>
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-1">
+            {TOOLS.map(({ name, icon: ToolIcon }) => (
+              <li key={name}>
+                <a
+                  href="#features"
+                  className="flex items-center gap-3 rounded-xl px-2 py-2.5 text-[14px] font-medium text-[#111] transition-colors hover:bg-black/[0.04]"
+                >
+                  <ToolIcon className="h-6 w-6 shrink-0" />
+                  {name}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a
+            href="#features"
+            className="mt-4 inline-flex items-center gap-1.5 px-2 text-[13px] font-medium text-[#5d6170] underline underline-offset-4 hover:text-black"
+          >
+            See all integrations →
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  const links = menu === "Solution" ? SOLUTION_LINKS : RESOURCE_LINKS;
+  return (
+    <ul className="grid max-w-[640px] grid-cols-1 gap-1">
+      {links.map(({ label, href, hint }) => (
+        <li key={label}>
+          <a href={href} className="block rounded-xl px-3 py-3 transition-colors hover:bg-black/[0.04]">
+            <span className="block text-[14px] font-medium text-[#111]">{label}</span>
+            {hint && <span className="mt-0.5 block text-[12.5px] text-[#5d6170]">{hint}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Nav() {
+  const [open, setOpen] = useState<MenuKey | null>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
+
+  const show = (menu: MenuKey) => {
+    window.clearTimeout(closeTimer.current);
+    setOpen(menu);
+  };
+  // Petit délai pour traverser l'espace entre le lien et le panneau sans le fermer.
+  const hide = () => {
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setOpen(null), 120);
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.clearTimeout(closeTimer.current);
+    };
+  }, []);
+
+  return (
+    <header
+      className="fixed inset-x-0 top-0 z-50 border-b border-black/[0.04] bg-transparent backdrop-blur-xl backdrop-saturate-150"
+      onMouseLeave={hide}
+      onMouseEnter={() => window.clearTimeout(closeTimer.current)}
+    >
       <Container className="flex h-[76px] items-center justify-between">
         <a href="/" className="inline-flex items-center gap-1.5" style={{ color: INK }}>
           <img src="/images/icon.png" alt="" className="h-8 w-8 shrink-0 object-contain" />
@@ -167,16 +298,31 @@ function Nav() {
             {BRAND}
           </span>
         </a>
-        <nav className="hidden items-center gap-9 md:flex">
-          {NAV.map((label) => (
-            <a
-              key={label}
-              href={label === "Pricing" ? "/pricing" : label === "Home" ? "/" : "#features"}
-              className="text-[13px] font-medium text-[#1c2233] transition-colors hover:text-black"
-            >
-              {label}
-            </a>
-          ))}
+        <nav className="hidden items-center gap-3 md:flex">
+          {NAV.map((label) =>
+            label === "Product" || label === "Solution" || label === "Resources" ? (
+              <button
+                key={label}
+                type="button"
+                aria-haspopup="true"
+                aria-expanded={open === label}
+                onMouseEnter={() => show(label)}
+                onFocus={() => show(label)}
+                onClick={() => setOpen(open === label ? null : label)}
+              >
+                <NavTrigger label={label} open={open === label} />
+              </button>
+            ) : (
+              <a
+                key={label}
+                href={label === "Pricing" ? "/pricing" : "/"}
+                onMouseEnter={hide}
+                className="rounded-lg px-3 py-2 text-[13px] font-medium text-[#1c2233] transition-colors hover:text-black"
+              >
+                {label}
+              </a>
+            ),
+          )}
         </nav>
         <a
           href="/signup"
@@ -186,6 +332,18 @@ function Nav() {
           Get started
         </a>
       </Container>
+
+      {/* Panneau déroulant, centré sous la barre */}
+      <div
+        className={`absolute inset-x-0 top-full hidden px-5 transition-all duration-200 md:block ${
+          open ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0"
+        }`}
+        onMouseEnter={() => window.clearTimeout(closeTimer.current)}
+      >
+        <div className="mx-auto max-w-[1100px] rounded-b-[28px] border border-t-0 border-black/10 bg-white px-8 pb-8 pt-7 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.25)]">
+          {open && <MegaPanel menu={open} />}
+        </div>
+      </div>
     </header>
   );
 }
