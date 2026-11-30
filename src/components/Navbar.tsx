@@ -75,9 +75,14 @@ const NAVBAR_SELECTION_GUARD = `
 type Props = {
   theme: Theme;
   onToggleTheme: (origin?: { x: number; y: number }) => void;
+  showThemeToggle?: boolean;
 };
 
-export default function Navbar({ theme, onToggleTheme }: Props) {
+export default function Navbar({
+  theme,
+  onToggleTheme,
+  showThemeToggle = true,
+}: Props) {
   const [open, setOpen] = useState(false);
   const isDark = theme === "dark";
 
@@ -189,7 +194,7 @@ export default function Navbar({ theme, onToggleTheme }: Props) {
               Get&nbsp;started
             </a>
 
-            {/* theme toggle — inside pill, far right */}
+            {showThemeToggle && (
             <button
               type="button"
               onClick={(e) => {
@@ -244,6 +249,7 @@ export default function Navbar({ theme, onToggleTheme }: Props) {
                 </svg>
               </span>
             </button>
+            )}
           </div>
         </div>
 
