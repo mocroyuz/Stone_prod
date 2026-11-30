@@ -146,11 +146,11 @@ img,
 }
 
 .auth-light .auth-panel > div {
-  background: radial-gradient(120% 95% at 18% 42%, #e6e4df 0%, #c8c5bd 34%, #a7a39a 64%, #8a867d 100%) !important;
+  background: radial-gradient(120% 95% at 18% 42%, #fbfaf7 0%, #f2f0eb 34%, #e8e6e0 64%, #dedbd4 100%) !important;
 }
 
 .auth-light .auth-panel > div > div:first-child {
-  background: radial-gradient(85% 68% at 12% 34%, rgba(255,255,255,0.92) 0%, rgba(244,243,238,0.72) 24%, rgba(205,202,194,0.52) 52%, rgba(130,127,119,0.34) 78%, rgba(90,87,80,0.25) 100%) !important;
+  background: radial-gradient(85% 68% at 12% 34%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.72) 35%, rgba(215,212,204,0.28) 72%, rgba(215,212,204,0.08) 100%) !important;
 }
 
 .auth-light .auth-panel > div > div:nth-child(2) {
