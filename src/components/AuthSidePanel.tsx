@@ -29,7 +29,7 @@ export default function AuthSidePanel({
 
   return (
     <div className="auth-panel hidden p-[clamp(12px,1.4vw,22px)] md:block">
-      <div className="relative flex h-full min-h-[560px] flex-col items-center justify-end overflow-hidden rounded-[clamp(18px,2vw,28px)] border border-black/[0.08] px-[clamp(20px,3vw,48px)] pb-[clamp(28px,6vh,72px)] shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]" style={{ backgroundImage: "linear-gradient(145deg, #ffffff 0%, #bdbdbd 38%, #555555 68%, #090909 100%)" }}>
+      <div className="relative flex h-full min-h-[560px] flex-col items-center justify-end overflow-hidden rounded-[clamp(18px,2vw,28px)] border border-white/10 px-[clamp(20px,3vw,48px)] pb-[clamp(28px,6vh,72px)] shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]" style={{ backgroundImage: "linear-gradient(155deg, #f4f1e9 0%, #dad9d4 22%, #a4a4a5 43%, #666669 63%, #29292b 82%, #080809 100%)" }}>
         {/* Halo : grande tache claire en haut qui s'éteint avant le milieu */}
         <div
           aria-hidden="true"
@@ -58,7 +58,7 @@ export default function AuthSidePanel({
         <div className="relative flex w-full max-w-[340px] flex-col items-center text-center">
           <div
             style={rise(0)}
-            className="auth-rise flex items-center gap-2.5 text-[#171716]"
+            className="auth-rise flex items-center gap-2.5 text-white"
           >
             <img
               src="/images/landing/stone-mark.png"
@@ -67,7 +67,7 @@ export default function AuthSidePanel({
               width={20}
               height={26}
               decoding="async"
-              className="h-[22px] w-auto"
+              className="h-[22px] w-auto brightness-0 invert"
             />
             <span className="font-display text-[19px] font-bold tracking-[-0.03em]">
               Stone
@@ -82,7 +82,7 @@ export default function AuthSidePanel({
           </h1>
           <div
             style={rise(2)}
-            className="auth-rise mt-3 max-w-[280px] text-[clamp(13px,1vw,14.5px)] leading-[1.5] text-neutral-600"
+            className="auth-rise mt-3 max-w-[280px] text-[clamp(13px,1vw,14.5px)] leading-[1.5] text-white/80"
           >
             {subtitle}
           </div>
@@ -99,7 +99,7 @@ export default function AuthSidePanel({
                     "auth-rise flex h-[clamp(44px,5.4vh,52px)] items-center gap-3 rounded-[14px] px-3.5 text-left text-[14px] font-medium tracking-[-0.01em] transition-[background-color,color,box-shadow] duration-500",
                     active
                       ? "bg-[#fff] text-[#0c0c0d] shadow-[0_14px_30px_-14px_rgba(0,0,0,0.7)]"
-                      : "bg-black/[0.035] text-neutral-600 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)]",
+                      : "bg-white/[0.10] text-white/75 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.10)]",
                   ].join(" ")}
                 >
                   <span
@@ -108,7 +108,7 @@ export default function AuthSidePanel({
                       "flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums",
                       active
                         ? "bg-[#0c0c0d] text-[#fff]"
-                        : "bg-black/[0.08] text-neutral-600",
+                        : "bg-white/[0.14] text-white/80",
                     ].join(" ")}
                   >
                     {i + 1}
