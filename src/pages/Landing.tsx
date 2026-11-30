@@ -121,17 +121,17 @@ function PlanHeading() {
       className="text-center text-[34px] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[48px]"
       style={{ ...FONT, color: INK }}
     >
-      Ensuring your
+      No more
       <InlineIcon>
         <TrendingUp className="text-[#239B68]" />
       </InlineIcon>
-      financial
+      posts
       <br />
-      plan
+      published
       <InlineIcon>
         <Cloud className="text-[#4A9FE3]" />
       </InlineIcon>
-      stays organized
+      randomly
     </h2>
   );
 }
