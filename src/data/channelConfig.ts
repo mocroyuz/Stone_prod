@@ -33,6 +33,7 @@ export type ChannelKey =
 export type IconComponent = ComponentType<{
   className?: string;
   size?: number;
+  mono?: "auto" | "black" | "white";
 }>;
 
 export type Channel = {

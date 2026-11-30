@@ -209,7 +209,8 @@ function MarqueeRow() {
                 title={copy === 0 ? name : undefined}
                 className="mx-2 flex h-[64px] w-[64px] shrink-0 items-center justify-center sm:mx-3"
               >
-                <Icon className="h-8 w-8" size={32} />
+                {/* La landing est toujours sur fond blanc : X et Threads restent noirs, même en thème sombre. */}
+                <Icon className="h-8 w-8" size={32} mono="black" />
               </li>
             ))}
           </ul>
