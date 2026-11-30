@@ -29,14 +29,14 @@ export default function AuthSidePanel({
 
   return (
     <div className="auth-panel hidden p-[clamp(12px,1.4vw,22px)] md:block">
-      <div className="relative flex h-full min-h-[560px] flex-col items-center justify-end overflow-hidden rounded-[clamp(18px,2vw,28px)] border border-black/[0.06] bg-[#f3f1ed] px-[clamp(20px,3vw,48px)] pb-[clamp(28px,6vh,72px)] shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]">
+      <div className="relative flex h-full min-h-[560px] flex-col items-center justify-end overflow-hidden rounded-[clamp(18px,2vw,28px)] border border-black/[0.08] bg-gradient-to-br from-white via-[#d6d6d6] to-[#111111] px-[clamp(20px,3vw,48px)] pb-[clamp(28px,6vh,72px)] shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]">
         {/* Halo : grande tache claire en haut qui s'éteint avant le milieu */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-[78%]"
           style={{
             background:
-              "radial-gradient(78% 74% at 50% 0%, rgba(255,255,255,0.62) 0%, rgba(226,226,232,0.45) 16%, rgba(190,190,198,0.3) 32%, rgba(150,150,158,0.18) 48%, rgba(110,110,118,0.09) 64%, rgba(80,80,86,0.035) 80%, rgba(9,9,10,0) 100%)",
+              "radial-gradient(78% 74% at 50% 0%, rgba(255,255,255,0.82) 0%, rgba(240,240,240,0.55) 20%, rgba(180,180,180,0.3) 40%, rgba(90,90,90,0.18) 60%, rgba(20,20,20,0.12) 80%, rgba(9,9,10,0) 100%)",
             filter: "blur(18px)",
           }}
         />
@@ -45,7 +45,7 @@ export default function AuthSidePanel({
           className="pointer-events-none absolute inset-x-0 top-0 h-[40%] opacity-70"
           style={{
             background:
-              "radial-gradient(46% 70% at 50% 0%, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 100%)",
+              "radial-gradient(46% 70% at 50% 0%, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 100%)",
             filter: "blur(30px)",
           }}
         />
