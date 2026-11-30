@@ -1,5 +1,4 @@
 // src/pages/Faq.tsx
-import DashboardSidebar from "../components/Navbar";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { navigate } from "../hooks/useHashRoute";
 // ⚠️ À adapter : `useUser` doit exposer `user` et `loading`
