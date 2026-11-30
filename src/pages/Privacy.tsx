@@ -1,8 +1,6 @@
 // src/pages/Privacy.tsx
-import DashboardSidebar from "../components/Navbar";
 import { useUser } from "../contexts/UserContext";
 import { navigate } from "../hooks/useHashRoute";
-import { useTheme } from "../hooks/useTheme";
 
 type Section = {
   id: string;
@@ -151,7 +149,6 @@ const SECTIONS: Section[] = [
 
 export default function Privacy() {
   const { user, loading } = useUser();
-  const { theme, toggle } = useTheme();
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(`privacy-${id}`);
@@ -163,7 +160,6 @@ export default function Privacy() {
       {/* Connecté → flèche retour vers /home. Non connecté → navbar.
           Pendant le chargement de la session, on n'affiche rien
           pour éviter un flash de la navbar. */}
-      {!loading && !user && <DashboardSidebar theme={theme} onToggleTheme={toggle} />}
 
       {!loading && user && (
         <button
