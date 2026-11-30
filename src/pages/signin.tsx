@@ -4,7 +4,6 @@ import { navigate } from "../hooks/useHashRoute";
 import { navigateAfterSignin } from "../utils/authNavigation";
 
 import AuthSidePanel from "../components/AuthSidePanel";
-import { useTheme } from "../hooks/useTheme";
 import { useUser } from "../contexts/UserContext";
 
 import {
@@ -78,7 +77,7 @@ function PasswordField({
       <div className="mb-1.5 flex items-center justify-between">
         <label
           htmlFor="signin-password"
-          className="text-[clamp(11.5px,0.95vw,13px)] font-medium text-neutral-300"
+          className="text-[clamp(11.5px,0.95vw,13px)] font-medium text-neutral-700"
         >
           Password
         </label>
@@ -86,7 +85,7 @@ function PasswordField({
         <button
           type="button"
           onClick={onForgot}
-          className="cursor-pointer text-[11px] text-neutral-400 transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="cursor-pointer text-[11px] text-neutral-500 transition hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
         >
           Forgot password?
         </button>
@@ -102,16 +101,16 @@ function PasswordField({
           autoComplete="current-password"
           aria-invalid={Boolean(error)}
           aria-describedby={error ? "signin-password-error" : undefined}
-          className={`w-full rounded-[9px] border bg-[#1c1c1e] px-3.5 py-[clamp(9px,0.9vw,12px)] pr-9 text-[clamp(12.5px,1vw,14px)] text-white outline-none placeholder:text-neutral-500 transition focus:border-neutral-500 ${
-            error ? "border-red-500/70" : "border-white/10"
-          } focus-visible:ring-2 focus-visible:ring-white/60`}
+          className={`w-full rounded-[9px] border bg-white px-3.5 py-[clamp(9px,0.9vw,12px)] pr-9 text-[clamp(12.5px,1vw,14px)] text-neutral-900 outline-none placeholder:text-neutral-400 transition focus:border-neutral-400 ${
+            error ? "border-red-500/70" : "border-black/10"
+          } focus-visible:ring-2 focus-visible:ring-black/15`}
         />
 
         <button
           type="button"
           onClick={onToggle}
           aria-label={show ? "Hide password" : "Show password"}
-          className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-neutral-500 hover:text-neutral-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-neutral-500 hover:text-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current"
         >
           <svg
             viewBox="0 0 24 24"
@@ -166,10 +165,9 @@ function readOAuthErrorFromHash(): string | null {
    ============================================================ */
 
 export default function Signin() {
-  const { theme } = useTheme();
   const { refreshUser } = useUser();
 
-  const isDark = theme === "dark";
+  const isDark = false;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -373,11 +371,11 @@ export default function Signin() {
                   </svg>
                 </div>
 
-                <h2 className="mt-5 font-display text-[19px] font-semibold text-white">
+                <h2 className="mt-5 font-display text-[19px] font-semibold text-neutral-900">
                   Welcome back!
                 </h2>
 
-                <p className="mt-2 text-[12px] leading-relaxed text-neutral-400">
+                <p className="mt-2 text-[12px] leading-relaxed text-neutral-600">
                   You are now signed in to your account.
                 </p>
 
@@ -442,9 +440,9 @@ export default function Signin() {
                 </div>
 
                 <div className="my-4 flex items-center gap-3">
-                  <span className="h-px flex-1 bg-white/10" />
+                  <span className="h-px flex-1 bg-black/10" />
                   <span className="text-[11px] text-neutral-500">Or</span>
-                  <span className="h-px flex-1 bg-white/10" />
+                  <span className="h-px flex-1 bg-black/10" />
                 </div>
 
                 {serverError && (
@@ -458,7 +456,7 @@ export default function Signin() {
 
                 <form onSubmit={submit} noValidate className="space-y-3.5">
                   <label className="block">
-                    <span className="mb-1.5 block text-[clamp(11.5px,0.95vw,13px)] font-medium text-neutral-300">
+                    <span className="mb-1.5 block text-[clamp(11.5px,0.95vw,13px)] font-medium text-neutral-700">
                       Email
                     </span>
 
@@ -473,9 +471,9 @@ export default function Signin() {
                       aria-describedby={
                         errors.email ? "signin-email-error" : undefined
                       }
-                      className={`w-full rounded-[9px] border bg-[#1c1c1e] px-3.5 py-[clamp(9px,0.9vw,12px)] text-[clamp(12.5px,1vw,14px)] text-white outline-none placeholder:text-neutral-500 transition focus:border-neutral-500 ${
-                        errors.email ? "border-red-500/70" : "border-white/10"
-                      } focus-visible:ring-2 focus-visible:ring-white/60`}
+                      className={`w-full rounded-[9px] border bg-white px-3.5 py-[clamp(9px,0.9vw,12px)] text-[clamp(12.5px,1vw,14px)] text-neutral-900 outline-none placeholder:text-neutral-400 transition focus:border-neutral-400 ${
+                        errors.email ? "border-red-500/70" : "border-black/10"
+                      } focus-visible:ring-2 focus-visible:ring-black/15`}
                     />
 
                     {errors.email && (
