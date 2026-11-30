@@ -248,7 +248,9 @@ function Hero() {
           className="mx-auto mt-6 max-w-[820px] text-[40px] font-semibold leading-[1.06] tracking-[-0.04em] sm:text-[56px]"
           style={{ ...FONT, color: INK }}
         >
-          Your social media, under control.
+          Your social media,
+          <br />
+          under control.
         </h1>
 
         <p className="mx-auto mt-6 max-w-[520px] text-[13.5px] leading-[1.7] text-[#5d6170]">{BODY}</p>
