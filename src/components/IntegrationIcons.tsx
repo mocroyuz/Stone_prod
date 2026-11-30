@@ -429,15 +429,10 @@ export function isFullBleedIcon(icon: unknown): boolean {
 export const PinterestIcon = createIcon("logos:pinterest", "Pinterest");
 
 /**
- * Threads — glyphe local (aucun chargement réseau Iconify) qui HÉRITE de la
- * couleur du parent (`currentColor`).
- *
- * Avant : la couleur dépendait du thème global (blanc en dark, noir en light),
- * alors que la plupart des pastilles (`rounded-full bg-white text-black`)
- * restent blanches dans les deux thèmes → en dark mode le glyphe blanc était
- * invisible sur la pastille blanche et on ne voyait qu'un rond blanc.
- * Chaque pastille définit déjà un `text-*` cohérent avec son fond, donc
- * `currentColor` est toujours lisible. `mono` reste disponible pour forcer.
+ * Threads — glyphe local sans chargement réseau Iconify.
+ * En thème clair, le logo est toujours noir pour rester net sur fond clair.
+ * En thème sombre, il conserve la couleur héritée du composant parent.
+ * La prop `mono` permet de forcer explicitement noir ou blanc.
  */
 export function ThreadsIcon({
   className = "h-5 w-5",
@@ -452,7 +447,7 @@ export function ThreadsIcon({
       : mono === "white"
         ? MONO_WHITE
         : theme === "dark"
-          ? MONO_WHITE
+          ? "currentColor"
           : MONO_BLACK;
   return (
     <SiThreads
