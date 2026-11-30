@@ -199,15 +199,15 @@ function MegaPanel({ menu }: { menu: MenuKey }) {
       <div className="grid grid-cols-[1fr_auto_minmax(0,320px)] gap-10">
         <div>
           <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8a8f9c]">Channels</p>
-          <ul className="grid grid-cols-3 gap-x-8 gap-y-1">
+          <ul className="grid grid-cols-3 gap-x-6 gap-y-0.5">
             {CHANNELS.map(({ key, name, subtitle, icon: ChannelIcon }) => (
               <li key={key}>
                 <a
                   href="#features"
-                  className="flex items-center gap-3 rounded-xl px-2 py-2.5 text-[14px] font-medium text-[#111] transition-colors hover:bg-black/[0.04]"
+                  className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-[#111] transition-colors hover:bg-black/[0.04]"
                 >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center">
-                    <ChannelIcon className="h-6 w-6" size={24} mono="black" />
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center">
+                    <ChannelIcon className="h-[18px] w-[18px]" size={18} mono="black" />
                   </span>
                   <span className="leading-tight">{name}</span>
                   {subtitle.includes("Bientôt") && (
@@ -223,14 +223,14 @@ function MegaPanel({ menu }: { menu: MenuKey }) {
         <div aria-hidden className="w-px bg-black/10" />
         <div>
           <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8a8f9c]">Tools</p>
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-1">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-0.5">
             {TOOLS.map(({ name, icon: ToolIcon }) => (
               <li key={name}>
                 <a
                   href="#features"
-                  className="flex items-center gap-3 rounded-xl px-2 py-2.5 text-[14px] font-medium text-[#111] transition-colors hover:bg-black/[0.04]"
+                  className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-[#111] transition-colors hover:bg-black/[0.04]"
                 >
-                  <ToolIcon className="h-6 w-6 shrink-0" />
+                  <ToolIcon className="h-[18px] w-[18px] shrink-0" />
                   {name}
                 </a>
               </li>
@@ -343,7 +343,7 @@ function Nav() {
         }`}
         onMouseEnter={() => window.clearTimeout(closeTimer.current)}
       >
-        <div className="mx-auto max-w-[1100px] rounded-[28px] border border-black/10 bg-white px-8 pb-8 pt-7 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.25)]">
+        <div className="mx-auto max-w-[1100px] rounded-[28px] border border-black/10 bg-white px-7 pb-6 pt-6 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.25)]">
           {open && <MegaPanel menu={open} />}
         </div>
       </div>
