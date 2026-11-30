@@ -28,15 +28,15 @@ export default function AuthSidePanel({
     ({ "--i": i }) as CSSProperties;
 
   return (
-    <div className="auth-panel hidden p-[clamp(12px,1.4vw,22px)] md:block">
-      <div className="relative flex h-full min-h-[560px] flex-col items-center justify-end overflow-hidden rounded-[clamp(18px,2vw,28px)] border border-white/10 px-[clamp(20px,3vw,48px)] pb-[clamp(28px,6vh,72px)] shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]" style={{ backgroundImage: "linear-gradient(155deg, #f4f1e9 0%, #dad9d4 22%, #a4a4a5 43%, #666669 63%, #29292b 82%, #080809 100%)" }}>
+    <div className="hidden p-[clamp(12px,1.4vw,22px)] md:block">
+      <div className="relative flex h-full min-h-[560px] flex-col items-center justify-end overflow-hidden rounded-[clamp(18px,2vw,28px)] bg-[#09090a] px-[clamp(20px,3vw,48px)] pb-[clamp(28px,6vh,72px)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]">
         {/* Halo : grande tache claire en haut qui s'éteint avant le milieu */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-[78%]"
           style={{
             background:
-              "radial-gradient(78% 74% at 50% 0%, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.28) 20%, rgba(180,180,180,0.12) 40%, rgba(90,90,90,0.05) 60%, rgba(20,20,20,0.02) 80%, rgba(9,9,10,0) 100%)",
+              "radial-gradient(78% 74% at 50% 0%, rgba(255,255,255,0.62) 0%, rgba(226,226,232,0.45) 16%, rgba(190,190,198,0.3) 32%, rgba(150,150,158,0.18) 48%, rgba(110,110,118,0.09) 64%, rgba(80,80,86,0.035) 80%, rgba(9,9,10,0) 100%)",
             filter: "blur(18px)",
           }}
         />
@@ -45,7 +45,7 @@ export default function AuthSidePanel({
           className="pointer-events-none absolute inset-x-0 top-0 h-[40%] opacity-70"
           style={{
             background:
-              "radial-gradient(46% 70% at 50% 0%, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 100%)",
+              "radial-gradient(46% 70% at 50% 0%, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 100%)",
             filter: "blur(30px)",
           }}
         />
@@ -58,7 +58,7 @@ export default function AuthSidePanel({
         <div className="relative flex w-full max-w-[340px] flex-col items-center text-center">
           <div
             style={rise(0)}
-            className="auth-rise flex items-center gap-2.5 text-white"
+            className="auth-rise flex items-center gap-2.5 text-[#fff]"
           >
             <img
               src="/images/landing/stone-mark.png"
@@ -69,7 +69,7 @@ export default function AuthSidePanel({
               decoding="async"
               className="h-[22px] w-auto brightness-0 invert"
             />
-            <span className="font-display text-[19px] font-bold tracking-[-0.03em]">
+            <span className="font-display text-[19px] font-medium tracking-[-0.03em]">
               Stone
             </span>
           </div>
@@ -82,7 +82,7 @@ export default function AuthSidePanel({
           </h1>
           <div
             style={rise(2)}
-            className="auth-rise mt-3 max-w-[280px] text-[clamp(13px,1vw,14.5px)] leading-[1.5] text-white/80"
+            className="auth-rise mt-3 max-w-[280px] text-[clamp(13px,1vw,14.5px)] leading-[1.5] text-[rgba(255,255,255,0.6)]"
           >
             {subtitle}
           </div>
@@ -99,7 +99,7 @@ export default function AuthSidePanel({
                     "auth-rise flex h-[clamp(44px,5.4vh,52px)] items-center gap-3 rounded-[14px] px-3.5 text-left text-[14px] font-medium tracking-[-0.01em] transition-[background-color,color,box-shadow] duration-500",
                     active
                       ? "bg-[#fff] text-[#0c0c0d] shadow-[0_14px_30px_-14px_rgba(0,0,0,0.7)]"
-                      : "bg-white/[0.10] text-white/75 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.10)]",
+                      : "bg-[rgba(255,255,255,0.07)] text-[rgba(255,255,255,0.6)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)]",
                   ].join(" ")}
                 >
                   <span
@@ -108,7 +108,7 @@ export default function AuthSidePanel({
                       "flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums",
                       active
                         ? "bg-[#0c0c0d] text-[#fff]"
-                        : "bg-white/[0.14] text-white/80",
+                        : "bg-[rgba(255,255,255,0.15)] text-[rgba(255,255,255,0.7)]",
                     ].join(" ")}
                   >
                     {i + 1}
