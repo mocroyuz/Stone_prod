@@ -9,7 +9,6 @@ import {
 
 import { navigate } from "../hooks/useHashRoute";
 import AuthSidePanel from "../components/AuthSidePanel";
-import { useTheme } from "../hooks/useTheme";
 import { useUser } from "../contexts/UserContext";
 import {
   signUp,
@@ -228,7 +227,7 @@ function Field({
     <div className="block">
       <label
         htmlFor={id}
-        className="mb-1.5 block text-[clamp(11.5px,0.95vw,13px)] font-medium text-neutral-300"
+        className="mb-1.5 block text-[clamp(11.5px,0.95vw,13px)] font-medium text-neutral-700"
       >
         {label}
       </label>
@@ -244,13 +243,13 @@ function Field({
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
           className={[
-            "w-full rounded-[9px] border bg-[#1c1c1e]",
+            "w-full rounded-[9px] border border-black/10 bg-white",
             "px-3.5 py-[clamp(9px,0.9vw,12px)]",
-            "text-[clamp(12.5px,1vw,14px)] text-white",
-            "outline-none placeholder:text-neutral-500",
-            "transition focus:border-neutral-500 focus-visible:ring-2 focus-visible:ring-white/60",
+            "text-[clamp(12.5px,1vw,14px)] text-neutral-900",
+            "outline-none placeholder:text-neutral-400",
+            "transition focus:border-neutral-400 focus-visible:ring-2 focus-visible:ring-black/15",
             trailing ? "pr-10" : "",
-            error ? "border-red-500/70" : "border-white/10",
+            error ? "border-red-500/70" : "",
           ].join(" ")}
         />
 
@@ -324,9 +323,8 @@ function isExistingAccountError(error: unknown): boolean {
    ============================================================ */
 
 export default function Signup() {
-  const { theme } = useTheme();
   const { refreshUser } = useUser();
-  const isDark = theme === "dark";
+  const isDark = false;
 
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
@@ -622,7 +620,7 @@ export default function Signup() {
           onClick={() => navigate("")}
           aria-label="Back to home"
           title="Back to home"
-          className="back-button flex h-[clamp(36px,3.4vw,44px)] w-[clamp(36px,3.4vw,44px)] cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/5 text-white backdrop-blur-md transition-colors duration-200 hover:bg-white/10"
+          className="back-button flex h-[clamp(36px,3.4vw,44px)] w-[clamp(36px,3.4vw,44px)] cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white/80 text-neutral-900 backdrop-blur-md transition-colors duration-200 hover:bg-white"
         >
           <svg
             viewBox="0 0 24 24"
@@ -777,7 +775,7 @@ export default function Signup() {
                     type="button"
                     onClick={handleGoogle}
                     disabled={googleLoading || githubLoading || loading}
-                    className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/10 bg-neutral-800 py-2 text-[13px] font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-neutral-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-black/10 bg-[#ffffff] py-2 text-[13px] font-medium text-neutral-800 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#f5f4f0] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <GoogleIcon />
                     <span>
@@ -789,7 +787,7 @@ export default function Signup() {
                     type="button"
                     onClick={handleGithub}
                     disabled={githubLoading || googleLoading || loading}
-                    className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/10 bg-neutral-800 py-2 text-[13px] font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-neutral-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-black/10 bg-[#ffffff] py-2 text-[13px] font-medium text-neutral-800 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#f5f4f0] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <GithubIcon />
                     <span>
@@ -818,7 +816,7 @@ export default function Signup() {
                     <button
                       type="button"
                       onClick={() => navigate("signin")}
-                      className="ml-1 font-semibold underline underline-offset-2 hover:text-white"
+                      className="ml-1 font-semibold underline underline-offset-2 hover:text-neutral-900"
                     >
                       Log in
                     </button>
@@ -883,7 +881,7 @@ export default function Signup() {
                         title={
                           show ? "Hide password" : "Show password"
                         }
-                        className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition hover:bg-white/10 hover:text-neutral-200"
+                        className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition hover:bg-black/5 hover:text-neutral-700"
                       >
                         {show ? <EyeOffIcon /> : <EyeIcon />}
                       </button>
