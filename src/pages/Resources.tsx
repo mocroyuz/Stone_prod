@@ -42,12 +42,12 @@ export const Component = ({
 
   const createLoop = (index: number) => {
     const item = items[index];
-    const selector = \`#\${item.clipId} .path\`;
+    const selector = `#${item.clipId} .path`;
 
     if (masterTl.current) masterTl.current.kill();
 
     if (imageRef.current) imageRef.current.setAttribute("href", item.image);
-    if (mainGroupRef.current) mainGroupRef.current.setAttribute("clip-path", \`url(#\${item.clipId})\`);
+    if (mainGroupRef.current) mainGroupRef.current.setAttribute("clip-path", `url(#${item.clipId})`);
 
     gsap.set(selector, { scale: 0, transformOrigin: "50% 50%" });
 
@@ -182,7 +182,7 @@ export const Component = ({
             </clipPath>
           </defs>
 
-          <g ref={mainGroupRef} clipPath={\`url(#\${items[0].clipId})\`}>
+          <g ref={mainGroupRef} clipPath={`url(#${items[0].clipId})`}>
             <image
               ref={imageRef}
               href={items[0].image}
