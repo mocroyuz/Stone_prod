@@ -1,5 +1,5 @@
 import { cn } from "@/utils/cn";
-import { useLayoutEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
 import gsap from "gsap";
 import { Nav } from "./Landing";
 import {
@@ -122,77 +122,73 @@ const integrations: IntegrationItem[] = [
   },
 ];
 
-export const Component = ({
-  className,
-}: {
-  className?: string;
-}) => {
-  const containerRef = useRef<HTMLDivElement>(null);
+export const Component = ({ className }: { className?: string }) => {
   const rowRefs = useRef<Array<HTMLElement | null>>([]);
+  const visualIconRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const rows = rowRefs.current.filter(
       (row): row is HTMLElement => row !== null
     );
 
     if (!rows.length) return;
 
-    const context = gsap.context(() => {
-      rows.forEach((row) => {
-        const copy = row.querySelector("[data-integration-copy]");
-        const visual = row.querySelector("[data-integration-visual]");
-
-        gsap.set([copy, visual], {
-          autoAlpha: 0,
-          y: 42,
-        });
-      });
-    }, containerRef);
-
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
+        const visibleRows = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
 
-          const row = entry.target as HTMLElement;
-          const index = Number(row.dataset.integrationIndex);
-          const copy = row.querySelector("[data-integration-copy]");
-          const visual = row.querySelector("[data-integration-visual]");
+        const current = visibleRows[0];
+        if (!current) return;
 
+        const index = Number(
+          (current.target as HTMLElement).dataset.integrationIndex
+        );
+
+        if (Number.isInteger(index)) {
           setActiveIndex(index);
-
-          gsap.to([copy, visual], {
-            autoAlpha: 1,
-            y: 0,
-            duration: 0.85,
-            stagger: 0.12,
-            ease: "power3.out",
-            overwrite: true,
-          });
-
-          observer.unobserve(row);
-        });
+        }
       },
       {
-        threshold: 0.28,
-        rootMargin: "0px 0px -12% 0px",
+        threshold: [0.15, 0.3, 0.5, 0.7],
+        rootMargin: "-34% 0px -34% 0px",
       }
     );
 
     rows.forEach((row) => observer.observe(row));
 
-    return () => {
-      observer.disconnect();
-      context.revert();
-    };
+    return () => observer.disconnect();
   }, []);
+
+  useLayoutEffect(() => {
+    const icon = visualIconRef.current;
+    if (!icon) return;
+
+    gsap.killTweensOf(icon);
+    gsap.fromTo(
+      icon,
+      { autoAlpha: 0.25, scale: 0.78, y: 22, rotate: -7 },
+      {
+        autoAlpha: 1,
+        scale: 1,
+        y: 0,
+        rotate: 0,
+        duration: 0.65,
+        ease: "power3.out",
+        overwrite: true,
+      }
+    );
+  }, [activeIndex]);
+
+  const activeIntegration = integrations[activeIndex] ?? integrations[0];
+  const ActiveIcon = activeIntegration.Icon;
 
   return (
     <>
       <Nav />
       <main
-        ref={containerRef}
         className={cn(
           "min-h-screen overflow-hidden bg-white px-5 pb-24 pt-28 text-zinc-950 transition-colors duration-500 dark:bg-[#050505] dark:text-white sm:px-8 md:px-12",
           className
@@ -216,22 +212,20 @@ export const Component = ({
             </h1>
           </header>
 
-          <div className="flex flex-col">
-            {integrations.map((item, index) => {
-              const Icon = item.Icon;
-              const isActive = activeIndex === index;
+          <div className="grid items-start gap-10 md:grid-cols-[1fr_0.9fr] md:gap-14">
+            <div className="flex flex-col">
+              {integrations.map((item, index) => {
+                const isActive = activeIndex === index;
 
-              return (
-                <section
-                  key={item.num}
-                  ref={(node) => {
-                    rowRefs.current[index] = node;
-                  }}
-                  data-integration-row
-                  data-integration-index={index}
-                  className="grid min-h-[300px] grid-cols-1 items-center gap-8 border-b border-zinc-200 py-12 dark:border-white/10 md:min-h-[350px] md:grid-cols-[1fr_0.95fr] md:gap-14 md:py-14"
-                >
-                  <div data-integration-copy className="relative z-10 min-w-0">
+                return (
+                  <section
+                    key={item.num}
+                    ref={(node) => {
+                      rowRefs.current[index] = node;
+                    }}
+                    data-integration-index={index}
+                    className="flex min-h-[58vh] scroll-mt-28 flex-col justify-center border-b border-zinc-200 py-14 dark:border-white/10 md:min-h-[62vh]"
+                  >
                     <div className="mb-5 flex items-center gap-4">
                       <span
                         className={cn(
@@ -271,27 +265,48 @@ export const Component = ({
                     <p className="mt-5 max-w-[430px] text-sm leading-7 text-zinc-500 dark:text-zinc-400">
                       {item.description}
                     </p>
-                  </div>
+                  </section>
+                );
+              })}
+            </div>
 
-                  <div
-                    data-integration-visual
-                    className="relative flex min-h-[220px] w-full items-center justify-center overflow-hidden rounded-[24px] border border-zinc-200 bg-[#f7f7f5] dark:border-white/10 dark:bg-[#0d0d0f] md:min-h-[260px]"
-                  >
-                    <div className="pointer-events-none absolute inset-5 rounded-[18px] border border-zinc-200/80 dark:border-white/[0.07]" />
-                    <div className="pointer-events-none absolute left-1/2 top-1/2 h-52 w-52 -translate-x-1/2 -translate-y-1/2 rounded-full bg-zinc-300/35 blur-3xl dark:bg-white/[0.06]" />
-                    <div className="relative z-10 flex h-36 w-36 items-center justify-center rounded-[28px] border border-zinc-200 bg-white shadow-[0_16px_50px_rgba(0,0,0,0.07)] dark:border-white/10 dark:bg-[#171719] dark:shadow-[0_16px_50px_rgba(0,0,0,0.35)]">
-                      <Icon className="h-24 w-24 max-h-[88px] max-w-[88px] object-contain" />
-                    </div>
-                    <span className="absolute bottom-5 left-6 text-[9px] font-semibold uppercase tracking-[0.24em] text-zinc-400 dark:text-zinc-600">
-                      STONE / {item.num}
-                    </span>
-                    <span className="absolute bottom-5 right-6 text-[9px] font-semibold uppercase tracking-[0.18em] text-zinc-400 dark:text-zinc-600">
-                      {item.category}
-                    </span>
-                  </div>
-                </section>
-              );
-            })}
+            <aside className="sticky top-28 hidden h-[calc(100vh-9rem)] min-h-[420px] items-center md:flex">
+              <div className="relative flex h-full max-h-[680px] w-full items-center justify-center overflow-hidden rounded-[28px] border border-zinc-200 bg-[#f7f7f5] dark:border-white/10 dark:bg-[#0d0d0f]">
+                <div className="pointer-events-none absolute inset-5 rounded-[22px] border border-zinc-200/80 dark:border-white/[0.07]" />
+                <div className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-zinc-300/35 blur-3xl dark:bg-white/[0.06]" />
+                <div
+                  ref={visualIconRef}
+                  className="relative z-10 flex h-48 w-48 items-center justify-center rounded-[34px] border border-zinc-200 bg-white shadow-[0_16px_50px_rgba(0,0,0,0.07)] dark:border-white/10 dark:bg-[#171719] dark:shadow-[0_16px_50px_rgba(0,0,0,0.35)] lg:h-56 lg:w-56"
+                >
+                  <ActiveIcon className="h-32 w-32 object-contain lg:h-40 lg:w-40" />
+                </div>
+                <span className="absolute bottom-7 left-8 text-[9px] font-semibold uppercase tracking-[0.24em] text-zinc-400 dark:text-zinc-600">
+                  STONE / {activeIntegration.num}
+                </span>
+                <div className="absolute bottom-6 right-8 text-right">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-zinc-400 dark:text-zinc-600">
+                    {activeIntegration.category}
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+                    {activeIntegration.name}
+                  </p>
+                </div>
+              </div>
+            </aside>
+
+            <div className="md:hidden">
+              <div
+                ref={visualIconRef}
+                className="sticky top-24 z-10 flex min-h-[200px] items-center justify-center rounded-[24px] border border-zinc-200 bg-[#f7f7f5] dark:border-white/10 dark:bg-[#0d0d0f]"
+              >
+                <div className="flex h-28 w-28 items-center justify-center rounded-[24px] border border-zinc-200 bg-white dark:border-white/10 dark:bg-[#171719]">
+                  <ActiveIcon className="h-20 w-20 object-contain" />
+                </div>
+                <span className="absolute bottom-4 right-5 text-[9px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
+                  {activeIntegration.name}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </main>
