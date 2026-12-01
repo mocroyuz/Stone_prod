@@ -125,12 +125,15 @@ export const Component = ({
                   </span>
 
                   {/* Main Text: Enhanced visibility logic */}
-                  <h2 className={cn(
-                    "font-display text-5xl md:text-6xl font-black uppercase tracking-tighter leading-[0.85] text-transparent transition-all duration-700 [-webkit-text-fill-color:transparent]",
-                    activeIndex === index
-                      ? "opacity-100 translate-x-4 [-webkit-text-stroke:1.5px_#111111] dark:[-webkit-text-stroke:1.5px_#ffffff]"
-                      : "opacity-40 translate-x-0 [-webkit-text-stroke:1.5px_#a1a1aa] dark:[-webkit-text-stroke:1.5px_#52525b]"
-                  )}>
+                  <h2
+                    className={cn(
+                      "font-sans text-5xl md:text-6xl font-black uppercase tracking-tighter leading-[0.85] text-transparent transition-all duration-700",
+                      activeIndex === index
+                        ? "opacity-100 translate-x-4 [-webkit-text-stroke:1.5px_#111111] dark:[-webkit-text-stroke:1.5px_#ffffff]"
+                        : "opacity-40 translate-x-0 [-webkit-text-stroke:1.5px_#a1a1aa] dark:[-webkit-text-stroke:1.5px_#52525b]"
+                    )}
+                    style={{ WebkitTextFillColor: "transparent" }}
+                  >
                     {item.name.split(' ')[0]}<br />
                     {item.name.split(' ')[1]}
                   </h2>
