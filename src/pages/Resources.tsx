@@ -8,24 +8,28 @@ interface MenuItem {
   name: string;
   clipId: string;
   image: string;
+  integrations: string;
 }
 
 const defaultItems: MenuItem[] = [
   {
     num: "01",
     name: "Social Networks",
+    integrations: "Instagram · Facebook · TikTok · YouTube · Pinterest · Threads · LinkedIn · X · Bluesky · Mastodon · Google Business · Reddit",
     clipId: "clip-original",
     image: "https://cdn.21st.dev/assets/mirror/53/534bb84332e13a8595670521bdcc71acd40fabbf589c1775f4028df1ca1ea96a.jpg"
   },
   {
     num: "02",
     name: "Creator Tools",
+    integrations: "Canva · Dropbox · Google Drive · Google Photos",
     clipId: "clip-hexagons",
     image: "https://cdn.21st.dev/assets/mirror/be/bec9c493cadbcd53fd0e00a0cf98f1dbb7813141c9c461b8c1b7920f6b7fa721.jpg"
   },
   {
     num: "03",
     name: "AI Automation",
+    integrations: "Claude · ChatGPT · Notion · Zapier · n8n · Raycast · Gmail · Google Calendar",
     clipId: "clip-pixels",
     image: "https://cdn.21st.dev/assets/mirror/b0/b05848f9ad0d993c69b9c21c3793b3b5507eff7064b01540d196cac068101729.jpg"
   }
@@ -144,6 +148,10 @@ export const Component = ({
                     {item.name.split(' ')[0]}<br />
                     {item.name.split(' ')[1]}
                   </h2>
+                  <p className="mt-4 max-w-[420px] text-xs font-medium leading-relaxed text-zinc-500 dark:text-zinc-500">
+                    {item.integrations}
+                  </p>
+                  </div>
                 </div>
               </li>
             ))}
