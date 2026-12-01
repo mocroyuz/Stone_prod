@@ -127,12 +127,16 @@ export const Component = ({
                   {/* Main Text: Enhanced visibility logic */}
                   <h2
                     className={cn(
-                      "font-sans text-5xl md:text-6xl font-black uppercase tracking-tighter leading-[0.85] text-transparent transition-all duration-700",
+                      "text-5xl md:text-6xl uppercase tracking-tighter leading-[0.85] text-transparent transition-all duration-700",
                       activeIndex === index
                         ? "opacity-100 translate-x-4 [-webkit-text-stroke:1.5px_#111111] dark:[-webkit-text-stroke:1.5px_#ffffff]"
                         : "opacity-40 translate-x-0 [-webkit-text-stroke:1.5px_#a1a1aa] dark:[-webkit-text-stroke:1.5px_#52525b]"
                     )}
-                    style={{ WebkitTextFillColor: "transparent" }}
+                    style={{
+                      fontFamily: '"Archivo Black", sans-serif',
+                      fontWeight: 400,
+                      WebkitTextFillColor: "transparent"
+                    }}
                   >
                     {item.name.split(' ')[0]}<br />
                     {item.name.split(' ')[1]}
