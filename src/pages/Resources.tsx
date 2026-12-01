@@ -1,6 +1,7 @@
 import { cn } from "@/utils/cn";
 import { useRef, useState, useLayoutEffect } from "react";
 import gsap from "gsap";
+import { Nav } from "./Landing";
 
 interface MenuItem {
   num: string;
@@ -94,10 +95,12 @@ export const Component = ({
   };
 
   return (
-    <div
-      ref={containerRef}
-      className={cn(
-        "flex flex-col md:flex-row items-center justify-between min-h-screen w-full p-8 md:p-24 overflow-hidden transition-colors duration-500",
+    <>
+      <Nav />
+      <div
+        ref={containerRef}
+        className={cn(
+        "flex flex-col md:flex-row items-center justify-between min-h-screen w-full p-8 pt-28 md:p-24 overflow-hidden transition-colors duration-500",
         "bg-white dark:bg-[#050505]",
         className
       )}
@@ -198,7 +201,8 @@ export const Component = ({
           </g>
         </svg>
       </div>
-    </div>
+      </div>
+    </>
   );
 };
 
