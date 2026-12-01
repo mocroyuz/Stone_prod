@@ -1,38 +1,68 @@
 import { cn } from "@/utils/cn";
-import { useRef, useState, useLayoutEffect } from "react";
+import { useRef, useState, useLayoutEffect, type ComponentType } from "react";
+import {
+  InstagramIcon,
+  FacebookIcon,
+  TikTokIcon,
+  YouTubeIcon,
+  PinterestIcon,
+  ThreadsIcon,
+  LinkedInIcon,
+  XIcon,
+  BlueskyIcon,
+  MastodonIcon,
+  GoogleBusinessIcon,
+  RedditIcon,
+  CanvaIcon,
+  DropboxIcon,
+  GoogleDriveIcon,
+  GooglePhotosIcon,
+  ClaudeIcon,
+  ChatGPTIcon,
+  NotionIcon,
+  ZapierIcon,
+  N8nIcon,
+  RaycastIcon,
+  GmailIcon,
+  GoogleCalendarIcon,
+} from "../components/IntegrationIcons";
 import gsap from "gsap";
 import { Nav } from "./Landing";
+
+type IntegrationIcon = ComponentType<{ className?: string; size?: number }>;
 
 interface MenuItem {
   num: string;
   name: string;
   clipId: string;
-  image: string;
-  integrations: string;
+  Icon: IntegrationIcon;
 }
 
 const defaultItems: MenuItem[] = [
-  {
-    num: "01",
-    name: "Social Networks",
-    integrations: "Instagram · Facebook · TikTok · YouTube · Pinterest · Threads · LinkedIn · X · Bluesky · Mastodon · Google Business · Reddit",
-    clipId: "clip-original",
-    image: "https://cdn.21st.dev/assets/mirror/53/534bb84332e13a8595670521bdcc71acd40fabbf589c1775f4028df1ca1ea96a.jpg"
-  },
-  {
-    num: "02",
-    name: "Creator Tools",
-    integrations: "Canva · Dropbox · Google Drive · Google Photos",
-    clipId: "clip-hexagons",
-    image: "https://cdn.21st.dev/assets/mirror/be/bec9c493cadbcd53fd0e00a0cf98f1dbb7813141c9c461b8c1b7920f6b7fa721.jpg"
-  },
-  {
-    num: "03",
-    name: "AI Automation",
-    integrations: "Claude · ChatGPT · Notion · Zapier · n8n · Raycast · Gmail · Google Calendar",
-    clipId: "clip-pixels",
-    image: "https://cdn.21st.dev/assets/mirror/b0/b05848f9ad0d993c69b9c21c3793b3b5507eff7064b01540d196cac068101729.jpg"
-  }
+  { num: "01", name: "Instagram", clipId: "clip-original", Icon: InstagramIcon },
+  { num: "02", name: "Facebook", clipId: "clip-hexagons", Icon: FacebookIcon },
+  { num: "03", name: "TikTok", clipId: "clip-pixels", Icon: TikTokIcon },
+  { num: "04", name: "YouTube Shorts", clipId: "clip-original", Icon: YouTubeIcon },
+  { num: "05", name: "Pinterest", clipId: "clip-hexagons", Icon: PinterestIcon },
+  { num: "06", name: "Threads", clipId: "clip-pixels", Icon: ThreadsIcon },
+  { num: "07", name: "LinkedIn", clipId: "clip-original", Icon: LinkedInIcon },
+  { num: "08", name: "X", clipId: "clip-hexagons", Icon: XIcon },
+  { num: "09", name: "Bluesky", clipId: "clip-pixels", Icon: BlueskyIcon },
+  { num: "10", name: "Mastodon", clipId: "clip-original", Icon: MastodonIcon },
+  { num: "11", name: "Google Business Profile", clipId: "clip-hexagons", Icon: GoogleBusinessIcon },
+  { num: "12", name: "Reddit", clipId: "clip-pixels", Icon: RedditIcon },
+  { num: "13", name: "Canva", clipId: "clip-original", Icon: CanvaIcon },
+  { num: "14", name: "Dropbox", clipId: "clip-hexagons", Icon: DropboxIcon },
+  { num: "15", name: "Google Drive", clipId: "clip-pixels", Icon: GoogleDriveIcon },
+  { num: "16", name: "Google Photos", clipId: "clip-original", Icon: GooglePhotosIcon },
+  { num: "17", name: "Claude", clipId: "clip-hexagons", Icon: ClaudeIcon },
+  { num: "18", name: "ChatGPT", clipId: "clip-pixels", Icon: ChatGPTIcon },
+  { num: "19", name: "Notion", clipId: "clip-original", Icon: NotionIcon },
+  { num: "20", name: "Zapier", clipId: "clip-hexagons", Icon: ZapierIcon },
+  { num: "21", name: "n8n", clipId: "clip-pixels", Icon: N8nIcon },
+  { num: "22", name: "Raycast", clipId: "clip-original", Icon: RaycastIcon },
+  { num: "23", name: "Gmail", clipId: "clip-hexagons", Icon: GmailIcon },
+  { num: "24", name: "Google Calendar", clipId: "clip-pixels", Icon: GoogleCalendarIcon },
 ];
 
 export const Component = ({
@@ -41,7 +71,6 @@ export const Component = ({
 }: { items?: MenuItem[]; className?: string }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
-  const imageRef = useRef<SVGImageElement>(null);
   const mainGroupRef = useRef<SVGGElement>(null);
   const masterTl = useRef<gsap.core.Timeline | null>(null);
 
@@ -51,7 +80,6 @@ export const Component = ({
 
     if (masterTl.current) masterTl.current.kill();
 
-    if (imageRef.current) imageRef.current.setAttribute("href", item.image);
     if (mainGroupRef.current) mainGroupRef.current.setAttribute("clip-path", `url(#${item.clipId})`);
 
     gsap.set(selector, { scale: 0, transformOrigin: "50% 50%" });
@@ -91,6 +119,8 @@ export const Component = ({
     }, containerRef);
     return () => ctx.revert();
   }, []);
+
+  const ActiveIcon = items[activeIndex]?.Icon;
 
   const handleItemHover = (index: number) => {
     if (index === activeIndex) return;
@@ -146,12 +176,8 @@ export const Component = ({
                       WebkitTextFillColor: "transparent"
                     }}
                   >
-                    {item.name.split(' ')[0]}<br />
-                    {item.name.split(' ')[1]}
+                    {item.name}
                   </h2>
-                  <p className="mt-4 max-w-[420px] text-xs font-medium leading-relaxed text-zinc-500 dark:text-zinc-500">
-                    {item.integrations}
-                  </p>
                   </div>
                 </div>
               </li>
@@ -161,7 +187,7 @@ export const Component = ({
       </div>
 
       {/* RIGHT SIDE: SQUARE GRID (Sharp Squares) */}
-      <div className="relative w-full md:w-1/2 flex justify-center items-center mt-16 md:mt-0">
+      <div className="relative w-full md:w-1/2 flex justify-center items-center mt-16 md:mt-0 md:sticky md:top-28 md:self-start">
         <div className="absolute w-[120%] h-[120%] bg-orange-500/10 dark:bg-orange-600/5 blur-[120px] rounded-full transition-opacity duration-1000" />
 
         <svg viewBox="0 0 500 500" className="w-[100%] max-w-[500px] h-auto z-10 drop-shadow-xl dark:drop-shadow-[0_0_60px_rgba(0,0,0,0.8)]">
@@ -200,13 +226,11 @@ export const Component = ({
           </defs>
 
           <g ref={mainGroupRef} clipPath={`url(#${items[0].clipId})`}>
-            <image
-              ref={imageRef}
-              href={items[0].image}
-              width="500"
-              height="500"
-              preserveAspectRatio="xMidYMid slice"
-            />
+            {ActiveIcon && (
+              <g transform="translate(80 80)">
+                <ActiveIcon className="h-[340px] w-[340px]" size={340} />
+              </g>
+            )}
           </g>
         </svg>
       </div>
