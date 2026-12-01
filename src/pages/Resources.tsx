@@ -124,7 +124,8 @@ const integrations: IntegrationItem[] = [
 
 export const Component = ({ className }: { className?: string }) => {
   const rowRefs = useRef<Array<HTMLElement | null>>([]);
-  const visualIconRef = useRef<HTMLDivElement>(null);
+  const desktopIconRef = useRef<HTMLDivElement>(null);
+  const mobileIconRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
@@ -163,19 +164,21 @@ export const Component = ({ className }: { className?: string }) => {
   }, []);
 
   useLayoutEffect(() => {
-    const icon = visualIconRef.current;
-    if (!icon) return;
+    const icons = [desktopIconRef.current, mobileIconRef.current].filter(
+      (icon): icon is HTMLDivElement => icon !== null
+    );
+    if (!icons.length) return;
 
-    gsap.killTweensOf(icon);
+    gsap.killTweensOf(icons);
     gsap.fromTo(
-      icon,
-      { autoAlpha: 0.25, scale: 0.78, y: 22, rotate: -7 },
+      icons,
+      { autoAlpha: 0.35, scale: 0.82, y: 18, rotate: -5 },
       {
         autoAlpha: 1,
         scale: 1,
         y: 0,
         rotate: 0,
-        duration: 0.65,
+        duration: 0.6,
         ease: "power3.out",
         overwrite: true,
       }
@@ -213,6 +216,22 @@ export const Component = ({ className }: { className?: string }) => {
           </header>
 
           <div className="grid items-start gap-10 md:grid-cols-[1fr_0.9fr] md:gap-14">
+            <div className="sticky top-20 z-20 -mx-1 mb-2 flex min-h-[150px] items-center justify-between rounded-2xl border border-zinc-200 bg-[#f7f7f5]/95 px-5 py-4 backdrop-blur-md dark:border-white/10 dark:bg-[#0d0d0f]/95 md:hidden">
+              <div>
+                <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-zinc-400 dark:text-zinc-600">
+                  {activeIntegration.category}
+                </p>
+                <p className="mt-1 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+                  {activeIntegration.name}
+                </p>
+              </div>
+              <div
+                ref={mobileIconRef}
+                className="flex h-24 w-24 items-center justify-center rounded-2xl border border-zinc-200 bg-white dark:border-white/10 dark:bg-[#171719]"
+              >
+                <ActiveIcon className="h-16 w-16 object-contain" />
+              </div>
+            </div>
             <div className="flex flex-col">
               {integrations.map((item, index) => {
                 const isActive = activeIndex === index;
@@ -275,7 +294,7 @@ export const Component = ({ className }: { className?: string }) => {
                 <div className="pointer-events-none absolute inset-5 rounded-[22px] border border-zinc-200/80 dark:border-white/[0.07]" />
                 <div className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-zinc-300/35 blur-3xl dark:bg-white/[0.06]" />
                 <div
-                  ref={visualIconRef}
+                  ref={desktopIconRef}
                   className="relative z-10 flex h-48 w-48 items-center justify-center rounded-[34px] border border-zinc-200 bg-white shadow-[0_16px_50px_rgba(0,0,0,0.07)] dark:border-white/10 dark:bg-[#171719] dark:shadow-[0_16px_50px_rgba(0,0,0,0.35)] lg:h-56 lg:w-56"
                 >
                   <ActiveIcon className="h-32 w-32 object-contain lg:h-40 lg:w-40" />
@@ -294,19 +313,6 @@ export const Component = ({ className }: { className?: string }) => {
               </div>
             </aside>
 
-            <div className="md:hidden">
-              <div
-                ref={visualIconRef}
-                className="sticky top-24 z-10 flex min-h-[200px] items-center justify-center rounded-[24px] border border-zinc-200 bg-[#f7f7f5] dark:border-white/10 dark:bg-[#0d0d0f]"
-              >
-                <div className="flex h-28 w-28 items-center justify-center rounded-[24px] border border-zinc-200 bg-white dark:border-white/10 dark:bg-[#171719]">
-                  <ActiveIcon className="h-20 w-20 object-contain" />
-                </div>
-                <span className="absolute bottom-4 right-5 text-[9px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
-                  {activeIntegration.name}
-                </span>
-              </div>
-            </div>
           </div>
         </div>
       </main>
