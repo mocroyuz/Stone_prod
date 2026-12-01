@@ -30,7 +30,7 @@ const BRAND = "Stone";
 const BRAND_COPY = "Stone";
 
 const NAV = [
-  { label: "Product", href: "/#features" },
+  { label: "Product", href: "/product" },
   { label: "Resources", href: "/#features" },
   { label: "How we works", href: "/how-we-works" },
 ];
@@ -437,7 +437,7 @@ function Intro() {
   );
 }
 
-function BestTimePreview({ compact = false }: { compact?: boolean }) {
+export function BestTimePreview({ compact = false }: { compact?: boolean }) {
   const samplePosts = Array.from({ length: 28 }, (_, i) => {
     const date = new Date(2026, 10, 2 + i);
     date.setHours([8, 12, 16, 17, 18, 19, 20][i % 7], 0, 0, 0);
@@ -478,7 +478,7 @@ function ActivityByDayPreview() {
 }
 
 
-function TrendsPreview() {
+export function TrendsPreview() {
   const [metric, setMetric] = useState<"reactions" | "comments" | "posts">("reactions");
   const [compare, setCompare] = useState(true);
   const metrics = [{ key: "reactions" as const, label: "Reactions" }, { key: "comments" as const, label: "Comments" }, { key: "posts" as const, label: "Posts" }];
