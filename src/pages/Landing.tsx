@@ -31,7 +31,7 @@ const BRAND_COPY = "Stone";
 
 const NAV = [
   { label: "Product", href: "/product" },
-  { label: "Resources", href: "/#features" },
+  { label: "Resources", href: "/resources" },
   { label: "How we works", href: "/how-we-works" },
 ];
 
@@ -183,13 +183,13 @@ const MADE_FOR: MenuLink[] = [
 ];
 
 const RESOURCES: MenuLink[] = [
-  { label: "Blog", href: "#features", hint: "Témoignages et ressources concrètes pour développer une audience engagée" },
-  { label: "Modèles", href: "#features", hint: "Des modèles de contenu prêts à l’emploi pour démarrer votre planification" },
-  { label: "Outils gratuits", href: "#features", hint: "Des outils simples à utiliser pour développer votre présence sur les réseaux sociaux" },
-  { label: "Notre communauté", href: "#features", hint: "Apprenez, échangez et progressez avec des créateur·rices du monde entier" },
-  { label: "Support", href: "#features", hint: `Articles d’aide et tutoriels pour tirer le meilleur de ${BRAND}` },
-  { label: "Documentation développeur·ses", href: "#features", hint: `Connectez ${BRAND} à vos agents, outils d’automatisation, ou créez quelque chose d’entièrement nouveau` },
-  { label: "Études de cas", href: "#features", hint: `Comment les utilisateur·rices expérimenté·es tirent le meilleur de ${BRAND}` },
+  { label: "Blog", href: "/resources", hint: "Témoignages et ressources concrètes pour développer une audience engagée" },
+  { label: "Modèles", href: "/resources", hint: "Des modèles de contenu prêts à l’emploi pour démarrer votre planification" },
+  { label: "Outils gratuits", href: "/resources", hint: "Des outils simples à utiliser pour développer votre présence sur les réseaux sociaux" },
+  { label: "Notre communauté", href: "/resources", hint: "Apprenez, échangez et progressez avec des créateur·rices du monde entier" },
+  { label: "Support", href: "/resources", hint: `Articles d’aide et tutoriels pour tirer le meilleur de ${BRAND}` },
+  { label: "Documentation développeur·ses", href: "/resources", hint: `Connectez ${BRAND} à vos agents, outils d’automatisation, ou créez quelque chose d’entièrement nouveau` },
+  { label: "Études de cas", href: "/resources", hint: `Comment les utilisateur·rices expérimenté·es tirent le meilleur de ${BRAND}` },
 ];
 
 function NavTrigger({ label, open }: { label: string; open: boolean }) {
