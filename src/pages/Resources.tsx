@@ -132,6 +132,7 @@ export const Component = ({
                   </span>
 
                   {/* Main Text: Enhanced visibility logic */}
+                  <div className="min-w-0">
                   <h2
                     className={cn(
                       "text-5xl md:text-6xl uppercase tracking-tighter leading-[0.85] text-transparent transition-all duration-700",
