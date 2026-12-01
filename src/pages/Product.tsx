@@ -1,4 +1,6 @@
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Check } from "lucide-react";
 import { CHANNELS, type ChannelKey } from "../data/channelConfig";
 import {
@@ -12,50 +14,53 @@ import {
   NotionIcon,
   ZapierIcon,
 } from "../components/IntegrationIcons";
+import {
+  CalendarScene,
+  ComposeScene,
+  Glyph,
+  HeroHub,
+  IdeasScene,
+  InboxScene,
+  InsightsScene,
+  prefersReducedMotion,
+} from "../components/product/scenes";
 import { Footer, Nav } from "./Landing";
 
-const INK = "#111111";
+gsap.registerPlugin(ScrollTrigger);
 
+const INK = "#111111";
 const LIVE: ChannelKey[] = ["instagram", "facebook", "threads", "youtube", "tiktok", "pinterest"];
 const SOON: ChannelKey[] = ["linkedin", "x", "bluesky", "mastodon", "google_business", "reddit"];
 
-const TABS = [
+const STEPS: {
+  title: string;
+  body: string;
+  points: string[];
+  scene: ReactNode;
+}[] = [
   {
-    id: "ideas",
-    label: "Ideas",
-    image: "/images/product/ideas.webp",
-    alt: "Stone's Create page: ideas on a board, grouped as To Do, In Progress and Ready, with tags",
     title: "Keep every idea until it becomes a post.",
-    body: "Drop in a note, a reference image or a half-written hook, then move it along a board as it gets closer to ready.",
+    body: "Drop in a note, a reference image or a half-written hook, then move it across a board as it gets closer to ready.",
     points: ["Board or gallery view", "Groups and tags you define yourself", "Templates for the formats you reuse"],
+    scene: <IdeasScene />,
   },
   {
-    id: "compose",
-    label: "Compose",
-    image: "/images/product/composer.webp",
-    alt: "Stone's post editor with Instagram, TikTok and YouTube Shorts selected, one text, one image and a live preview",
     title: "Write once, adjust per channel.",
     body: "Pick the channels, write the post, add media. Each channel follows your text until you edit it, and the preview shows how it will look.",
     points: [
-      "Per-channel text and live preview",
       "Channel options such as the YouTube Shorts title or TikTok comment, duet and stitch settings",
       "Media from your computer, Dropbox, Google Drive or Google Photos",
+      "Publish now or pick a time",
     ],
+    scene: <ComposeScene />,
   },
   {
-    id: "calendar",
-    label: "Calendar",
-    image: "/images/product/calendar.webp",
-    alt: "Stone's week calendar with scheduled posts across Instagram, TikTok, YouTube Shorts, Pinterest and Threads",
     title: "See the whole week, move anything.",
     body: "Every scheduled and published post sits on one calendar, whatever the channel. Drag a post to another slot when the plan changes.",
     points: ["3-day, week and month views", "Show or hide posts by tag", "Switch time zone when your audience is elsewhere"],
+    scene: <CalendarScene />,
   },
   {
-    id: "inbox",
-    label: "Inbox",
-    image: "/images/product/inbox.webp",
-    alt: "Stone's Community page: comments grouped by post, with unread markers and an answered thread",
     title: "Answer comments without opening each channel.",
     body: "Comments are grouped by post. Unread ones stay marked until you deal with them, and you can reply in place.",
     points: [
@@ -63,12 +68,9 @@ const TABS = [
       "Reply with Ctrl/⌘ + Enter",
       "Comments load from YouTube today, other channels follow",
     ],
+    scene: <InboxScene />,
   },
   {
-    id: "insights",
-    label: "Insights",
-    image: "/images/product/insights.webp",
-    alt: "Stone's Insights page: followers, reactions and comments, day-by-day trends and the best time to post",
     title: "Post when your audience is listening.",
     body: "See how each period compares with the last, which days perform, and the hour your audience is most active.",
     points: [
@@ -76,28 +78,15 @@ const TABS = [
       "Compare with the previous period",
       "Live YouTube data today, other networks follow",
     ],
+    scene: <InsightsScene />,
   },
 ];
-
-function Glyph({ name, size = 18 }: { name: ChannelKey; size?: number }) {
-  const channel = CHANNELS.find((c) => c.key === name);
-  if (!channel) return null;
-  const Icon = channel.icon;
-  return (
-    <span
-      className="inline-flex shrink-0 items-center justify-center [&>*]:h-full [&>*]:w-full"
-      style={{ width: size, height: size }}
-    >
-      <Icon size={size} mono="black" />
-    </span>
-  );
-}
 
 function PrimaryButton({ href, children }: { href: string; children: string }) {
   return (
     <a
       href={href}
-      className="inline-flex h-10 items-center rounded-full px-7 text-[12.5px] font-semibold text-white"
+      className="inline-flex h-10 items-center rounded-full px-7 text-[12.5px] font-semibold text-white transition-transform hover:-translate-y-0.5"
       style={{ background: INK }}
     >
       {children}
@@ -105,115 +94,162 @@ function PrimaryButton({ href, children }: { href: string; children: string }) {
   );
 }
 
+/** Fades elements marked .reveal up as they enter the viewport. */
+function useReveal<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root || prefersReducedMotion()) return;
+    const ctx = gsap.context(() => {
+      const items = root.querySelectorAll(".reveal");
+      gsap.set(items, { opacity: 0, y: 24 });
+      ScrollTrigger.batch(items, {
+        start: "top 90%",
+        once: true,
+        onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.7, stagger: 0.08, ease: "power3.out" }),
+      });
+    }, root);
+    return () => ctx.revert();
+  }, []);
+  return ref;
+}
+
 function Hero() {
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root || prefersReducedMotion()) return;
+    const ctx = gsap.context(() => {
+      const q = gsap.utils.selector(root);
+      gsap.from(q(".hero-word"), { yPercent: 110, duration: 0.9, ease: "power4.out", stagger: 0.07 });
+      gsap.from(q(".hero-fade"), { opacity: 0, y: 16, duration: 0.7, ease: "power2.out", stagger: 0.12, delay: 0.6 });
+    }, root);
+    return () => ctx.revert();
+  }, []);
+
+  const lines = ["Plan it, post it,", "answer it.", "In one place."];
+
   return (
-    <section className="mx-auto w-full max-w-[1040px] px-5 pt-[132px] sm:px-6 sm:pt-[160px]">
-      <h1 className="max-w-[820px] text-[44px] font-medium leading-[1.03] tracking-[-0.04em] sm:text-[68px]">
-        Plan it, post it, answer it.<br className="hidden sm:block" /> In one place.
-      </h1>
-      <p className="mt-6 max-w-[520px] text-[15px] leading-[1.55] text-[#3d4150]">
-        Stone is where you keep ideas, write posts, schedule them across your channels, read the comments and see
-        what worked.
-      </p>
-      <div className="mt-8 flex flex-wrap items-center gap-3">
-        <PrimaryButton href="/signup">Get started</PrimaryButton>
-        <a
-          href="/pricing"
-          className="inline-flex h-10 items-center rounded-full border-[1.5px] border-[#111] px-7 text-[12.5px] font-semibold"
-        >
-          See pricing
-        </a>
+    <section ref={ref} className="mx-auto grid w-full max-w-[1040px] items-center gap-12 px-5 pb-20 pt-[120px] sm:px-6 sm:pt-[150px] md:grid-cols-[1.15fr_1fr]">
+      <div>
+        <h1 className="text-[44px] font-medium leading-[1.03] tracking-[-0.04em] sm:text-[64px]">
+          {lines.map((line) => (
+            <span key={line} className="block">
+              {line.split(" ").map((word, i) => (
+                <span key={word + i} className="mr-[0.22em] inline-block overflow-hidden pb-[0.08em] align-bottom">
+                  <span className="hero-word inline-block">{word}</span>
+                </span>
+              ))}
+            </span>
+          ))}
+        </h1>
+        <p className="hero-fade mt-6 max-w-[460px] text-[15px] leading-[1.55] text-[#3d4150]">
+          Stone is where you keep ideas, write posts, schedule them across your channels, read the comments and see
+          what worked.
+        </p>
+        <div className="hero-fade mt-8 flex flex-wrap items-center gap-3">
+          <PrimaryButton href="/signup">Get started</PrimaryButton>
+          <a
+            href="/pricing"
+            className="inline-flex h-10 items-center rounded-full border-[1.5px] border-[#111] px-7 text-[12.5px] font-semibold"
+          >
+            See pricing
+          </a>
+        </div>
+      </div>
+      <HeroHub />
+    </section>
+  );
+}
+
+function Step({ index, step, flip }: { index: number; step: (typeof STEPS)[number]; flip: boolean }) {
+  const ref = useRef<HTMLElement>(null);
+  const dot = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root || prefersReducedMotion()) return;
+    const ctx = gsap.context(() => {
+      const q = gsap.utils.selector(root);
+      ScrollTrigger.create({ trigger: root, start: "top 55%", toggleClass: { targets: dot.current, className: "is-on" } });
+      gsap.from(q(".step-text > *"), {
+        opacity: 0,
+        y: 28,
+        duration: 0.7,
+        stagger: 0.1,
+        ease: "power3.out",
+        scrollTrigger: { trigger: root, start: "top 72%", once: true },
+      });
+    }, root);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section ref={ref} className="relative py-14 sm:py-20">
+      <span
+        ref={dot}
+        aria-hidden
+        className="absolute -left-[50px] top-[84px] hidden h-[11px] w-[11px] rounded-full border-[1.5px] border-[#111] bg-white transition-colors duration-500 lg:block [&.is-on]:bg-[#111]"
+      />
+      <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+        <div className={`step-text ${flip ? "md:order-2" : ""}`}>
+          <p
+            className="text-[64px] font-medium leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1.5px_#111]"
+            aria-hidden
+          >
+            0{index + 1}
+          </p>
+          <h2 className="mt-5 text-[30px] font-medium leading-[1.08] tracking-[-0.035em] sm:text-[40px]">{step.title}</h2>
+          <p className="mt-4 max-w-[440px] text-[14px] leading-[1.6] text-[#3d4150]">{step.body}</p>
+          <ul className="mt-6 flex max-w-[440px] flex-col gap-2.5">
+            {step.points.map((point) => (
+              <li key={point} className="flex items-start gap-2.5 text-[13px] leading-[1.45]">
+                <Check className="mt-[2px] h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+                {point}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className={`min-w-0 ${flip ? "md:order-1" : ""}`}>{step.scene}</div>
       </div>
     </section>
   );
 }
 
-function Showcase() {
-  const [active, setActive] = useState(0);
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const tab = TABS[active];
-
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-    event.preventDefault();
-    const next = (active + (event.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length;
-    setActive(next);
-    refs.current[next]?.focus();
-  };
+function Workflow() {
+  const wrap = useRef<HTMLDivElement>(null);
+  const fill = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = wrap.current;
+    if (!el || !fill.current || prefersReducedMotion()) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        fill.current,
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: "none",
+          transformOrigin: "50% 0%",
+          scrollTrigger: { trigger: el, start: "top 55%", end: "bottom 60%", scrub: true },
+        },
+      );
+    }, el);
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <section className="mx-auto w-full max-w-[1040px] px-5 pb-20 pt-14 sm:px-6 sm:pb-28">
-      <div
-        role="tablist"
-        aria-label="Stone features"
-        onKeyDown={onKeyDown}
-        className="flex gap-1 overflow-x-auto border-b border-[#e0e0dd]"
-      >
-        {TABS.map((item, i) => (
-          <button
-            key={item.id}
-            ref={(el) => {
-              refs.current[i] = el;
-            }}
-            role="tab"
-            id={`tab-${item.id}`}
-            aria-selected={i === active}
-            aria-controls={`panel-${item.id}`}
-            tabIndex={i === active ? 0 : -1}
-            onClick={() => setActive(i)}
-            className={`-mb-px shrink-0 border-b-2 px-4 pb-3 pt-2 text-[14px] font-medium transition-colors ${
-              i === active ? "border-[#111] text-[#111]" : "border-transparent text-[#6b6f7b] hover:text-[#111]"
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-8 overflow-x-auto rounded-[14px] border border-[#e0e0dd] bg-[#f5f4f1] shadow-[0_24px_48px_-24px_rgba(17,17,17,0.25)]">
-        <div className="min-w-[760px]">
-          {TABS.map((item, i) => (
-            <div
-              key={item.id}
-              role="tabpanel"
-              id={`panel-${item.id}`}
-              aria-labelledby={`tab-${item.id}`}
-              hidden={i !== active}
-            >
-              <img
-                src={item.image}
-                alt={item.alt}
-                width={2880}
-                height={2120}
-                loading={i === 0 ? "eager" : "lazy"}
-                className="block h-auto w-full"
-              />
-            </div>
-          ))}
-        </div>
-      </div>
-      <p className="mt-3 text-[11px] text-[#6b6f7b] md:hidden">Scroll sideways to see the full screen.</p>
-
-      <div className="mt-10 grid gap-8 md:grid-cols-2 md:gap-16" aria-live="polite">
-        <div>
-          <h2 className="text-[28px] font-medium leading-[1.1] tracking-[-0.03em] sm:text-[36px]">{tab.title}</h2>
-          <p className="mt-4 max-w-[440px] text-[14px] leading-[1.6] text-[#3d4150]">{tab.body}</p>
-        </div>
-        <ul className="flex flex-col gap-3 md:pt-2">
-          {tab.points.map((point) => (
-            <li key={point} className="flex items-start gap-2.5 text-[13px] leading-[1.45]">
-              <Check className="mt-[2px] h-3.5 w-3.5 shrink-0" strokeWidth={2} />
-              {point}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <p className="mt-10 text-[11px] text-[#6b6f7b]">Screens show sample data.</p>
-    </section>
+    <div ref={wrap} className="relative mx-auto w-full max-w-[1040px] px-5 sm:px-6 lg:pl-16">
+      <span aria-hidden className="absolute bottom-0 left-[20px] top-0 hidden w-px bg-[#e0e0dd] lg:block">
+        <span ref={fill} className="block h-full w-px bg-[#111]" />
+      </span>
+      {STEPS.map((step, i) => (
+        <Step key={step.title} index={i} step={step} flip={i % 2 === 1} />
+      ))}
+    </div>
   );
 }
 
 function Connections() {
+  const ref = useReveal<HTMLElement>();
   const media = [
     { name: "Canva", Icon: CanvaIcon },
     { name: "Dropbox", Icon: DropboxIcon },
@@ -230,14 +266,14 @@ function Connections() {
   const nameOf = (key: ChannelKey) => CHANNELS.find((c) => c.key === key)?.name;
 
   return (
-    <section className="border-t border-[#e0e0dd] py-16 sm:py-24">
+    <section ref={ref} className="border-t border-[#e0e0dd] py-16 sm:py-24">
       <div className="mx-auto w-full max-w-[1040px] px-5 sm:px-6">
-        <h2 className="max-w-[560px] text-[34px] font-medium leading-[1.06] tracking-[-0.035em] sm:text-[44px]">
+        <h2 className="reveal max-w-[560px] text-[34px] font-medium leading-[1.06] tracking-[-0.035em] sm:text-[44px]">
           Works with the channels and tools you already use.
         </h2>
 
         <div className="mt-12 grid gap-x-16 gap-y-10 md:grid-cols-2">
-          <div>
+          <div className="reveal">
             <p className="text-[13px] font-semibold">Channels</p>
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
               {LIVE.map((key) => (
@@ -258,7 +294,7 @@ function Connections() {
             </ul>
           </div>
 
-          <div>
+          <div className="reveal">
             <p className="text-[13px] font-semibold">Import media from</p>
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
               {media.map(({ name, Icon }) => (
@@ -285,15 +321,16 @@ function Connections() {
 }
 
 function Plans() {
+  const ref = useReveal<HTMLElement>();
   const plans = [
     { name: "Starter", price: "€19", detail: "3 channels, 10 posts per channel, basic insights" },
     { name: "Pro", price: "€49", detail: "All channels, unlimited posts, advanced insights" },
     { name: "Enterprise", price: "€99", detail: "Custom channel limits, priority support" },
   ];
   return (
-    <section className="border-t border-[#e0e0dd] py-16 sm:py-24">
+    <section ref={ref} className="border-t border-[#e0e0dd] py-16 sm:py-24">
       <div className="mx-auto w-full max-w-[1040px] px-5 sm:px-6">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="reveal flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <h2 className="max-w-[460px] text-[34px] font-medium leading-[1.06] tracking-[-0.035em] sm:text-[44px]">
             Start with three channels.
           </h2>
@@ -303,7 +340,7 @@ function Plans() {
           {plans.map((plan) => (
             <li
               key={plan.name}
-              className="grid grid-cols-[110px_1fr] items-baseline gap-x-4 gap-y-1 py-5 sm:grid-cols-[160px_110px_1fr]"
+              className="reveal grid grid-cols-[110px_1fr] items-baseline gap-x-4 gap-y-1 py-5 sm:grid-cols-[160px_110px_1fr]"
             >
               <span className="text-[15px] font-semibold">{plan.name}</span>
               <span className="text-[15px]">
@@ -314,7 +351,7 @@ function Plans() {
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-[12px] text-[#6b6f7b]">
+        <p className="reveal mt-4 text-[12px] text-[#6b6f7b]">
           Yearly billing saves 20%.{" "}
           <a href="/pricing" className="underline underline-offset-4">
             Full plan comparison
@@ -331,7 +368,7 @@ export default function Product() {
       <Nav />
       <main className="bg-white font-display text-[#111]">
         <Hero />
-        <Showcase />
+        <Workflow />
         <Connections />
         <Plans />
         <Footer />
