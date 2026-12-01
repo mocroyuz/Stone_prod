@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowRight, CalendarDays, Clock, PenLine, Sparkles } from "lucide-react";
+import { CalendarDays, Clock, PenLine, Sparkles } from "lucide-react";
 import { CHANNELS, type ChannelKey } from "../data/channelConfig";
 import { Footer, Nav } from "./Landing";
 
@@ -184,10 +184,10 @@ export default function HowWeWork() {
               </p>
               <a
                 href="/signup"
-                className="mt-6 inline-flex items-center gap-2 border-b border-[#2563eb] pb-0.5 text-[11px] text-[#2563eb]"
+                className="mt-6 inline-flex h-10 items-center rounded-full px-7 text-[12.5px] font-semibold text-white"
+                style={{ background: INK }}
               >
                 Get started
-                <ArrowRight className="h-4 w-4" strokeWidth={1.4} />
               </a>
             </div>
 
