@@ -19,6 +19,7 @@ const Insights = lazy(() => import("./pages/Insights"));
 const Community = lazy(() => import("./pages/Community"));
 const Create = lazy(() => import("./pages/Create"));
 const Faq = lazy(() => import("./pages/Faq"));
+const HowWeWork = lazy(() => import("./pages/HowWeWork"));
 const Tos = lazy(() => import("./pages/tos"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const TemplatesPage = lazy(() => import("./pages/template"));
@@ -414,6 +415,7 @@ const PUBLIC_ROUTES = new Set([
   "",
   "pricing",
   "faq",
+  "how-we-works",
   "tos",
   "privacy",
   "reset-password",
@@ -713,6 +715,7 @@ function AppContentInner({
   const isPublic = PUBLIC_ROUTES.has(route);
   const isPricing = route === "pricing";
   const isFaq = route === "faq";
+  const isHowWeWork = route === "how-we-works";
   const isTos = route === "tos";
   const isPrivacy = route === "privacy";
   const isLanding = route === "";
@@ -860,6 +863,14 @@ function AppContentInner({
     return (
       <div className="relative min-h-screen w-full overflow-x-hidden font-sans">
         <Faq />
+      </div>
+    );
+  }
+
+  if (isHowWeWork) {
+    return (
+      <div className="relative min-h-screen w-full overflow-x-hidden font-sans">
+        <HowWeWork />
       </div>
     );
   }

@@ -29,7 +29,11 @@ import {
 const BRAND = "Stone";
 const BRAND_COPY = "Stone";
 
-const NAV = ["Product", "Resources", "How we works"];
+const NAV = [
+  { label: "Product", href: "/#features" },
+  { label: "Resources", href: "/#features" },
+  { label: "How we works", href: "/how-we-works" },
+];
 
 const BODY =
   "The Stacks series of products: Stacks: Landing Page Kit, Stacks: Portfolio Kit,  Stacks: eCommerce Kit. “Stacks is a production-ready library of stackable content";
@@ -270,7 +274,7 @@ function MegaPanel({ menu }: { menu: MenuKey }) {
   );
 }
 
-function Nav() {
+export function Nav() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-black/[0.04] bg-transparent backdrop-blur-xl backdrop-saturate-150">
       <Container className="flex h-[76px] items-center justify-between">
@@ -279,8 +283,8 @@ function Nav() {
           <span className="font-display select-none text-[19px] font-semibold leading-none tracking-[-0.03em]">{BRAND}</span>
         </a>
         <nav className="hidden items-center gap-8 md:flex">
-          {NAV.map((label) => (
-            <a key={label} href={label === "Pricing" ? "/pricing" : label === "Home" ? "/" : "#features"}
+          {NAV.map(({ label, href }) => (
+            <a key={label} href={href}
               className="rounded-lg px-2 py-2 text-[13px] font-extrabold text-black transition-colors hover:text-black">
               {label}
             </a>
@@ -585,7 +589,7 @@ function Cta() {
   );
 }
 
-function Footer() {
+export function Footer() {
   const linkCls = "text-[13px] text-[#6b6f7b] transition-colors hover:text-[#111111]";
   return (
     <footer className="pb-8 pt-20 sm:pt-28">
