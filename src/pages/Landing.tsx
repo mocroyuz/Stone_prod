@@ -122,7 +122,7 @@ function InlineIcon({ children }: { children: ReactNode }) {
 
 function PlanHeading() {
   return (
-    <h2
+    <h2 data-scroll-reveal="left"
       className="text-center text-[34px] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[48px]"
       style={{ ...FONT, color: INK }}
     >
@@ -141,9 +141,9 @@ function PlanHeading() {
   );
 }
 
-function FeatureText({ title }: { title: ReactNode }) {
+function FeatureText({ title, reveal = "right" }: { title: ReactNode; reveal?: "left" | "right" }) {
   return (
-    <div>
+    <div data-scroll-reveal={reveal}>
       <h3
         className="text-[34px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[42px]"
         style={{ ...FONT, color: INK }}
@@ -346,12 +346,12 @@ function Hero() {
       </div>
 
       <Container className="relative z-10 pb-14 pt-[116px] text-center sm:pt-[132px]">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-[#fafaf9]/60 px-3.5 py-1.5 text-[11px] font-medium text-[#1c2233] shadow-[0_1px_8px_rgba(160,140,220,0.18)] backdrop-blur">
+        <span data-scroll-reveal="left" className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-[#fafaf9]/60 px-3.5 py-1.5 text-[11px] font-medium text-[#1c2233] shadow-[0_1px_8px_rgba(160,140,220,0.18)] backdrop-blur">
           <Sparkles className="h-3.5 w-3.5 text-[#9A78D0]" fill="currentColor" />
           Supported by many international
         </span>
 
-        <h1
+        <h1 data-scroll-reveal="right"
           className="mx-auto mt-6 max-w-[820px] text-[40px] font-semibold leading-[1.06] tracking-[-0.04em] sm:text-[56px]"
           style={{ ...FONT, color: INK }}
         >
@@ -368,14 +368,14 @@ function Hero() {
           control.
         </h1>
 
-        <p className="mx-auto mt-6 max-w-[520px] text-[13.5px] leading-[1.7] text-[#5d6170]">{BODY}</p>
+        <p data-scroll-reveal="left" className="mx-auto mt-6 max-w-[520px] text-[13.5px] leading-[1.7] text-[#5d6170]">{BODY}</p>
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <div data-scroll-reveal="right" className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <PrimaryButton>Get Started</PrimaryButton>
           <OutlineButton>How it works</OutlineButton>
         </div>
 
-        <div className="mx-auto mt-12 w-full max-w-[1200px]">
+        <div data-scroll-reveal="left" className="mx-auto mt-12 w-full max-w-[1200px]">
           <MarqueeRow />
         </div>
 
@@ -411,7 +411,7 @@ function HowItWorks() {
           <path className="stone-card-connector" d="M 300 110 C 450 130, 570 160, 700 245 S 550 430, 300 520 S 550 600, 700 680" fill="none" stroke="#c7c7c7" strokeWidth="1.5" strokeDasharray="7 7" strokeLinecap="round" />
         </svg>
         <div className="relative z-10">
-          {steps.map((step,i)=><div key={step.title} className={`relative mx-auto mb-8 w-full max-w-[250px] transition-transform duration-300 hover:z-30 hover:scale-105 md:absolute md:mb-0 ${positions[i]}`} style={{transform: i%2===0?"rotate(3deg)":"rotate(-3deg)"}}>
+          {steps.map((step,i)=><div key={step.title} data-scroll-reveal={i % 2 === 0 ? "left" : "right"} className={`relative mx-auto mb-8 w-full max-w-[250px]` transition-transform duration-300 hover:z-30 hover:scale-105 md:absolute md:mb-0 ${positions[i]}`} style={{transform: i%2===0?"rotate(3deg)":"rotate(-3deg)"}}>
             <div className="rounded-[22px] border border-neutral-100 bg-white p-2 shadow-[0px_10px_20px_0px_#D3D3D3]">
               <Pin className="mx-auto mb-4 h-7 w-7 text-neutral-500" />
               <div className="relative flex h-[185px] flex-col overflow-hidden rounded-[15px] border border-neutral-200 p-[13px]" style={{background:step.color}}>
@@ -431,7 +431,7 @@ function Intro() {
     <section className="pt-24 sm:pt-32">
       <Container className="text-center">
         <PlanHeading />
-        <p className="mx-auto mt-6 max-w-[520px] text-[13.5px] leading-[1.7] text-[#5d6170]">{BODY}</p>
+        <p data-scroll-reveal="right" className="mx-auto mt-6 max-w-[520px] text-[13.5px] leading-[1.7] text-[#5d6170]">{BODY}</p>
       </Container>
     </section>
   );
@@ -493,15 +493,15 @@ function Features() {
     <section className="pt-20 sm:pt-24">
       <Container className="!max-w-[1400px] space-y-20 sm:space-y-24">
         <div className="grid items-center gap-10 md:grid-cols-[minmax(0,3fr)_minmax(240px,0.55fr)] md:gap-10">
-          <div className="min-w-0 overflow-hidden rounded-[22px] border border-[#e5e5e5] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)]">
+          <div data-scroll-reveal="left" className="min-w-0 overflow-hidden rounded-[22px] border border-[#e5e5e5] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)]">
             <BestTimePreview compact />
           </div>
           <FeatureText title={<>Find your best time to post</>} />
         </div>
 
         <div className="grid items-center gap-10 md:grid-cols-[minmax(240px,0.55fr)_minmax(0,3fr)] md:gap-12">
-          <div className="order-2 md:order-1"><FeatureText title={<>Understand your activity by day</>} /></div>
-          <div className="order-1 md:order-2 min-w-0 overflow-hidden">
+          <div className="order-2 md:order-1"><FeatureText title={<>Understand your activity by day</>} reveal="left" /></div>
+          <div data-scroll-reveal="right" className="order-1 md:order-2 min-w-0 overflow-hidden">
             <div className="rounded-[22px] border border-[#e5e5e5] bg-white p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)] sm:p-6">
               <div className="flex items-start justify-between"><div><p className="text-[13px] font-semibold text-[#171717]">Activity by Day</p><p className="mt-1 text-[11px] text-[#777]">Engagement this week</p></div><span className="text-[11px] text-[#777]">Last 7 days</span></div>
               <ActivityByDayPreview />
@@ -510,7 +510,7 @@ function Features() {
         </div>
 
         <div className="grid items-center gap-10 md:grid-cols-[minmax(0,3fr)_minmax(240px,0.55fr)] md:gap-16">
-          <div className="min-w-0 overflow-hidden rounded-[22px] border border-[#e5e5e5] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)]">
+          <div data-scroll-reveal="left" className="min-w-0 overflow-hidden rounded-[22px] border border-[#e5e5e5] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)]">
             <TrendsPreview />
           </div>
           <FeatureText title={<>Trends</>} />
@@ -539,7 +539,7 @@ function Testimonials() {
     {day:5,hour:16,label:"X",title:"Sunday reset and planning",img:"https://images.unsplash.com/photo-1708853162956-6610d9785508?auto=format&fit=crop&w=300&q=80",tag:"Lifestyle",color:"#fef3c7"},
     {day:6,hour:15,label:"Bluesky",title:"A thought to share today",img:"https://images.unsplash.com/photo-1663722091740-7a11919afc3a?auto=format&fit=crop&w=300&q=80",tag:"Community",color:"#ede9fe"},
   ];
-  return <section className="pt-24 sm:pt-32"><Container className="!max-w-[1400px]"><div className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between"><div className="max-w-[620px]"><h2 className="text-[34px] font-semibold leading-tight tracking-[-0.04em] text-[#171717] sm:text-[44px]">Your entire week,<br className="hidden sm:block"/> at a glance.</h2><p className="mt-4 max-w-[500px] text-[14px] leading-6 text-neutral-500">Keep every channel organized. Plan ahead, spot gaps and make your publishing workflow feel effortless.</p></div><div className="flex flex-wrap gap-2 text-xs text-neutral-600"><span className="rounded-full border border-neutral-200 px-3 py-2">↗ Multi-channel</span><span className="rounded-full border border-neutral-200 px-3 py-2">◷ Smart scheduling</span></div></div><div className="overflow-hidden rounded-[24px] border border-black/[0.07] bg-white shadow-[0_28px_80px_-42px_rgba(0,0,0,0.28)]">
+  return <section className="pt-24 sm:pt-32"><Container className="!max-w-[1400px]"><div data-scroll-reveal="left" className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between"><div className="max-w-[620px]"><h2 className="text-[34px] font-semibold leading-tight tracking-[-0.04em] text-[#171717] sm:text-[44px]">Your entire week,<br className="hidden sm:block"/> at a glance.</h2><p className="mt-4 max-w-[500px] text-[14px] leading-6 text-neutral-500">Keep every channel organized. Plan ahead, spot gaps and make your publishing workflow feel effortless.</p></div><div data-scroll-reveal="right" className="flex flex-wrap gap-2 text-xs text-neutral-600"><span className="rounded-full border border-neutral-200 px-3 py-2">↗ Multi-channel</span><span className="rounded-full border border-neutral-200 px-3 py-2">◷ Smart scheduling</span></div></div><div data-scroll-reveal="left" className="overflow-hidden rounded-[24px] border border-black/[0.07] bg-white shadow-[0_28px_80px_-42px_rgba(0,0,0,0.28)]">
     <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-5 sm:px-7"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f3f3f2]"><CalendarDays className="h-5 w-5 text-neutral-700"/></span><div><h3 className="text-[16px] font-semibold text-[#171717]">Publishing calendar</h3><p className="mt-0.5 text-[11px] text-neutral-500">Plan and manage upcoming posts</p></div></div><Bookmark className="h-4 w-4 text-neutral-500"/></div>
     <div className="flex flex-wrap items-center justify-between gap-3 bg-[#fafafa] px-4 py-4 sm:px-6"><div className="flex items-center gap-2"><button className="rounded-lg px-2 py-1 text-neutral-500">‹</button><button className="rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-neutral-800 shadow-sm ring-1 ring-black/[0.04]">November 2026</button><button className="rounded-lg px-2 py-1 text-neutral-500">›</button><button className="ml-2 rounded-lg border border-black/[0.06] px-3 py-2 text-xs font-medium text-neutral-700">Today</button><span className="ml-2 text-sm text-neutral-700">Week⌄</span></div><div className="flex flex-wrap items-center gap-2 text-xs text-neutral-600"><span className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5"><Globe className="h-3.5 w-3.5 text-neutral-500"/>Paris <ChevronDown className="h-3 w-3 text-neutral-400"/></span><span className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5"><SlidersHorizontal className="h-3.5 w-3.5"/>Filters</span><span className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5"><TagLucide className="h-3.5 w-3.5"/>Tags</span></div></div>
     <div className="overflow-x-auto bg-white"><div className="min-w-[900px]"><div className="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] border-t border-[#f0f0f0]"><div></div>{days.map((d)=><div key={d.name} className="border-l border-[#f3f3f3] py-2 text-center"><div className="text-[11px] font-medium text-neutral-500">{d.name}<span className="ml-2 text-neutral-400">{d.date}</span></div></div>)}
@@ -560,7 +560,7 @@ function Cta() {
           </div>
 
           <div className="relative">
-            <h2
+            <h2 data-scroll-reveal="left"
               className="mx-auto max-w-[560px] text-[34px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[44px]"
               style={{ ...FONT, color: INK }}
             >
@@ -574,11 +574,11 @@ function Cta() {
               </InlineIcon>
               anytime, anywhere.
             </h2>
-            <p className="mx-auto mt-5 max-w-[360px] text-[12px] leading-[1.7] text-[#5d6170]">
+            <p data-scroll-reveal="right" className="mx-auto mt-5 max-w-[360px] text-[12px] leading-[1.7] text-[#5d6170]">
               See which work apps your team is working in and join them with a click shared course equals better
               than sreen- shareing.
             </p>
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <div data-scroll-reveal="left" className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <PrimaryButton>Get Started</PrimaryButton>
               <OutlineButton href="/signup">Learn More</OutlineButton>
             </div>
@@ -595,7 +595,7 @@ export function Footer() {
     <footer className="pb-8 pt-20 sm:pt-28">
       <Container>
         <div className="grid gap-12 border-t border-[#e0e0dd] pt-12 md:grid-cols-[1.3fr_2fr]">
-          <div>
+          <div data-scroll-reveal="left">
             <a href="/" className="inline-flex items-center gap-1.5" style={{ color: INK }}>
               <img src="/images/icon.png" alt="" className="h-8 w-8 shrink-0 object-contain" />
               <span className="font-display select-none text-[19px] font-semibold leading-none tracking-[-0.03em]">
@@ -632,7 +632,7 @@ export function Footer() {
             </form>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+          <div data-scroll-reveal="right" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
             {FOOTER_COLS.map((col) => (
               <nav key={col.title} aria-label={col.title}>
                 <h3 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#111111]">{col.title}</h3>
@@ -649,8 +649,8 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col-reverse gap-5 border-t border-[#e0e0dd] pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <span className="text-[12px] text-[#777]">© {new Date().getFullYear()} {BRAND_COPY}. All rights reserved.</span>
-          <div className="flex items-center gap-5">
+          <span data-scroll-reveal="left" className="text-[12px] text-[#777]">© {new Date().getFullYear()} {BRAND_COPY}. All rights reserved.</span>
+          <div data-scroll-reveal="right" className="flex items-center gap-5">
             {FOOTER_SOCIALS.map((s) => (
               <a
                 key={s.label}
@@ -713,26 +713,40 @@ export default function Landing() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const root = mainRef.current;
-    if (!root) return;
-    const targets = root.querySelectorAll(":scope > section, :scope > footer");
-    targets.forEach((node) => node.classList.add("stone-scroll-reveal"));
+    if (!root || !("IntersectionObserver" in window)) return;
+
+    const targets = root.querySelectorAll<HTMLElement>("[data-scroll-reveal]");
+    if (!targets.length) return;
+
+    root.classList.add("stone-motion-enabled");
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("stone-scroll-visible");
-          observer.unobserve(entry.target);
-        }
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("stone-scroll-visible");
+        observer.unobserve(entry.target);
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-    targets.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
+    }, { threshold: 0.08, rootMargin: "0px 0px -8% 0px" });
+
+    const revealOrder = new Map<Element, number>();
+    targets.forEach((node) => {
+      const group = node.closest("section, footer") ?? root;
+      const order = revealOrder.get(group) ?? 0;
+      revealOrder.set(group, order + 1);
+      node.style.setProperty("--stone-reveal-delay", `${Math.min(order, 4) * 65}ms`);
+      observer.observe(node);
+    });
+
+    return () => {
+      observer.disconnect();
+      root.classList.remove("stone-motion-enabled");
+    };
   }, []);
 
   return (
     <>
       <Nav />
       <main ref={mainRef} className="bg-white will-change-[filter]" style={FONT}>
-        <style>{`@keyframes stone-dash-flow{to{stroke-dashoffset:-28px}}.stone-card-connector{animation:stone-dash-flow 1.2s linear infinite}@media(prefers-reduced-motion:reduce){.stone-card-connector{animation:none}}.stone-scroll-reveal{opacity:0;transform:translateY(18px);transition:opacity 650ms ease,transform 650ms cubic-bezier(.22,.61,.36,1)}.stone-scroll-reveal.stone-scroll-visible{opacity:1;transform:translateY(0)}@media(prefers-reduced-motion:reduce){.stone-scroll-reveal{opacity:1;transform:none;transition:none}}`}</style>
+        <style>{`@keyframes stone-dash-flow{to{stroke-dashoffset:-28px}}.stone-card-connector{animation:stone-dash-flow 1.2s linear infinite}.stone-motion-enabled [data-scroll-reveal="left"],.stone-motion-enabled [data-scroll-reveal="right"]{opacity:0;translate:var(--stone-reveal-x,34px) 0;filter:blur(2px);transition:opacity 760ms cubic-bezier(.25,1,.5,1) var(--stone-reveal-delay,0ms),translate 900ms cubic-bezier(.25,1,.5,1) var(--stone-reveal-delay,0ms),filter 900ms cubic-bezier(.25,1,.5,1) var(--stone-reveal-delay,0ms);will-change:opacity,translate}.stone-motion-enabled [data-scroll-reveal="left"]{--stone-reveal-x:-34px}.stone-motion-enabled [data-scroll-reveal="right"]{--stone-reveal-x:34px}.stone-motion-enabled [data-scroll-reveal].stone-scroll-visible{opacity:1;translate:0 0;filter:blur(0)}@media(prefers-reduced-motion:reduce){.stone-card-connector{animation:none}.stone-motion-enabled [data-scroll-reveal]{opacity:1;translate:none;filter:none;transition:none}}`}</style>
         <Hero />
         <HowItWorks />
         <Intro />
