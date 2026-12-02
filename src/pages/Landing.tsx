@@ -411,7 +411,7 @@ function HowItWorks() {
           <path className="stone-card-connector" d="M 300 110 C 450 130, 570 160, 700 245 S 550 430, 300 520 S 550 600, 700 680" fill="none" stroke="#c7c7c7" strokeWidth="1.5" strokeDasharray="7 7" strokeLinecap="round" />
         </svg>
         <div className="relative z-10">
-          {steps.map((step,i)=><div key={step.title} data-scroll-reveal={i % 2 === 0 ? "left" : "right"} className={`relative mx-auto mb-8 w-full max-w-[250px]` transition-transform duration-300 hover:z-30 hover:scale-105 md:absolute md:mb-0 ${positions[i]}`} style={{transform: i%2===0?"rotate(3deg)":"rotate(-3deg)"}}>
+          {steps.map((step,i)=><div key={step.title} data-scroll-reveal={i % 2 === 0 ? "left" : "right"} className={`relative mx-auto mb-8 w-full max-w-[250px] transition-transform duration-300 hover:z-30 hover:scale-105 md:absolute md:mb-0 ${positions[i]}`} style={{transform: i%2===0?"rotate(3deg)":"rotate(-3deg)"}}>
             <div className="rounded-[22px] border border-neutral-100 bg-white p-2 shadow-[0px_10px_20px_0px_#D3D3D3]">
               <Pin className="mx-auto mb-4 h-7 w-7 text-neutral-500" />
               <div className="relative flex h-[185px] flex-col overflow-hidden rounded-[15px] border border-neutral-200 p-[13px]" style={{background:step.color}}>
