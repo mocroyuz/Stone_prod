@@ -1,0 +1,72 @@
+import { useEffect, type RefObject } from "react";
+
+/**
+ * Reveals landing-page elements when they enter the viewport.
+ *
+ * The page marks each target with data-reveal="left" or data-reveal="right".
+ * CSS handles the motion; this hook only observes visibility and staggers
+ * nearby elements. Reduced-motion users and browsers without IntersectionObserver
+ * receive fully visible content immediately.
+ */
+export function useLandingMotion(rootRef: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const targets = Array.from(
+      root.querySelectorAll<HTMLElement>(
+        '[data-reveal="left"], [data-reveal="right"]',
+      ),
+    );
+    if (!targets.length) return;
+
+    const showAll = () => {
+      targets.forEach((element) => element.setAttribute("data-revealed", ""));
+    };
+
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    ) {
+      showAll();
+      return;
+    }
+
+    const orderBySection = new Map<Element, number>();
+    for (const element of targets) {
+      const section = element.closest("section, footer") ?? root;
+      const order = orderBySection.get(section) ?? 0;
+      orderBySection.set(section, order + 1);
+      element.style.setProperty(
+        "--reveal-delay",
+        `${Math.min(order, 4) * 70}ms`,
+      );
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, currentObserver) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.setAttribute("data-revealed", "");
+          currentObserver.unobserve(entry.target);
+        }
+      },
+      {
+        threshold: 0.01,
+        rootMargin: "0px 0px -8% 0px",
+      },
+    );
+
+    targets.forEach((element) => {
+      if (!element.hasAttribute("data-revealed")) observer.observe(element);
+    });
+
+    return () => {
+      observer.disconnect();
+      targets.forEach((element) => {
+        element.removeAttribute("data-revealed");
+        element.style.removeProperty("--reveal-delay");
+      });
+    };
+  }, [rootRef]);
+}

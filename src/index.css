@@ -427,6 +427,39 @@ img,
   filter: none;
 }
 
+/* Horizontal reveals used by the current Stone landing page.
+   Individual translate keeps existing transform-based layout/rotation intact. */
+[data-reveal="left"],
+[data-reveal="right"] {
+  opacity: 0;
+  filter: blur(2px);
+  transition:
+    opacity 760ms var(--ease-soft) var(--d),
+    translate 900ms var(--ease-soft) var(--d),
+    filter 900ms var(--ease-soft) var(--d);
+  will-change: opacity, translate, filter;
+}
+[data-reveal="left"] {
+  translate: calc(clamp(18px, 3vw, 34px) * -1) 0;
+}
+[data-reveal="right"] {
+  translate: clamp(18px, 3vw, 34px) 0;
+}
+[data-reveal="left"][data-revealed],
+[data-reveal="right"][data-revealed] {
+  opacity: 1;
+  translate: 0 0;
+  filter: none;
+}
+
+/* Dashed path in the How it works section. */
+@keyframes stone-dash-flow {
+  to { stroke-dashoffset: -28px; }
+}
+.stone-card-connector {
+  animation: stone-dash-flow 1.2s linear infinite;
+}
+
 /* Barres du graphique : elles partent très bas et montent en cascade chaque
    fois que la zone entre à l'écran (le hook pose / retire data-revealed) ;
    le retour à plat est instantané (hors écran). Survol : 0,5 s. */
@@ -635,6 +668,14 @@ img,
     scale: 1 !important;
     filter: none !important;
     transition: opacity 320ms ease-out var(--d) !important;
+  }
+  [data-reveal="left"],
+  [data-reveal="right"] {
+    translate: none !important;
+    will-change: auto;
+  }
+  .stone-card-connector {
+    animation: none !important;
   }
   .bottom-glow-intro {
     display: none;
