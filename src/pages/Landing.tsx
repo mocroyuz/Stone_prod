@@ -411,7 +411,7 @@ function HowItWorks() {
           <path className="stone-card-connector" d="M 300 110 C 450 130, 570 160, 700 245 S 550 430, 300 520 S 550 600, 700 680" fill="none" stroke="#c7c7c7" strokeWidth="1.5" strokeDasharray="7 7" strokeLinecap="round" />
         </svg>
         <div className="relative z-10">
-          {steps.map((step,i)=><div key={step.title} data-scroll-reveal={i % 2 === 0 ? "left" : "right"} className={`relative mx-auto mb-8 w-full max-w-[250px] transition-transform duration-300 hover:z-30 hover:scale-105 md:absolute md:mb-0 ${positions[i]}`} style={{transform: i%2===0?"rotate(3deg)":"rotate(-3deg)"}}>
+          {steps.map((step,i)=><div key={step.title} data-scroll-reveal={i % 2 === 0 ? "left" : "right"} className={`relative mx-auto mb-8 w-full max-w-[250px] transition-transform duration-300 hover:z-30 hover:scale-105 md:absolute md:mb-0 ${positions[i]}`} style={{rotate: i%2===0?"3deg":"-3deg"}}>
             <div className="rounded-[22px] border border-neutral-100 bg-white p-2 shadow-[0px_10px_20px_0px_#D3D3D3]">
               <Pin className="mx-auto mb-4 h-7 w-7 text-neutral-500" />
               <div className="relative flex h-[185px] flex-col overflow-hidden rounded-[15px] border border-neutral-200 p-[13px]" style={{background:step.color}}>
@@ -711,34 +711,46 @@ export default function Landing() {
   const mainRef = useRef<HTMLElement>(null);
   useSmoothScroll(mainRef);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const root = mainRef.current;
     if (!root || !("IntersectionObserver" in window)) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const targets = root.querySelectorAll<HTMLElement>("[data-scroll-reveal]");
+    const targets = Array.from(root.querySelectorAll<HTMLElement>("[data-scroll-reveal]"));
     if (!targets.length) return;
 
-    root.classList.add("stone-motion-enabled");
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("stone-scroll-visible");
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.08, rootMargin: "0px 0px -8% 0px" });
-
     const revealOrder = new Map<Element, number>();
+    const travel = window.matchMedia("(max-width: 640px)").matches ? 24 : 38;
+
     targets.forEach((node) => {
       const group = node.closest("section, footer") ?? root;
       const order = revealOrder.get(group) ?? 0;
       revealOrder.set(group, order + 1);
-      node.style.setProperty("--stone-reveal-delay", `${Math.min(order, 4) * 65}ms`);
-      observer.observe(node);
+
+      node.classList.add("stone-scroll-reveal");
+      node.style.setProperty(
+        "--stone-reveal-x",
+        node.dataset.scrollReveal === "left" ? `-${travel}px` : `${travel}px`,
+      );
+      node.style.setProperty("--stone-reveal-delay", `${Math.min(order, 4) * 55}ms`);
     });
+
+    const observer = new IntersectionObserver((entries, currentObserver) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("stone-scroll-visible");
+        currentObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -32px 0px" });
+
+    targets.forEach((node) => observer.observe(node));
 
     return () => {
       observer.disconnect();
-      root.classList.remove("stone-motion-enabled");
+      targets.forEach((node) => {
+        node.classList.remove("stone-scroll-reveal", "stone-scroll-visible");
+        node.style.removeProperty("--stone-reveal-x");
+        node.style.removeProperty("--stone-reveal-delay");
+      });
     };
   }, []);
 
@@ -746,7 +758,7 @@ export default function Landing() {
     <>
       <Nav />
       <main ref={mainRef} className="bg-white will-change-[filter]" style={FONT}>
-        <style>{`@keyframes stone-dash-flow{to{stroke-dashoffset:-28px}}.stone-card-connector{animation:stone-dash-flow 1.2s linear infinite}.stone-motion-enabled [data-scroll-reveal="left"],.stone-motion-enabled [data-scroll-reveal="right"]{opacity:0;translate:var(--stone-reveal-x,34px) 0;filter:blur(2px);transition:opacity 760ms cubic-bezier(.25,1,.5,1) var(--stone-reveal-delay,0ms),translate 900ms cubic-bezier(.25,1,.5,1) var(--stone-reveal-delay,0ms),filter 900ms cubic-bezier(.25,1,.5,1) var(--stone-reveal-delay,0ms);will-change:opacity,translate}.stone-motion-enabled [data-scroll-reveal="left"]{--stone-reveal-x:-34px}.stone-motion-enabled [data-scroll-reveal="right"]{--stone-reveal-x:34px}.stone-motion-enabled [data-scroll-reveal].stone-scroll-visible{opacity:1;translate:0 0;filter:blur(0)}@media(prefers-reduced-motion:reduce){.stone-card-connector{animation:none}.stone-motion-enabled [data-scroll-reveal]{opacity:1;translate:none;filter:none;transition:none}}`}</style>
+        <style>{`@keyframes stone-dash-flow{to{stroke-dashoffset:-28px}}.stone-card-connector{animation:stone-dash-flow 1.2s linear infinite}.stone-scroll-reveal{opacity:0;transform:translate3d(var(--stone-reveal-x,38px),0,0);filter:blur(2px);transition:opacity 720ms cubic-bezier(.25,1,.5,1) var(--stone-reveal-delay,0ms),transform 860ms cubic-bezier(.25,1,.5,1) var(--stone-reveal-delay,0ms),filter 860ms cubic-bezier(.25,1,.5,1) var(--stone-reveal-delay,0ms);will-change:opacity,transform}.stone-scroll-reveal.stone-scroll-visible{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}@media(prefers-reduced-motion:reduce){.stone-card-connector{animation:none}.stone-scroll-reveal{opacity:1;transform:none;filter:none;transition:none;will-change:auto}}`}</style>
         <Hero />
         <HowItWorks />
         <Intro />
