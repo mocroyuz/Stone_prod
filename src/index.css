@@ -434,9 +434,9 @@ img,
   opacity: 0;
   filter: blur(2px);
   transition:
-    opacity 760ms var(--ease-soft) var(--d),
-    translate 900ms var(--ease-soft) var(--d),
-    filter 900ms var(--ease-soft) var(--d);
+    opacity 760ms cubic-bezier(0.25, 1, 0.5, 1) var(--reveal-delay, 0ms),
+    translate 900ms cubic-bezier(0.25, 1, 0.5, 1) var(--reveal-delay, 0ms),
+    filter 900ms cubic-bezier(0.25, 1, 0.5, 1) var(--reveal-delay, 0ms);
   will-change: opacity, translate, filter;
 }
 [data-reveal="left"] {
