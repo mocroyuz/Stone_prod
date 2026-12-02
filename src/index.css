@@ -440,7 +440,7 @@ img,
   will-change: opacity, translate, filter;
 }
 [data-reveal="left"] {
-  translate: calc(clamp(18px, 3vw, 34px) * -1) 0;
+  translate: clamp(-34px, -3vw, -18px) 0;
 }
 [data-reveal="right"] {
   translate: clamp(18px, 3vw, 34px) 0;
