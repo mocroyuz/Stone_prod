@@ -684,7 +684,7 @@ function LandingFooter() {
   return (
     <footer className="relative z-10 w-full px-3 pb-8 sm:px-[18px] sm:pb-12">
       <div
-        className="w-full rounded-[20px] border border-white/60 px-5 pb-3 pt-5 shadow-[0_12px_40px_-34px_rgba(0,0,0,.25)] sm:rounded-[24px] sm:px-7 sm:pt-6"
+        className="mx-auto w-full max-w-[1040px] rounded-[20px] border border-white/60 px-5 pb-3 pt-5 shadow-[0_12px_40px_-34px_rgba(0,0,0,.25)] sm:rounded-[24px] sm:px-7 sm:pt-6"
         style={{
           backgroundColor: "rgba(255,255,255,0.32)",
           WebkitBackdropFilter: "blur(18px) saturate(140%)",
