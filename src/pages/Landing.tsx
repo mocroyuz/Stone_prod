@@ -8,15 +8,11 @@ import { COPY } from "../components/insights/copy";
 import { buildBestTimes } from "../components/insights/data";
 import { ink as insightInk } from "../components/insights/theme";
 import { CHANNELS } from "../data/channelConfig";
+import PublishingCalendar from "../components/landing/PublishingCalendar";
 import { CanvaIcon, ClaudeIcon, NotionIcon, ZapierIcon } from "../components/IntegrationIcons";
 import {
   Cloud,
   ChevronDown,
-  Globe,
-  SlidersHorizontal,
-  Tag as TagLucide,
-  CalendarDays,
-  Bookmark,
   Handshake,
   Sparkles,
   TrendingUp,
@@ -524,30 +520,32 @@ function Features() {
 }
 
 function Testimonials() {
-  const hours = Array.from({ length: 9 }, (_, i) => i + 13);
-  const days = [{name:"Sun",date:29},{name:"Mon",date:30},{name:"Tue",date:1},{name:"Wed",date:2},{name:"Thu",date:3},{name:"Fri",date:4},{name:"Sat",date:5}];
-  const posts = [
-    {day:0,hour:14,label:"Instagram",title:"A little inspiration for today",img:"https://images.unsplash.com/photo-1672588337271-045fc4e52413?auto=format&fit=crop&w=300&q=80",tag:"Lifestyle",color:"#fce7f3"},
-    {day:1,hour:13,label:"TikTok",title:"Behind the scenes of our studio",img:"https://images.unsplash.com/photo-1766782620499-22d8b10c4fa0?auto=format&fit=crop&w=300&q=80",tag:"Behind the scenes",color:"#dbeafe"},
-    {day:1,hour:16,label:"YouTube Shorts",title:"The creative process explained",img:"https://images.unsplash.com/photo-1671181437875-648a9c876fc9?auto=format&fit=crop&w=300&q=80",tag:"Video",color:"#fef3c7"},
-    {day:2,hour:14,label:"LinkedIn",title:"Product highlights and details",img:"https://images.unsplash.com/photo-1780407553141-7728f433a531?auto=format&fit=crop&w=300&q=80",tag:"Product",color:"#dcfce7"},
-    {day:2,hour:18,label:"Pinterest",title:"Ideas worth saving",img:"https://images.unsplash.com/photo-1765912854000-991719d02780?auto=format&fit=crop&w=300&q=80",tag:"Inspiration",color:"#ede9fe"},
-    {day:3,hour:13,label:"Threads",title:"What are you working on?",img:"https://images.unsplash.com/photo-1741265517446-595d3d8442d6?auto=format&fit=crop&w=300&q=80",tag:"Community",color:"#e0f2fe"},
-    {day:3,hour:16,label:"Facebook",title:"A quick tip for creators",img:"https://images.unsplash.com/photo-1672588337271-045fc4e52413?auto=format&fit=crop&w=300&q=80",tag:"Tips",color:"#ffedd5"},
-    {day:4,hour:14,label:"TikTok",title:"Short-form video inspiration",img:"https://images.unsplash.com/photo-1672841828271-54340a6fbcd3?auto=format&fit=crop&w=300&q=80",tag:"Video",color:"#fce7f3"},
-    {day:4,hour:18,label:"YouTube Shorts",title:"Weekly recap and highlights",img:"https://images.unsplash.com/photo-1672841828459-bc913fdcd995?auto=format&fit=crop&w=300&q=80",tag:"Weekly recap",color:"#dbeafe"},
-    {day:5,hour:13,label:"Pinterest",title:"Moodboard for the next launch",img:"https://images.unsplash.com/photo-1769175052948-368c307bb573?auto=format&fit=crop&w=300&q=80",tag:"Launch",color:"#dcfce7"},
-    {day:5,hour:16,label:"X",title:"Sunday reset and planning",img:"https://images.unsplash.com/photo-1708853162956-6610d9785508?auto=format&fit=crop&w=300&q=80",tag:"Lifestyle",color:"#fef3c7"},
-    {day:6,hour:15,label:"Bluesky",title:"A thought to share today",img:"https://images.unsplash.com/photo-1663722091740-7a11919afc3a?auto=format&fit=crop&w=300&q=80",tag:"Community",color:"#ede9fe"},
-  ];
-  return <section className="pt-24 sm:pt-32"><Container className="!max-w-[1400px]"><div className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between"><div data-reveal="left" className="max-w-[620px]"><h2 className="text-[34px] font-semibold leading-tight tracking-[-0.04em] text-[#171717] sm:text-[44px]">Your entire week,<br className="hidden sm:block"/> at a glance.</h2><p className="mt-4 max-w-[500px] text-[14px] leading-6 text-neutral-500">Keep every channel organized. Plan ahead, spot gaps and make your publishing workflow feel effortless.</p></div><div data-reveal="right" className="flex flex-wrap gap-2 text-xs text-neutral-600"><span className="rounded-full border border-neutral-200 px-3 py-2">↗ Multi-channel</span><span className="rounded-full border border-neutral-200 px-3 py-2">◷ Smart scheduling</span></div></div><div data-reveal="left" className="overflow-hidden rounded-[24px] border border-black/[0.07] bg-white shadow-[0_28px_80px_-42px_rgba(0,0,0,0.28)]">
-    <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-5 sm:px-7"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f3f3f2]"><CalendarDays className="h-5 w-5 text-neutral-700"/></span><div><h3 className="text-[16px] font-semibold text-[#171717]">Publishing calendar</h3><p className="mt-0.5 text-[11px] text-neutral-500">Plan and manage upcoming posts</p></div></div><Bookmark className="h-4 w-4 text-neutral-500"/></div>
-    <div className="flex flex-wrap items-center justify-between gap-3 bg-[#fafafa] px-4 py-4 sm:px-6"><div className="flex items-center gap-2"><button className="rounded-lg px-2 py-1 text-neutral-500">‹</button><button className="rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-neutral-800 shadow-sm ring-1 ring-black/[0.04]">November 2026</button><button className="rounded-lg px-2 py-1 text-neutral-500">›</button><button className="ml-2 rounded-lg border border-black/[0.06] px-3 py-2 text-xs font-medium text-neutral-700">Today</button><span className="ml-2 text-sm text-neutral-700">Week⌄</span></div><div className="flex flex-wrap items-center gap-2 text-xs text-neutral-600"><span className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5"><Globe className="h-3.5 w-3.5 text-neutral-500"/>Paris <ChevronDown className="h-3 w-3 text-neutral-400"/></span><span className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5"><SlidersHorizontal className="h-3.5 w-3.5"/>Filters</span><span className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5"><TagLucide className="h-3.5 w-3.5"/>Tags</span></div></div>
-    <div className="overflow-x-auto bg-white"><div className="min-w-[900px]"><div className="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] border-t border-[#f0f0f0]"><div></div>{days.map((d)=><div key={d.name} className="border-l border-[#f3f3f3] py-2 text-center"><div className="text-[11px] font-medium text-neutral-500">{d.name}<span className="ml-2 text-neutral-400">{d.date}</span></div></div>)}
-      <div>{hours.map(h=><div key={h} className="h-[56px] border-t border-[#f5f5f5] pr-2 pt-1 text-right text-[10px] text-neutral-400">{h}:00</div>)}</div>
-      {days.map((d,di)=><div key={d.name} className="relative border-l border-[#f3f3f3]">{hours.map(h=><div key={h} className="h-[56px] border-t border-[#f5f5f5]"/>)}{posts.filter(p=>p.day===di).map((p,j)=>{const Icon=CHANNELS.find(({name})=>name===p.label)?.icon;return <div key={j} className="absolute left-1 right-1 overflow-hidden rounded-[12px] border border-[#e5e1dc] bg-white px-2.5 py-2 shadow-[0_1px_3px_rgba(0,0,0,0.03)]" style={{top:(p.hour-13)*56+3,minHeight:82}}><div className="flex h-full min-w-0 items-center gap-2"><div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[7px] bg-white">{Icon&&<Icon size={20} className="h-5 w-5" />}</span><span className="truncate text-[11px] font-bold tabular-nums text-[#333]">{p.hour===13?"9:30 AM":p.hour===14?"10:30 AM":p.hour===15?"11:30 AM":p.hour===16?"12:30 PM":p.hour+":00"}</span></div><p className="mt-1.5 line-clamp-2 text-[12px] font-medium leading-[1.25] text-[#333]">{p.title}</p><div className="mt-1.5 flex items-center gap-1.5"><span className="h-2 w-2 shrink-0 rounded-full" style={{background:p.tag==="Lifestyle"?"#f59e0b":p.tag==="Behind the scenes"?"#8b5cf6":p.tag==="Video"?"#ef4444":p.tag==="Product"?"#10b981":p.tag==="Inspiration"?"#6366f1":p.tag==="Community"?"#0ea5e9":p.tag==="Tips"?"#f97316":"#a3a3a3"}}/><span className="truncate text-[9px] font-medium text-neutral-500">{p.tag}</span></div></div><img src={p.img} alt="" className="h-[44px] w-[44px] shrink-0 rounded-[9px] object-cover"/></div></div>})}</div>)}
-    </div></div></div></div></Container></section>;
+  return (
+    <section className="pt-24 sm:pt-32">
+      <Container className="!max-w-[1400px]">
+        <div className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div data-reveal="left" className="max-w-[620px]">
+            <h2 className="text-[34px] font-semibold leading-tight tracking-[-0.04em] text-[#171717] sm:text-[44px]">
+              Your entire week,
+              <br className="hidden sm:block" /> at a glance.
+            </h2>
+            <p className="mt-4 max-w-[500px] text-[14px] leading-6 text-neutral-500">
+              Keep every channel organized. Plan ahead, spot gaps and make your publishing workflow feel effortless.
+            </p>
+          </div>
+          <div data-reveal="right" className="flex flex-wrap gap-2 text-xs text-neutral-600">
+            <span className="rounded-full border border-neutral-200 px-3 py-2">↗ Multi-channel</span>
+            <span className="rounded-full border border-neutral-200 px-3 py-2">◷ Smart scheduling</span>
+          </div>
+        </div>
+        <div data-reveal="left">
+          <PublishingCalendar />
+        </div>
+      </Container>
+    </section>
+  );
 }
+
 function Cta() {
   return (
     <section className="pt-20 sm:pt-28">
