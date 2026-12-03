@@ -673,19 +673,19 @@ function LandingFooter() {
       ],
     },
     {
-      title: "About",
+      title: "Discover",
       links: [
-        { label: "About Stone", href: "/about" },
-        { label: "For creators", href: "#features" },
-        { label: "For teams", href: "#features" },
+        { label: "How Stone works", href: "/how-we-works" },
+        { label: "Resources", href: "/resources" },
+        { label: "Integrations", href: "#landing-integrations-title" },
       ],
     },
     {
       title: "Support",
       links: [
         { label: "FAQs", href: "/faq" },
-        { label: "Contact", href: "mailto:hello@stone.social" },
         { label: "Sign in", href: "/signin" },
+        { label: "Get started", href: "/signup" },
       ],
     },
     {
@@ -744,10 +744,8 @@ function LandingFooter() {
             </button>
           </form>
           <p className="mt-3 max-w-[315px] text-[10px] leading-[1.55] text-[#78848b]">
-            By continuing, you agree to our{" "}
-            <a href="/privacy" className="underline underline-offset-2 hover:text-[#111820]">Privacy Policy</a>
-            {" "}and{" "}
-            <a href="/tos" className="underline underline-offset-2 hover:text-[#111820]">Terms of Service</a>.
+            Your email will be prefilled on the Stone sign-up page. See our{" "}
+            <a href="/privacy" className="underline underline-offset-2 hover:text-[#111820]">Privacy Policy</a>.
           </p>
         </div>
 
