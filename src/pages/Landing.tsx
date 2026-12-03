@@ -370,7 +370,7 @@ function Hero() {
 
         <div data-reveal="right" className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <PrimaryButton>Get Started</PrimaryButton>
-          <OutlineButton>How it works</OutlineButton>
+          <OutlineButton href="/how-we-works">How it works</OutlineButton>
         </div>
 
         <div data-reveal="left" className="mx-auto mt-12 w-full max-w-[1200px]">
