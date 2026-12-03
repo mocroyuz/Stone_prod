@@ -5,6 +5,10 @@ import { Nav } from "./Landing";
 
 const INK = "#111111";
 
+function prefersReducedMotion() {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 function PrimaryButton({ href, children }: { href: string; children: string }) {
   return (
     <a
@@ -15,26 +19,6 @@ function PrimaryButton({ href, children }: { href: string; children: string }) {
       {children}
     </a>
   );
-}
-
-/** Fades elements marked .reveal up as they enter the viewport. */
-function useReveal<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  useLayoutEffect(() => {
-    const root = ref.current;
-    if (!root || prefersReducedMotion()) return;
-    const ctx = gsap.context(() => {
-      const items = root.querySelectorAll(".reveal");
-      gsap.set(items, { opacity: 0, y: 24 });
-      ScrollTrigger.batch(items, {
-        start: "top 90%",
-        once: true,
-        onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.7, stagger: 0.08, ease: "power3.out" }),
-      });
-    }, root);
-    return () => ctx.revert();
-  }, []);
-  return ref;
 }
 
 function ProductWave() {
