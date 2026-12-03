@@ -164,10 +164,14 @@ const STYLES = `
 .stone-drift{animation:stone-drift 9s ease-in-out infinite}
 
 .product-feature{transition:filter .6s ease}
+.stone-backdrop{opacity:0;pointer-events:none;background:rgba(250,250,248,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .6s ease}
 @media (hover:hover){
-  .product-features-grid:has(.product-feature:hover) .product-feature:not(:hover){filter:blur(2.5px) saturate(.85)}
-  .ps-stage:has(.ps-problem:hover) .ps-problem:not(:hover){filter:blur(2px) saturate(.85)}
+  .hero-section:has(.product-feature:hover) .hero-backdrop{opacity:1}
+  .product-features-grid:has(.product-feature:hover) .product-feature:not(:hover){filter:blur(3px) saturate(.85)}
+  .ps-stage:has(.ps-problem:hover) .ps-backdrop{opacity:1}
+  .ps-stage:has(.ps-problem:hover) :is(.ps-problem:not(:hover), .ps-solution){filter:blur(3px) saturate(.85)}
 }
+.ps-solution{transition:filter .6s ease}
 .ps-problem{transition:filter .6s ease,background-color .5s,border-color .5s,box-shadow .5s}
 
 @media (prefers-reduced-motion:reduce){
@@ -241,7 +245,7 @@ type FeatureCardProps = {
 
 /** Élément qui apparaît en fondu + flou + montée, décalé dans le temps au survol. */
 const revealItem =
-  "translate-y-3 opacity-0 blur-[6px] transition-[opacity,transform,filter] duration-700 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-hover:blur-0 group-hover:[transition-delay:var(--d)]";
+  "translate-y-3 opacity-0 transition-[opacity,transform] duration-700 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-hover:[transition-delay:var(--d)]";
 
 function FeatureCard({ index, icon: Icon, title, description, points }: FeatureCardProps) {
   const ref = useHoverMotion<HTMLElement>({ scale: 1.08, tilt: 7 });
@@ -260,7 +264,7 @@ function FeatureCard({ index, icon: Icon, title, description, points }: FeatureC
       />
 
       {/* Image : révélée au survol, parallax inverse au mouvement de la souris */}
-      <div className="absolute inset-x-0 top-0 h-[40%] scale-110 opacity-0 blur-md transition-[opacity,transform,filter] duration-700 ease-out [mask-image:linear-gradient(to_bottom,#000_72%,transparent)] group-hover:scale-100 group-hover:opacity-100 group-hover:blur-0">
+      <div className="absolute inset-x-0 top-0 h-[40%] scale-110 opacity-0 transition-[opacity,transform] duration-700 ease-out [mask-image:linear-gradient(to_bottom,#000_72%,transparent)] group-hover:scale-100 group-hover:opacity-100">
         <div
           className="h-full w-full transition-transform duration-300 ease-out"
           style={{ transform: "translate3d(calc((var(--px,.5) - .5) * -26px), calc((var(--py,.5) - .5) * -18px), 0) scale(1.12)" }}
@@ -271,7 +275,7 @@ function FeatureCard({ index, icon: Icon, title, description, points }: FeatureC
 
       {/* Contenu */}
       <div className="relative z-[2] flex flex-1 flex-col p-5">
-        <span className="text-[43px] font-medium leading-none tracking-[-0.07em] text-[#e8ebe7] transition-[opacity,transform,filter] duration-500 group-hover:-translate-y-2 group-hover:opacity-0 group-hover:blur-sm">
+        <span className="text-[43px] font-medium leading-none tracking-[-0.07em] text-[#e8ebe7] transition-[opacity,transform] duration-500 group-hover:-translate-y-2 group-hover:opacity-0">
           0{index + 1}.
         </span>
 
@@ -379,7 +383,7 @@ function Hero() {
   }, []);
 
   return (
-    <section ref={ref} className="relative isolate overflow-hidden bg-[#fafaf8] pb-16 pt-[112px] sm:pb-24 sm:pt-[142px]">
+    <section ref={ref} className="hero-section relative isolate overflow-hidden bg-[#fafaf8] pb-16 pt-[112px] sm:pb-24 sm:pt-[142px]">
       <div
         aria-hidden
         className="hero-grid pointer-events-none absolute inset-0 opacity-[0.34]"
@@ -398,6 +402,9 @@ function Hero() {
       <div aria-hidden className="hero-blob pointer-events-none absolute -right-20 top-10 -z-10">
         <div className="stone-float-slow h-[360px] w-[360px] rounded-full bg-[#cfe3da]/50 blur-3xl" />
       </div>
+
+      {/* Flou de l'arrière-plan : au-dessus du texte et de la grille, sous les cartes */}
+      <div aria-hidden className="stone-backdrop hero-backdrop absolute inset-0 z-[15]" />
 
       <div className="relative mx-auto w-full max-w-[1200px] px-5 sm:px-7">
         <div className="grid gap-7 md:grid-cols-[minmax(0,1.35fr)_minmax(230px,.65fr)] md:items-end md:gap-12">
@@ -425,7 +432,7 @@ function Hero() {
           </div>
         </div>
 
-        <div className="product-features-grid mt-12 grid items-stretch gap-3 sm:grid-cols-2 sm:gap-4 lg:mt-[68px] lg:grid-cols-[.84fr_1.48fr_.84fr_.84fr]">
+        <div className="product-features-grid relative z-20 mt-12 grid items-stretch gap-3 sm:grid-cols-2 sm:gap-4 lg:mt-[68px] lg:grid-cols-[.84fr_1.48fr_.84fr_.84fr]">
           <FeatureCard
             index={0}
             icon={Lightbulb}
@@ -589,6 +596,8 @@ function ProblemSolution() {
         </div>
 
         <div className="ps-stage relative mt-12 grid gap-9 lg:mt-14 lg:block lg:min-h-[620px]">
+          <div aria-hidden className="stone-backdrop ps-backdrop absolute -inset-6 z-[5] rounded-[32px]" />
+
           <svg aria-hidden="true" viewBox="0 0 1000 620" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 hidden h-full w-full overflow-visible lg:block" fill="none">
             <path className="ps-path" pathLength="1" stroke="#8cb3ec" strokeOpacity=".78" strokeWidth="1.5" strokeDasharray="1" d="M 620 70 C 430 70 385 185 385 310 C 385 435 430 550 620 550" />
             <path className="ps-path" pathLength="1" stroke="#8cb3ec" strokeOpacity=".72" strokeWidth="1.5" strokeDasharray="1" d="M 340 92 H 620" />
