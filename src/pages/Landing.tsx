@@ -700,27 +700,27 @@ function LandingFooter() {
   return (
     <footer className="relative z-10 w-full px-3 pb-8 sm:px-[18px] sm:pb-12">
       <div
-        className="w-full rounded-[22px] border border-white/90 px-6 pb-5 pt-8 shadow-[0_12px_40px_-32px_rgba(74,92,125,.35)] sm:rounded-[28px] sm:px-9 sm:pt-9"
+        className="w-full rounded-[20px] border border-white/60 px-5 pb-4 pt-6 shadow-[0_12px_40px_-34px_rgba(0,0,0,.25)] sm:rounded-[24px] sm:px-7 sm:pt-7"
         style={{
-          backgroundColor: "rgba(255,255,255,0.72)",
-          WebkitBackdropFilter: "blur(24px) saturate(140%)",
-          backdropFilter: "blur(24px) saturate(140%)",
+          backgroundColor: "rgba(255,255,255,0.32)",
+          WebkitBackdropFilter: "blur(18px) saturate(140%)",
+          backdropFilter: "blur(18px) saturate(140%)",
         }}
       >
         <a href="/" className="inline-flex items-center gap-2" style={{ color: INK }}>
-          <img src="/images/icon.png" alt="" className="h-8 w-8 shrink-0 object-contain" />
-          <span className="font-display select-none text-[20px] font-semibold leading-none tracking-[-0.035em]">
+          <img src="/images/icon.png" alt="" className="h-7 w-7 shrink-0 object-contain" />
+          <span className="font-display select-none text-[18px] font-semibold leading-none tracking-[-0.035em]">
             {BRAND}
           </span>
         </a>
 
-        <div className="mt-10 flex flex-col gap-10 lg:mt-9 lg:flex-row lg:items-start lg:justify-between lg:gap-12">
+        <div className="mt-7 flex flex-col gap-8 lg:mt-6 lg:flex-row lg:items-start lg:justify-between lg:gap-12">
           <div className="max-w-[330px]">
             <p className="text-[13px] font-medium leading-4 text-[#111820]">
               Stay in control of your social media workflow.
             </p>
             <form
-              className="mt-6 flex h-[52px] w-full max-w-[263px] items-center rounded-full border border-[#dfe5ea] bg-white/85 p-[5px]"
+              className="mt-4 flex h-[44px] w-full max-w-[250px] items-center rounded-full border border-white/70 bg-white/50 p-[4px]"
               onSubmit={(e) => {
                 e.preventDefault();
                 const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
@@ -742,22 +742,22 @@ function LandingFooter() {
                 Submit
               </button>
             </form>
-            <p className="mt-[14px] text-[12px] leading-4 text-[#3a444c]">
+            <p className="mt-2.5 text-[11.5px] leading-4 text-[#3a444c]">
               Your email will be prefilled on the Stone sign-up page. See our{" "}
               <a href="/privacy" className="hover:text-[#111820]">Privacy Policy</a>.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-8 gap-y-9 sm:grid-cols-3 lg:flex lg:gap-14">
+          <div className="grid grid-cols-2 gap-x-8 gap-y-7 sm:grid-cols-3 lg:flex lg:gap-12">
             {columns.map((column) => (
               <nav key={column.title} aria-label={column.title}>
                 <h3 className="text-[12px] font-normal leading-4 text-[#6b747c]">{column.title}</h3>
-                <ul className="mt-[14px] flex flex-col gap-[14px]">
+                <ul className="mt-2.5 flex flex-col gap-2.5">
                   {column.links.map((link) => (
                     <li key={link.label} className="leading-4">
                       <a
                         href={link.href}
-                        className="block whitespace-nowrap text-[13px] font-medium leading-4 text-[#111820] transition-colors hover:text-[#5f6971]"
+                        className="block whitespace-nowrap text-[12.5px] font-medium leading-4 text-[#111820] transition-colors hover:text-[#5f6971]"
                       >
                         {link.label}
                       </a>
@@ -769,8 +769,8 @@ function LandingFooter() {
           </div>
         </div>
 
-        <div className="mt-12 border-t border-[#e2e7eb] pt-5 text-center">
-          <span className="text-[12px] text-[#3a444c]">
+        <div className="mt-8 border-t border-black/[0.07] pt-4 text-center">
+          <span className="text-[11.5px] text-[#3a444c]">
             © {new Date().getFullYear()} {BRAND_COPY}, All rights reserved.
           </span>
         </div>
