@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Check } from "lucide-react";
+import { BarChart3, Check, Layers3, Lightbulb, Send } from "lucide-react";
 import { CHANNELS, type ChannelKey } from "../data/channelConfig";
 import {
   CanvaIcon,
@@ -18,7 +18,6 @@ import {
   CalendarScene,
   ComposeScene,
   Glyph,
-  HeroHub,
   IdeasScene,
   InboxScene,
   InsightsScene,
@@ -114,6 +113,39 @@ function useReveal<T extends HTMLElement>() {
   return ref;
 }
 
+function ProductWave() {
+  return (
+    <div className="relative h-[190px] overflow-hidden rounded-t-[15px] bg-[linear-gradient(135deg,#edf5f2_0%,#dcebe6_48%,#f3f6f2_100%)]">
+      <div aria-hidden className="absolute -left-8 top-8 h-40 w-40 rounded-full bg-[#a7c8bb]/35 blur-3xl" />
+      <div aria-hidden className="absolute -right-4 -top-8 h-44 w-44 rounded-full bg-white/80 blur-3xl" />
+      <svg viewBox="0 0 640 260" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="stone-product-wave" x1="70" y1="40" x2="540" y2="220" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#f8fbf8" />
+            <stop offset=".48" stopColor="#83b5a6" />
+            <stop offset="1" stopColor="#315f58" />
+          </linearGradient>
+          <linearGradient id="stone-product-wave-fill" x1="150" y1="30" x2="440" y2="240" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#ffffff" stopOpacity=".88" />
+            <stop offset=".55" stopColor="#9cc9bb" stopOpacity=".5" />
+            <stop offset="1" stopColor="#477d72" stopOpacity=".08" />
+          </linearGradient>
+        </defs>
+        <path d="M-24 154C70 73 154 39 230 93C316 153 353 217 454 147C531 94 575 57 672 18V278H-24V154Z" fill="url(#stone-product-wave-fill)" />
+        <path className="product-wave-line" pathLength="1" stroke="url(#stone-product-wave)" strokeWidth="2.1" d="M-30 138C76 46 158 38 234 95C314 155 359 204 449 143C535 85 585 44 672 8" />
+        <path className="product-wave-line" pathLength="1" stroke="#78a99d" strokeOpacity=".78" strokeWidth="1.5" d="M-30 151C75 59 159 50 235 108C315 168 360 217 450 156C535 98 585 57 672 21" />
+        <path className="product-wave-line" pathLength="1" stroke="#8eb8aa" strokeOpacity=".72" strokeWidth="1.35" d="M-30 164C75 72 160 63 236 121C316 181 361 230 451 169C536 111 586 70 672 34" />
+        <path className="product-wave-line" pathLength="1" stroke="#9fc4b7" strokeOpacity=".68" strokeWidth="1.2" d="M-30 177C76 85 161 76 237 134C317 194 362 243 452 182C537 124 587 83 672 47" />
+        <path className="product-wave-line" pathLength="1" stroke="#b1cec2" strokeOpacity=".78" strokeWidth="1.1" d="M-30 190C76 98 162 89 238 147C318 207 363 256 453 195C538 137 588 96 672 60" />
+        <path className="product-wave-line" pathLength="1" stroke="#d4e5dc" strokeWidth="1.2" d="M-30 203C77 111 163 102 239 160C319 220 364 269 454 208C539 150 589 109 672 73" />
+        <path className="product-wave-line" pathLength="1" stroke="#ffffff" strokeOpacity=".9" strokeWidth="1.15" d="M-30 216C77 124 164 115 240 173C320 233 365 282 455 221C540 163 590 122 672 86" />
+        <path className="product-wave-line" pathLength="1" stroke="#6f9e91" strokeOpacity=".42" strokeWidth="1" d="M-30 125C77 33 157 25 233 82C313 142 358 191 448 130C534 72 584 31 672 -5" />
+        <path className="product-wave-line" pathLength="1" stroke="#ffffff" strokeOpacity=".7" strokeWidth="1" d="M-30 229C78 137 165 128 241 186C321 246 366 295 456 234C541 176 591 135 672 99" />
+      </svg>
+    </div>
+  );
+}
+
 function Hero() {
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -121,47 +153,123 @@ function Hero() {
     if (!root || prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
       const q = gsap.utils.selector(root);
-      gsap.from(q(".hero-word"), { yPercent: 110, duration: 0.9, ease: "power4.out", stagger: 0.07 });
-      gsap.from(q(".hero-fade"), { opacity: 0, y: 16, duration: 0.7, ease: "power2.out", stagger: 0.12, delay: 0.6 });
+      gsap.from(q(".product-hero-copy > *"), {
+        opacity: 0,
+        y: 18,
+        duration: 0.75,
+        stagger: 0.1,
+        ease: "power3.out",
+      });
+      gsap.from(q(".product-feature"), {
+        opacity: 0,
+        y: 28,
+        duration: 0.85,
+        stagger: 0.1,
+        delay: 0.25,
+        ease: "power3.out",
+      });
+      gsap.from(q(".product-wave-line"), {
+        strokeDashoffset: 1,
+        duration: 1.15,
+        stagger: 0.045,
+        delay: 0.55,
+        ease: "power2.out",
+      });
     }, root);
     return () => ctx.revert();
   }, []);
 
-  const lines = ["Plan it, post it,", "answer it.", "In one place."];
-
   return (
-    <section ref={ref} className="mx-auto grid w-full max-w-[1040px] items-center gap-12 px-5 pb-20 pt-[120px] sm:px-6 sm:pt-[150px] md:grid-cols-[1.15fr_1fr]">
-      <div>
-        <h1 className="text-[44px] font-medium leading-[1.03] tracking-[-0.04em] sm:text-[64px]">
-          {lines.map((line) => (
-            <span key={line} className="block">
-              {line.split(" ").map((word, i) => (
-                <span key={word + i} className="mr-[0.22em] inline-block overflow-hidden pb-[0.08em] align-bottom">
-                  <span className="hero-word inline-block">{word}</span>
-                </span>
-              ))}
-            </span>
-          ))}
-        </h1>
-        <p className="hero-fade mt-6 max-w-[460px] text-[15px] leading-[1.55] text-[#3d4150]">
-          Stone is where you keep ideas, write posts, schedule them across your channels, read the comments and see
-          what worked.
-        </p>
-        <div className="hero-fade mt-8 flex flex-wrap items-center gap-3">
-          <PrimaryButton href="/signup">Get started</PrimaryButton>
-          <a
-            href="/pricing"
-            className="inline-flex h-10 items-center rounded-full border-[1.5px] border-[#111] px-7 text-[12.5px] font-semibold"
-          >
-            See pricing
-          </a>
+    <section
+      ref={ref}
+      className="relative isolate overflow-hidden bg-[#fafaf8] pb-16 pt-[112px] sm:pb-24 sm:pt-[142px]"
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.34]"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(28,45,39,.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(28,45,39,.055) 1px, transparent 1px)",
+          backgroundSize: "42px 42px",
+          maskImage: "linear-gradient(to bottom, #000 0%, #000 48%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 48%, transparent 100%)",
+        }}
+      />
+      <div className="relative mx-auto w-full max-w-[1200px] px-5 sm:px-7">
+        <div className="product-hero-copy grid gap-7 md:grid-cols-[minmax(0,1.35fr)_minmax(230px,.65fr)] md:items-end md:gap-12">
+          <div>
+            <div className="flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.19em] text-[#68716d]">
+              <img src="/images/icon.png" alt="" className="h-[17px] w-[17px] object-contain" />
+              <span>Stone</span>
+              <span className="text-[#b8c0bb]">/</span>
+              <span>Product</span>
+            </div>
+            <h1 className="mt-5 max-w-[760px] text-[clamp(42px,6.1vw,76px)] font-medium leading-[.99] tracking-[-0.065em] text-[#171a18]">
+              We’ve orchestrated
+              <span className="block text-[#56877c]">your social workflow.</span>
+            </h1>
+          </div>
+          <div className="md:pb-1">
+            <p className="max-w-[300px] text-[12px] leading-[1.7] text-[#68716d]">
+              From the first idea to the final insight, Stone brings your channels, content and conversations into one clear workspace.
+            </p>
+            <div className="mt-5">
+              <PrimaryButton href="/signup">Explore Stone</PrimaryButton>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-12 grid items-stretch gap-3 sm:grid-cols-2 sm:gap-4 lg:mt-[68px] lg:grid-cols-[.84fr_1.48fr_.84fr_.84fr] lg:items-end">
+          <article className="product-feature group flex min-h-[238px] flex-col rounded-[15px] border border-[#eceee9] bg-white/90 p-5 shadow-[0_14px_38px_-34px_rgba(30,48,41,.3)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_20px_44px_-30px_rgba(30,48,41,.22)] lg:mb-10 lg:min-h-[258px]">
+            <span className="text-[43px] font-medium leading-none tracking-[-0.07em] text-[#e8ebe7]">01.</span>
+            <div className="mt-auto">
+              <span className="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f4f5f2] text-[#263b34]">
+                <Lightbulb className="h-[14px] w-[14px]" strokeWidth={1.7} />
+              </span>
+              <h2 className="max-w-[150px] text-[15px] font-medium leading-[1.15] tracking-[-0.035em] text-[#151816]">Keep every idea moving</h2>
+              <p className="mt-2 text-[10px] leading-[1.55] text-[#8a918c]">Collect notes, references and drafts before they become posts.</p>
+            </div>
+          </article>
+
+          <article className="product-feature flex min-h-[350px] flex-col overflow-hidden rounded-[16px] border border-[#e9ede8] bg-white shadow-[0_18px_48px_-34px_rgba(30,48,41,.28)] sm:col-span-2 lg:col-span-1 lg:min-h-[382px]">
+            <ProductWave />
+            <div className="flex flex-1 flex-col p-5 sm:p-6">
+              <span className="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f4f5f2] text-[#263b34]">
+                <Layers3 className="h-[14px] w-[14px]" strokeWidth={1.7} />
+              </span>
+              <h2 className="max-w-[280px] text-[21px] font-medium leading-[1.08] tracking-[-0.045em] text-[#151816] sm:text-[23px]">One command center for every channel</h2>
+              <p className="mt-2 max-w-[330px] text-[11px] leading-[1.6] text-[#858d87]">
+                Plan, publish, follow conversations and understand performance without jumping between tools.
+              </p>
+            </div>
+          </article>
+
+          <article className="product-feature group flex min-h-[238px] flex-col rounded-[15px] border border-[#eceee9] bg-white/90 p-5 shadow-[0_14px_38px_-34px_rgba(30,48,41,.3)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_20px_44px_-30px_rgba(30,48,41,.22)] lg:mb-10 lg:min-h-[258px]">
+            <span className="text-[43px] font-medium leading-none tracking-[-0.07em] text-[#e8ebe7]">03.</span>
+            <div className="mt-auto">
+              <span className="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f4f5f2] text-[#263b34]">
+                <Send className="h-[14px] w-[14px]" strokeWidth={1.7} />
+              </span>
+              <h2 className="max-w-[150px] text-[15px] font-medium leading-[1.15] tracking-[-0.035em] text-[#151816]">Publish with precision</h2>
+              <p className="mt-2 text-[10px] leading-[1.55] text-[#8a918c]">Shape each post for its channel and choose when it goes live.</p>
+            </div>
+          </article>
+
+          <article className="product-feature group flex min-h-[238px] flex-col rounded-[15px] border border-[#eceee9] bg-white/90 p-5 shadow-[0_14px_38px_-34px_rgba(30,48,41,.3)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_20px_44px_-30px_rgba(30,48,41,.22)] lg:mb-10 lg:min-h-[258px]">
+            <span className="text-[43px] font-medium leading-none tracking-[-0.07em] text-[#e8ebe7]">04.</span>
+            <div className="mt-auto">
+              <span className="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f4f5f2] text-[#263b34]">
+                <BarChart3 className="h-[14px] w-[14px]" strokeWidth={1.7} />
+              </span>
+              <h2 className="max-w-[150px] text-[15px] font-medium leading-[1.15] tracking-[-0.035em] text-[#151816]">See what works</h2>
+              <p className="mt-2 text-[10px] leading-[1.55] text-[#8a918c]">Turn clear performance data into your next smart move.</p>
+            </div>
+          </article>
         </div>
       </div>
-      <HeroHub />
     </section>
   );
 }
-
 function Step({ index, step, flip }: { index: number; step: (typeof STEPS)[number]; flip: boolean }) {
   const ref = useRef<HTMLElement>(null);
   const dot = useRef<HTMLSpanElement>(null);
