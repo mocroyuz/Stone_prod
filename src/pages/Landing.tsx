@@ -595,7 +595,7 @@ export function Footer() {
     <footer className="pb-8 pt-20 sm:pt-28">
       <Container>
         <div className="grid gap-12 border-t border-[#e0e0dd] pt-12 md:grid-cols-[1.3fr_2fr]">
-          <div data-reveal="left">
+          <div>
             <a href="/" className="inline-flex items-center gap-1.5" style={{ color: INK }}>
               <img src="/images/icon.png" alt="" className="h-8 w-8 shrink-0 object-contain" />
               <span className="font-display select-none text-[19px] font-semibold leading-none tracking-[-0.03em]">
@@ -632,7 +632,7 @@ export function Footer() {
             </form>
           </div>
 
-          <div data-reveal="right" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
             {FOOTER_COLS.map((col) => (
               <nav key={col.title} aria-label={col.title}>
                 <h3 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#111111]">{col.title}</h3>
@@ -649,8 +649,8 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col-reverse gap-5 border-t border-[#e0e0dd] pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <span data-reveal="left" className="text-[12px] text-[#777]">© {new Date().getFullYear()} {BRAND_COPY}. All rights reserved.</span>
-          <div data-reveal="right" className="flex items-center gap-5">
+          <span className="text-[12px] text-[#777]">© {new Date().getFullYear()} {BRAND_COPY}. All rights reserved.</span>
+          <div className="flex items-center gap-5">
             {FOOTER_SOCIALS.map((s) => (
               <a
                 key={s.label}
