@@ -5,8 +5,8 @@ import { useEffect, type RefObject } from "react";
  *
  * The page marks each target with data-reveal="left" or data-reveal="right".
  * CSS handles the motion; this hook only observes visibility and staggers
- * nearby elements. Reduced-motion users and browsers without IntersectionObserver
- * receive fully visible content immediately.
+ * nearby elements. Browsers without IntersectionObserver receive fully visible
+ * content immediately; reduced-motion users get a shorter slide (see index.css).
  */
 export function useLandingMotion(rootRef: RefObject<HTMLElement | null>) {
   useEffect(() => {
@@ -24,10 +24,9 @@ export function useLandingMotion(rootRef: RefObject<HTMLElement | null>) {
       targets.forEach((element) => element.setAttribute("data-revealed", ""));
     };
 
-    if (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      !("IntersectionObserver" in window)
-    ) {
+    // Reduced-motion users still get the reveal (a shorter, blur-free slide
+    // defined in index.css); only browsers without IntersectionObserver skip it.
+    if (!("IntersectionObserver" in window)) {
       showAll();
       return;
     }

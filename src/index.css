@@ -674,16 +674,23 @@ img,
 /* « Réduire les animations » : on garde le fondu (opacité seule, rapide) mais
    plus aucun déplacement, zoom ni croissance. */
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
+  [data-reveal]:not([data-reveal="left"], [data-reveal="right"]) {
     transform: none !important;
     scale: 1 !important;
     filter: none !important;
     transition: opacity 320ms ease-out var(--d) !important;
   }
+  /* Choix produit : les arrivées latérales restent visibles même avec
+     « Réduire les animations » (souvent activé par défaut sur Windows),
+     mais plus courtes, plus proches et sans flou. */
   [data-reveal="left"],
   [data-reveal="right"] {
-    translate: none !important;
-    will-change: auto;
+    --slide-distance: 32px;
+    filter: none;
+    transition:
+      opacity 600ms var(--slide-ease) var(--reveal-delay, 0ms),
+      translate 700ms var(--slide-ease) var(--reveal-delay, 0ms),
+      scale 300ms ease;
   }
   .stone-card-connector {
     animation: none !important;
