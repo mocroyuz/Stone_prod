@@ -752,7 +752,7 @@ function LandingFooter() {
               onSubmit={(e) => {
                 e.preventDefault();
                 const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
-                window.location.href = \`/signup?email=\${encodeURIComponent(email)}\`;
+                window.location.href = `/signup?email=${encodeURIComponent(email)}`;
               }}
             >
               <input
