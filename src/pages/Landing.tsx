@@ -665,22 +665,6 @@ function LandingFooter() {
       ],
     },
     {
-      title: "Explore",
-      links: [
-        { label: "Integrations", href: "#landing-integrations-title" },
-        { label: "Resources", href: "/resources" },
-        { label: "Channels", href: "#features" },
-      ],
-    },
-    {
-      title: "Discover",
-      links: [
-        { label: "How Stone works", href: "/how-we-works" },
-        { label: "Resources", href: "/resources" },
-        { label: "Integrations", href: "#landing-integrations-title" },
-      ],
-    },
-    {
       title: "Support",
       links: [
         { label: "FAQs", href: "/faq" },
@@ -700,7 +684,7 @@ function LandingFooter() {
   return (
     <footer className="relative z-10 w-full px-3 pb-8 sm:px-[18px] sm:pb-12">
       <div
-        className="w-full rounded-[20px] border border-white/60 px-5 pb-4 pt-6 shadow-[0_12px_40px_-34px_rgba(0,0,0,.25)] sm:rounded-[24px] sm:px-7 sm:pt-7"
+        className="w-full rounded-[20px] border border-white/60 px-5 pb-3 pt-5 shadow-[0_12px_40px_-34px_rgba(0,0,0,.25)] sm:rounded-[24px] sm:px-7 sm:pt-6"
         style={{
           backgroundColor: "rgba(255,255,255,0.32)",
           WebkitBackdropFilter: "blur(18px) saturate(140%)",
@@ -714,13 +698,13 @@ function LandingFooter() {
           </span>
         </a>
 
-        <div className="mt-7 flex flex-col gap-8 lg:mt-6 lg:flex-row lg:items-start lg:justify-between lg:gap-12">
+        <div className="mt-5 flex flex-col gap-7 lg:mt-4 lg:flex-row lg:items-start lg:justify-between lg:gap-12">
           <div className="max-w-[330px]">
             <p className="text-[13px] font-medium leading-4 text-[#111820]">
               Stay in control of your social media workflow.
             </p>
             <form
-              className="mt-4 flex h-[44px] w-full max-w-[250px] items-center rounded-full border border-white/70 bg-white/50 p-[4px]"
+              className="mt-3 flex h-[42px] w-full max-w-[250px] items-center rounded-full border border-white/70 bg-white/50 p-[4px]"
               onSubmit={(e) => {
                 e.preventDefault();
                 const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
@@ -748,11 +732,11 @@ function LandingFooter() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-8 gap-y-7 sm:grid-cols-3 lg:flex lg:gap-12">
+          <div className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 lg:flex lg:gap-14">
             {columns.map((column) => (
               <nav key={column.title} aria-label={column.title}>
                 <h3 className="text-[12px] font-normal leading-4 text-[#6b747c]">{column.title}</h3>
-                <ul className="mt-2.5 flex flex-col gap-2.5">
+                <ul className="mt-2 flex flex-col gap-2">
                   {column.links.map((link) => (
                     <li key={link.label} className="leading-4">
                       <a
@@ -769,7 +753,7 @@ function LandingFooter() {
           </div>
         </div>
 
-        <div className="mt-8 border-t border-black/[0.07] pt-4 text-center">
+        <div className="mt-5 border-t border-black/[0.07] pt-3 text-center">
           <span className="text-[11.5px] text-[#3a444c]">
             © {new Date().getFullYear()} {BRAND_COPY}, All rights reserved.
           </span>
