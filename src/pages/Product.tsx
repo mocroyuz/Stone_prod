@@ -1,9 +1,12 @@
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BarChart3, Layers3, Lightbulb, Send } from "lucide-react";
 import { Nav } from "./Landing";
 
 const INK = "#111111";
+
+gsap.registerPlugin(ScrollTrigger);
 
 function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -378,12 +381,229 @@ function Plans() {
   );
 }
 
+
+
+function ProblemSolution() {
+  const ref = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root || prefersReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      const q = gsap.utils.selector(root);
+      const problems = q(".ps-problem");
+
+      const timeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: root,
+          start: "top 68%",
+          once: true,
+        },
+      });
+
+      timeline
+        .from(q(".ps-kicker"), {
+          opacity: 0,
+          y: 12,
+          duration: 0.45,
+          ease: "power2.out",
+        })
+        .from(
+          q(".ps-heading"),
+          {
+            opacity: 0,
+            y: 26,
+            duration: 0.7,
+            ease: "power3.out",
+          },
+          "-=0.12",
+        )
+        .from(
+          q(".ps-description"),
+          {
+            opacity: 0,
+            y: 16,
+            duration: 0.55,
+            ease: "power2.out",
+          },
+          "-=0.3",
+        )
+        .from(
+          problems,
+          {
+            opacity: 0,
+            x: -24,
+            y: 12,
+            duration: 0.65,
+            stagger: 0.24,
+            ease: "power3.out",
+          },
+          "-=0.05",
+        )
+        .from(
+          q(".ps-path"),
+          {
+            strokeDashoffset: 1,
+            duration: 1.05,
+            stagger: 0.12,
+            ease: "power2.out",
+          },
+          "-=0.45",
+        )
+        .from(
+          q(".ps-dot"),
+          {
+            opacity: 0,
+            scale: 0,
+            transformOrigin: "50% 50%",
+            duration: 0.35,
+            stagger: 0.16,
+            ease: "back.out(2.5)",
+          },
+          "-=0.8",
+        )
+        .from(
+          q(".ps-orb"),
+          {
+            opacity: 0,
+            scale: 0.84,
+            transformOrigin: "50% 50%",
+            duration: 1,
+            ease: "power3.out",
+          },
+          "-=0.55",
+        )
+        .from(
+          q(".ps-solution-copy > *"),
+          {
+            opacity: 0,
+            x: 20,
+            duration: 0.55,
+            stagger: 0.12,
+            ease: "power3.out",
+          },
+          "-=0.45",
+        );
+    }, root);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section
+      ref={ref}
+      className="relative isolate overflow-hidden bg-[#fafaf8] px-5 pb-24 pt-16 sm:px-7 sm:pb-32 sm:pt-24"
+    >
+      <div className="mx-auto w-full max-w-[1200px]">
+        <div className="ps-kicker flex items-center justify-center gap-3 text-[10px] font-medium text-[#646c68]">
+          <span className="h-[3px] w-[3px] rounded-full bg-[#1f2925]" />
+          <span className="rounded-full border border-[#e7e9e5] bg-white/80 px-3.5 py-1.5 shadow-[0_2px_8px_rgba(20,35,29,.035)]">
+            Problem &amp; Solution
+          </span>
+          <span className="h-[3px] w-[3px] rounded-full bg-[#1f2925]" />
+        </div>
+
+        <div className="mt-16 grid gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(210px,.7fr)] md:items-end md:gap-12">
+          <h2 className="ps-heading max-w-[730px] text-[clamp(38px,5.5vw,68px)] font-normal leading-[1.02] tracking-[-0.065em] text-[#9a9d9a]">
+            Turning social chaos
+            <span className="block font-medium text-[#171a18]">into clear direction.</span>
+          </h2>
+          <p className="ps-description max-w-[300px] pb-1 text-[12px] leading-[1.7] text-[#737b76]">
+            See what gets in the way of consistent publishing — and how one clear workspace brings your social workflow together.
+          </p>
+        </div>
+
+        <div className="relative mt-12 grid gap-9 lg:mt-14 lg:block lg:min-h-[620px]">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1000 620"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 hidden h-full w-full overflow-visible lg:block"
+            fill="none"
+          >
+            <path
+              className="ps-path"
+              pathLength="1"
+              stroke="#8cb3ec"
+              strokeOpacity=".78"
+              strokeWidth="1.5"
+              strokeDasharray="1"
+              d="M 620 70 C 430 70 385 185 385 310 C 385 435 430 550 620 550"
+            />
+            <path className="ps-path" pathLength="1" stroke="#8cb3ec" strokeOpacity=".72" strokeWidth="1.5" strokeDasharray="1" d="M 340 92 H 620" />
+            <path className="ps-path" pathLength="1" stroke="#8cb3ec" strokeOpacity=".72" strokeWidth="1.5" strokeDasharray="1" d="M 340 310 H 620" />
+            <path className="ps-path" pathLength="1" stroke="#8cb3ec" strokeOpacity=".72" strokeWidth="1.5" strokeDasharray="1" d="M 340 528 H 620" />
+            <circle className="ps-dot" cx="620" cy="92" r="4.3" fill="#4d8fe9" />
+            <circle className="ps-dot" cx="620" cy="310" r="4.3" fill="#4d8fe9" />
+            <circle className="ps-dot" cx="620" cy="528" r="4.3" fill="#4d8fe9" />
+          </svg>
+
+          <article className="ps-problem relative z-10 max-w-[390px] lg:absolute lg:left-0 lg:top-[3%] lg:w-[35%]">
+            <span className="mb-3 inline-flex rounded-full border border-[#e8edf5] bg-[#f2f6fd] px-3 py-1 text-[9px] font-medium text-[#4c6789]">
+              Problem 01
+            </span>
+            <h3 className="max-w-[310px] text-[19px] font-medium leading-[1.08] tracking-[-0.04em] text-[#171a18] sm:text-[22px]">
+              Ideas scattered across tools
+            </h3>
+            <p className="mt-2 max-w-[300px] text-[11px] leading-[1.6] text-[#727a75]">
+              Notes, drafts and media live in different places, making it harder to keep a clear and consistent content plan.
+            </p>
+          </article>
+
+          <article className="ps-problem relative z-10 max-w-[390px] lg:absolute lg:left-0 lg:top-[38%] lg:w-[35%]">
+            <span className="mb-3 inline-flex rounded-full border border-[#e8edf5] bg-[#f2f6fd] px-3 py-1 text-[9px] font-medium text-[#4c6789]">
+              Problem 02
+            </span>
+            <h3 className="max-w-[310px] text-[19px] font-medium leading-[1.08] tracking-[-0.04em] text-[#171a18] sm:text-[22px]">
+              Publishing takes too much time
+            </h3>
+            <p className="mt-2 max-w-[300px] text-[11px] leading-[1.6] text-[#727a75]">
+              Switching between channels and rebuilding each post slows your team down and makes consistency difficult.
+            </p>
+          </article>
+
+          <article className="ps-problem relative z-10 max-w-[390px] lg:absolute lg:left-0 lg:top-[73%] lg:w-[35%]">
+            <span className="mb-3 inline-flex rounded-full border border-[#e8edf5] bg-[#f2f6fd] px-3 py-1 text-[9px] font-medium text-[#4c6789]">
+              Problem 03
+            </span>
+            <h3 className="max-w-[310px] text-[19px] font-medium leading-[1.08] tracking-[-0.04em] text-[#171a18] sm:text-[22px]">
+              Performance without a clear picture
+            </h3>
+            <p className="mt-2 max-w-[300px] text-[11px] leading-[1.6] text-[#727a75]">
+              Results are spread across platforms, making it harder to spot patterns and decide what to improve next.
+            </p>
+          </article>
+
+          <div className="ps-solution relative z-10 mt-2 min-h-[330px] overflow-hidden rounded-[26px] border border-[#e6edf9]/70 bg-[#eaf2ff]/65 px-7 py-9 sm:px-10 lg:absolute lg:left-[47%] lg:top-[7%] lg:mt-0 lg:h-[520px] lg:w-[51%] lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
+            <div className="ps-orb pointer-events-none absolute inset-0 rounded-[26px] bg-[radial-gradient(ellipse_at_48%_50%,rgba(119,168,242,.85)_0%,rgba(155,190,249,.68)_42%,rgba(198,218,250,.34)_66%,rgba(250,250,248,0)_100%)] lg:inset-0 lg:rounded-full lg:bg-[radial-gradient(ellipse_at_47%_50%,rgba(117,166,240,.92)_0%,rgba(151,187,248,.72)_45%,rgba(195,216,250,.32)_69%,rgba(250,250,248,0)_100%)]" />
+            <div className="ps-solution-copy relative z-10 flex min-h-[250px] max-w-[360px] flex-col justify-center lg:absolute lg:left-[45%] lg:top-[19%] lg:min-h-0 lg:w-[48%]">
+              <p className="text-[10px] font-medium text-[#294a78]">The Stone solution</p>
+              <h3 className="mt-4 max-w-[330px] text-[25px] font-medium leading-[1.02] tracking-[-0.05em] text-[#14243d] sm:text-[30px]">
+                One workspace for your entire social workflow
+              </h3>
+              <p className="mt-4 max-w-[320px] text-[11px] leading-[1.65] text-[#304562]">
+                Keep ideas, tailor posts for each channel, schedule content, manage comments and track performance — from one organized space.
+              </p>
+              <a href="/signup" className="mt-5 inline-flex w-fit items-center rounded-full bg-[#17243a] px-4 py-2 text-[10px] font-medium text-white transition-transform hover:-translate-y-0.5">
+                Bring it together
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+
 export default function Product() {
   return (
     <>
       <Nav />
       <main className="min-h-screen bg-[#fafaf8] font-display text-[#111]">
         <Hero />
+        <ProblemSolution />
       </main>
     </>
   );
