@@ -39,7 +39,7 @@ export function useLandingMotion(rootRef: RefObject<HTMLElement | null>) {
       orderBySection.set(section, order + 1);
       element.style.setProperty(
         "--reveal-delay",
-        `${Math.min(order, 4) * 70}ms`,
+        `${Math.min(order, 4) * 110}ms`,
       );
     }
 
@@ -52,8 +52,10 @@ export function useLandingMotion(rootRef: RefObject<HTMLElement | null>) {
         }
       },
       {
-        threshold: 0.01,
-        rootMargin: "0px 0px -8% 0px",
+        // Wait until a slice of the element is actually on screen so the
+        // slide-in is seen, not finished below the fold.
+        threshold: 0.12,
+        rootMargin: "0px 0px -10% 0px",
       },
     );
 

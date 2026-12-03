@@ -420,30 +420,41 @@ img,
     filter 780ms var(--ease-soft) var(--d);
 }
 
-[data-reveal][data-revealed] {
+/* left/right sont exclus : ils n'animent que opacity/translate/filter, et un
+   `scale: 1` ou `transform: none` ici écraserait leurs effets de survol
+   (ex. hover:scale-105 des cartes « How it works »). */
+[data-reveal]:not([data-reveal="left"], [data-reveal="right"])[data-revealed] {
   opacity: 1;
   transform: none;
   scale: 1;
   filter: none;
 }
 
-/* Horizontal reveals used by the current Stone landing page.
-   Individual translate keeps existing transform-based layout/rotation intact. */
+/* Arrivées latérales de la landing : l'élément glisse depuis la gauche ou la
+   droite en fondu, avec un léger flou qui se dissipe.
+   - `translate` (propriété individuelle) laisse intacts les `transform` /
+     `rotate` déjà posés sur les éléments.
+   - Courbe « expo out » : départ franc, très longue arrivée en douceur.
+   - Distance proportionnelle à l'écran : ~40 px sur mobile, jusqu'à 110 px. */
+:root {
+  --slide-distance: clamp(40px, 8vw, 110px);
+  --slide-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
 [data-reveal="left"],
 [data-reveal="right"] {
   opacity: 0;
-  filter: blur(2px);
+  filter: blur(6px);
   transition:
-    opacity 760ms cubic-bezier(0.25, 1, 0.5, 1) var(--reveal-delay, 0ms),
-    translate 900ms cubic-bezier(0.25, 1, 0.5, 1) var(--reveal-delay, 0ms),
-    filter 900ms cubic-bezier(0.25, 1, 0.5, 1) var(--reveal-delay, 0ms);
-  will-change: opacity, translate, filter;
+    opacity 900ms var(--slide-ease) var(--reveal-delay, 0ms),
+    translate 1200ms var(--slide-ease) var(--reveal-delay, 0ms),
+    filter 1000ms var(--slide-ease) var(--reveal-delay, 0ms),
+    scale 300ms ease;
 }
 [data-reveal="left"] {
-  translate: clamp(-34px, -3vw, -18px) 0;
+  translate: calc(var(--slide-distance) * -1) 0;
 }
 [data-reveal="right"] {
-  translate: clamp(18px, 3vw, 34px) 0;
+  translate: var(--slide-distance) 0;
 }
 [data-reveal="left"][data-revealed],
 [data-reveal="right"][data-revealed] {
