@@ -698,7 +698,7 @@ function LandingFooter() {
   ];
 
   return (
-    <footer className="relative z-10 w-full px-3 pb-3 sm:px-[18px] sm:pb-[18px]">
+    <footer className="relative z-10 w-full px-3 pb-8 sm:px-[18px] sm:pb-12">
       <div
         className="w-full rounded-[22px] border border-white/90 px-6 pb-5 pt-8 shadow-[0_12px_40px_-32px_rgba(74,92,125,.35)] sm:rounded-[28px] sm:px-9 sm:pt-9"
         style={{
@@ -820,6 +820,17 @@ function useSmoothScroll(target: React.RefObject<HTMLElement | null>) {
 export default function Landing() {
   const mainRef = useRef<HTMLElement>(null);
   useSmoothScroll(mainRef);
+
+  // Le rebond de fin de scroll (macOS / iOS) laisse voir le fond du body :
+  // on l'aligne sur la couleur du bas du dégradé pour qu'il continue sous le footer.
+  useEffect(() => {
+    const body = document.body;
+    const previous = body.style.backgroundColor;
+    body.style.backgroundColor = "#e5faff";
+    return () => {
+      body.style.backgroundColor = previous;
+    };
+  }, []);
   useLandingMotion(mainRef);
 
   return (
