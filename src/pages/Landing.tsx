@@ -690,67 +690,64 @@ function LandingFooter() {
   ];
 
   return (
-    <footer className="relative mx-auto mt-3 w-full max-w-[1200px] overflow-hidden rounded-[28px] bg-white px-4 pt-4 sm:rounded-[36px] sm:px-10 sm:pt-10 lg:px-16 lg:pt-16">
-      <div className="relative z-10 rounded-[24px] border border-black/[0.06] bg-white px-6 pb-8 pt-8 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.18)] sm:rounded-[28px] sm:px-12 sm:pb-12 sm:pt-12">
-        <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
-          <div className="max-w-[360px]">
-            <a href="/" className="inline-flex items-center gap-2" style={{ color: INK }}>
-              <img src="/images/icon.png" alt="" className="h-7 w-7 shrink-0 object-contain" />
-              <span className="font-display select-none text-[18px] font-semibold leading-none tracking-[-0.035em]">
-                {BRAND}
-              </span>
-            </a>
-            <p className="mt-6 text-[13px] leading-[1.6] text-[#5f646b]">
-              Stone helps creators and teams plan, schedule and track their social content — from one simple,
-              organised workspace.
-            </p>
-          </div>
-
-          <div className="flex gap-16 sm:gap-24">
-            {columns.map((column) => (
-              <nav key={column.title} aria-label={column.title}>
-                <h3 className="text-[14px] font-semibold text-[#111111]">{column.title}</h3>
-                <ul className="mt-4 flex flex-col gap-3">
-                  {column.links.map((link) => (
-                    <li key={link.label}>
-                      <a
-                        href={link.href}
-                        className="whitespace-nowrap text-[13px] text-[#6b7078] transition-colors hover:text-[#111111]"
-                      >
-                        {link.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            ))}
-          </div>
+    <footer className="relative z-10 w-full overflow-hidden bg-white/[0.22] pt-10 backdrop-blur-[10px] sm:pt-12 lg:pt-14">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1400px] gap-10 px-6 pb-8 sm:px-8 sm:pb-10 lg:grid-cols-[minmax(280px,1.8fr)_repeat(2,minmax(0,1fr))] lg:gap-8 lg:px-10">
+        <div className="max-w-[360px]">
+          <a href="/" className="inline-flex items-center gap-2" style={{ color: INK }}>
+            <img src="/images/icon.png" alt="" className="h-7 w-7 shrink-0 object-contain" />
+            <span className="font-display select-none text-[18px] font-semibold leading-none tracking-[-0.035em]">
+              {BRAND}
+            </span>
+          </a>
+          <p className="mt-6 text-[13px] leading-[1.6] text-[#5f646b]">
+            Stone helps creators and teams plan, schedule and track their social content — from one simple,
+            organised workspace.
+          </p>
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 border-t border-black/[0.07] pt-8 sm:flex-row sm:items-center sm:justify-between">
-          <span className="text-[12.5px] text-[#6b7078]">
-            © {new Date().getFullYear()} {BRAND_COPY}. All rights reserved.
-          </span>
-          <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-2">
-            {legal.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="text-[12.5px] text-[#6b7078] underline underline-offset-[3px] transition-colors hover:text-[#111111]"
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
+        <div className="grid grid-cols-2 gap-8 sm:gap-12">
+          {columns.map((column) => (
+            <nav key={column.title} aria-label={column.title}>
+              <h3 className="text-[14px] font-semibold text-[#111111]">{column.title}</h3>
+              <ul className="mt-4 flex flex-col gap-3">
+                {column.links.map((link) => (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      className="whitespace-nowrap text-[13px] text-[#6b7078] transition-colors hover:text-[#111111]"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
       </div>
 
-      {/* nom de marque géant en filigrane, coupé par le bas du panneau */}
-      <div aria-hidden className="pointer-events-none -mt-6 h-[clamp(90px,15vw,200px)] select-none overflow-hidden text-center">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-col gap-4 border-t border-black/[0.08] px-6 py-6 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
+        <span className="text-[12.5px] text-[#6b7078]">
+          © {new Date().getFullYear()} {BRAND_COPY}. All rights reserved.
+        </span>
+        <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-2">
+          {legal.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              className="text-[12.5px] text-[#6b7078] underline underline-offset-[3px] transition-colors hover:text-[#111111]"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+
+      <div aria-hidden className="pointer-events-none relative h-[clamp(100px,17vw,210px)] w-full select-none overflow-hidden text-center">
         <span
           className="font-display block text-[clamp(140px,26vw,340px)] font-semibold leading-[0.9] tracking-[-0.05em] text-transparent"
           style={{
-            backgroundImage: "linear-gradient(to bottom, #ececec 0%, #f6f6f6 45%, #ffffff 80%)",
+            backgroundImage: "linear-gradient(to bottom, rgba(65,65,65,.24) 0%, rgba(85,85,85,.12) 48%, rgba(120,120,120,.025) 100%)",
             WebkitBackgroundClip: "text",
             backgroundClip: "text",
           }}
@@ -829,7 +826,7 @@ export default function Landing() {
         <IntegrationsShowcase />
         {/* fond gris clair qui part du blanc de la section précédente */}
         <div
-          className="px-3 pb-10 pt-10 sm:px-5 sm:pb-14 sm:pt-16"
+          className="relative w-full overflow-hidden pb-0 pt-10 sm:pt-16"
           style={{ background: "linear-gradient(to bottom, #ffffff 0%, #ececec 320px, #ececec 100%)" }}
         >
           <Cta />
