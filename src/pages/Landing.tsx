@@ -550,7 +550,7 @@ function Testimonials() {
 function Cta() {
   return (
     <section className="relative overflow-hidden bg-[#f0f0ef] px-4 py-16 sm:px-7 sm:py-24">
-      <div className="relative mx-auto max-w-[1400px] overflow-hidden rounded-[32px] border border-white/90 p-[8px] shadow-[0_36px_90px_-62px_rgba(35,45,55,.32)] sm:rounded-[42px] sm:p-[12px]">
+      <div className="relative mx-auto w-full max-w-none overflow-hidden rounded-[32px] border border-white/90 p-[8px] shadow-[0_36px_90px_-62px_rgba(35,45,55,.32)] sm:rounded-[42px] sm:p-[12px]">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
