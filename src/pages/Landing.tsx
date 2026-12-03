@@ -549,24 +549,34 @@ function Testimonials() {
 
 function Cta() {
   return (
-    <section className="relative z-10 w-full bg-transparent px-5 pb-16 pt-12 text-center sm:px-7 sm:pb-[68px] sm:pt-14 md:pb-20 md:pt-16">
+    <section
+      className="relative mx-auto w-full max-w-[1176px] overflow-hidden rounded-[28px] px-6 pb-24 pt-20 text-center sm:rounded-[36px] sm:pb-[120px] sm:pt-[104px]"
+      style={{
+        // halo clair en haut qui se fond dans le noir vers le bas
+        background:
+          "radial-gradient(ellipse 85% 125% at 50% 100%, #000000 0%, #000000 48%, #161616 60%, #5c5c5c 76%, #d9d9d9 92%, #f4f4f4 100%)",
+      }}
+    >
       <h2
         data-reveal="left"
-        className="mx-auto max-w-[650px] text-[clamp(34px,4.2vw,52px)] font-medium leading-[1.04] tracking-[-0.055em] text-[#111820]"
+        className="mx-auto max-w-[820px] text-[clamp(28px,3vw,36px)] font-medium leading-[1.1] tracking-[-0.035em] text-white"
         style={FONT}
       >
-        Ready to take control
-        <span className="block">of your social media?</span>
+        Ready to take control of your social media?
       </h2>
       <p
         data-reveal="right"
-        className="mx-auto mt-4 max-w-[440px] text-[12px] leading-[1.65] text-[#626c77] sm:mt-5 sm:text-[13px]"
+        className="mx-auto mt-4 max-w-[430px] text-[14px] leading-[1.6] text-[#8a8f96] sm:text-[15px]"
       >
         Plan, create and publish across every channel — all from one clear workspace.
       </p>
-      <div data-reveal="left" className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-7">
-        <PrimaryButton href="/signup">Get started</PrimaryButton>
-        <OutlineButton href="/how-we-works">How it works</OutlineButton>
+      <div data-reveal="left" className="mt-8 flex justify-center">
+        <a
+          href="/signup"
+          className="inline-flex h-[40px] items-center justify-center rounded-[10px] bg-white px-5 text-[14px] font-medium text-[#111111] transition-transform hover:-translate-y-0.5"
+        >
+          Start for free
+        </a>
       </div>
     </section>
   );
@@ -672,76 +682,40 @@ function LandingFooter() {
         { label: "Get started", href: "/signup" },
       ],
     },
-    {
-      title: "Legal",
-      links: [
-        { label: "Terms of Service", href: "/tos" },
-        { label: "Privacy Policy", href: "/privacy" },
-      ],
-    },
+  ];
+
+  const legal = [
+    { label: "Privacy Policy", href: "/privacy" },
+    { label: "Terms of Service", href: "/tos" },
   ];
 
   return (
-    <footer className="relative z-10 w-full px-3 pb-8 sm:px-[18px] sm:pb-12">
-      <div
-        className="mx-auto w-full max-w-[1040px] rounded-[20px] border border-white/60 px-5 pb-3 pt-5 shadow-[0_12px_40px_-34px_rgba(0,0,0,.25)] sm:rounded-[24px] sm:px-7 sm:pt-6"
-        style={{
-          backgroundColor: "rgba(255,255,255,0.32)",
-          WebkitBackdropFilter: "blur(18px) saturate(140%)",
-          backdropFilter: "blur(18px) saturate(140%)",
-        }}
-      >
-        <a href="/" className="inline-flex items-center gap-2" style={{ color: INK }}>
-          <img src="/images/icon.png" alt="" className="h-7 w-7 shrink-0 object-contain" />
-          <span className="font-display select-none text-[18px] font-semibold leading-none tracking-[-0.035em]">
-            {BRAND}
-          </span>
-        </a>
-
-        <div className="mt-5 flex flex-col gap-7 lg:mt-4 lg:flex-row lg:items-start lg:justify-between lg:gap-12">
-          <div className="max-w-[330px]">
-            <p className="text-[13px] font-medium leading-4 text-[#111820]">
-              Stay in control of your social media workflow.
-            </p>
-            <form
-              className="mt-3 flex h-[42px] w-full max-w-[250px] items-center rounded-full border border-white/70 bg-white/50 p-[4px]"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
-                window.location.href = "/signup?email=" + encodeURIComponent(email);
-              }}
-            >
-              <input
-                name="email"
-                type="email"
-                required
-                placeholder="Enter your email"
-                aria-label="Email address"
-                className="h-full min-w-0 flex-1 bg-transparent pl-3 pr-2 text-[12px] text-[#182027] outline-none placeholder:text-[#3d474f]"
-              />
-              <button
-                type="submit"
-                className="h-full shrink-0 rounded-full bg-[#111820] px-[15px] text-[13px] font-semibold text-white transition-colors hover:bg-[#2a333c]"
-              >
-                Submit
-              </button>
-            </form>
-            <p className="mt-2.5 text-[11.5px] leading-4 text-[#3a444c]">
-              Your email will be prefilled on the Stone sign-up page. See our{" "}
-              <a href="/privacy" className="hover:text-[#111820]">Privacy Policy</a>.
+    <footer className="relative mx-auto mt-3 w-full max-w-[1200px] overflow-hidden rounded-[28px] bg-white px-4 pt-4 sm:rounded-[36px] sm:px-10 sm:pt-10 lg:px-16 lg:pt-16">
+      <div className="relative z-10 rounded-[24px] border border-black/[0.06] bg-white px-6 pb-8 pt-8 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.18)] sm:rounded-[28px] sm:px-12 sm:pb-12 sm:pt-12">
+        <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
+          <div className="max-w-[360px]">
+            <a href="/" className="inline-flex items-center gap-2" style={{ color: INK }}>
+              <img src="/images/icon.png" alt="" className="h-7 w-7 shrink-0 object-contain" />
+              <span className="font-display select-none text-[18px] font-semibold leading-none tracking-[-0.035em]">
+                {BRAND}
+              </span>
+            </a>
+            <p className="mt-6 text-[13px] leading-[1.6] text-[#5f646b]">
+              Stone helps creators and teams plan, schedule and track their social content — from one simple,
+              organised workspace.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 lg:flex lg:gap-14">
+          <div className="flex gap-16 sm:gap-24">
             {columns.map((column) => (
               <nav key={column.title} aria-label={column.title}>
-                <h3 className="text-[12px] font-normal leading-4 text-[#6b747c]">{column.title}</h3>
-                <ul className="mt-2 flex flex-col gap-2">
+                <h3 className="text-[14px] font-semibold text-[#111111]">{column.title}</h3>
+                <ul className="mt-4 flex flex-col gap-3">
                   {column.links.map((link) => (
-                    <li key={link.label} className="leading-4">
+                    <li key={link.label}>
                       <a
                         href={link.href}
-                        className="block whitespace-nowrap text-[12.5px] font-medium leading-4 text-[#111820] transition-colors hover:text-[#5f6971]"
+                        className="whitespace-nowrap text-[13px] text-[#6b7078] transition-colors hover:text-[#111111]"
                       >
                         {link.label}
                       </a>
@@ -753,11 +727,36 @@ function LandingFooter() {
           </div>
         </div>
 
-        <div className="mt-5 border-t border-black/[0.07] pt-3 text-center">
-          <span className="text-[11.5px] text-[#3a444c]">
-            © {new Date().getFullYear()} {BRAND_COPY}, All rights reserved.
+        <div className="mt-10 flex flex-col gap-4 border-t border-black/[0.07] pt-8 sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-[12.5px] text-[#6b7078]">
+            © {new Date().getFullYear()} {BRAND_COPY}. All rights reserved.
           </span>
+          <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-2">
+            {legal.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                className="text-[12.5px] text-[#6b7078] underline underline-offset-[3px] transition-colors hover:text-[#111111]"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
         </div>
+      </div>
+
+      {/* nom de marque géant en filigrane, coupé par le bas du panneau */}
+      <div aria-hidden className="pointer-events-none -mt-6 h-[clamp(90px,15vw,200px)] select-none overflow-hidden text-center">
+        <span
+          className="font-display block text-[clamp(140px,26vw,340px)] font-semibold leading-[0.9] tracking-[-0.05em] text-transparent"
+          style={{
+            backgroundImage: "linear-gradient(to bottom, #ececec 0%, #f6f6f6 45%, #ffffff 80%)",
+            WebkitBackgroundClip: "text",
+            backgroundClip: "text",
+          }}
+        >
+          {BRAND}
+        </span>
       </div>
     </footer>
   );
@@ -806,11 +805,11 @@ export default function Landing() {
   useSmoothScroll(mainRef);
 
   // Le rebond de fin de scroll (macOS / iOS) laisse voir le fond du body :
-  // on l'aligne sur la couleur du bas du dégradé pour qu'il continue sous le footer.
+  // on l'aligne sur le gris du fond pour qu'il continue sous le footer.
   useEffect(() => {
     const body = document.body;
     const previous = body.style.backgroundColor;
-    body.style.backgroundColor = "#d6d6d4";
+    body.style.backgroundColor = "#ececec";
     return () => {
       body.style.backgroundColor = previous;
     };
@@ -828,34 +827,13 @@ export default function Landing() {
         <Features />
         <Testimonials />
         <IntegrationsShowcase />
-        <div className="relative isolate overflow-hidden bg-white">
-          {/* même fond gris flou que la hero, qui se fond dans le blanc en haut */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to bottom, #ffffff 0%, #ffffff 18%, #ececeb 55%, #dcdcda 100%)",
-            }}
-          />
-          <div aria-hidden className="pointer-events-none absolute inset-0">
-            <div className="absolute -left-24 top-[30%] h-[360px] w-[420px] rounded-full bg-[#bdbdbd] opacity-85 blur-[90px]" />
-            <div className="absolute left-[18%] top-[48%] h-[320px] w-[460px] rounded-full bg-[#c3c3c3] opacity-85 blur-[90px]" />
-            <div className="absolute left-[42%] top-[36%] h-[300px] w-[420px] rounded-full bg-[#bfbfbd] opacity-75 blur-[90px]" />
-            <div className="absolute right-[8%] top-[52%] h-[300px] w-[360px] rounded-full bg-[#b8b8b6] opacity-85 blur-[90px]" />
-            <div className="absolute -right-24 top-[32%] h-[340px] w-[420px] rounded-full bg-[#b5b5b3] opacity-85 blur-[90px]" />
-            <div
-              className="absolute inset-x-0 top-0 h-[55%]"
-              style={{
-                background:
-                  "linear-gradient(to top, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.08) 20%, rgba(255, 255, 255, 0.32) 45%, rgba(255, 255, 255, 0.72) 72%, #ffffff 100%)",
-              }}
-            />
-          </div>
-          <div className="relative z-10">
-            <Cta />
-            <LandingFooter />
-          </div>
+        {/* fond gris clair qui part du blanc de la section précédente */}
+        <div
+          className="px-3 pb-10 pt-10 sm:px-5 sm:pb-14 sm:pt-16"
+          style={{ background: "linear-gradient(to bottom, #ffffff 0%, #ececec 320px, #ececec 100%)" }}
+        >
+          <Cta />
+          <LandingFooter />
         </div>
       </main>
     </>
