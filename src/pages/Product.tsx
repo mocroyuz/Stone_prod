@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type ComponentType } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BarChart3, Layers3, Lightbulb, Send } from "lucide-react";
@@ -57,6 +57,44 @@ function ProductWave() {
   );
 }
 
+type FeatureCardProps = {
+  index: number;
+  icon: ComponentType<{ className?: string; strokeWidth?: number }>;
+  title: string;
+  description: string;
+};
+
+function FeatureCard({ index, icon: Icon, title, description }: FeatureCardProps) {
+  return (
+    <article className="product-feature group relative flex min-h-[238px] flex-col overflow-hidden rounded-[16px] border border-[#eceee9] bg-white/95 shadow-[0_14px_38px_-34px_rgba(30,48,41,.3)] transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_22px_52px_-32px_rgba(30,48,41,.35)] lg:min-h-[258px]">
+      {/* Vague — masquée par défaut, révélée au survol */}
+      <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 ease-out group-hover:grid-rows-[1fr]">
+        <div className="min-h-0 overflow-hidden">
+          <ProductWave />
+        </div>
+      </div>
+
+      {/* Contenu */}
+      <div className="relative flex flex-1 flex-col p-5">
+        <span className="text-[43px] font-medium leading-none tracking-[-0.07em] text-[#e8ebe7] transition-opacity duration-300 group-hover:opacity-0">
+          0{index + 1}.
+        </span>
+        <div className="mt-auto">
+          <span className="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f4f5f2] text-[#263b34]">
+            <Icon className="h-[14px] w-[14px]" strokeWidth={1.7} />
+          </span>
+          <h2 className="max-w-[180px] text-[15px] font-medium leading-[1.15] tracking-[-0.035em] text-[#151816] transition-all duration-500 group-hover:max-w-[280px] group-hover:text-[21px] group-hover:leading-[1.08] group-hover:tracking-[-0.045em]">
+            {title}
+          </h2>
+          <p className="mt-2 max-w-[280px] text-[10px] leading-[1.55] text-[#8a918c] transition-all duration-500 group-hover:text-[11px] group-hover:leading-[1.6]">
+            {description}
+          </p>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 function Hero() {
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -64,6 +102,8 @@ function Hero() {
     if (!root || prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
       const q = gsap.utils.selector(root);
+
+      // Animation d'intro du texte hero (au montage)
       gsap.from(q(".product-hero-copy > *"), {
         opacity: 0,
         y: 18,
@@ -71,20 +111,19 @@ function Hero() {
         stagger: 0.1,
         ease: "power3.out",
       });
+
+      // Révélation des cartes au scroll (stagger)
       gsap.from(q(".product-feature"), {
         opacity: 0,
-        y: 28,
+        y: 36,
         duration: 0.85,
-        stagger: 0.1,
-        delay: 0.25,
+        stagger: 0.12,
         ease: "power3.out",
-      });
-      gsap.from(q(".product-wave-line"), {
-        strokeDashoffset: 1,
-        duration: 1.15,
-        stagger: 0.045,
-        delay: 0.55,
-        ease: "power2.out",
+        scrollTrigger: {
+          trigger: q(".product-features-grid")[0],
+          start: "top 90%",
+          once: true,
+        },
       });
     }, root);
     return () => ctx.revert();
@@ -130,57 +169,37 @@ function Hero() {
           </div>
         </div>
 
-        <div className="mt-12 grid items-stretch gap-3 sm:grid-cols-2 sm:gap-4 lg:mt-[68px] lg:grid-cols-[.84fr_1.48fr_.84fr_.84fr] lg:items-end">
-          <article className="product-feature group flex min-h-[238px] flex-col rounded-[15px] border border-[#eceee9] bg-white/90 p-5 shadow-[0_14px_38px_-34px_rgba(30,48,41,.3)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_20px_44px_-30px_rgba(30,48,41,.22)] lg:mb-10 lg:min-h-[258px]">
-            <span className="text-[43px] font-medium leading-none tracking-[-0.07em] text-[#e8ebe7]">01.</span>
-            <div className="mt-auto">
-              <span className="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f4f5f2] text-[#263b34]">
-                <Lightbulb className="h-[14px] w-[14px]" strokeWidth={1.7} />
-              </span>
-              <h2 className="max-w-[150px] text-[15px] font-medium leading-[1.15] tracking-[-0.035em] text-[#151816]">Keep every idea moving</h2>
-              <p className="mt-2 text-[10px] leading-[1.55] text-[#8a918c]">Collect notes, references and drafts before they become posts.</p>
-            </div>
-          </article>
-
-          <article className="product-feature flex min-h-[350px] flex-col overflow-hidden rounded-[16px] border border-[#e9ede8] bg-white shadow-[0_18px_48px_-34px_rgba(30,48,41,.28)] sm:col-span-2 lg:col-span-1 lg:min-h-[382px]">
-            <ProductWave />
-            <div className="flex flex-1 flex-col p-5 sm:p-6">
-              <span className="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f4f5f2] text-[#263b34]">
-                <Layers3 className="h-[14px] w-[14px]" strokeWidth={1.7} />
-              </span>
-              <h2 className="max-w-[280px] text-[21px] font-medium leading-[1.08] tracking-[-0.045em] text-[#151816] sm:text-[23px]">One command center for every channel</h2>
-              <p className="mt-2 max-w-[330px] text-[11px] leading-[1.6] text-[#858d87]">
-                Plan, publish, follow conversations and understand performance without jumping between tools.
-              </p>
-            </div>
-          </article>
-
-          <article className="product-feature group flex min-h-[238px] flex-col rounded-[15px] border border-[#eceee9] bg-white/90 p-5 shadow-[0_14px_38px_-34px_rgba(30,48,41,.3)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_20px_44px_-30px_rgba(30,48,41,.22)] lg:mb-10 lg:min-h-[258px]">
-            <span className="text-[43px] font-medium leading-none tracking-[-0.07em] text-[#e8ebe7]">03.</span>
-            <div className="mt-auto">
-              <span className="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f4f5f2] text-[#263b34]">
-                <Send className="h-[14px] w-[14px]" strokeWidth={1.7} />
-              </span>
-              <h2 className="max-w-[150px] text-[15px] font-medium leading-[1.15] tracking-[-0.035em] text-[#151816]">Publish with precision</h2>
-              <p className="mt-2 text-[10px] leading-[1.55] text-[#8a918c]">Shape each post for its channel and choose when it goes live.</p>
-            </div>
-          </article>
-
-          <article className="product-feature group flex min-h-[238px] flex-col rounded-[15px] border border-[#eceee9] bg-white/90 p-5 shadow-[0_14px_38px_-34px_rgba(30,48,41,.3)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_20px_44px_-30px_rgba(30,48,41,.22)] lg:mb-10 lg:min-h-[258px]">
-            <span className="text-[43px] font-medium leading-none tracking-[-0.07em] text-[#e8ebe7]">04.</span>
-            <div className="mt-auto">
-              <span className="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f4f5f2] text-[#263b34]">
-                <BarChart3 className="h-[14px] w-[14px]" strokeWidth={1.7} />
-              </span>
-              <h2 className="max-w-[150px] text-[15px] font-medium leading-[1.15] tracking-[-0.035em] text-[#151816]">See what works</h2>
-              <p className="mt-2 text-[10px] leading-[1.55] text-[#8a918c]">Turn clear performance data into your next smart move.</p>
-            </div>
-          </article>
+        <div className="product-features-grid mt-12 grid items-start gap-3 sm:grid-cols-2 sm:gap-4 lg:mt-[68px] lg:grid-cols-[.84fr_1.48fr_.84fr_.84fr]">
+          <FeatureCard
+            index={0}
+            icon={Lightbulb}
+            title="Keep every idea moving"
+            description="Collect notes, references and drafts before they become posts."
+          />
+          <FeatureCard
+            index={1}
+            icon={Layers3}
+            title="One command center for every channel"
+            description="Plan, publish, follow conversations and understand performance without jumping between tools."
+          />
+          <FeatureCard
+            index={2}
+            icon={Send}
+            title="Publish with precision"
+            description="Shape each post for its channel and choose when it goes live."
+          />
+          <FeatureCard
+            index={3}
+            icon={BarChart3}
+            title="See what works"
+            description="Turn clear performance data into your next smart move."
+          />
         </div>
       </div>
     </section>
   );
 }
+
 function Step({ index, step, flip }: { index: number; step: (typeof STEPS)[number]; flip: boolean }) {
   const ref = useRef<HTMLElement>(null);
   const dot = useRef<HTMLSpanElement>(null);
@@ -380,8 +399,6 @@ function Plans() {
     </section>
   );
 }
-
-
 
 function ProblemSolution() {
   const ref = useRef<HTMLElement>(null);
@@ -595,7 +612,6 @@ function ProblemSolution() {
     </section>
   );
 }
-
 
 export default function Product() {
   return (
