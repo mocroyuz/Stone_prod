@@ -9,6 +9,7 @@ import { buildBestTimes } from "../components/insights/data";
 import { ink as insightInk } from "../components/insights/theme";
 import { CHANNELS } from "../data/channelConfig";
 import PublishingCalendar from "../components/landing/PublishingCalendar";
+import IntegrationsShowcase from "../components/landing/IntegrationsShowcase";
 import { CanvaIcon, ClaudeIcon, NotionIcon, ZapierIcon } from "../components/IntegrationIcons";
 import {
   Cloud,
@@ -721,6 +722,7 @@ export default function Landing() {
         <Intro />
         <Features />
         <Testimonials />
+        <IntegrationsShowcase />
         <Cta />
         <Footer />
       </main>
