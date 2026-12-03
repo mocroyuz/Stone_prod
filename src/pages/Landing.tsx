@@ -549,42 +549,24 @@ function Testimonials() {
 
 function Cta() {
   return (
-    <section className="relative overflow-hidden bg-white px-4 py-16 sm:px-7 sm:py-24">
-      <div className="relative mx-auto w-full max-w-none overflow-hidden rounded-[32px] border border-white/90 p-[8px] shadow-[0_36px_90px_-62px_rgba(35,45,55,.32)] sm:rounded-[42px] sm:p-[12px]">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(112deg, #edf0ff 0%, #f6f9ff 48%, #defaff 100%)",
-          }}
-        />
-        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-80">
-          <div className="absolute -left-[8%] top-[8%] h-[360px] w-[420px] rounded-full bg-[#d5ddff] blur-[95px]" />
-          <div className="absolute left-[38%] top-[-18%] h-[300px] w-[400px] rounded-full bg-white blur-[100px]" />
-          <div className="absolute -right-[6%] top-[18%] h-[360px] w-[430px] rounded-full bg-[#b9f4fb] blur-[100px]" />
-        </div>
-
-        <div className="relative z-10 px-5 pb-16 pt-16 text-center sm:px-8 sm:pb-20 sm:pt-20 md:pt-24">
-          <h2
-            data-reveal="left"
-            className="mx-auto max-w-[650px] text-[clamp(34px,4.2vw,52px)] font-medium leading-[1.04] tracking-[-0.055em] text-[#111820]"
-            style={FONT}
-          >
-            Ready to take control
-            <span className="block">of your social media?</span>
-          </h2>
-          <p
-            data-reveal="right"
-            className="mx-auto mt-5 max-w-[440px] text-[12.5px] leading-[1.7] text-[#626c77] sm:text-[13px]"
-          >
-            Plan, publish and understand your content — all from one clear workspace.
-          </p>
-          <div data-reveal="left" className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <PrimaryButton href="/signup">Get started</PrimaryButton>
-            <OutlineButton href="/how-we-works">How it works</OutlineButton>
-          </div>
-        </div>
+    <section className="relative z-10 w-full bg-transparent px-5 pb-20 pt-20 text-center sm:px-7 sm:pb-24 sm:pt-24">
+      <h2
+        data-reveal="left"
+        className="mx-auto max-w-[650px] text-[clamp(34px,4.2vw,52px)] font-medium leading-[1.04] tracking-[-0.055em] text-[#111820]"
+        style={FONT}
+      >
+        Ready to take control
+        <span className="block">of your social media?</span>
+      </h2>
+      <p
+        data-reveal="right"
+        className="mx-auto mt-5 max-w-[440px] text-[12.5px] leading-[1.7] text-[#626c77] sm:text-[13px]"
+      >
+        Plan, publish and understand your content — all from one clear workspace.
+      </p>
+      <div data-reveal="left" className="mt-7 flex flex-wrap items-center justify-center gap-3">
+        <PrimaryButton href="/signup">Get started</PrimaryButton>
+        <OutlineButton href="/how-we-works">How it works</OutlineButton>
       </div>
     </section>
   );
@@ -719,22 +701,14 @@ function LandingFooter() {
     "text-[11px] leading-[1.55] text-[#626b70] transition-colors hover:text-[#111820] sm:text-[12px]";
 
   return (
-    <footer className="relative isolate w-full overflow-hidden bg-[#f4f4f2] py-14 shadow-[0_-22px_70px_-58px_rgba(24,30,34,.34)] sm:py-16 lg:py-[76px]">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "linear-gradient(112deg, #f1f1ef 0%, #fafaf9 48%, #e9e9e6 100%)",
-        }}
-      />
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-80">
-        <div className="absolute -left-[8%] top-[4%] h-[300px] w-[420px] rounded-full bg-[#d5d5d2] opacity-70 blur-[100px]" />
-        <div className="absolute left-[28%] top-[-24%] h-[260px] w-[380px] rounded-full bg-white opacity-90 blur-[100px]" />
-        <div className="absolute right-[8%] top-[12%] h-[320px] w-[420px] rounded-full bg-[#cfcfcb] opacity-70 blur-[105px]" />
-        <div className="absolute -right-[10%] bottom-[-18%] h-[270px] w-[360px] rounded-full bg-[#dededb] opacity-70 blur-[100px]" />
-      </div>
-
+    <footer
+      className="relative z-10 isolate w-full overflow-hidden border-t border-white/75 bg-white/75 py-14 shadow-[0_-22px_70px_-58px_rgba(74,92,125,.3)] backdrop-blur-2xl backdrop-saturate-150 sm:py-16 lg:py-[76px]"
+      style={{
+        backgroundColor: "rgba(255,255,255,0.76)",
+        WebkitBackdropFilter: "blur(26px) saturate(145%)",
+        backdropFilter: "blur(26px) saturate(145%)",
+      }}
+    >
       <div className="relative z-10 mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-10">
         <div className="grid gap-10 lg:grid-cols-[minmax(220px,1.35fr)_repeat(5,minmax(0,1fr))] lg:gap-6 xl:gap-8">
           <div className="max-w-[330px]">
@@ -748,11 +722,11 @@ function LandingFooter() {
               Get product updates and practical ideas to make your social media workflow clearer.
             </p>
             <form
-              className="mt-5 flex max-w-[320px] items-center gap-1.5 rounded-full border border-[#d6d6d2] bg-white/75 p-1 shadow-[0_5px_18px_-15px_rgba(20,25,30,.3)]"
+              className="mt-5 flex max-w-[320px] items-center gap-1.5 rounded-full border border-[#d6dfe2] bg-white/80 p-1 shadow-[0_5px_18px_-15px_rgba(20,25,30,.3)]"
               onSubmit={(e) => {
                 e.preventDefault();
                 const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
-                window.location.href = `/signup?email=${encodeURIComponent(email)}`;
+                window.location.href = "/signup?email=" + encodeURIComponent(email);
               }}
             >
               <input
@@ -791,7 +765,7 @@ function LandingFooter() {
           </div>
         </div>
 
-        <div className="mt-10 border-t border-[#d4d4d0]/90 pt-5 text-center sm:mt-12">
+        <div className="mt-10 border-t border-[#dce4e5]/90 pt-5 text-center sm:mt-12">
           <span className="text-[10px] text-[#778187] sm:text-[11px]">
             © {new Date().getFullYear()} {BRAND_COPY}. All rights reserved.
           </span>
@@ -800,6 +774,7 @@ function LandingFooter() {
     </footer>
   );
 }
+
 
 /* ============================================================
    PAGE
@@ -854,8 +829,25 @@ export default function Landing() {
         <Features />
         <Testimonials />
         <IntegrationsShowcase />
-        <Cta />
-        <LandingFooter />
+        <div className="relative isolate overflow-hidden">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(180deg, #f8f9ff 0%, #eef1ff 38%, #eaf5ff 68%, #e5faff 100%)",
+            }}
+          />
+          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-80">
+            <div className="absolute -left-[10%] top-[10%] h-[420px] w-[520px] rounded-full bg-[#dce2ff]/80 blur-[110px]" />
+            <div className="absolute left-[38%] top-[30%] h-[330px] w-[420px] rounded-full bg-white/75 blur-[110px]" />
+            <div className="absolute -right-[8%] top-[42%] h-[440px] w-[520px] rounded-full bg-[#c6f4fb]/80 blur-[120px]" />
+          </div>
+          <div className="relative z-10">
+            <Cta />
+            <LandingFooter />
+          </div>
+        </div>
       </main>
     </>
   );
