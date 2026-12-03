@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useRef, type ComponentPropsWithoutRef, type ComponentType } from "react";
+import { Fragment, useLayoutEffect, useRef, type ComponentPropsWithoutRef, type ComponentType, type CSSProperties } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, BarChart3, Layers3, Lightbulb, Send } from "lucide-react";
@@ -24,7 +24,7 @@ function canHover() {
  * Hover = scale (+ léger tilt 3D qui suit la souris + spotlight via --mx / --my).
  * Tout passe par GSAP pour ne pas entrer en conflit avec les animations de reveal.
  */
-function useHoverMotion<T extends HTMLElement>({ scale = 1.05, tilt = 6 } = {}) {
+function useHoverMotion<T extends HTMLElement>({ scale = 1.08, tilt = 6 } = {}) {
   const ref = useRef<T>(null);
 
   useLayoutEffect(() => {
@@ -47,10 +47,14 @@ function useHoverMotion<T extends HTMLElement>({ scale = 1.05, tilt = 6 } = {}) 
       rx(-(py - 0.5) * tilt);
       el.style.setProperty("--mx", `${px * 100}%`);
       el.style.setProperty("--my", `${py * 100}%`);
+      el.style.setProperty("--px", String(px));
+      el.style.setProperty("--py", String(py));
     };
     const onLeave = () => {
       rx(0);
       ry(0);
+      el.style.setProperty("--px", "0.5");
+      el.style.setProperty("--py", "0.5");
       gsap.to(el, {
         scale: 1,
         duration: 0.8,
@@ -156,7 +160,18 @@ const STYLES = `
 @keyframes stone-ping{0%{transform:scale(1);opacity:.7}80%,100%{transform:scale(2.6);opacity:0}}
 .stone-ping{animation:stone-ping 2.2s cubic-bezier(0,0,.2,1) infinite}
 
+@keyframes stone-drift{0%,100%{transform:translateX(-3%) scale(1.15)}50%{transform:translateX(3%) scale(1.15) rotate(.6deg)}}
+.stone-drift{animation:stone-drift 9s ease-in-out infinite}
+
+.product-feature{transition:filter .6s ease}
+@media (hover:hover){
+  .product-features-grid:has(.product-feature:hover) .product-feature:not(:hover){filter:blur(2.5px) saturate(.85)}
+  .ps-stage:has(.ps-problem:hover) .ps-problem:not(:hover){filter:blur(2px) saturate(.85)}
+}
+.ps-problem{transition:filter .6s ease,background-color .5s,border-color .5s,box-shadow .5s}
+
 @media (prefers-reduced-motion:reduce){
+  .stone-drift{animation:none}
   .stone-marquee-track,.stone-float,.stone-float-slow,.stone-ping{animation:none}
   .product-wave-line{stroke-dashoffset:0;transition:none}
 }
@@ -183,6 +198,7 @@ function ProductWave() {
     <div className="relative h-full w-full overflow-hidden bg-[linear-gradient(135deg,#edf5f2_0%,#dcebe6_48%,#f3f6f2_100%)]">
       <div aria-hidden className="stone-float absolute -left-8 top-4 h-32 w-32 rounded-full bg-[#a7c8bb]/40 blur-3xl" />
       <div aria-hidden className="stone-float-slow absolute -right-4 -top-8 h-36 w-36 rounded-full bg-white/80 blur-3xl" />
+      <div className="stone-drift absolute inset-0">
       <svg viewBox="0 0 640 260" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="stone-product-wave" x1="70" y1="40" x2="540" y2="220" gradientUnits="userSpaceOnUse">
@@ -210,6 +226,7 @@ function ProductWave() {
           />
         ))}
       </svg>
+      </div>
     </div>
   );
 }
@@ -219,15 +236,21 @@ type FeatureCardProps = {
   icon: ComponentType<{ className?: string; strokeWidth?: number }>;
   title: string;
   description: string;
+  points: string[];
 };
 
-function FeatureCard({ index, icon: Icon, title, description }: FeatureCardProps) {
-  const ref = useHoverMotion<HTMLElement>({ scale: 1.05, tilt: 7 });
+/** Élément qui apparaît en fondu + flou + montée, décalé dans le temps au survol. */
+const revealItem =
+  "translate-y-3 opacity-0 blur-[6px] transition-[opacity,transform,filter] duration-700 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-hover:blur-0 group-hover:[transition-delay:var(--d)]";
+
+function FeatureCard({ index, icon: Icon, title, description, points }: FeatureCardProps) {
+  const ref = useHoverMotion<HTMLElement>({ scale: 1.08, tilt: 7 });
+  const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
   return (
     <article
       ref={ref}
-      className="product-feature group relative flex min-h-[290px] flex-col overflow-hidden rounded-[16px] border border-[#eceee9] bg-white/95 shadow-[0_14px_38px_-34px_rgba(30,48,41,.3)] transition-shadow duration-500 hover:shadow-[0_34px_70px_-30px_rgba(30,48,41,.45)] lg:min-h-[310px]"
+      className="product-feature group relative flex min-h-[340px] flex-col overflow-hidden rounded-[16px] border border-[#eceee9] bg-white/95 shadow-[0_14px_38px_-34px_rgba(30,48,41,.3)] transition-[box-shadow,filter] duration-500 hover:shadow-[0_40px_80px_-30px_rgba(30,48,41,.5)] lg:min-h-[380px]"
     >
       {/* Spotlight qui suit la souris */}
       <div
@@ -236,22 +259,53 @@ function FeatureCard({ index, icon: Icon, title, description }: FeatureCardProps
         style={{ background: "radial-gradient(280px circle at var(--mx,50%) var(--my,50%), rgba(131,181,166,.22), transparent 70%)" }}
       />
 
-      {/* Vague : révélée au survol, sans changer la hauteur de la carte */}
-      <div className="absolute inset-x-0 top-0 h-[52%] scale-110 opacity-0 transition-[opacity,transform] duration-700 ease-out [mask-image:linear-gradient(to_bottom,#000_70%,transparent)] group-hover:scale-100 group-hover:opacity-100">
-        <ProductWave />
+      {/* Image : révélée au survol, parallax inverse au mouvement de la souris */}
+      <div className="absolute inset-x-0 top-0 h-[40%] scale-110 opacity-0 blur-md transition-[opacity,transform,filter] duration-700 ease-out [mask-image:linear-gradient(to_bottom,#000_72%,transparent)] group-hover:scale-100 group-hover:opacity-100 group-hover:blur-0">
+        <div
+          className="h-full w-full transition-transform duration-300 ease-out"
+          style={{ transform: "translate3d(calc((var(--px,.5) - .5) * -26px), calc((var(--py,.5) - .5) * -18px), 0) scale(1.12)" }}
+        >
+          <ProductWave />
+        </div>
       </div>
 
       {/* Contenu */}
       <div className="relative z-[2] flex flex-1 flex-col p-5">
-        <span className="text-[43px] font-medium leading-none tracking-[-0.07em] text-[#e8ebe7] transition-[opacity,transform] duration-500 group-hover:-translate-y-2 group-hover:opacity-0">
+        <span className="text-[43px] font-medium leading-none tracking-[-0.07em] text-[#e8ebe7] transition-[opacity,transform,filter] duration-500 group-hover:-translate-y-2 group-hover:opacity-0 group-hover:blur-sm">
           0{index + 1}.
         </span>
+
         <div className="mt-auto">
-          <span className="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f4f5f2] text-[#263b34] transition-[transform,background-color,color] duration-500 group-hover:-rotate-[10deg] group-hover:scale-125 group-hover:bg-[#263b34] group-hover:text-white">
+          <span className="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f4f5f2] text-[#263b34] transition-[transform,background-color,color] duration-500 group-hover:-rotate-[10deg] group-hover:bg-[#263b34] group-hover:text-white">
             <Icon className="h-[14px] w-[14px]" strokeWidth={1.7} />
           </span>
-          <h2 className="max-w-[210px] text-[16px] font-medium leading-[1.15] tracking-[-0.035em] text-[#151816]">{title}</h2>
-          <p className="mt-2 max-w-[280px] text-[11px] leading-[1.55] text-[#7b827e]">{description}</p>
+          <h2 className="max-w-[210px] text-[16px] font-medium leading-[1.12] tracking-[-0.035em] text-[#151816] transition-[font-size,max-width] duration-500 group-hover:max-w-[280px] group-hover:text-[21px]">
+            {title}
+          </h2>
+
+          {/* Partie basse : se déplie, puis les éléments arrivent un par un */}
+          <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-700 ease-out group-hover:grid-rows-[1fr]">
+            <div className="min-h-0 overflow-hidden">
+              <p className={`mt-3 max-w-[280px] text-[11px] leading-[1.6] text-[#7b827e] ${revealItem}`} style={delay(120)}>
+                {description}
+              </p>
+              <span
+                aria-hidden
+                className="mt-4 block h-px w-full origin-left scale-x-0 bg-[#dfe6e1] transition-transform duration-700 ease-out group-hover:scale-x-100 group-hover:[transition-delay:260ms]"
+              />
+              <ul className="mt-3 flex flex-wrap gap-1.5 pb-0.5">
+                {points.map((point, i) => (
+                  <li
+                    key={point}
+                    className={`rounded-full border border-[#e3e9e5] bg-[#f4f7f5] px-2.5 py-1 text-[9.5px] font-medium text-[#41544c] ${revealItem}`}
+                    style={delay(340 + i * 110)}
+                  >
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
     </article>
@@ -265,6 +319,7 @@ function Hero() {
     const root = ref.current;
     if (!root || prefersReducedMotion()) return;
 
+    let cleanup = () => {};
     const ctx = gsap.context(() => {
       const q = gsap.utils.selector(root);
 
@@ -272,7 +327,7 @@ function Hero() {
       const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
       intro
         .from(q(".hero-eyebrow"), { opacity: 0, x: -16, duration: 0.6 })
-        .from(q(".hero-word"), { yPercent: 115, rotate: 4, transformOrigin: "0% 100%", duration: 1, stagger: 0.08 }, "-=0.3")
+        .from(q(".hero-word"), { yPercent: 115, rotate: 4, filter: "blur(10px)", clearProps: "filter", transformOrigin: "0% 100%", duration: 1, stagger: 0.08 }, "-=0.3")
         .from(q(".hero-desc"), { opacity: 0, y: 16, duration: 0.7 }, "-=0.6")
         .from(q(".hero-cta"), { opacity: 0, y: 16, scale: 0.9, duration: 0.7 }, "-=0.5");
 
@@ -281,6 +336,8 @@ function Hero() {
         opacity: 0,
         y: 60,
         scale: 0.94,
+        filter: "blur(14px)",
+        clearProps: "filter",
         duration: 0.95,
         stagger: 0.14,
         ease: "power3.out",
@@ -294,6 +351,19 @@ function Hero() {
         scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true },
       });
 
+      // Les cartes se penchent légèrement selon la vitesse du scroll
+      const grid = q(".product-features-grid")[0];
+      const skew = gsap.quickTo(grid, "skewY", { duration: 0.6, ease: "power3.out" });
+      ScrollTrigger.create({
+        trigger: root,
+        start: "top bottom",
+        end: "bottom top",
+        onUpdate: (self) => skew(gsap.utils.clamp(-2.5, 2.5, self.getVelocity() / -400)),
+      });
+      const resetSkew = () => skew(0);
+      ScrollTrigger.addEventListener("scrollEnd", resetSkew);
+      cleanup = () => ScrollTrigger.removeEventListener("scrollEnd", resetSkew);
+
       // La grille glisse doucement pendant le scroll
       gsap.to(q(".hero-grid"), {
         backgroundPositionY: "140px",
@@ -302,7 +372,10 @@ function Hero() {
       });
     }, root);
 
-    return () => ctx.revert();
+    return () => {
+      cleanup();
+      ctx.revert();
+    };
   }, []);
 
   return (
@@ -353,15 +426,34 @@ function Hero() {
         </div>
 
         <div className="product-features-grid mt-12 grid items-stretch gap-3 sm:grid-cols-2 sm:gap-4 lg:mt-[68px] lg:grid-cols-[.84fr_1.48fr_.84fr_.84fr]">
-          <FeatureCard index={0} icon={Lightbulb} title="Keep every idea moving" description="Collect notes, references and drafts before they become posts." />
+          <FeatureCard
+            index={0}
+            icon={Lightbulb}
+            title="Keep every idea moving"
+            description="Collect notes, references and drafts before they become posts."
+            points={["Notes", "References", "Drafts"]}
+          />
           <FeatureCard
             index={1}
             icon={Layers3}
             title="One command center for every channel"
             description="Plan, publish, follow conversations and understand performance without jumping between tools."
+            points={["Calendar", "Inbox", "Insights"]}
           />
-          <FeatureCard index={2} icon={Send} title="Publish with precision" description="Shape each post for its channel and choose when it goes live." />
-          <FeatureCard index={3} icon={BarChart3} title="See what works" description="Turn clear performance data into your next smart move." />
+          <FeatureCard
+            index={2}
+            icon={Send}
+            title="Publish with precision"
+            description="Shape each post for its channel and choose when it goes live."
+            points={["Per channel", "Scheduling"]}
+          />
+          <FeatureCard
+            index={3}
+            icon={BarChart3}
+            title="See what works"
+            description="Turn clear performance data into your next smart move."
+            points={["Trends", "Top posts"]}
+          />
         </div>
       </div>
     </section>
@@ -406,7 +498,7 @@ function ProblemCard({ n, title, text, className }: { n: string; title: string; 
   return (
     <article
       ref={ref}
-      className={`ps-problem group relative z-10 max-w-[390px] rounded-[22px] border border-transparent p-5 transition-[background-color,border-color,box-shadow] duration-500 hover:border-[#e8edf5] hover:bg-white hover:shadow-[0_28px_64px_-34px_rgba(30,48,41,.4)] ${className}`}
+      className={`ps-problem group relative z-10 max-w-[390px] rounded-[22px] border border-transparent p-5 hover:border-[#e8edf5] hover:bg-white hover:shadow-[0_28px_64px_-34px_rgba(30,48,41,.4)] ${className}`}
     >
       <span className="mb-3 inline-flex rounded-full border border-[#e8edf5] bg-[#f2f6fd] px-3 py-1 text-[9px] font-medium text-[#4c6789] transition-colors duration-500 group-hover:border-[#4d8fe9] group-hover:bg-[#4d8fe9] group-hover:text-white">
         Problem {n}
@@ -440,11 +532,11 @@ function ProblemSolution() {
         .from(q(".ps-kicker"), { opacity: 0, y: 12, scale: 0.9, duration: 0.45, ease: "power2.out" })
         .from(q(".ps-heading"), { opacity: 0, y: 26, duration: 0.7, ease: "power3.out" }, "-=0.12")
         .from(q(".ps-description"), { opacity: 0, y: 16, duration: 0.55, ease: "power2.out" }, "-=0.3")
-        .from(q(".ps-problem"), { opacity: 0, x: -24, y: 12, duration: 0.65, stagger: 0.24, ease: "power3.out" }, "-=0.05")
+        .from(q(".ps-problem"), { opacity: 0, x: -24, y: 12, filter: "blur(8px)", clearProps: "filter", duration: 0.65, stagger: 0.24, ease: "power3.out" }, "-=0.05")
         .from(q(".ps-path"), { strokeDashoffset: 1, duration: 1.05, stagger: 0.12, ease: "power2.out" }, "-=0.45")
         .from(q(".ps-dot"), { opacity: 0, scale: 0, transformOrigin: "50% 50%", duration: 0.35, stagger: 0.16, ease: "back.out(2.5)" }, "-=0.8")
         .from(q(".ps-orb"), { opacity: 0, scale: 0.84, transformOrigin: "50% 50%", duration: 1, ease: "power3.out" }, "-=0.55")
-        .from(q(".ps-solution-copy > *"), { opacity: 0, x: 20, duration: 0.55, stagger: 0.12, ease: "power3.out" }, "-=0.45");
+        .from(q(".ps-solution-copy > *"), { opacity: 0, x: 20, filter: "blur(10px)", clearProps: "filter", duration: 0.55, stagger: 0.12, ease: "power3.out" }, "-=0.45");
 
       // Titre : les mots s'allument au fil du scroll
       gsap.fromTo(
@@ -496,7 +588,7 @@ function ProblemSolution() {
           </p>
         </div>
 
-        <div className="relative mt-12 grid gap-9 lg:mt-14 lg:block lg:min-h-[620px]">
+        <div className="ps-stage relative mt-12 grid gap-9 lg:mt-14 lg:block lg:min-h-[620px]">
           <svg aria-hidden="true" viewBox="0 0 1000 620" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 hidden h-full w-full overflow-visible lg:block" fill="none">
             <path className="ps-path" pathLength="1" stroke="#8cb3ec" strokeOpacity=".78" strokeWidth="1.5" strokeDasharray="1" d="M 620 70 C 430 70 385 185 385 310 C 385 435 430 550 620 550" />
             <path className="ps-path" pathLength="1" stroke="#8cb3ec" strokeOpacity=".72" strokeWidth="1.5" strokeDasharray="1" d="M 340 92 H 620" />
