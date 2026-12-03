@@ -565,7 +565,7 @@ function Cta() {
           <div className="absolute -right-[6%] top-[18%] h-[360px] w-[430px] rounded-full bg-[#b9f4fb] blur-[100px]" />
         </div>
 
-        <div className="relative z-10 px-5 pb-14 pt-16 text-center sm:px-8 sm:pb-[68px] sm:pt-20 md:pt-24">
+        <div className="relative z-10 px-5 pb-16 pt-16 text-center sm:px-8 sm:pb-20 sm:pt-20 md:pt-24">
           <h2
             data-reveal="left"
             className="mx-auto max-w-[650px] text-[clamp(34px,4.2vw,52px)] font-medium leading-[1.04] tracking-[-0.055em] text-[#111820]"
@@ -585,8 +585,6 @@ function Cta() {
             <OutlineButton href="/how-we-works">How it works</OutlineButton>
           </div>
         </div>
-
-        <LandingFooter />
       </div>
     </section>
   );
@@ -721,66 +719,83 @@ function LandingFooter() {
     "text-[11px] leading-[1.55] text-[#626b70] transition-colors hover:text-[#111820] sm:text-[12px]";
 
   return (
-    <footer className="relative z-10 mx-2 mb-2 rounded-[24px] border border-white/90 bg-[linear-gradient(112deg,rgba(255,255,255,.82)_0%,rgba(255,255,255,.72)_56%,rgba(244,255,255,.82)_100%)] px-5 py-7 shadow-[0_12px_42px_-32px_rgba(31,52,61,.2)] backdrop-blur-xl sm:mx-4 sm:mb-4 sm:rounded-[28px] sm:px-7 sm:py-9 lg:px-8 lg:py-10">
-      <div className="grid gap-10 lg:grid-cols-[minmax(220px,1.35fr)_repeat(5,minmax(0,1fr))] lg:gap-6 xl:gap-8">
-        <div className="max-w-[330px]">
-          <a href="/" className="inline-flex items-center gap-2" style={{ color: INK }}>
-            <img src="/images/icon.png" alt="" className="h-8 w-8 shrink-0 object-contain" />
-            <span className="font-display select-none text-[20px] font-semibold leading-none tracking-[-0.035em]">
-              {BRAND}
-            </span>
-          </a>
-          <p className="mt-5 text-[12px] leading-[1.65] text-[#657078]">
-            Get product updates and practical ideas to make your social media workflow clearer.
-          </p>
-          <form
-            className="mt-5 flex max-w-[320px] items-center gap-1.5 rounded-full border border-[#d6dfe2] bg-white/70 p-1"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
-              window.location.href = `/signup?email=${encodeURIComponent(email)}`;
-            }}
-          >
-            <input
-              name="email"
-              type="email"
-              required
-              placeholder="Enter your email"
-              aria-label="Email address"
-              className="h-[37px] min-w-0 flex-1 bg-transparent px-3 text-[11px] text-[#182027] outline-none placeholder:text-[#8c969a]"
-            />
-            <button
-              type="submit"
-              className="h-[37px] shrink-0 rounded-full bg-[#151a20] px-4 text-[11px] font-semibold text-white transition-colors hover:bg-[#303942]"
-            >
-              Submit
-            </button>
-          </form>
-          <p className="mt-3 max-w-[320px] text-[10px] leading-[1.55] text-[#899196]">
-            Enter your email to continue to your Stone sign-up.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:col-span-5 lg:grid-cols-5 lg:gap-x-5">
-          {columns.map((column) => (
-            <nav key={column.title} aria-label={column.title}>
-              <h3 className="text-[11px] font-medium text-[#313b40]">{column.title}</h3>
-              <ul className="mt-4 flex flex-col gap-3">
-                {column.links.map((link) => (
-                  <li key={link.label}>
-                    <a href={link.href} className={linkCls}>{link.label}</a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
-        </div>
+    <footer className="relative isolate w-full overflow-hidden bg-[#f4f4f2] py-14 shadow-[0_-22px_70px_-58px_rgba(24,30,34,.34)] sm:py-16 lg:py-[76px]">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(112deg, #f1f1ef 0%, #fafaf9 48%, #e9e9e6 100%)",
+        }}
+      />
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-80">
+        <div className="absolute -left-[8%] top-[4%] h-[300px] w-[420px] rounded-full bg-[#d5d5d2] opacity-70 blur-[100px]" />
+        <div className="absolute left-[28%] top-[-24%] h-[260px] w-[380px] rounded-full bg-white opacity-90 blur-[100px]" />
+        <div className="absolute right-[8%] top-[12%] h-[320px] w-[420px] rounded-full bg-[#cfcfcb] opacity-70 blur-[105px]" />
+        <div className="absolute -right-[10%] bottom-[-18%] h-[270px] w-[360px] rounded-full bg-[#dededb] opacity-70 blur-[100px]" />
       </div>
 
-      <div className="mt-9 border-t border-[#dce4e5]/90 pt-5 text-center">
-        <span className="text-[10px] text-[#778187] sm:text-[11px]">
-          © {new Date().getFullYear()} {BRAND_COPY}. All rights reserved.
-        </span>
+      <div className="relative z-10 mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-10">
+        <div className="grid gap-10 lg:grid-cols-[minmax(220px,1.35fr)_repeat(5,minmax(0,1fr))] lg:gap-6 xl:gap-8">
+          <div className="max-w-[330px]">
+            <a href="/" className="inline-flex items-center gap-2" style={{ color: INK }}>
+              <img src="/images/icon.png" alt="" className="h-8 w-8 shrink-0 object-contain" />
+              <span className="font-display select-none text-[20px] font-semibold leading-none tracking-[-0.035em]">
+                {BRAND}
+              </span>
+            </a>
+            <p className="mt-5 text-[12px] leading-[1.65] text-[#657078]">
+              Get product updates and practical ideas to make your social media workflow clearer.
+            </p>
+            <form
+              className="mt-5 flex max-w-[320px] items-center gap-1.5 rounded-full border border-[#d6d6d2] bg-white/75 p-1 shadow-[0_5px_18px_-15px_rgba(20,25,30,.3)]"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
+                window.location.href = \`/signup?email=\${encodeURIComponent(email)}\`;
+              }}
+            >
+              <input
+                name="email"
+                type="email"
+                required
+                placeholder="Enter your email"
+                aria-label="Email address"
+                className="h-[37px] min-w-0 flex-1 bg-transparent px-3 text-[11px] text-[#182027] outline-none placeholder:text-[#8c969a]"
+              />
+              <button
+                type="submit"
+                className="h-[37px] shrink-0 rounded-full bg-[#151a20] px-4 text-[11px] font-semibold text-white transition-colors hover:bg-[#303942]"
+              >
+                Submit
+              </button>
+            </form>
+            <p className="mt-3 max-w-[320px] text-[10px] leading-[1.55] text-[#899196]">
+              Enter your email to continue to your Stone sign-up.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:col-span-5 lg:grid-cols-5 lg:gap-x-5">
+            {columns.map((column) => (
+              <nav key={column.title} aria-label={column.title}>
+                <h3 className="text-[11px] font-medium text-[#313b40]">{column.title}</h3>
+                <ul className="mt-4 flex flex-col gap-3">
+                  {column.links.map((link) => (
+                    <li key={link.label}>
+                      <a href={link.href} className={linkCls}>{link.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-10 border-t border-[#d4d4d0]/90 pt-5 text-center sm:mt-12">
+          <span className="text-[10px] text-[#778187] sm:text-[11px]">
+            © {new Date().getFullYear()} {BRAND_COPY}. All rights reserved.
+          </span>
+        </div>
       </div>
     </footer>
   );
@@ -840,6 +855,7 @@ export default function Landing() {
         <Testimonials />
         <IntegrationsShowcase />
         <Cta />
+        <LandingFooter />
       </main>
     </>
   );
