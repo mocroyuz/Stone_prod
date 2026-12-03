@@ -66,14 +66,14 @@ const DAYS = [
 const TODAY = 4;
 const NOW = 12 + 20 / 60;
 
-const START_HOUR = 8;
-const END_HOUR = 19;
+const START_HOUR = 9;
+const END_HOUR = 18;
 const HOURS = Array.from({ length: END_HOUR - START_HOUR + 1 }, (_, i) => START_HOUR + i);
-const HOUR_HEIGHT = 72;
+const HOUR_HEIGHT = 50;
 const TIME_COL = 48;
 const CHIP_H = 30;
 const THUMB = 22;
-const SLOT_PAD = 4;
+const SLOT_PAD = 3;
 const SLOT_GAP = 2;
 
 const img = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=80&q=70`;
@@ -83,21 +83,21 @@ const POSTS: Post[] = [
   { day: 1, time: 9, network: "tiktok", title: "Behind the scenes of our studio", img: img("photo-1766782620499-22d8b10c4fa0") },
   { day: 1, time: 17, network: "youtube", title: "The creative process explained", img: img("photo-1671181437875-648a9c876fc9") },
   { day: 2, time: 11, network: "linkedin", title: "Product highlights and details" },
-  { day: 2, time: 11.5, network: "facebook", title: "Product highlights and details", img: img("photo-1780407553141-7728f433a531") },
+  { day: 2, time: 12.5, network: "facebook", title: "Product highlights and details", img: img("photo-1780407553141-7728f433a531") },
   { day: 2, time: 16.5, network: "pinterest", title: "Ideas worth saving", img: img("photo-1765912854000-991719d02780") },
   { day: 3, time: 9.5, network: "threads", title: "What are you working on?" },
-  { day: 3, time: 18, network: "instagram", title: "A quick tip for creators", img: img("photo-1672841828271-54340a6fbcd3") },
+  { day: 3, time: 17, network: "instagram", title: "A quick tip for creators", img: img("photo-1672841828271-54340a6fbcd3") },
   { day: 4, time: 9, network: "tiktok", title: "Short-form video inspiration", img: img("photo-1672841828459-bc913fdcd995") },
   { day: 4, time: 15, network: "youtube", title: "Weekly recap and highlights", img: img("photo-1769175052948-368c307bb573") },
-  { day: 4, time: 15.5, network: "instagram", title: "Weekly recap — carousel", img: img("photo-1769175052948-368c307bb573") },
+  { day: 4, time: 16.5, network: "instagram", title: "Weekly recap — carousel", img: img("photo-1769175052948-368c307bb573") },
   { day: 5, time: 10, network: "pinterest", title: "Moodboard for the next launch", img: img("photo-1708853162956-6610d9785508") },
   { day: 5, time: 17.5, network: "x", title: "Launch countdown thread" },
   { day: 6, time: 11.5, network: "threads", title: "A thought to share today" },
 ];
 
 const EVENTS: Event[] = [
-  { day: 1, start: 13, end: 15, title: "Spring campaign shoot", tag: { label: "Production", hex: "#8b5cf6" } },
-  { day: 3, start: 14, end: 15, title: "Content review", tag: { label: "Team", hex: "#10b981" } },
+  { day: 1, start: 13, end: 14.5, title: "Spring campaign shoot", tag: { label: "Production", hex: "#8b5cf6" } },
+  { day: 3, start: 14, end: 15.5, title: "Content review", tag: { label: "Team", hex: "#10b981" } },
   { day: 5, start: 13, end: 14.5, title: "Launch prep", tag: { label: "Launch", hex: "#f59e0b" } },
 ];
 
@@ -285,7 +285,7 @@ const mobileVisible = (i: number) => Math.abs(i - TODAY) <= 1;
 export default function PublishingCalendar() {
   return (
     <div className="rounded-[30px] bg-[#f5f3ef] p-1.5 shadow-[0_28px_80px_-42px_rgba(0,0,0,0.28)] sm:p-2">
-      <div className="flex flex-col overflow-hidden rounded-[24px] border border-black/[0.06] bg-white px-[clamp(12px,3vw,40px)] pb-4 pt-[clamp(16px,2.5vw,28px)]">
+      <div className="flex flex-col overflow-hidden rounded-[24px] border border-black/[0.06] bg-white px-[clamp(12px,3vw,40px)] pb-3 pt-[clamp(14px,2vw,22px)]">
         {/* HEADER */}
         <div className="mb-3 flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2.5">
