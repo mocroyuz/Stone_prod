@@ -621,7 +621,7 @@ export function Footer() {
                 <h3 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#111111]">{col.title}</h3>
                 <ul className="mt-4 flex flex-col gap-3">
                   {col.links.map((link) => (
-                    <li key={link.label}>
+                    <li key={link.label} className="leading-4">
                       <a href={link.href} className={linkCls}>{link.label}</a>
                     </li>
                   ))}
@@ -697,78 +697,83 @@ function LandingFooter() {
     },
   ];
 
-  const linkCls =
-    "text-[11px] leading-[1.55] text-[#5f6971] transition-colors hover:text-[#111820] sm:text-[12px]";
-
   return (
-    <footer
-      className="relative z-10 isolate w-full overflow-hidden rounded-t-[22px] border-t border-white/90 bg-white/75 px-0 py-8 shadow-[0_-12px_42px_-34px_rgba(74,92,125,.3)] backdrop-blur-2xl backdrop-saturate-150 sm:rounded-t-[26px] sm:py-9 lg:py-10"
-      style={{
-        backgroundColor: "rgba(255,255,255,0.78)",
-        WebkitBackdropFilter: "blur(24px) saturate(140%)",
-        backdropFilter: "blur(24px) saturate(140%)",
-      }}
-    >
-      <div className="relative z-10 grid w-full gap-9 px-6 sm:px-8 lg:grid-cols-[minmax(280px,1.8fr)_repeat(5,minmax(0,1fr))] lg:gap-6 lg:px-10 xl:gap-8 xl:px-12">
-        <div className="max-w-[340px]">
-          <a href="/" className="inline-flex items-center gap-2" style={{ color: INK }}>
-            <img src="/images/icon.png" alt="" className="h-8 w-8 shrink-0 object-contain" />
-            <span className="font-display select-none text-[20px] font-semibold leading-none tracking-[-0.035em]">
-              {BRAND}
-            </span>
-          </a>
-          <p className="mt-6 text-[12px] leading-[1.6] text-[#37424a]">
-            Stay in control of your social media workflow.
-          </p>
-          <form
-            className="mt-4 flex max-w-[315px] items-center gap-1.5 rounded-full border border-[#d6dfe2] bg-white/65 p-1"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
-              window.location.href = "/signup?email=" + encodeURIComponent(email);
-            }}
-          >
-            <input
-              name="email"
-              type="email"
-              required
-              placeholder="Enter your email"
-              aria-label="Email address"
-              className="h-[36px] min-w-0 flex-1 bg-transparent px-3 text-[11px] text-[#182027] outline-none placeholder:text-[#899399]"
-            />
-            <button
-              type="submit"
-              className="h-[36px] shrink-0 rounded-full bg-[#151a20] px-4 text-[11px] font-semibold text-white transition-colors hover:bg-[#303942]"
+    <footer className="relative z-10 w-full px-3 pb-3 sm:px-[18px] sm:pb-[18px]">
+      <div
+        className="w-full rounded-[22px] border border-white/90 px-6 pb-5 pt-8 shadow-[0_12px_40px_-32px_rgba(74,92,125,.35)] sm:rounded-[28px] sm:px-9 sm:pt-9"
+        style={{
+          backgroundColor: "rgba(255,255,255,0.72)",
+          WebkitBackdropFilter: "blur(24px) saturate(140%)",
+          backdropFilter: "blur(24px) saturate(140%)",
+        }}
+      >
+        <a href="/" className="inline-flex items-center gap-2" style={{ color: INK }}>
+          <img src="/images/icon.png" alt="" className="h-8 w-8 shrink-0 object-contain" />
+          <span className="font-display select-none text-[20px] font-semibold leading-none tracking-[-0.035em]">
+            {BRAND}
+          </span>
+        </a>
+
+        <div className="mt-10 flex flex-col gap-10 lg:mt-9 lg:flex-row lg:items-start lg:justify-between lg:gap-12">
+          <div className="max-w-[330px]">
+            <p className="text-[13px] font-medium leading-4 text-[#111820]">
+              Stay in control of your social media workflow.
+            </p>
+            <form
+              className="mt-6 flex h-[52px] w-full max-w-[263px] items-center rounded-full border border-[#dfe5ea] bg-white/85 p-[5px]"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
+                window.location.href = "/signup?email=" + encodeURIComponent(email);
+              }}
             >
-              Submit
-            </button>
-          </form>
-          <p className="mt-3 max-w-[315px] text-[10px] leading-[1.55] text-[#78848b]">
-            Your email will be prefilled on the Stone sign-up page. See our{" "}
-            <a href="/privacy" className="underline underline-offset-2 hover:text-[#111820]">Privacy Policy</a>.
-          </p>
+              <input
+                name="email"
+                type="email"
+                required
+                placeholder="Enter your email"
+                aria-label="Email address"
+                className="h-full min-w-0 flex-1 bg-transparent pl-3 pr-2 text-[12px] text-[#182027] outline-none placeholder:text-[#3d474f]"
+              />
+              <button
+                type="submit"
+                className="h-full shrink-0 rounded-full bg-[#111820] px-[15px] text-[13px] font-semibold text-white transition-colors hover:bg-[#2a333c]"
+              >
+                Submit
+              </button>
+            </form>
+            <p className="mt-[14px] text-[12px] leading-4 text-[#3a444c]">
+              Your email will be prefilled on the Stone sign-up page. See our{" "}
+              <a href="/privacy" className="hover:text-[#111820]">Privacy Policy</a>.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-8 gap-y-9 sm:grid-cols-3 lg:flex lg:gap-14">
+            {columns.map((column) => (
+              <nav key={column.title} aria-label={column.title}>
+                <h3 className="text-[12px] font-normal leading-4 text-[#6b747c]">{column.title}</h3>
+                <ul className="mt-[14px] flex flex-col gap-[14px]">
+                  {column.links.map((link) => (
+                    <li key={link.label} className="leading-4">
+                      <a
+                        href={link.href}
+                        className="block whitespace-nowrap text-[13px] font-medium leading-4 text-[#111820] transition-colors hover:text-[#5f6971]"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-3 lg:col-span-5 lg:grid-cols-5 lg:gap-x-5 lg:pt-[66px]">
-          {columns.map((column) => (
-            <nav key={column.title} aria-label={column.title}>
-              <h3 className="text-[11px] font-medium text-[#313b40]">{column.title}</h3>
-              <ul className="mt-4 flex flex-col gap-3">
-                {column.links.map((link) => (
-                  <li key={link.label}>
-                    <a href={link.href} className={linkCls}>{link.label}</a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
+        <div className="mt-12 border-t border-[#e2e7eb] pt-5 text-center">
+          <span className="text-[12px] text-[#3a444c]">
+            © {new Date().getFullYear()} {BRAND_COPY}, All rights reserved.
+          </span>
         </div>
-      </div>
-
-      <div className="mx-6 mt-8 border-t border-[#dce4e5]/90 pt-4 text-center sm:mx-8 sm:mt-9 lg:mx-10 xl:mx-12">
-        <span className="text-[10px] text-[#778187] sm:text-[11px]">
-          © {new Date().getFullYear()} {BRAND_COPY}. All rights reserved.
-        </span>
       </div>
     </footer>
   );
