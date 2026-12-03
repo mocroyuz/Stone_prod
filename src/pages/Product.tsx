@@ -1,85 +1,9 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { BarChart3, Check, Layers3, Lightbulb, Send } from "lucide-react";
-import { CHANNELS, type ChannelKey } from "../data/channelConfig";
-import {
-  CanvaIcon,
-  ChatGPTIcon,
-  ClaudeIcon,
-  DropboxIcon,
-  GoogleDriveIcon,
-  GooglePhotosIcon,
-  N8nIcon,
-  NotionIcon,
-  ZapierIcon,
-} from "../components/IntegrationIcons";
-import {
-  CalendarScene,
-  ComposeScene,
-  Glyph,
-  IdeasScene,
-  InboxScene,
-  InsightsScene,
-  prefersReducedMotion,
-} from "../components/product/scenes";
-import { Footer, Nav } from "./Landing";
-
-gsap.registerPlugin(ScrollTrigger);
+import { BarChart3, Layers3, Lightbulb, Send } from "lucide-react";
+import { Nav } from "./Landing";
 
 const INK = "#111111";
-const LIVE: ChannelKey[] = ["instagram", "facebook", "threads", "youtube", "tiktok", "pinterest"];
-const SOON: ChannelKey[] = ["linkedin", "x", "bluesky", "mastodon", "google_business", "reddit"];
-
-const STEPS: {
-  title: string;
-  body: string;
-  points: string[];
-  scene: ReactNode;
-}[] = [
-  {
-    title: "Keep every idea until it becomes a post.",
-    body: "Drop in a note, a reference image or a half-written hook, then move it across a board as it gets closer to ready.",
-    points: ["Board or gallery view", "Groups and tags you define yourself", "Templates for the formats you reuse"],
-    scene: <IdeasScene />,
-  },
-  {
-    title: "Write once, adjust per channel.",
-    body: "Pick the channels, write the post, add media. Each channel follows your text until you edit it, and the preview shows how it will look.",
-    points: [
-      "Channel options such as the YouTube Shorts title or TikTok comment, duet and stitch settings",
-      "Media from your computer, Dropbox, Google Drive or Google Photos",
-      "Publish now or pick a time",
-    ],
-    scene: <ComposeScene />,
-  },
-  {
-    title: "See the whole week, move anything.",
-    body: "Every scheduled and published post sits on one calendar, whatever the channel. Drag a post to another slot when the plan changes.",
-    points: ["3-day, week and month views", "Show or hide posts by tag", "Switch time zone when your audience is elsewhere"],
-    scene: <CalendarScene />,
-  },
-  {
-    title: "Answer comments without opening each channel.",
-    body: "Comments are grouped by post. Unread ones stay marked until you deal with them, and you can reply in place.",
-    points: [
-      "Mark as read or unread, or clear everything at once",
-      "Reply with Ctrl/⌘ + Enter",
-      "Comments load from YouTube today, other channels follow",
-    ],
-    scene: <InboxScene />,
-  },
-  {
-    title: "Post when your audience is listening.",
-    body: "See how each period compares with the last, which days perform, and the hour your audience is most active.",
-    points: [
-      "Best time to post, with one click to schedule there",
-      "Compare with the previous period",
-      "Live YouTube data today, other networks follow",
-    ],
-    scene: <InsightsScene />,
-  },
-];
 
 function PrimaryButton({ href, children }: { href: string; children: string }) {
   return (
@@ -474,12 +398,8 @@ export default function Product() {
   return (
     <>
       <Nav />
-      <main className="bg-white font-display text-[#111]">
+      <main className="min-h-screen bg-[#fafaf8] font-display text-[#111]">
         <Hero />
-        <Workflow />
-        <Connections />
-        <Plans />
-        <Footer />
       </main>
     </>
   );
