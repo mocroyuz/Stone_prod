@@ -826,7 +826,7 @@ export default function Landing() {
   useEffect(() => {
     const body = document.body;
     const previous = body.style.backgroundColor;
-    body.style.backgroundColor = "#e5faff";
+    body.style.backgroundColor = "#d6d6d4";
     return () => {
       body.style.backgroundColor = previous;
     };
@@ -844,19 +844,29 @@ export default function Landing() {
         <Features />
         <Testimonials />
         <IntegrationsShowcase />
-        <div className="relative isolate overflow-hidden">
+        <div className="relative isolate overflow-hidden bg-white">
+          {/* même fond gris flou que la hero, qui se fond dans le blanc en haut */}
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "linear-gradient(180deg, #f8f9ff 0%, #eef1ff 38%, #eaf5ff 68%, #e5faff 100%)",
+                "linear-gradient(to bottom, #ffffff 0%, #ffffff 18%, #ececeb 55%, #dcdcda 100%)",
             }}
           />
-          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-80">
-            <div className="absolute -left-[10%] top-[10%] h-[420px] w-[520px] rounded-full bg-[#dce2ff]/80 blur-[110px]" />
-            <div className="absolute left-[38%] top-[30%] h-[330px] w-[420px] rounded-full bg-white/75 blur-[110px]" />
-            <div className="absolute -right-[8%] top-[42%] h-[440px] w-[520px] rounded-full bg-[#c6f4fb]/80 blur-[120px]" />
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <div className="absolute -left-24 top-[30%] h-[360px] w-[420px] rounded-full bg-[#bdbdbd] opacity-85 blur-[90px]" />
+            <div className="absolute left-[18%] top-[48%] h-[320px] w-[460px] rounded-full bg-[#c3c3c3] opacity-85 blur-[90px]" />
+            <div className="absolute left-[42%] top-[36%] h-[300px] w-[420px] rounded-full bg-[#bfbfbd] opacity-75 blur-[90px]" />
+            <div className="absolute right-[8%] top-[52%] h-[300px] w-[360px] rounded-full bg-[#b8b8b6] opacity-85 blur-[90px]" />
+            <div className="absolute -right-24 top-[32%] h-[340px] w-[420px] rounded-full bg-[#b5b5b3] opacity-85 blur-[90px]" />
+            <div
+              className="absolute inset-x-0 top-0 h-[55%]"
+              style={{
+                background:
+                  "linear-gradient(to top, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.08) 20%, rgba(255, 255, 255, 0.32) 45%, rgba(255, 255, 255, 0.72) 72%, #ffffff 100%)",
+              }}
+            />
           </div>
           <div className="relative z-10">
             <Cta />
