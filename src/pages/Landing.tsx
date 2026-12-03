@@ -549,7 +549,7 @@ function Testimonials() {
 
 function Cta() {
   return (
-    <section className="relative z-10 w-full bg-transparent px-5 pb-20 pt-20 text-center sm:px-7 sm:pb-24 sm:pt-24">
+    <section className="relative z-10 w-full bg-transparent px-5 pb-16 pt-12 text-center sm:px-7 sm:pb-[68px] sm:pt-14 md:pb-20 md:pt-16">
       <h2
         data-reveal="left"
         className="mx-auto max-w-[650px] text-[clamp(34px,4.2vw,52px)] font-medium leading-[1.04] tracking-[-0.055em] text-[#111820]"
@@ -560,11 +560,11 @@ function Cta() {
       </h2>
       <p
         data-reveal="right"
-        className="mx-auto mt-5 max-w-[440px] text-[12.5px] leading-[1.7] text-[#626c77] sm:text-[13px]"
+        className="mx-auto mt-4 max-w-[440px] text-[12px] leading-[1.65] text-[#626c77] sm:mt-5 sm:text-[13px]"
       >
-        Plan, publish and understand your content — all from one clear workspace.
+        Plan, create and publish across every channel — all from one clear workspace.
       </p>
-      <div data-reveal="left" className="mt-7 flex flex-wrap items-center justify-center gap-3">
+      <div data-reveal="left" className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-7">
         <PrimaryButton href="/signup">Get started</PrimaryButton>
         <OutlineButton href="/how-we-works">How it works</OutlineButton>
       </div>
@@ -673,19 +673,19 @@ function LandingFooter() {
       ],
     },
     {
-      title: "Made for",
+      title: "About",
       links: [
-        { label: "Creators", href: "#features" },
-        { label: "Small teams", href: "#features" },
-        { label: "Agencies", href: "#features" },
+        { label: "About Stone", href: "/about" },
+        { label: "For creators", href: "#features" },
+        { label: "For teams", href: "#features" },
       ],
     },
     {
       title: "Support",
       links: [
         { label: "FAQs", href: "/faq" },
+        { label: "Contact", href: "mailto:hello@stone.social" },
         { label: "Sign in", href: "/signin" },
-        { label: "Get started", href: "/signup" },
       ],
     },
     {
@@ -698,78 +698,79 @@ function LandingFooter() {
   ];
 
   const linkCls =
-    "text-[11px] leading-[1.55] text-[#626b70] transition-colors hover:text-[#111820] sm:text-[12px]";
+    "text-[11px] leading-[1.55] text-[#5f6971] transition-colors hover:text-[#111820] sm:text-[12px]";
 
   return (
     <footer
-      className="relative z-10 isolate w-full overflow-hidden border-t border-white/75 bg-white/75 py-14 shadow-[0_-22px_70px_-58px_rgba(74,92,125,.3)] backdrop-blur-2xl backdrop-saturate-150 sm:py-16 lg:py-[76px]"
+      className="relative z-10 isolate w-full overflow-hidden rounded-t-[22px] border-t border-white/90 bg-white/75 px-0 py-8 shadow-[0_-12px_42px_-34px_rgba(74,92,125,.3)] backdrop-blur-2xl backdrop-saturate-150 sm:rounded-t-[26px] sm:py-9 lg:py-10"
       style={{
-        backgroundColor: "rgba(255,255,255,0.76)",
-        WebkitBackdropFilter: "blur(26px) saturate(145%)",
-        backdropFilter: "blur(26px) saturate(145%)",
+        backgroundColor: "rgba(255,255,255,0.78)",
+        WebkitBackdropFilter: "blur(24px) saturate(140%)",
+        backdropFilter: "blur(24px) saturate(140%)",
       }}
     >
-      <div className="relative z-10 mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-10">
-        <div className="grid gap-10 lg:grid-cols-[minmax(220px,1.35fr)_repeat(5,minmax(0,1fr))] lg:gap-6 xl:gap-8">
-          <div className="max-w-[330px]">
-            <a href="/" className="inline-flex items-center gap-2" style={{ color: INK }}>
-              <img src="/images/icon.png" alt="" className="h-8 w-8 shrink-0 object-contain" />
-              <span className="font-display select-none text-[20px] font-semibold leading-none tracking-[-0.035em]">
-                {BRAND}
-              </span>
-            </a>
-            <p className="mt-5 text-[12px] leading-[1.65] text-[#657078]">
-              Get product updates and practical ideas to make your social media workflow clearer.
-            </p>
-            <form
-              className="mt-5 flex max-w-[320px] items-center gap-1.5 rounded-full border border-[#d6dfe2] bg-white/80 p-1 shadow-[0_5px_18px_-15px_rgba(20,25,30,.3)]"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
-                window.location.href = "/signup?email=" + encodeURIComponent(email);
-              }}
+      <div className="relative z-10 grid w-full gap-9 px-6 sm:px-8 lg:grid-cols-[minmax(280px,1.8fr)_repeat(5,minmax(0,1fr))] lg:gap-6 lg:px-10 xl:gap-8 xl:px-12">
+        <div className="max-w-[340px]">
+          <a href="/" className="inline-flex items-center gap-2" style={{ color: INK }}>
+            <img src="/images/icon.png" alt="" className="h-8 w-8 shrink-0 object-contain" />
+            <span className="font-display select-none text-[20px] font-semibold leading-none tracking-[-0.035em]">
+              {BRAND}
+            </span>
+          </a>
+          <p className="mt-6 text-[12px] leading-[1.6] text-[#37424a]">
+            Stay in control of your social media workflow.
+          </p>
+          <form
+            className="mt-4 flex max-w-[315px] items-center gap-1.5 rounded-full border border-[#d6dfe2] bg-white/65 p-1"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
+              window.location.href = "/signup?email=" + encodeURIComponent(email);
+            }}
+          >
+            <input
+              name="email"
+              type="email"
+              required
+              placeholder="Enter your email"
+              aria-label="Email address"
+              className="h-[36px] min-w-0 flex-1 bg-transparent px-3 text-[11px] text-[#182027] outline-none placeholder:text-[#899399]"
+            />
+            <button
+              type="submit"
+              className="h-[36px] shrink-0 rounded-full bg-[#151a20] px-4 text-[11px] font-semibold text-white transition-colors hover:bg-[#303942]"
             >
-              <input
-                name="email"
-                type="email"
-                required
-                placeholder="Enter your email"
-                aria-label="Email address"
-                className="h-[37px] min-w-0 flex-1 bg-transparent px-3 text-[11px] text-[#182027] outline-none placeholder:text-[#8c969a]"
-              />
-              <button
-                type="submit"
-                className="h-[37px] shrink-0 rounded-full bg-[#151a20] px-4 text-[11px] font-semibold text-white transition-colors hover:bg-[#303942]"
-              >
-                Submit
-              </button>
-            </form>
-            <p className="mt-3 max-w-[320px] text-[10px] leading-[1.55] text-[#899196]">
-              Enter your email to continue to your Stone sign-up.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:col-span-5 lg:grid-cols-5 lg:gap-x-5">
-            {columns.map((column) => (
-              <nav key={column.title} aria-label={column.title}>
-                <h3 className="text-[11px] font-medium text-[#313b40]">{column.title}</h3>
-                <ul className="mt-4 flex flex-col gap-3">
-                  {column.links.map((link) => (
-                    <li key={link.label}>
-                      <a href={link.href} className={linkCls}>{link.label}</a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            ))}
-          </div>
+              Submit
+            </button>
+          </form>
+          <p className="mt-3 max-w-[315px] text-[10px] leading-[1.55] text-[#78848b]">
+            By continuing, you agree to our{" "}
+            <a href="/privacy" className="underline underline-offset-2 hover:text-[#111820]">Privacy Policy</a>
+            {" "}and{" "}
+            <a href="/tos" className="underline underline-offset-2 hover:text-[#111820]">Terms of Service</a>.
+          </p>
         </div>
 
-        <div className="mt-10 border-t border-[#dce4e5]/90 pt-5 text-center sm:mt-12">
-          <span className="text-[10px] text-[#778187] sm:text-[11px]">
-            © {new Date().getFullYear()} {BRAND_COPY}. All rights reserved.
-          </span>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-3 lg:col-span-5 lg:grid-cols-5 lg:gap-x-5 lg:pt-[66px]">
+          {columns.map((column) => (
+            <nav key={column.title} aria-label={column.title}>
+              <h3 className="text-[11px] font-medium text-[#313b40]">{column.title}</h3>
+              <ul className="mt-4 flex flex-col gap-3">
+                {column.links.map((link) => (
+                  <li key={link.label}>
+                    <a href={link.href} className={linkCls}>{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
+      </div>
+
+      <div className="mx-6 mt-8 border-t border-[#dce4e5]/90 pt-4 text-center sm:mx-8 sm:mt-9 lg:mx-10 xl:mx-12">
+        <span className="text-[10px] text-[#778187] sm:text-[11px]">
+          © {new Date().getFullYear()} {BRAND_COPY}. All rights reserved.
+        </span>
       </div>
     </footer>
   );
