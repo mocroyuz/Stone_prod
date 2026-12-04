@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useRef, type ComponentPropsWithoutRef, type ComponentType, type CSSProperties } from "react";
+import { Fragment, useLayoutEffect, useRef, type ComponentPropsWithoutRef, type ComponentType } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, BarChart3, Layers3, Lightbulb, Send } from "lucide-react";
@@ -143,9 +143,6 @@ function PrimaryButton({ href, children }: { href: string; children: string }) {
 /* -------------------------------------------------------------------------- */
 
 const STYLES = `
-.product-wave-line{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s cubic-bezier(.22,1,.36,1)}
-.product-feature:hover .product-wave-line{stroke-dashoffset:0}
-
 .stone-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.32) 50%,transparent 70%);transform:translateX(-130%)}
 .stone-btn:hover::after{transform:translateX(130%);transition:transform .9s cubic-bezier(.22,1,.36,1)}
 
@@ -153,90 +150,39 @@ const STYLES = `
 .stone-marquee-track{animation:stone-marquee 32s linear infinite}
 .stone-marquee:hover .stone-marquee-track{animation-play-state:paused}
 
-@keyframes stone-float{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(22px,-26px,0) scale(1.08)}}
-.stone-float{animation:stone-float 11s ease-in-out infinite}
-.stone-float-slow{animation:stone-float 16s ease-in-out infinite reverse}
+/* Blobs flous : translation seule (pas de scale) pour que le flou ne soit calculé qu'une fois. */
+@keyframes stone-float{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(22px,-26px,0)}}
+.stone-float{animation:stone-float 11s ease-in-out infinite;will-change:transform}
+.stone-float-slow{animation:stone-float 16s ease-in-out infinite reverse;will-change:transform}
 
 @keyframes stone-ping{0%{transform:scale(1);opacity:.7}80%,100%{transform:scale(2.6);opacity:0}}
 .stone-ping{animation:stone-ping 2.2s cubic-bezier(0,0,.2,1) infinite}
 
-@keyframes stone-drift{0%,100%{transform:translateX(-3%) scale(1.15)}50%{transform:translateX(3%) scale(1.15) rotate(.6deg)}}
-.stone-drift{animation:stone-drift 9s ease-in-out infinite}
-
-/* Survol : on atténue les voisins (opacité seule, très peu coûteux) au lieu de les flouter. */
+/* Cartes produit : fond encre qui monte + textes qui passent en clair. */
+.pf-ink{transform:translate3d(0,101%,0);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.product-feature :is(.pf-num,.pf-title,.pf-desc,.pf-chip,.pf-icon,.pf-arrow){transition:color .2s ease,background-color .2s ease,border-color .2s ease,transform .25s ease}
 @media (hover:hover){
-  .product-features-grid:has(.product-feature:hover) .product-feature:not(:hover){opacity:.6}
+  .product-feature:hover .pf-ink{transform:translate3d(0,0,0)}
+  .product-feature:hover .pf-num{color:rgba(255,255,255,.14)}
+  .product-feature:hover .pf-title{color:#fff}
+  .product-feature:hover .pf-desc{color:rgba(255,255,255,.7)}
+  .product-feature:hover .pf-icon{background:rgba(255,255,255,.1);color:#cfe3da}
+  .product-feature:hover .pf-chip{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);color:#dde8e3}
+  .product-feature:hover .pf-arrow{background:#cfe3da;border-color:#cfe3da;color:#1d2b26;transform:rotate(45deg)}
   .ps-stage:has(.ps-problem:hover) :is(.ps-problem:not(:hover), .ps-solution){opacity:.6}
-}
-/* Écrans tactiles : pas de survol possible, le contenu des cartes est donc visible d'office. */
-@media (hover:none){
-  .pf-reveal{opacity:1;translate:none}
-  .pf-expand{grid-template-rows:1fr}
-  .pf-line{scale:1}
 }
 .ps-solution{transition:opacity .25s ease}
 .ps-problem{transition:opacity .25s ease,background-color .25s,border-color .25s,box-shadow .25s}
 
 @media (prefers-reduced-motion:reduce){
-  .stone-drift{animation:none}
   .stone-marquee-track,.stone-float,.stone-float-slow,.stone-ping{animation:none}
-  .product-wave-line{stroke-dashoffset:0;transition:none}
+  .pf-ink,.product-feature *{transition:none}
 }
 `;
 
 /* -------------------------------------------------------------------------- */
 /*  Hero                                                                      */
 /* -------------------------------------------------------------------------- */
-
-const WAVE_LINES = [
-  { d: "M-30 138C76 46 158 38 234 95C314 155 359 204 449 143C535 85 585 44 672 8", stroke: "url(#stone-product-wave)", o: 1, w: 2.1 },
-  { d: "M-30 151C75 59 159 50 235 108C315 168 360 217 450 156C535 98 585 57 672 21", stroke: "#78a99d", o: 0.78, w: 1.5 },
-  { d: "M-30 164C75 72 160 63 236 121C316 181 361 230 451 169C536 111 586 70 672 34", stroke: "#8eb8aa", o: 0.72, w: 1.35 },
-  { d: "M-30 177C76 85 161 76 237 134C317 194 362 243 452 182C537 124 587 83 672 47", stroke: "#9fc4b7", o: 0.68, w: 1.2 },
-  { d: "M-30 190C76 98 162 89 238 147C318 207 363 256 453 195C538 137 588 96 672 60", stroke: "#b1cec2", o: 0.78, w: 1.1 },
-  { d: "M-30 203C77 111 163 102 239 160C319 220 364 269 454 208C539 150 589 109 672 73", stroke: "#d4e5dc", o: 1, w: 1.2 },
-  { d: "M-30 216C77 124 164 115 240 173C320 233 365 282 455 221C540 163 590 122 672 86", stroke: "#ffffff", o: 0.9, w: 1.15 },
-  { d: "M-30 125C77 33 157 25 233 82C313 142 358 191 448 130C534 72 584 31 672 -5", stroke: "#6f9e91", o: 0.42, w: 1 },
-  { d: "M-30 229C78 137 165 128 241 186C321 246 366 295 456 234C541 176 591 135 672 99", stroke: "#ffffff", o: 0.7, w: 1 },
-];
-
-function ProductWave() {
-  return (
-    <div className="relative h-full w-full overflow-hidden bg-[linear-gradient(135deg,#edf5f2_0%,#dcebe6_48%,#f3f6f2_100%)]">
-      <div aria-hidden className="stone-float absolute -left-8 top-4 h-32 w-32 rounded-full bg-[#a7c8bb]/40 blur-3xl" />
-      <div aria-hidden className="stone-float-slow absolute -right-4 -top-8 h-36 w-36 rounded-full bg-white/80 blur-3xl" />
-      <div className="stone-drift absolute inset-0">
-      <svg viewBox="0 0 640 260" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="stone-product-wave" x1="70" y1="40" x2="540" y2="220" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#f8fbf8" />
-            <stop offset=".48" stopColor="#83b5a6" />
-            <stop offset="1" stopColor="#315f58" />
-          </linearGradient>
-          <linearGradient id="stone-product-wave-fill" x1="150" y1="30" x2="440" y2="240" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#ffffff" stopOpacity=".88" />
-            <stop offset=".55" stopColor="#9cc9bb" stopOpacity=".5" />
-            <stop offset="1" stopColor="#477d72" stopOpacity=".08" />
-          </linearGradient>
-        </defs>
-        <path d="M-24 154C70 73 154 39 230 93C316 153 353 217 454 147C531 94 575 57 672 18V278H-24V154Z" fill="url(#stone-product-wave-fill)" />
-        {WAVE_LINES.map((line, i) => (
-          <path
-            key={i}
-            className="product-wave-line"
-            pathLength="1"
-            d={line.d}
-            stroke={line.stroke}
-            strokeOpacity={line.o}
-            strokeWidth={line.w}
-            style={{ transitionDelay: `${i * 35}ms` }}
-          />
-        ))}
-      </svg>
-      </div>
-    </div>
-  );
-}
 
 type FeatureCardProps = {
   index: number;
@@ -246,74 +192,35 @@ type FeatureCardProps = {
   points: string[];
 };
 
-/** Élément qui apparaît en fondu + montée, légèrement décalé dans le temps au survol. */
-const revealItem =
-  "pf-reveal translate-y-2 opacity-0 transition-[opacity,transform] duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-hover:[transition-delay:var(--d)]";
-
+/**
+ * Carte produit — hover 100 % CSS : un fond encre monte depuis le bas (transform seul)
+ * et les textes passent en clair. Aucun JS, aucune 3D, aucun recalcul de mise en page.
+ */
 function FeatureCard({ index, icon: Icon, title, description, points }: FeatureCardProps) {
-  const ref = useHoverMotion<HTMLElement>();
-  const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
-
   return (
-    <article
-      ref={ref}
-      className="product-feature group relative flex min-h-[300px] w-full flex-col overflow-hidden rounded-[18px] border border-[#eceee9] bg-white shadow-[0_14px_38px_-34px_rgba(30,48,41,.3)] transition-[box-shadow,opacity] duration-300 hover:shadow-[0_30px_60px_-32px_rgba(30,48,41,.45)] lg:h-[340px]"
-    >
-      {/* Spotlight qui suit la souris */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-[1] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{ background: "radial-gradient(360px circle at var(--mx,50%) var(--my,50%), rgba(131,181,166,.2), transparent 70%)" }}
-      />
+    <article className="product-feature group relative isolate flex min-h-[280px] w-full flex-col overflow-hidden rounded-[18px] border border-[#eceee9] bg-white p-6 shadow-[0_14px_38px_-34px_rgba(30,48,41,.3)] sm:p-7 lg:h-[320px]">
+      <span aria-hidden className="pf-ink absolute inset-0 -z-10 bg-[#1d2b26]" />
 
-      {/* Image : révélée au survol, parallax inverse au mouvement de la souris */}
-      <div className="absolute inset-x-0 top-0 h-[42%] scale-105 opacity-0 transition-[opacity,transform] duration-300 ease-out [mask-image:linear-gradient(to_bottom,#000_72%,transparent)] group-hover:scale-100 group-hover:opacity-100">
-        <div
-          className="h-full w-full transition-transform duration-300 ease-out"
-          style={{ transform: "translate3d(calc((var(--px,.5) - .5) * -26px), calc((var(--py,.5) - .5) * -18px), 0) scale(1.12)" }}
-        >
-          <ProductWave />
-        </div>
+      <div className="flex items-start justify-between">
+        <span className="pf-num text-[46px] font-medium leading-none tracking-[-0.07em] text-[#e8ebe7]">0{index + 1}.</span>
+        <span aria-hidden className="pf-arrow inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#e3e9e5] text-[#263b34]">
+          <ArrowUpRight className="h-4 w-4" strokeWidth={1.8} />
+        </span>
       </div>
 
-      {/* Contenu */}
-      <div className="relative z-[2] flex flex-1 flex-col p-6 sm:p-7">
-        <span className="text-[46px] font-medium leading-none tracking-[-0.07em] text-[#e8ebe7] transition-[opacity,transform] duration-200 group-hover:-translate-y-1.5 group-hover:opacity-0">
-          0{index + 1}.
+      <div className="mt-auto">
+        <span className="pf-icon mb-3.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#f4f5f2] text-[#263b34]">
+          <Icon className="h-[15px] w-[15px]" strokeWidth={1.7} />
         </span>
-
-        <div className="mt-auto">
-          <span className="mb-3.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#f4f5f2] text-[#263b34] transition-[transform,background-color,color] duration-200 group-hover:-rotate-[10deg] group-hover:bg-[#263b34] group-hover:text-white">
-            <Icon className="h-[15px] w-[15px]" strokeWidth={1.7} />
-          </span>
-          <h2 className="max-w-[360px] text-[20px] font-medium leading-[1.12] tracking-[-0.035em] text-[#151816] sm:text-[23px]">
-            {title}
-          </h2>
-
-          {/* Partie basse : se déplie, puis les éléments arrivent rapidement */}
-          <div className="pf-expand grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out group-hover:grid-rows-[1fr]">
-            <div className="min-h-0 overflow-hidden">
-              <p className={`mt-3 max-w-[440px] text-[13.5px] leading-[1.6] text-[#6b736f] ${revealItem}`} style={delay(40)}>
-                {description}
-              </p>
-              <span
-                aria-hidden
-                className="pf-line mt-4 block h-px w-full origin-left scale-x-0 bg-[#dfe6e1] transition-transform duration-300 ease-out group-hover:scale-x-100 group-hover:[transition-delay:80ms]"
-              />
-              <ul className="mt-3.5 flex flex-wrap gap-2 pb-0.5">
-                {points.map((point, i) => (
-                  <li
-                    key={point}
-                    className={`rounded-full border border-[#e3e9e5] bg-[#f4f7f5] px-3 py-1 text-[11.5px] font-medium text-[#41544c] ${revealItem}`}
-                    style={delay(110 + i * 40)}
-                  >
-                    {point}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
+        <h2 className="pf-title max-w-[380px] text-[20px] font-medium leading-[1.12] tracking-[-0.035em] text-[#151816] sm:text-[23px]">{title}</h2>
+        <p className="pf-desc mt-2.5 max-w-[440px] text-[13.5px] leading-[1.6] text-[#6b736f]">{description}</p>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {points.map((point) => (
+            <li key={point} className="pf-chip rounded-full border border-[#e3e9e5] bg-[#f4f7f5] px-3 py-1 text-[11.5px] font-medium text-[#41544c]">
+              {point}
+            </li>
+          ))}
+        </ul>
       </div>
     </article>
   );
@@ -351,13 +258,6 @@ function Hero() {
       // Parallax des blobs
       gsap.to(q(".hero-blob"), {
         yPercent: (i) => (i % 2 ? -40 : 35),
-        ease: "none",
-        scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true },
-      });
-
-      // La grille glisse doucement pendant le scroll
-      gsap.to(q(".hero-grid"), {
-        backgroundPositionY: "140px",
         ease: "none",
         scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true },
       });
