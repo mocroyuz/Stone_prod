@@ -254,7 +254,7 @@ function FeatureCard({ index, icon: Icon, title, description, points }: FeatureC
   return (
     <article
       ref={ref}
-      className="product-feature group relative flex min-h-[340px] flex-col overflow-hidden rounded-[16px] border border-[#eceee9] bg-white/95 shadow-[0_14px_38px_-34px_rgba(30,48,41,.3)] transition-[box-shadow,filter] duration-500 hover:shadow-[0_40px_80px_-30px_rgba(30,48,41,.5)] lg:min-h-[380px]"
+      className="product-feature group relative flex h-[390px] min-h-0 w-full flex-col overflow-hidden rounded-[16px] border border-[#eceee9] bg-white/95 shadow-[0_14px_38px_-34px_rgba(30,48,41,.3)] transition-[box-shadow,filter] duration-500 hover:shadow-[0_40px_80px_-30px_rgba(30,48,41,.5)]"
     >
       {/* Spotlight qui suit la souris */}
       <div
@@ -432,7 +432,7 @@ function Hero() {
           </div>
         </div>
 
-        <div className="product-features-grid relative z-20 mt-12 grid items-stretch gap-3 sm:grid-cols-2 sm:gap-4 lg:mt-[68px] lg:grid-cols-[.84fr_1.48fr_.84fr_.84fr]">
+        <div className="product-features-grid relative z-20 mt-12 grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-4 lg:mt-[68px] lg:grid-cols-4">
           <FeatureCard
             index={0}
             icon={Lightbulb}
@@ -505,7 +505,7 @@ function ProblemCard({ n, title, text, className }: { n: string; title: string; 
   return (
     <article
       ref={ref}
-      className={`ps-problem group relative z-10 max-w-[390px] rounded-[22px] border border-transparent p-5 hover:border-[#e8edf5] hover:bg-white hover:shadow-[0_28px_64px_-34px_rgba(30,48,41,.4)] ${className}`}
+      className={`ps-problem group relative z-10 h-[200px] w-full max-w-[390px] rounded-[22px] border border-transparent p-5 hover:border-[#e8edf5] hover:bg-white hover:shadow-[0_28px_64px_-34px_rgba(30,48,41,.4)] ${className}`}
     >
       <span className="mb-3 inline-flex rounded-full border border-[#e8edf5] bg-[#f2f6fd] px-3 py-1 text-[9px] font-medium text-[#4c6789] transition-colors duration-500 group-hover:border-[#4d8fe9] group-hover:bg-[#4d8fe9] group-hover:text-white">
         Problem {n}
