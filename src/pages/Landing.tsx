@@ -801,12 +801,11 @@ export default function Landing() {
   const mainRef = useRef<HTMLElement>(null);
   useSmoothScroll(mainRef);
 
-  // Le rebond de fin de scroll (macOS / iOS) laisse voir le fond du body :
-  // on l'aligne sur le gris du fond pour qu'il continue sous le footer.
+  // Le fond visible sous le footer reste blanc, y compris pendant le rebond de scroll.
   useEffect(() => {
     const body = document.body;
     const previous = body.style.backgroundColor;
-    body.style.backgroundColor = "#ececec";
+    body.style.backgroundColor = "#ffffff";
     return () => {
       body.style.backgroundColor = previous;
     };
