@@ -55,7 +55,7 @@ const SHOWCASE_STYLES = `
  .feature-window-body{height:calc(100% - 42px);padding:13px}
  .feature-link{margin-top:22px}
 }
-@media(prefers-reduced-motion:reduce){.feature-link{transition:none}}
+@media(prefers-reduced-motion:reduce){.feature-link{transition:none}.product-feature-story{height:auto;min-height:0;overflow:visible}.product-feature-inner{height:auto}.product-feature-panel,.product-feature-panel.is-active{position:relative;inset:auto;display:flex;flex-direction:column;align-items:stretch;gap:26px;padding:76px 0 42px;opacity:1!important;visibility:visible!important;transform:none!important}.product-feature-panel+.product-feature-panel{border-top:1px solid #e9ebe7}.feature-scroll-hint{display:none}}
 `;
 
 function FeatureLink() {
@@ -307,7 +307,7 @@ export default function ProductFeatureShowcase() {
           <div className="feature-copy self-center">
             <p className="feature-kicker">Engage / Community</p>
             <h2 className="feature-title">Keep the conversation close.</h2>
-            <p className="feature-description">Follow comments on your YouTube videos from one focused inbox. Filter the conversation, mark comments as read and reply without switching between tabs.</p>
+            <p className="feature-description">Follow comments on your YouTube videos from one focused inbox. Filter the conversation, mark comments as read and reply without leaving Stone.</p>
             <FeatureLink />
           </div>
           <div className="feature-art self-center" style={{ "--feature-bg": "#dcebe1" } as CSSProperties}>
