@@ -113,12 +113,12 @@ function ProductHero() {
           </div>
 
           <h1 className="mt-7 max-w-[790px] text-[clamp(48px,7vw,88px)] font-medium leading-[.94] tracking-[-0.075em] text-[#171b18]">
-            The work behind
-            <span className="block text-[#6b8772]">every post.</span>
+            Plan, publish,
+            <span className="block text-[#6b8772]">follow through.</span>
           </h1>
 
           <p className="mt-7 max-w-[490px] text-[15px] leading-[1.75] text-[#68716b] sm:text-[16px]">
-            Collect ideas, prepare content, schedule it, manage replies and review performance — without splitting the work across tabs.
+            Bring ideas, channel-specific posts, scheduling, comments and performance into one workspace.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-5">
@@ -126,7 +126,7 @@ function ProductHero() {
               href="/signup"
               className="group inline-flex h-11 items-center gap-3 rounded-full bg-[#1d2921] px-5 text-[12px] font-semibold text-white transition-colors hover:bg-[#34473a]"
             >
-              Explore Stone
+              Create your workspace
               <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
             <a
@@ -156,11 +156,11 @@ function ClosingSection() {
             A more connected workflow
           </p>
           <h2 className="mt-4 text-[clamp(32px,4vw,50px)] font-medium leading-[1.02] tracking-[-0.06em] text-[#171b18]">
-            Spend less time switching.
-            <span className="block text-[#6b8772]">Keep the work moving.</span>
+            Keep the whole process
+            <span className="block text-[#6b8772]">in view.</span>
           </h2>
           <p className="mt-4 max-w-[460px] text-[14px] leading-[1.7] text-[#68716b]">
-            Bring the everyday work of social media into one place with Stone.
+            Ideas, publishing, conversations and performance stay together as your content moves forward.
           </p>
         </div>
         <a
@@ -189,11 +189,11 @@ export default function Product() {
                 Inside Stone
               </p>
               <h2 className="mt-4 text-[clamp(34px,4.5vw,58px)] font-medium leading-[1.02] tracking-[-0.065em] text-[#171b18]">
-                Five parts of one
-                <span className="block text-[#6b8772]">working rhythm.</span>
+                From the first idea
+                <span className="block text-[#6b8772]">to the next decision.</span>
               </h2>
               <p className="mt-5 max-w-[520px] text-[14px] leading-[1.75] text-[#68716b]">
-                Each step connects to the next — from the first rough idea to the decisions you make after publishing.
+                Follow a post through the work around it: preparing the content, choosing when it goes out, handling replies and reviewing the result.
               </p>
             </div>
 
