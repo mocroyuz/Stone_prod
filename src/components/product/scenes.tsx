@@ -71,7 +71,7 @@ function Stage({ stageRef, children }: { stageRef: RefObject<HTMLDivElement | nu
   return (
     <div
       ref={stageRef}
-      className="relative h-[440px] w-full overflow-hidden rounded-[16px] border border-[#e4e7e1] bg-white p-4 shadow-[0_18px_48px_-36px_rgba(22,34,25,.28)] sm:h-[420px] sm:rounded-[18px] sm:p-5"
+      className="relative h-[400px] w-full overflow-hidden rounded-[14px] border-[1.5px] border-[#111] bg-white p-4 shadow-[0_16px_32px_-16px_rgba(17,17,17,0.25)] sm:h-[430px] sm:p-5"
     >
       {children}
     </div>
@@ -509,10 +509,6 @@ export function InsightsScene() {
 
   return (
     <Stage stageRef={ref}>
-      <div className="mb-3 flex items-center justify-between">
-        <p className="text-[12px] font-semibold">Performance overview</p>
-        <span className="rounded-full bg-[#f4f5f2] px-2.5 py-1 text-[9px] font-medium text-[#788078]">Sample data</span>
-      </div>
       <div className="grid grid-cols-3 gap-2.5">
         {stat("Followers", 12840, "+11%")}
         {stat("Reactions", 1594, "+72%")}
@@ -525,7 +521,7 @@ export function InsightsScene() {
             Tuesday &middot; 6:30 pm
           </span>
         </div>
-        <svg viewBox="0 0 400 170" className="mt-1 h-[135px] w-full" fill="none" preserveAspectRatio="none">
+        <svg viewBox="0 0 400 170" className="mt-1 h-[190px] w-full" fill="none" preserveAspectRatio="none">
           <path className="chart-area" d={`${LINE} L400 170 L0 170 Z`} fill="#111" fillOpacity="0.05" />
           <line className="marker" x1="300" y1="58" x2="300" y2="170" stroke={INK} strokeWidth="1.5" strokeDasharray="4 4" />
           <path className="chart-line" d={LINE} stroke={INK} strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
