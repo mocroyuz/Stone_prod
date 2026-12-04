@@ -311,16 +311,7 @@ const STEPS = [
 
 function StepCard({ n, title, text, mock }: { n: number; title: string; text: string; mock: ReactNode }) {
   return (
-    <article className="step-card relative isolate flex flex-col overflow-hidden rounded-[26px]" style={{ background: STEP_CARD_BG }}>
-      {/* Bordure qui s'efface vers le bas : le pied de la carte se fond dans le blanc de la page. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 rounded-[26px] border border-[#d6e6ef]"
-        style={{
-          maskImage: "linear-gradient(to bottom, #000 35%, transparent 92%)",
-          WebkitMaskImage: "linear-gradient(to bottom, #000 35%, transparent 92%)",
-        }}
-      />
+    <article className="step-card relative flex flex-col overflow-hidden rounded-[26px]" style={{ background: STEP_CARD_BG }}>
       <div className="relative h-[236px] px-5 pt-5">
         <div
           aria-hidden
