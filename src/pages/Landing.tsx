@@ -534,10 +534,6 @@ function Testimonials() {
               Keep every channel organized. Plan ahead, spot gaps and make your publishing workflow feel effortless.
             </p>
           </div>
-          <div data-reveal="right" className="flex flex-wrap gap-2 text-xs text-neutral-600">
-            <span className="rounded-full border border-neutral-200 px-3 py-2">↗ Multi-channel</span>
-            <span className="rounded-full border border-neutral-200 px-3 py-2">◷ Smart scheduling</span>
-          </div>
         </div>
         <div data-reveal="left">
           <PublishingCalendar />
