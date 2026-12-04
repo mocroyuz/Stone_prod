@@ -826,7 +826,7 @@ export default function Landing() {
         {/* fond gris clair qui part du blanc de la section précédente */}
         <div
           className="relative w-full overflow-hidden pb-0 pt-10 sm:pt-16"
-          style={{ background: "linear-gradient(to bottom, #ffffff 0%, #ececec 320px, #ececec 100%)" }}
+          style={{ background: "#ffffff" }}
         >
           <Cta />
           <LandingFooter />
