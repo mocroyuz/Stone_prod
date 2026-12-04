@@ -343,17 +343,17 @@ function Hero() {
           className="mx-auto mt-6 max-w-[820px] text-[40px] font-semibold leading-[1.06] tracking-[-0.04em] sm:text-[56px]"
           style={{ ...FONT, color: INK }}
         >
-          Your social
+          Don’t worry
           <InlineIcon>
             <TrendingUp className="text-rose-300" />
           </InlineIcon>
-          media,
+          about
           <br />
-          under
+          your posts
           <InlineIcon>
             <Cloud className="text-sky-300" />
           </InlineIcon>
-          control.
+          anymore.
         </h1>
 
         <p data-reveal="left" className="mx-auto mt-6 max-w-[520px] text-[13.5px] leading-[1.7] text-[#5d6170]">{BODY}</p>
