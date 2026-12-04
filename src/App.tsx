@@ -21,7 +21,6 @@ const Create = lazy(() => import("./pages/Create"));
 const Faq = lazy(() => import("./pages/Faq"));
 const HowWeWork = lazy(() => import("./pages/HowWeWork"));
 const Product = lazy(() => import("./pages/Product"));
-const Resources = lazy(() => import("./pages/Resources"));
 const Tos = lazy(() => import("./pages/tos"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const TemplatesPage = lazy(() => import("./pages/template"));
@@ -419,7 +418,6 @@ const PUBLIC_ROUTES = new Set([
   "faq",
   "how-we-works",
   "product",
-  "resources",
   "tos",
   "privacy",
   "reset-password",
@@ -721,7 +719,6 @@ function AppContentInner({
   const isFaq = route === "faq";
   const isHowWeWork = route === "how-we-works";
   const isProduct = route === "product";
-  const isResources = route === "resources";
   const isTos = route === "tos";
   const isPrivacy = route === "privacy";
   const isLanding = route === "";
@@ -877,14 +874,6 @@ function AppContentInner({
     return (
       <div className="relative min-h-screen w-full overflow-x-hidden font-sans">
         <Product />
-      </div>
-    );
-  }
-
-  if (isResources) {
-    return (
-      <div className="relative min-h-screen w-full overflow-x-hidden font-sans">
-        <Resources />
       </div>
     );
   }
