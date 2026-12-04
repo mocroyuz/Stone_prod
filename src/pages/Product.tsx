@@ -1,7 +1,8 @@
-import { Fragment, useLayoutEffect, useRef, type ComponentPropsWithoutRef, type ComponentType } from "react";
+import { Fragment, useLayoutEffect, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowUpRight, BarChart3, Layers3, Lightbulb, Send } from "lucide-react";
+import { AlignLeft, ArrowUpRight, CalendarDays, CircleDot, Clock, FileText, MessageCircle } from "lucide-react";
+import { CHANNELS, type ChannelKey } from "../data/channelConfig";
 import { Nav } from "./Landing";
 
 const INK = "#111111";
@@ -158,17 +159,7 @@ const STYLES = `
 @keyframes stone-ping{0%{transform:scale(1);opacity:.7}80%,100%{transform:scale(2.6);opacity:0}}
 .stone-ping{animation:stone-ping 2.2s cubic-bezier(0,0,.2,1) infinite}
 
-/* Cartes produit : fond encre qui monte + textes qui passent en clair. */
-.pf-ink{transform:translate3d(0,101%,0);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-.product-feature :is(.pf-num,.pf-title,.pf-desc,.pf-chip,.pf-icon,.pf-arrow){transition:color .2s ease,background-color .2s ease,border-color .2s ease,transform .25s ease}
 @media (hover:hover){
-  .product-feature:hover .pf-ink{transform:translate3d(0,0,0)}
-  .product-feature:hover .pf-num{color:rgba(255,255,255,.14)}
-  .product-feature:hover .pf-title{color:#fff}
-  .product-feature:hover .pf-desc{color:rgba(255,255,255,.7)}
-  .product-feature:hover .pf-icon{background:rgba(255,255,255,.1);color:#cfe3da}
-  .product-feature:hover .pf-chip{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);color:#dde8e3}
-  .product-feature:hover .pf-arrow{background:#cfe3da;border-color:#cfe3da;color:#1d2b26;transform:rotate(45deg)}
   .ps-stage:has(.ps-problem:hover) :is(.ps-problem:not(:hover), .ps-solution){opacity:.6}
 }
 .ps-solution{transition:opacity .25s ease}
@@ -176,7 +167,6 @@ const STYLES = `
 
 @media (prefers-reduced-motion:reduce){
   .stone-marquee-track,.stone-float,.stone-float-slow,.stone-ping{animation:none}
-  .pf-ink,.product-feature *{transition:none}
 }
 `;
 
@@ -184,45 +174,208 @@ const STYLES = `
 /*  Hero                                                                      */
 /* -------------------------------------------------------------------------- */
 
-type FeatureCardProps = {
-  index: number;
-  icon: ComponentType<{ className?: string; strokeWidth?: number }>;
-  title: string;
-  description: string;
-  points: string[];
-};
+/* -------------------------------------------------------------------------- */
+/*  Étapes : 3 cartes avec aperçu d'interface                                 */
+/* -------------------------------------------------------------------------- */
 
-/**
- * Carte produit — hover 100 % CSS : un fond encre monte depuis le bas (transform seul)
- * et les textes passent en clair. Aucun JS, aucune 3D, aucun recalcul de mise en page.
- */
-function FeatureCard({ index, icon: Icon, title, description, points }: FeatureCardProps) {
+const STEP_CARD_BG = "linear-gradient(180deg, #cfe8f5 0%, #e2f1f9 42%, #f6fbfd 72%, #ffffff 100%)";
+const MOCK_SHADOW = "0 1px 2px rgba(16,40,56,.05), 0 10px 26px -14px rgba(16,40,56,.22)";
+
+function Glyph({ k }: { k: ChannelKey }) {
+  const channel = CHANNELS.find((c) => c.key === k);
+  if (!channel) return null;
+  const Icon = channel.icon;
+  return <Icon mono="black" className="h-3.5 w-3.5 shrink-0" />;
+}
+
+function MockCard({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <article className="product-feature group relative isolate flex min-h-[280px] w-full flex-col overflow-hidden rounded-[18px] border border-[#eceee9] bg-white p-6 shadow-[0_14px_38px_-34px_rgba(30,48,41,.3)] sm:p-7 lg:h-[320px]">
-      <span aria-hidden className="pf-ink absolute inset-0 -z-10 bg-[#1d2b26]" />
+    <div className={`rounded-[14px] bg-white p-4 ${className}`} style={{ boxShadow: MOCK_SHADOW }}>
+      {children}
+    </div>
+  );
+}
 
-      <div className="flex items-start justify-between">
-        <span className="pf-num text-[46px] font-medium leading-none tracking-[-0.07em] text-[#e8ebe7]">0{index + 1}.</span>
-        <span aria-hidden className="pf-arrow inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#e3e9e5] text-[#263b34]">
-          <ArrowUpRight className="h-4 w-4" strokeWidth={1.8} />
+function MockRow({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-2 py-1.5 text-[11px]">
+      <span className="flex w-[72px] shrink-0 items-center gap-1.5 text-[#8a918d]">
+        {icon}
+        {label}
+      </span>
+      <span className="font-medium text-[#171a18]">{children}</span>
+    </div>
+  );
+}
+
+function ChannelsMock() {
+  const rows: { k: ChannelKey; name: string; tint: string }[] = [
+    { k: "instagram", name: "Instagram", tint: "#fdeef1" },
+    { k: "tiktok", name: "TikTok", tint: "#e8f6f2" },
+  ];
+  return (
+    <MockCard>
+      <p className="text-[14px] font-semibold tracking-[-0.02em] text-[#171a18]">2 of 3 channels</p>
+      <div className="mt-2.5 h-[5px] overflow-hidden rounded-full bg-[#eef0f2]">
+        <div className="h-full w-2/3 rounded-full bg-[#56877c]" />
+      </div>
+      <div className="mt-2 flex justify-between text-[10px] text-[#8a918d]">
+        <span>Free plan</span>
+        <span>1 slot left</span>
+      </div>
+      <div className="mt-3 space-y-3 border-t border-[#eef0f2] pt-3">
+        {rows.map((r) => (
+          <div key={r.k} className="flex items-center gap-2.5">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full" style={{ background: r.tint }}>
+              <Glyph k={r.k} />
+            </span>
+            <span>
+              <span className="block text-[10px] text-[#8a918d]">{r.name}</span>
+              <span className="block text-[11.5px] font-medium text-[#171a18]">Connected</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </MockCard>
+  );
+}
+
+function PostMock() {
+  return (
+    <MockCard>
+      <p className="flex items-center gap-1.5 text-[10px] text-[#5f6864]">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#f0a43a]" />
+        Post
+      </p>
+      <p className="mt-1.5 text-[14px] font-semibold tracking-[-0.02em] text-[#171a18]">Spring launch post</p>
+      <div className="mt-3 flex gap-4 border-b border-[#eef0f2] text-[10.5px]">
+        <span className="-mb-px flex items-center gap-1 border-b border-[#171a18] pb-2 font-medium text-[#171a18]">
+          <FileText className="h-3 w-3" strokeWidth={1.8} /> Details
+        </span>
+        <span className="flex items-center gap-1 pb-2 text-[#8a918d]">
+          <MessageCircle className="h-3 w-3" strokeWidth={1.8} /> Comments
         </span>
       </div>
+      <div className="mt-1.5">
+        <MockRow icon={<CircleDot className="h-3 w-3" strokeWidth={1.8} />} label="Status">
+          <span className="rounded-[5px] bg-[#e3f5ea] px-1.5 py-0.5 text-[10px] font-medium text-[#2f8a4e]">Scheduled</span>
+        </MockRow>
+        <MockRow icon={<CalendarDays className="h-3 w-3" strokeWidth={1.8} />} label="Date">
+          Thu 11 Dec, 18:30
+        </MockRow>
+        <MockRow icon={<AlignLeft className="h-3 w-3" strokeWidth={1.8} />} label="Caption">
+          <span className="block h-1.5 w-24 rounded-full bg-[#eceeed]" />
+        </MockRow>
+      </div>
+    </MockCard>
+  );
+}
 
-      <div className="mt-auto">
-        <span className="pf-icon mb-3.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#f4f5f2] text-[#263b34]">
-          <Icon className="h-[15px] w-[15px]" strokeWidth={1.7} />
+function ReportCard() {
+  return (
+    <MockCard className="py-3">
+      <div className="flex items-center justify-between">
+        <p className="text-[11.5px] font-semibold text-[#171a18]">Weekly report</p>
+        <span className="rounded-[5px] bg-[#fdeaea] px-1.5 py-0.5 text-[9.5px] font-medium text-[#d64545]">Top post</span>
+      </div>
+      <div className="mt-1.5">
+        <MockRow icon={<CalendarDays className="h-3 w-3" strokeWidth={1.8} />} label="Dates">
+          Mon 1 Dec <span className="mx-1 text-[#8a918d]">→</span> Sun 7 Dec
+        </MockRow>
+        <MockRow icon={<Clock className="h-3 w-3" strokeWidth={1.8} />} label="Reach">
+          12.4k
+        </MockRow>
+      </div>
+      <div className="mt-1.5 space-y-1.5">
+        <span className="block h-1.5 rounded-full bg-[#eceeed]" />
+        <span className="block h-1.5 w-3/4 rounded-full bg-[#eceeed]" />
+      </div>
+    </MockCard>
+  );
+}
+
+function InsightsMock() {
+  return (
+    <div className="space-y-2.5">
+      <ReportCard />
+      <ReportCard />
+    </div>
+  );
+}
+
+const STEPS = [
+  { title: "Connect channels", text: "Link Instagram, TikTok and your other accounts in a few clicks.", mock: <ChannelsMock /> },
+  { title: "Plan your posts", text: "Write each post, tailor it per channel and pick when it goes live.", mock: <PostMock /> },
+  { title: "See insights", text: "Find out which posts, formats and times bring the most reach.", mock: <InsightsMock /> },
+];
+
+function StepCard({ n, title, text, mock }: { n: number; title: string; text: string; mock: ReactNode }) {
+  return (
+    <article
+      className="step-card relative flex flex-col overflow-hidden rounded-[26px] border border-[#d6e6ef] shadow-[0_1px_2px_rgba(16,40,56,.04)]"
+      style={{ background: STEP_CARD_BG }}
+    >
+      <div className="relative h-[236px] px-5 pt-5">
+        <div
+          aria-hidden
+          className="h-[188px] overflow-hidden"
+          style={{
+            maskImage: "linear-gradient(to bottom, #000 55%, transparent 100%)",
+            WebkitMaskImage: "linear-gradient(to bottom, #000 55%, transparent 100%)",
+          }}
+        >
+          {mock}
+        </div>
+        <span className="absolute bottom-4 left-1/2 inline-flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-white text-[14px] font-medium text-[#171a18] shadow-[0_1px_3px_rgba(16,40,56,.1)]">
+          {n}
         </span>
-        <h2 className="pf-title max-w-[380px] text-[20px] font-medium leading-[1.12] tracking-[-0.035em] text-[#151816] sm:text-[23px]">{title}</h2>
-        <p className="pf-desc mt-2.5 max-w-[440px] text-[13.5px] leading-[1.6] text-[#6b736f]">{description}</p>
-        <ul className="mt-4 flex flex-wrap gap-2">
-          {points.map((point) => (
-            <li key={point} className="pf-chip rounded-full border border-[#e3e9e5] bg-[#f4f7f5] px-3 py-1 text-[11.5px] font-medium text-[#41544c]">
-              {point}
-            </li>
-          ))}
-        </ul>
+      </div>
+      <div className="mx-4 border-t border-dashed border-[#cbdfea]" />
+      <div className="px-6 pb-9 pt-7 text-center">
+        <h3 className="font-display text-[22px] font-normal leading-tight tracking-[-0.03em] text-[#171a18]">{title}</h3>
+        <p className="mx-auto mt-2.5 max-w-[240px] text-[13px] leading-[1.6] text-[#5f6864]">{text}</p>
       </div>
     </article>
+  );
+}
+
+function Steps() {
+  const ref = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root || prefersReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      const q = gsap.utils.selector(root);
+      gsap
+        .timeline({ scrollTrigger: { trigger: root, start: "top 75%", once: true }, defaults: { ease: "power3.out" } })
+        .from(q(".steps-head > *"), { opacity: 0, y: 16, duration: 0.6, stagger: 0.08 })
+        .from(q(".step-card"), { opacity: 0, y: 28, duration: 0.65, stagger: 0.1, clearProps: "opacity,transform" }, "-=0.35");
+    }, root);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section ref={ref} className="px-5 pb-24 pt-8 sm:px-7 sm:pb-28 sm:pt-12">
+      <div className="mx-auto w-full max-w-[960px]">
+        <div className="steps-head text-center">
+          <h2 className="font-display text-[clamp(32px,4.2vw,46px)] font-normal leading-[1.06] tracking-[-0.045em] text-[#171a18]">
+            Get started in minutes
+          </h2>
+          <p className="mx-auto mt-4 max-w-[310px] text-[14px] leading-[1.6] text-[#5f6864]">
+            Connect your accounts, plan your first post and follow the results from one workspace.
+          </p>
+        </div>
+
+        <div className="mx-auto mt-14 grid max-w-[380px] gap-5 md:max-w-none md:grid-cols-3">
+          {STEPS.map((step, i) => (
+            <StepCard key={step.title} n={i + 1} {...step} />
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -243,17 +396,6 @@ function Hero() {
         .from(q(".hero-word"), { yPercent: 115, rotate: 4, filter: "blur(10px)", clearProps: "filter", transformOrigin: "0% 100%", duration: 1, stagger: 0.08 }, "-=0.3")
         .from(q(".hero-desc"), { opacity: 0, y: 16, duration: 0.7 }, "-=0.6")
         .from(q(".hero-cta"), { opacity: 0, y: 16, scale: 0.9, duration: 0.7 }, "-=0.5");
-
-      // Cartes : reveal en cascade au scroll (sans flou, trop coûteux à animer)
-      gsap.from(q(".product-feature"), {
-        opacity: 0,
-        y: 32,
-        duration: 0.6,
-        stagger: 0.08,
-        ease: "power3.out",
-        clearProps: "opacity",
-        scrollTrigger: { trigger: q(".product-features-grid")[0], start: "top 90%", once: true },
-      });
 
       // Parallax des blobs
       gsap.to(q(".hero-blob"), {
@@ -311,37 +453,6 @@ function Hero() {
               <PrimaryButton href="/signup">Explore Stone</PrimaryButton>
             </div>
           </div>
-        </div>
-
-        <div className="product-features-grid relative z-20 mt-12 grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 md:gap-5 lg:mt-[68px]">
-          <FeatureCard
-            index={0}
-            icon={Lightbulb}
-            title="Keep every idea moving"
-            description="Collect notes, references and drafts before they become posts."
-            points={["Notes", "References", "Drafts"]}
-          />
-          <FeatureCard
-            index={1}
-            icon={Layers3}
-            title="One command center for every channel"
-            description="Plan, publish, follow conversations and understand performance without jumping between tools."
-            points={["Calendar", "Inbox", "Insights"]}
-          />
-          <FeatureCard
-            index={2}
-            icon={Send}
-            title="Publish with precision"
-            description="Shape each post for its channel and choose when it goes live."
-            points={["Per channel", "Scheduling"]}
-          />
-          <FeatureCard
-            index={3}
-            icon={BarChart3}
-            title="See what works"
-            description="Turn clear performance data into your next smart move."
-            points={["Trends", "Top posts"]}
-          />
         </div>
       </div>
     </section>
@@ -560,6 +671,7 @@ export default function Product() {
       <Nav />
       <main className="min-h-screen bg-[#fafaf8] font-display text-[#111]">
         <Hero />
+        <Steps />
         <Marquee />
         <ProblemSolution />
       </main>
