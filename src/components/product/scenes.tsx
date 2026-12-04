@@ -71,7 +71,7 @@ function Stage({ stageRef, children }: { stageRef: RefObject<HTMLDivElement | nu
   return (
     <div
       ref={stageRef}
-      className="relative h-[390px] w-full overflow-hidden rounded-[16px] border border-[#e4e7e1] bg-white p-4 shadow-[0_18px_48px_-36px_rgba(22,34,25,.28)] sm:h-[420px] sm:rounded-[18px] sm:p-5"
+      className="relative h-[440px] w-full overflow-hidden rounded-[16px] border border-[#e4e7e1] bg-white p-4 shadow-[0_18px_48px_-36px_rgba(22,34,25,.28)] sm:h-[420px] sm:rounded-[18px] sm:p-5"
     >
       {children}
     </div>
