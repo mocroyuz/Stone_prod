@@ -217,7 +217,7 @@ function ChannelsMock() {
     <MockCard>
       <p className="text-[14px] font-semibold tracking-[-0.02em] text-[#171a18]">2 of 3 channels</p>
       <div className="mt-2.5 h-[5px] overflow-hidden rounded-full bg-[#eef0f2]">
-        <div className="h-full w-2/3 rounded-full bg-[#56877c]" />
+        <div className="h-full w-2/3 rounded-full bg-[#3f86bd]" />
       </div>
       <div className="mt-2 flex justify-between text-[10px] text-[#8a918d]">
         <span>Free plan</span>
@@ -409,13 +409,13 @@ function Hero() {
   }, []);
 
   return (
-    <section ref={ref} className="hero-section relative isolate overflow-hidden bg-[#fafaf8] pb-16 pt-[112px] sm:pb-24 sm:pt-[142px]">
+    <section ref={ref} className="hero-section relative isolate overflow-hidden bg-white pb-16 pt-[112px] sm:pb-24 sm:pt-[142px]">
       <div
         aria-hidden
         className="hero-grid pointer-events-none absolute inset-0 opacity-[0.34]"
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(28,45,39,.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(28,45,39,.055) 1px, transparent 1px)",
+            "linear-gradient(to right, rgba(63,134,189,.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(63,134,189,.08) 1px, transparent 1px)",
           backgroundSize: "42px 42px",
           maskImage: "linear-gradient(to bottom, #000 0%, #000 48%, transparent 100%)",
           WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 48%, transparent 100%)",
@@ -423,11 +423,13 @@ function Hero() {
       />
 
       <div aria-hidden className="hero-blob pointer-events-none absolute -left-24 top-24 -z-10">
-        <div className="stone-float h-[320px] w-[320px] rounded-full bg-[#a7c8bb]/30 blur-3xl" />
+        <div className="stone-float h-[320px] w-[320px] rounded-full bg-[#bfe0f3]/70 blur-3xl" />
       </div>
       <div aria-hidden className="hero-blob pointer-events-none absolute -right-20 top-10 -z-10">
-        <div className="stone-float-slow h-[360px] w-[360px] rounded-full bg-[#cfe3da]/50 blur-3xl" />
+        <div className="stone-float-slow h-[360px] w-[360px] rounded-full bg-[#d3eaf7]/80 blur-3xl" />
       </div>
+      {/* Fondu vers le blanc : pas de coupure nette là où les halos sont rognés. */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-white/0 to-white" />
 
       <div className="relative mx-auto w-full max-w-[1200px] px-5 sm:px-7">
         <div className="grid gap-7 md:grid-cols-[minmax(0,1.35fr)_minmax(230px,.65fr)] md:items-end md:gap-12">
@@ -440,7 +442,7 @@ function Hero() {
             </div>
             <h1 className="mt-5 max-w-[760px] text-[clamp(42px,6.1vw,76px)] font-medium leading-[.99] tracking-[-0.065em] text-[#171a18]">
               <Words text="We’ve orchestrated" wordClass="hero-word" />
-              <span className="block text-[#56877c]">
+              <span className="block text-[#3f86bd]">
                 <Words text="your social workflow." wordClass="hero-word" />
               </span>
             </h1>
@@ -660,7 +662,7 @@ function ScrollProgress() {
     return () => ctx.revert();
   }, []);
 
-  return <div ref={bar} aria-hidden className="fixed inset-x-0 top-0 z-[100] h-[2px] origin-left scale-x-0 bg-[#56877c]" />;
+  return <div ref={bar} aria-hidden className="fixed inset-x-0 top-0 z-[100] h-[2px] origin-left scale-x-0 bg-[#3f86bd]" />;
 }
 
 export default function Product() {
@@ -669,7 +671,7 @@ export default function Product() {
       <style>{STYLES}</style>
       <ScrollProgress />
       <Nav />
-      <main className="min-h-screen bg-[#fafaf8] font-display text-[#111]">
+      <main className="min-h-screen bg-white font-display text-[#111]">
         <Hero />
         <Steps />
         <Marquee />
