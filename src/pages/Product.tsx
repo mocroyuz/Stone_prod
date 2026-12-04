@@ -24,20 +24,20 @@ function canHover() {
  * Hover = scale (+ léger tilt 3D qui suit la souris + spotlight via --mx / --my).
  * Tout passe par GSAP pour ne pas entrer en conflit avec les animations de reveal.
  */
-function useHoverMotion<T extends HTMLElement>({ scale = 1.08, tilt = 6 } = {}) {
+function useHoverMotion<T extends HTMLElement>({ scale = 1.02, tilt = 2.5 } = {}) {
   const ref = useRef<T>(null);
 
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || prefersReducedMotion() || !canHover()) return;
 
-    gsap.set(el, { transformPerspective: 900 });
-    const rx = gsap.quickTo(el, "rotationX", { duration: 0.5, ease: "power3.out" });
-    const ry = gsap.quickTo(el, "rotationY", { duration: 0.5, ease: "power3.out" });
+    gsap.set(el, { transformPerspective: 1200 });
+    const rx = gsap.quickTo(el, "rotationX", { duration: 0.3, ease: "power2.out" });
+    const ry = gsap.quickTo(el, "rotationY", { duration: 0.3, ease: "power2.out" });
 
     const onEnter = () => {
       gsap.set(el, { zIndex: 20 });
-      gsap.to(el, { scale, duration: 0.55, ease: "power3.out", overwrite: "auto" });
+      gsap.to(el, { scale, duration: 0.22, ease: "power2.out", overwrite: "auto" });
     };
     const onMove = (e: MouseEvent) => {
       const r = el.getBoundingClientRect();
@@ -57,8 +57,8 @@ function useHoverMotion<T extends HTMLElement>({ scale = 1.08, tilt = 6 } = {}) 
       el.style.setProperty("--py", "0.5");
       gsap.to(el, {
         scale: 1,
-        duration: 0.8,
-        ease: "elastic.out(1, 0.6)",
+        duration: 0.28,
+        ease: "power2.out",
         overwrite: "auto",
         onComplete: () => {
           gsap.set(el, { zIndex: 0 });
@@ -108,7 +108,7 @@ function MagneticLink({ strength = 0.3, children, ...props }: ComponentPropsWith
       const y = (e.clientY - (r.top + r.height / 2)) * strength;
       gsap.to(el, { x, y, duration: 0.4, ease: "power3.out", overwrite: "auto" });
     };
-    const onLeave = () => gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.4)", overwrite: "auto" });
+    const onLeave = () => gsap.to(el, { x: 0, y: 0, duration: 0.5, ease: "elastic.out(1, 0.5)", overwrite: "auto" });
 
     el.addEventListener("mousemove", onMove);
     el.addEventListener("mouseleave", onLeave);
@@ -143,7 +143,7 @@ function PrimaryButton({ href, children }: { href: string; children: string }) {
 /* -------------------------------------------------------------------------- */
 
 const STYLES = `
-.product-wave-line{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.3s cubic-bezier(.22,1,.36,1)}
+.product-wave-line{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s cubic-bezier(.22,1,.36,1)}
 .product-feature:hover .product-wave-line{stroke-dashoffset:0}
 
 .stone-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.32) 50%,transparent 70%);transform:translateX(-130%)}
@@ -163,16 +163,19 @@ const STYLES = `
 @keyframes stone-drift{0%,100%{transform:translateX(-3%) scale(1.15)}50%{transform:translateX(3%) scale(1.15) rotate(.6deg)}}
 .stone-drift{animation:stone-drift 9s ease-in-out infinite}
 
-.product-feature{transition:filter .6s ease}
-.stone-backdrop{opacity:0;pointer-events:none;background:rgba(250,250,248,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .6s ease}
+/* Survol : on atténue les voisins (opacité seule, très peu coûteux) au lieu de les flouter. */
 @media (hover:hover){
-  .hero-section:has(.product-feature:hover) .hero-backdrop{opacity:1}
-  .product-features-grid:has(.product-feature:hover) .product-feature:not(:hover){filter:blur(3px) saturate(.85)}
-  .ps-stage:has(.ps-problem:hover) .ps-backdrop{opacity:1}
-  .ps-stage:has(.ps-problem:hover) :is(.ps-problem:not(:hover), .ps-solution){filter:blur(3px) saturate(.85)}
+  .product-features-grid:has(.product-feature:hover) .product-feature:not(:hover){opacity:.6}
+  .ps-stage:has(.ps-problem:hover) :is(.ps-problem:not(:hover), .ps-solution){opacity:.6}
 }
-.ps-solution{transition:filter .6s ease}
-.ps-problem{transition:filter .6s ease,background-color .5s,border-color .5s,box-shadow .5s}
+/* Écrans tactiles : pas de survol possible, le contenu des cartes est donc visible d'office. */
+@media (hover:none){
+  .pf-reveal{opacity:1;translate:none}
+  .pf-expand{grid-template-rows:1fr}
+  .pf-line{scale:1}
+}
+.ps-solution{transition:opacity .25s ease}
+.ps-problem{transition:opacity .25s ease,background-color .25s,border-color .25s,box-shadow .25s}
 
 @media (prefers-reduced-motion:reduce){
   .stone-drift{animation:none}
@@ -226,7 +229,7 @@ function ProductWave() {
             stroke={line.stroke}
             strokeOpacity={line.o}
             strokeWidth={line.w}
-            style={{ transitionDelay: `${i * 70}ms` }}
+            style={{ transitionDelay: `${i * 35}ms` }}
           />
         ))}
       </svg>
@@ -243,28 +246,28 @@ type FeatureCardProps = {
   points: string[];
 };
 
-/** Élément qui apparaît en fondu + flou + montée, décalé dans le temps au survol. */
+/** Élément qui apparaît en fondu + montée, légèrement décalé dans le temps au survol. */
 const revealItem =
-  "translate-y-3 opacity-0 transition-[opacity,transform] duration-700 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-hover:[transition-delay:var(--d)]";
+  "pf-reveal translate-y-2 opacity-0 transition-[opacity,transform] duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-hover:[transition-delay:var(--d)]";
 
 function FeatureCard({ index, icon: Icon, title, description, points }: FeatureCardProps) {
-  const ref = useHoverMotion<HTMLElement>({ scale: 1.08, tilt: 7 });
+  const ref = useHoverMotion<HTMLElement>();
   const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
   return (
     <article
       ref={ref}
-      className="product-feature group relative flex h-[390px] min-h-0 w-full flex-col overflow-hidden rounded-[16px] border border-[#eceee9] bg-white/95 shadow-[0_14px_38px_-34px_rgba(30,48,41,.3)] transition-[box-shadow,filter] duration-500 hover:shadow-[0_40px_80px_-30px_rgba(30,48,41,.5)]"
+      className="product-feature group relative flex min-h-[300px] w-full flex-col overflow-hidden rounded-[18px] border border-[#eceee9] bg-white shadow-[0_14px_38px_-34px_rgba(30,48,41,.3)] transition-[box-shadow,opacity] duration-300 hover:shadow-[0_30px_60px_-32px_rgba(30,48,41,.45)] lg:h-[340px]"
     >
       {/* Spotlight qui suit la souris */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-[1] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-        style={{ background: "radial-gradient(280px circle at var(--mx,50%) var(--my,50%), rgba(131,181,166,.22), transparent 70%)" }}
+        className="pointer-events-none absolute inset-0 z-[1] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={{ background: "radial-gradient(360px circle at var(--mx,50%) var(--my,50%), rgba(131,181,166,.2), transparent 70%)" }}
       />
 
       {/* Image : révélée au survol, parallax inverse au mouvement de la souris */}
-      <div className="absolute inset-x-0 top-0 h-[40%] scale-110 opacity-0 transition-[opacity,transform] duration-700 ease-out [mask-image:linear-gradient(to_bottom,#000_72%,transparent)] group-hover:scale-100 group-hover:opacity-100">
+      <div className="absolute inset-x-0 top-0 h-[42%] scale-105 opacity-0 transition-[opacity,transform] duration-300 ease-out [mask-image:linear-gradient(to_bottom,#000_72%,transparent)] group-hover:scale-100 group-hover:opacity-100">
         <div
           className="h-full w-full transition-transform duration-300 ease-out"
           style={{ transform: "translate3d(calc((var(--px,.5) - .5) * -26px), calc((var(--py,.5) - .5) * -18px), 0) scale(1.12)" }}
@@ -274,35 +277,35 @@ function FeatureCard({ index, icon: Icon, title, description, points }: FeatureC
       </div>
 
       {/* Contenu */}
-      <div className="relative z-[2] flex flex-1 flex-col p-5">
-        <span className="text-[43px] font-medium leading-none tracking-[-0.07em] text-[#e8ebe7] transition-[opacity,transform] duration-500 group-hover:-translate-y-2 group-hover:opacity-0">
+      <div className="relative z-[2] flex flex-1 flex-col p-6 sm:p-7">
+        <span className="text-[46px] font-medium leading-none tracking-[-0.07em] text-[#e8ebe7] transition-[opacity,transform] duration-200 group-hover:-translate-y-1.5 group-hover:opacity-0">
           0{index + 1}.
         </span>
 
         <div className="mt-auto">
-          <span className="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f4f5f2] text-[#263b34] transition-[transform,background-color,color] duration-500 group-hover:-rotate-[10deg] group-hover:bg-[#263b34] group-hover:text-white">
-            <Icon className="h-[14px] w-[14px]" strokeWidth={1.7} />
+          <span className="mb-3.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#f4f5f2] text-[#263b34] transition-[transform,background-color,color] duration-200 group-hover:-rotate-[10deg] group-hover:bg-[#263b34] group-hover:text-white">
+            <Icon className="h-[15px] w-[15px]" strokeWidth={1.7} />
           </span>
-          <h2 className="max-w-[210px] text-[16px] font-medium leading-[1.12] tracking-[-0.035em] text-[#151816] transition-[font-size,max-width] duration-500 group-hover:max-w-[280px] group-hover:text-[21px]">
+          <h2 className="max-w-[360px] text-[20px] font-medium leading-[1.12] tracking-[-0.035em] text-[#151816] sm:text-[23px]">
             {title}
           </h2>
 
-          {/* Partie basse : se déplie, puis les éléments arrivent un par un */}
-          <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-700 ease-out group-hover:grid-rows-[1fr]">
+          {/* Partie basse : se déplie, puis les éléments arrivent rapidement */}
+          <div className="pf-expand grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out group-hover:grid-rows-[1fr]">
             <div className="min-h-0 overflow-hidden">
-              <p className={`mt-3 max-w-[280px] text-[11px] leading-[1.6] text-[#7b827e] ${revealItem}`} style={delay(120)}>
+              <p className={`mt-3 max-w-[440px] text-[13.5px] leading-[1.6] text-[#6b736f] ${revealItem}`} style={delay(40)}>
                 {description}
               </p>
               <span
                 aria-hidden
-                className="mt-4 block h-px w-full origin-left scale-x-0 bg-[#dfe6e1] transition-transform duration-700 ease-out group-hover:scale-x-100 group-hover:[transition-delay:260ms]"
+                className="pf-line mt-4 block h-px w-full origin-left scale-x-0 bg-[#dfe6e1] transition-transform duration-300 ease-out group-hover:scale-x-100 group-hover:[transition-delay:80ms]"
               />
-              <ul className="mt-3 flex flex-wrap gap-1.5 pb-0.5">
+              <ul className="mt-3.5 flex flex-wrap gap-2 pb-0.5">
                 {points.map((point, i) => (
                   <li
                     key={point}
-                    className={`rounded-full border border-[#e3e9e5] bg-[#f4f7f5] px-2.5 py-1 text-[9.5px] font-medium text-[#41544c] ${revealItem}`}
-                    style={delay(340 + i * 110)}
+                    className={`rounded-full border border-[#e3e9e5] bg-[#f4f7f5] px-3 py-1 text-[11.5px] font-medium text-[#41544c] ${revealItem}`}
+                    style={delay(110 + i * 40)}
                   >
                     {point}
                   </li>
@@ -323,7 +326,6 @@ function Hero() {
     const root = ref.current;
     if (!root || prefersReducedMotion()) return;
 
-    let cleanup = () => {};
     const ctx = gsap.context(() => {
       const q = gsap.utils.selector(root);
 
@@ -335,16 +337,14 @@ function Hero() {
         .from(q(".hero-desc"), { opacity: 0, y: 16, duration: 0.7 }, "-=0.6")
         .from(q(".hero-cta"), { opacity: 0, y: 16, scale: 0.9, duration: 0.7 }, "-=0.5");
 
-      // Cartes : reveal en cascade au scroll
+      // Cartes : reveal en cascade au scroll (sans flou, trop coûteux à animer)
       gsap.from(q(".product-feature"), {
         opacity: 0,
-        y: 60,
-        scale: 0.94,
-        filter: "blur(14px)",
-        clearProps: "filter",
-        duration: 0.95,
-        stagger: 0.14,
+        y: 32,
+        duration: 0.6,
+        stagger: 0.08,
         ease: "power3.out",
+        clearProps: "opacity",
         scrollTrigger: { trigger: q(".product-features-grid")[0], start: "top 90%", once: true },
       });
 
@@ -355,19 +355,6 @@ function Hero() {
         scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true },
       });
 
-      // Les cartes se penchent légèrement selon la vitesse du scroll
-      const grid = q(".product-features-grid")[0];
-      const skew = gsap.quickTo(grid, "skewY", { duration: 0.6, ease: "power3.out" });
-      ScrollTrigger.create({
-        trigger: root,
-        start: "top bottom",
-        end: "bottom top",
-        onUpdate: (self) => skew(gsap.utils.clamp(-2.5, 2.5, self.getVelocity() / -400)),
-      });
-      const resetSkew = () => skew(0);
-      ScrollTrigger.addEventListener("scrollEnd", resetSkew);
-      cleanup = () => ScrollTrigger.removeEventListener("scrollEnd", resetSkew);
-
       // La grille glisse doucement pendant le scroll
       gsap.to(q(".hero-grid"), {
         backgroundPositionY: "140px",
@@ -376,10 +363,7 @@ function Hero() {
       });
     }, root);
 
-    return () => {
-      cleanup();
-      ctx.revert();
-    };
+    return () => ctx.revert();
   }, []);
 
   return (
@@ -403,9 +387,6 @@ function Hero() {
         <div className="stone-float-slow h-[360px] w-[360px] rounded-full bg-[#cfe3da]/50 blur-3xl" />
       </div>
 
-      {/* Flou de l'arrière-plan : au-dessus du texte et de la grille, sous les cartes */}
-      <div aria-hidden className="stone-backdrop hero-backdrop absolute inset-0 z-[15]" />
-
       <div className="relative mx-auto w-full max-w-[1200px] px-5 sm:px-7">
         <div className="grid gap-7 md:grid-cols-[minmax(0,1.35fr)_minmax(230px,.65fr)] md:items-end md:gap-12">
           <div>
@@ -423,7 +404,7 @@ function Hero() {
             </h1>
           </div>
           <div className="md:pb-1">
-            <p className="hero-desc max-w-[300px] text-[12px] leading-[1.7] text-[#68716d]">
+            <p className="hero-desc max-w-[340px] text-[14px] leading-[1.65] text-[#5f6864]">
               From the first idea to the final insight, Stone brings your channels, content and conversations into one clear workspace.
             </p>
             <div className="hero-cta mt-5">
@@ -432,7 +413,7 @@ function Hero() {
           </div>
         </div>
 
-        <div className="product-features-grid relative z-20 mt-12 grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-4 lg:mt-[68px] lg:grid-cols-4">
+        <div className="product-features-grid relative z-20 mt-12 grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 md:gap-5 lg:mt-[68px]">
           <FeatureCard
             index={0}
             icon={Lightbulb}
@@ -501,17 +482,17 @@ function Marquee() {
 /* -------------------------------------------------------------------------- */
 
 function ProblemCard({ n, title, text, className }: { n: string; title: string; text: string; className: string }) {
-  const ref = useHoverMotion<HTMLElement>({ scale: 1.05, tilt: 4 });
+  const ref = useHoverMotion<HTMLElement>({ scale: 1.015, tilt: 2 });
   return (
     <article
       ref={ref}
-      className={`ps-problem group relative z-10 h-[200px] w-full max-w-[390px] rounded-[22px] border border-transparent p-5 hover:border-[#e8edf5] hover:bg-white hover:shadow-[0_28px_64px_-34px_rgba(30,48,41,.4)] ${className}`}
+      className={`ps-problem group relative z-10 min-h-[200px] w-full max-w-[400px] rounded-[22px] border border-transparent p-5 hover:border-[#e8edf5] hover:bg-white hover:shadow-[0_24px_56px_-34px_rgba(30,48,41,.4)] ${className}`}
     >
-      <span className="mb-3 inline-flex rounded-full border border-[#e8edf5] bg-[#f2f6fd] px-3 py-1 text-[9px] font-medium text-[#4c6789] transition-colors duration-500 group-hover:border-[#4d8fe9] group-hover:bg-[#4d8fe9] group-hover:text-white">
+      <span className="mb-3 inline-flex rounded-full border border-[#e8edf5] bg-[#f2f6fd] px-3 py-1 text-[10.5px] font-medium text-[#4c6789] transition-colors duration-200 group-hover:border-[#4d8fe9] group-hover:bg-[#4d8fe9] group-hover:text-white">
         Problem {n}
       </span>
-      <h3 className="max-w-[310px] text-[19px] font-medium leading-[1.08] tracking-[-0.04em] text-[#171a18] sm:text-[22px]">{title}</h3>
-      <p className="mt-2 max-w-[300px] text-[11px] leading-[1.6] text-[#727a75]">{text}</p>
+      <h3 className="max-w-[320px] text-[19px] font-medium leading-[1.08] tracking-[-0.04em] text-[#171a18] sm:text-[22px]">{title}</h3>
+      <p className="mt-2.5 max-w-[330px] text-[13px] leading-[1.6] text-[#6b736f]">{text}</p>
     </article>
   );
 }
@@ -539,7 +520,7 @@ function ProblemSolution() {
         .from(q(".ps-kicker"), { opacity: 0, y: 12, scale: 0.9, duration: 0.45, ease: "power2.out" })
         .from(q(".ps-heading"), { opacity: 0, y: 26, duration: 0.7, ease: "power3.out" }, "-=0.12")
         .from(q(".ps-description"), { opacity: 0, y: 16, duration: 0.55, ease: "power2.out" }, "-=0.3")
-        .from(q(".ps-problem"), { opacity: 0, x: -24, y: 12, filter: "blur(8px)", clearProps: "filter", duration: 0.65, stagger: 0.24, ease: "power3.out" }, "-=0.05")
+        .from(q(".ps-problem"), { opacity: 0, x: -24, y: 12, clearProps: "opacity", duration: 0.55, stagger: 0.16, ease: "power3.out" }, "-=0.05")
         .from(q(".ps-path"), { strokeDashoffset: 1, duration: 1.05, stagger: 0.12, ease: "power2.out" }, "-=0.45")
         .from(q(".ps-dot"), { opacity: 0, scale: 0, transformOrigin: "50% 50%", duration: 0.35, stagger: 0.16, ease: "back.out(2.5)" }, "-=0.8")
         .from(q(".ps-orb"), { opacity: 0, scale: 0.84, transformOrigin: "50% 50%", duration: 1, ease: "power3.out" }, "-=0.55")
@@ -590,14 +571,12 @@ function ProblemSolution() {
               <Words text="into clear direction." wordClass="ps-word" />
             </span>
           </h2>
-          <p className="ps-description max-w-[300px] pb-1 text-[12px] leading-[1.7] text-[#737b76]">
+          <p className="ps-description max-w-[340px] pb-1 text-[14px] leading-[1.65] text-[#646c68]">
             See what gets in the way of consistent publishing — and how one clear workspace brings your social workflow together.
           </p>
         </div>
 
         <div className="ps-stage relative mt-12 grid gap-9 lg:mt-14 lg:block lg:min-h-[620px]">
-          <div aria-hidden className="stone-backdrop ps-backdrop absolute -inset-6 z-[5] rounded-[32px]" />
-
           <svg aria-hidden="true" viewBox="0 0 1000 620" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 hidden h-full w-full overflow-visible lg:block" fill="none">
             <path className="ps-path" pathLength="1" stroke="#8cb3ec" strokeOpacity=".78" strokeWidth="1.5" strokeDasharray="1" d="M 620 70 C 430 70 385 185 385 310 C 385 435 430 550 620 550" />
             <path className="ps-path" pathLength="1" stroke="#8cb3ec" strokeOpacity=".72" strokeWidth="1.5" strokeDasharray="1" d="M 340 92 H 620" />
@@ -630,16 +609,16 @@ function ProblemSolution() {
           <div className="ps-solution relative z-10 mt-2 min-h-[330px] overflow-hidden rounded-[26px] border border-[#e6edf9]/70 bg-[#eaf2ff]/65 px-7 py-9 sm:px-10 lg:absolute lg:left-[47%] lg:top-[7%] lg:mt-0 lg:h-[520px] lg:w-[51%] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
             <div className="ps-orb pointer-events-none absolute inset-0 rounded-[26px] bg-[radial-gradient(ellipse_at_48%_50%,rgba(119,168,242,.85)_0%,rgba(155,190,249,.68)_42%,rgba(198,218,250,.34)_66%,rgba(250,250,248,0)_100%)] lg:inset-0 lg:rounded-full lg:bg-[radial-gradient(ellipse_at_47%_50%,rgba(117,166,240,.92)_0%,rgba(151,187,248,.72)_45%,rgba(195,216,250,.32)_69%,rgba(250,250,248,0)_100%)]" />
             <div className="ps-solution-copy relative z-10 flex min-h-[250px] max-w-[360px] flex-col justify-center lg:absolute lg:left-[45%] lg:top-[19%] lg:min-h-0 lg:w-[48%]">
-              <p className="text-[10px] font-medium text-[#294a78]">The Stone solution</p>
+              <p className="text-[11.5px] font-medium text-[#294a78]">The Stone solution</p>
               <h3 className="mt-4 max-w-[330px] text-[25px] font-medium leading-[1.02] tracking-[-0.05em] text-[#14243d] sm:text-[30px]">
                 One workspace for your entire social workflow
               </h3>
-              <p className="mt-4 max-w-[320px] text-[11px] leading-[1.65] text-[#304562]">
+              <p className="mt-4 max-w-[330px] text-[13px] leading-[1.6] text-[#304562]">
                 Keep ideas, tailor posts for each channel, schedule content, manage comments and track performance — from one organized space.
               </p>
               <MagneticLink
                 href="/signup"
-                className="stone-btn group relative mt-5 inline-flex w-fit items-center gap-1 overflow-hidden rounded-full bg-[#17243a] px-4 py-2 text-[10px] font-medium text-white"
+                className="stone-btn group relative mt-5 inline-flex w-fit items-center gap-1 overflow-hidden rounded-full bg-[#17243a] px-5 py-2.5 text-[12px] font-medium text-white"
               >
                 <span className="relative z-10">Bring it together</span>
                 <ArrowUpRight className="relative z-10 h-3 w-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={2} />
