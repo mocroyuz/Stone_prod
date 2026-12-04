@@ -9,7 +9,7 @@ import {
 
 gsap.registerPlugin(ScrollTrigger);
 
-const SHOWCASE_STYLES = \`
+const SHOWCASE_STYLES = `
 .product-feature-story{position:relative;height:100svh;min-height:680px;overflow:hidden;background:#fbfaf8}
 .product-feature-inner{position:relative;height:100%;margin-inline:auto;max-width:1440px;padding-inline:clamp(24px,5vw,76px)}
 .product-feature-panel{position:absolute;inset:0;display:grid;grid-template-columns:minmax(290px,.78fr) minmax(0,1.22fr);align-items:center;gap:clamp(32px,5vw,80px);padding:112px clamp(24px,5vw,76px) 72px;opacity:0;visibility:hidden;transform:translate3d(0,26px,0)}
@@ -56,7 +56,7 @@ const SHOWCASE_STYLES = \`
  .feature-link{margin-top:22px}
 }
 @media(prefers-reduced-motion:reduce){.feature-link{transition:none}}
-\`;
+`;
 
 function FeatureLink() {
   return (
