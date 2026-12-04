@@ -21,10 +21,11 @@ function canHover() {
   return typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches;
 }
 
-/**
- * Hover = scale (+ léger tilt 3D qui suit la souris + spotlight via --mx / --my).
- * Tout passe par GSAP pour ne pas entrer en conflit avec les animations de reveal.
- */
+function clamp(v: number, min = 0, max = 1) {
+  return Math.min(max, Math.max(min, v));
+}
+
+/** Hover = scale + léger tilt 3D qui suit la souris. */
 function useHoverMotion<T extends HTMLElement>({ scale = 1.02, tilt = 2.5 } = {}) {
   const ref = useRef<T>(null);
 
@@ -140,7 +141,7 @@ function PrimaryButton({ href, children }: { href: string; children: string }) {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Styles (keyframes + états CSS)                                            */
+/*  Styles                                                                    */
 /* -------------------------------------------------------------------------- */
 
 const STYLES = `
@@ -151,7 +152,6 @@ const STYLES = `
 .stone-marquee-track{animation:stone-marquee 32s linear infinite}
 .stone-marquee:hover .stone-marquee-track{animation-play-state:paused}
 
-/* Blobs flous : translation seule (pas de scale) pour que le flou ne soit calculé qu'une fois. */
 @keyframes stone-float{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(22px,-26px,0)}}
 .stone-float{animation:stone-float 11s ease-in-out infinite;will-change:transform}
 .stone-float-slow{animation:stone-float 16s ease-in-out infinite reverse;will-change:transform}
@@ -171,7 +171,7 @@ const STYLES = `
 `;
 
 /* -------------------------------------------------------------------------- */
-/*  Mocks d'interface (partagés par la démo scroll et les étapes)             */
+/*  Mocks d'interface                                                         */
 /* -------------------------------------------------------------------------- */
 
 const STEP_CARD_BG = "linear-gradient(180deg, #cfe8f5 0%, #e2f1f9 40%, #f7fbfd 64%, #ffffff 86%)";
@@ -299,6 +299,25 @@ function InsightsMock() {
   );
 }
 
+function CommentMock() {
+  return (
+    <MockCard>
+      <p className="flex items-center gap-1.5 text-[10px] text-[#5f6864]">
+        <MessageCircle className="h-3 w-3" strokeWidth={1.8} /> New comment
+      </p>
+      <p className="mt-1.5 text-[13px] font-semibold tracking-[-0.02em] text-[#171a18]">“Love this launch!”</p>
+      <div className="mt-2.5 space-y-1.5">
+        <span className="block h-1.5 rounded-full bg-[#eceeed]" />
+        <span className="block h-1.5 w-2/3 rounded-full bg-[#eceeed]" />
+      </div>
+      <div className="mt-3 flex items-center gap-2 text-[10.5px] text-[#8a918d]">
+        <span className="rounded-[5px] bg-[#e8f1fb] px-1.5 py-0.5 font-medium text-[#3f86bd]">Reply</span>
+        <span>2 min ago</span>
+      </div>
+    </MockCard>
+  );
+}
+
 /* -------------------------------------------------------------------------- */
 /*  Démo scroll : texte fixe + cadre fixe + interface qui monte               */
 /* -------------------------------------------------------------------------- */
@@ -309,7 +328,8 @@ const DEMO_ITEMS: ReactNode[] = [
   <ChannelsMock key="channels" />,
   <PostMock key="post" />,
   <ReportCard key="report-1" />,
-  <ReportCard key="report-2" />,
+  <CommentMock key="comment" />,
+  <InsightsMock key="insights" />,
 ];
 
 function ScrollDemo() {
@@ -325,38 +345,62 @@ function ScrollDemo() {
     if (!section || !frame || !track || prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
-      // Le cadre et le texte sont épinglés ; seule la colonne d'interface se déplace.
-      const startY = () => frame.clientHeight * 0.62; // le premier élément pointe déjà par le bas
-      const endY = () => Math.min(0, frame.clientHeight - track.scrollHeight); // le dernier se pose en bas du cadre
+      const items = gsap.utils.toArray<HTMLElement>(".demo-item", track);
 
-      gsap.fromTo(
-        track,
-        { y: startY },
-        {
-          y: endY,
-          ease: "none",
-          scrollTrigger: {
-            trigger: section,
-            start: "top top",
-            end: () => `+=${Math.max(window.innerHeight * 2.4, track.scrollHeight + frame.clientHeight)}`,
-            pin: true,
-            pinSpacing: true, // la section suivante arrive naturellement après la démo
-            anticipatePin: 1,
-            scrub: 0.6,
-            invalidateOnRefresh: true,
-          },
+      let frameH = 0;
+      let startY = 0;
+      let endY = 0;
+      let tops: number[] = [];
+      let heights: number[] = [];
+
+      const measure = () => {
+        frameH = frame.clientHeight;
+        startY = frameH * 0.78; // le premier élément pointe déjà par le bas
+        endY = Math.min(0, frameH - track.scrollHeight); // le dernier se pose en bas du cadre
+        tops = items.map((el) => el.offsetTop);
+        heights = items.map((el) => el.offsetHeight);
+      };
+
+      const render = (p: number) => {
+        const move = clamp(p / 0.92); // les 8 % finaux = pause avant la section suivante
+        const y = startY + (endY - startY) * move;
+        gsap.set(track, { y });
+
+        items.forEach((el, i) => {
+          // t = 0 : l'élément est sous le cadre, t = 1 : il est entièrement entré
+          const t = clamp((frameH - (y + tops[i])) / (heights[i] * 0.85));
+          const e = 1 - Math.pow(1 - t, 3);
+          gsap.set(el, { opacity: e, scale: 0.94 + 0.06 * e });
+        });
+      };
+
+      measure();
+      render(0);
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top top",
+        end: "bottom bottom", // la section haute défile pendant que le bloc sticky reste collé
+        scrub: 0.5,
+        invalidateOnRefresh: true,
+        onRefresh: () => {
+          measure();
+          render(0);
         },
-      );
+        onUpdate: (self) => render(self.progress),
+      });
     }, section);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <section ref={sectionRef} className="relative bg-white">
-      <div className="mx-auto flex h-screen w-full max-w-[1200px] flex-col justify-center gap-8 px-5 py-20 sm:px-7 md:flex-row md:items-center md:gap-14">
+    <section ref={sectionRef} className={`relative bg-white ${reduced ? "" : "h-[420vh]"}`}>
+      <div
+        className={`${reduced ? "" : "sticky top-0 h-screen"} mx-auto grid w-full max-w-[1200px] grid-cols-1 items-center gap-8 px-5 pb-8 pt-24 sm:px-7 md:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] md:gap-14`}
+      >
         {/* 1. Texte fixe à gauche */}
-        <div className="md:w-[40%] md:shrink-0">
+        <div>
           <p className="text-[9px] font-semibold uppercase tracking-[0.19em] text-[#68716d]">Workspace</p>
           <h2 className="mt-4 max-w-[420px] text-[clamp(30px,4vw,48px)] font-medium leading-[1.02] tracking-[-0.055em] text-[#171a18]">
             Everything you publish, in one place.
@@ -366,24 +410,29 @@ function ScrollDemo() {
           </p>
         </div>
 
-        {/* 2. Grand cadre coloré immobile */}
+        {/* 2. Grand cadre coloré immobile à droite */}
         <div
           ref={frameRef}
-          className={`relative h-[52vh] min-h-[320px] w-full overflow-hidden rounded-[28px] md:h-[72vh] md:flex-1 ${reduced ? "overflow-y-auto" : ""}`}
-          style={{
-            background: DEMO_FRAME_BG,
-            maskImage: undefined,
-          }}
+          className={`relative h-[46vh] w-full overflow-hidden rounded-[28px] md:h-[72vh] ${reduced ? "overflow-y-auto" : ""}`}
+          style={{ background: DEMO_FRAME_BG }}
         >
-          {/* 3 & 4. Les éléments d'interface montent et entrent par le bas */}
+          {/* 3 & 4. Les éléments d'interface montent et arrivent par le bas */}
           <div
             ref={trackRef}
             className="absolute inset-x-0 top-0 mx-auto flex w-full max-w-[380px] flex-col gap-4 px-5 py-6 will-change-transform"
           >
             {DEMO_ITEMS.map((item, i) => (
-              <div key={i}>{item}</div>
+              <div key={i} className="demo-item will-change-transform">
+                {item}
+              </div>
             ))}
           </div>
+
+          {/* Léger fondu en haut du cadre quand les éléments sortent */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#3f86bd]/40 to-transparent"
+          />
         </div>
       </div>
     </section>
@@ -391,7 +440,7 @@ function ScrollDemo() {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Étapes : 3 cartes avec aperçu d'interface                                 */
+/*  Étapes                                                                    */
 /* -------------------------------------------------------------------------- */
 
 const STEPS = [
@@ -481,7 +530,6 @@ function Hero() {
     const ctx = gsap.context(() => {
       const q = gsap.utils.selector(root);
 
-      // Intro orchestrée
       const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
       intro
         .from(q(".hero-eyebrow"), { opacity: 0, x: -16, duration: 0.6 })
@@ -489,7 +537,6 @@ function Hero() {
         .from(q(".hero-desc"), { opacity: 0, y: 16, duration: 0.7 }, "-=0.6")
         .from(q(".hero-cta"), { opacity: 0, y: 16, scale: 0.9, duration: 0.7 }, "-=0.5");
 
-      // Parallax des blobs
       gsap.to(q(".hero-blob"), {
         yPercent: (i) => (i % 2 ? -40 : 35),
         ease: "none",
@@ -520,7 +567,6 @@ function Hero() {
       <div aria-hidden className="hero-blob pointer-events-none absolute -right-20 top-10 -z-10">
         <div className="stone-float-slow h-[360px] w-[360px] rounded-full bg-[#d3eaf7]/80 blur-3xl" />
       </div>
-      {/* Fondu vers le blanc : pas de coupure nette là où les halos sont rognés. */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-white/0 to-white" />
 
       <div className="relative mx-auto w-full max-w-[1200px] px-5 sm:px-7">
@@ -615,7 +661,6 @@ function ProblemSolution() {
       const timeline = gsap.timeline({
         scrollTrigger: { trigger: root, start: "top 68%", once: true },
         onComplete: () => {
-          // Vie continue une fois la scène en place
           gsap.to(q(".ps-orb"), { x: 10, y: -14, duration: 3.4, ease: "sine.inOut", yoyo: true, repeat: -1 });
           gsap.to(q(".ps-dot"), { scale: 1.7, transformOrigin: "50% 50%", duration: 1.1, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: 0.3 });
         },
@@ -631,7 +676,6 @@ function ProblemSolution() {
         .from(q(".ps-orb"), { opacity: 0, scale: 0.84, transformOrigin: "50% 50%", duration: 1, ease: "power3.out" }, "-=0.55")
         .from(q(".ps-solution-copy > *"), { opacity: 0, x: 20, filter: "blur(10px)", clearProps: "filter", duration: 0.55, stagger: 0.12, ease: "power3.out" }, "-=0.45");
 
-      // Titre : les mots s'allument au fil du scroll
       gsap.fromTo(
         q(".ps-word"),
         { opacity: 0.15 },
@@ -643,7 +687,6 @@ function ProblemSolution() {
         },
       );
 
-      // Parallax de la solution
       gsap.to(q(".ps-solution"), {
         yPercent: -6,
         ease: "none",
