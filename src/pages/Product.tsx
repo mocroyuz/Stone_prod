@@ -4,7 +4,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AlignLeft, ArrowUpRight, CalendarDays, CircleDot, Clock, FileText, MessageCircle } from "lucide-react";
 import { CHANNELS, type ChannelKey } from "../data/channelConfig";
 import { Nav } from "./Landing";
-import ProductFeatureShowcase from "../components/product/ProductFeatureShowcase";
 
 const INK = "#111111";
 
@@ -172,11 +171,7 @@ const STYLES = `
 `;
 
 /* -------------------------------------------------------------------------- */
-/*  Hero                                                                      */
-/* -------------------------------------------------------------------------- */
-
-/* -------------------------------------------------------------------------- */
-/*  Étapes : 3 cartes avec aperçu d'interface                                 */
+/*  Mocks d'interface (partagés par la démo scroll et les étapes)             */
 /* -------------------------------------------------------------------------- */
 
 const STEP_CARD_BG = "linear-gradient(180deg, #cfe8f5 0%, #e2f1f9 40%, #f7fbfd 64%, #ffffff 86%)";
@@ -304,6 +299,101 @@ function InsightsMock() {
   );
 }
 
+/* -------------------------------------------------------------------------- */
+/*  Démo scroll : texte fixe + cadre fixe + interface qui monte               */
+/* -------------------------------------------------------------------------- */
+
+const DEMO_FRAME_BG = "linear-gradient(155deg, #3f86bd 0%, #7fb8e0 52%, #cfe8f5 100%)";
+
+const DEMO_ITEMS: ReactNode[] = [
+  <ChannelsMock key="channels" />,
+  <PostMock key="post" />,
+  <ReportCard key="report-1" />,
+  <ReportCard key="report-2" />,
+];
+
+function ScrollDemo() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const reduced = prefersReducedMotion();
+
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    const frame = frameRef.current;
+    const track = trackRef.current;
+    if (!section || !frame || !track || prefersReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      // Le cadre et le texte sont épinglés ; seule la colonne d'interface se déplace.
+      const startY = () => frame.clientHeight * 0.62; // le premier élément pointe déjà par le bas
+      const endY = () => Math.min(0, frame.clientHeight - track.scrollHeight); // le dernier se pose en bas du cadre
+
+      gsap.fromTo(
+        track,
+        { y: startY },
+        {
+          y: endY,
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            end: () => `+=${Math.max(window.innerHeight * 2.4, track.scrollHeight + frame.clientHeight)}`,
+            pin: true,
+            pinSpacing: true, // la section suivante arrive naturellement après la démo
+            anticipatePin: 1,
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+          },
+        },
+      );
+    }, section);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section ref={sectionRef} className="relative bg-white">
+      <div className="mx-auto flex h-screen w-full max-w-[1200px] flex-col justify-center gap-8 px-5 py-20 sm:px-7 md:flex-row md:items-center md:gap-14">
+        {/* 1. Texte fixe à gauche */}
+        <div className="md:w-[40%] md:shrink-0">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.19em] text-[#68716d]">Workspace</p>
+          <h2 className="mt-4 max-w-[420px] text-[clamp(30px,4vw,48px)] font-medium leading-[1.02] tracking-[-0.055em] text-[#171a18]">
+            Everything you publish, in one place.
+          </h2>
+          <p className="mt-4 max-w-[340px] text-[14px] leading-[1.65] text-[#5f6864]">
+            Connect your channels, plan each post and read the results — without ever leaving the workspace.
+          </p>
+        </div>
+
+        {/* 2. Grand cadre coloré immobile */}
+        <div
+          ref={frameRef}
+          className={`relative h-[52vh] min-h-[320px] w-full overflow-hidden rounded-[28px] md:h-[72vh] md:flex-1 ${reduced ? "overflow-y-auto" : ""}`}
+          style={{
+            background: DEMO_FRAME_BG,
+            maskImage: undefined,
+          }}
+        >
+          {/* 3 & 4. Les éléments d'interface montent et entrent par le bas */}
+          <div
+            ref={trackRef}
+            className="absolute inset-x-0 top-0 mx-auto flex w-full max-w-[380px] flex-col gap-4 px-5 py-6 will-change-transform"
+          >
+            {DEMO_ITEMS.map((item, i) => (
+              <div key={i}>{item}</div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Étapes : 3 cartes avec aperçu d'interface                                 */
+/* -------------------------------------------------------------------------- */
+
 const STEPS = [
   { title: "Connect channels", text: "Link Instagram, TikTok and your other accounts in a few clicks.", mock: <ChannelsMock /> },
   { title: "Plan your posts", text: "Write each post, tailor it per channel and pick when it goes live.", mock: <PostMock /> },
@@ -376,6 +466,10 @@ function Steps() {
     </section>
   );
 }
+
+/* -------------------------------------------------------------------------- */
+/*  Hero                                                                      */
+/* -------------------------------------------------------------------------- */
 
 function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -671,7 +765,7 @@ export default function Product() {
       <Nav />
       <main className="min-h-screen bg-white font-display text-[#111]">
         <Hero />
-        <ProductFeatureShowcase />
+        <ScrollDemo />
         <Steps />
         <Marquee />
         <ProblemSolution />
