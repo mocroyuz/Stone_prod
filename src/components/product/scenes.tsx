@@ -525,7 +525,7 @@ export function InsightsScene() {
             Tuesday &middot; 6:30 pm
           </span>
         </div>
-        <svg viewBox="0 0 400 170" className="mt-1 h-[150px] w-full" fill="none" preserveAspectRatio="none">
+        <svg viewBox="0 0 400 170" className="mt-1 h-[135px] w-full" fill="none" preserveAspectRatio="none">
           <path className="chart-area" d={`${LINE} L400 170 L0 170 Z`} fill="#111" fillOpacity="0.05" />
           <line className="marker" x1="300" y1="58" x2="300" y2="170" stroke={INK} strokeWidth="1.5" strokeDasharray="4 4" />
           <path className="chart-line" d={LINE} stroke={INK} strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
