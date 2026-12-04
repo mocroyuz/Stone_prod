@@ -28,9 +28,9 @@ const BRAND = "Stone";
 const BRAND_COPY = "Stone";
 
 const NAV = [
+  { label: "Home", href: "/" },
   { label: "Product", href: "/product" },
-  { label: "Resources", href: "/resources" },
-  { label: "How we works", href: "/how-we-works" },
+  { label: "How we work", href: "/how-we-works" },
 ];
 
 const BODY =
