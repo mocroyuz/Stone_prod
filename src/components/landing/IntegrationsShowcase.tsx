@@ -16,43 +16,36 @@ type IntegrationIcon = ComponentType<{
 
 const integrations: {
   name: string;
-  category: string;
   description: string;
   icon: IntegrationIcon;
 }[] = [
   {
     name: "Canva",
-    category: "Creative",
     description: "Bring your designs and visual assets into your content workflow.",
     icon: CanvaIcon,
   },
   {
     name: "Notion",
-    category: "Planning",
     description: "Keep your ideas and content planning close to your publishing routine.",
     icon: NotionIcon,
   },
   {
     name: "Zapier",
-    category: "Automation",
     description: "Connect your publishing workflow with the tools you already use.",
     icon: ZapierIcon,
   },
   {
     name: "Claude",
-    category: "Assistant",
     description: "Explore new ways to work with your social content and ideas.",
     icon: ClaudeIcon,
   },
   {
     name: "Google Drive",
-    category: "Files",
     description: "Bring the files you need into one organized content workspace.",
     icon: GoogleDriveIcon,
   },
   {
     name: "Dropbox",
-    category: "Storage",
     description: "Keep your creative files within reach when preparing new posts.",
     icon: DropboxIcon,
   },
@@ -90,18 +83,15 @@ export default function IntegrationsShowcase() {
         </div>
 
         <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
-          {integrations.map(({ name, category, description, icon: Logo }, index) => (
+          {integrations.map(({ name, description, icon: Logo }, index) => (
             <article
               key={name}
               data-reveal={index % 2 === 0 ? "left" : "right"}
               className="group rounded-[18px] border border-[#e9ebe8] bg-white p-5 shadow-[0_12px_35px_-30px_rgba(20,30,24,.25)] transition-all duration-300 hover:-translate-y-1 hover:border-[#d9ded9] hover:shadow-[0_20px_44px_-30px_rgba(20,30,24,.3)] sm:p-6"
             >
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start">
                 <span className="flex h-12 w-12 items-center justify-center rounded-[13px] border border-[#eff0ed] bg-[#fafbf9]">
                   <Logo className="h-7 w-7" size={28} />
-                </span>
-                <span className="rounded-full bg-[#f5f6f3] px-2.5 py-1 text-[9px] font-medium uppercase tracking-[0.1em] text-[#777e78]">
-                  {category}
                 </span>
               </div>
 
