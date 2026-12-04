@@ -71,7 +71,7 @@ function Stage({ stageRef, children }: { stageRef: RefObject<HTMLDivElement | nu
   return (
     <div
       ref={stageRef}
-      className="relative h-[400px] w-full overflow-hidden rounded-[14px] border-[1.5px] border-[#111] bg-white p-4 shadow-[0_16px_32px_-16px_rgba(17,17,17,0.25)] sm:h-[430px] sm:p-5"
+      className="relative h-[390px] w-full overflow-hidden rounded-[16px] border border-[#e4e7e1] bg-white p-4 shadow-[0_18px_48px_-36px_rgba(22,34,25,.28)] sm:h-[420px] sm:rounded-[18px] sm:p-5"
     >
       {children}
     </div>
@@ -509,6 +509,10 @@ export function InsightsScene() {
 
   return (
     <Stage stageRef={ref}>
+      <div className="mb-3 flex items-center justify-between">
+        <p className="text-[12px] font-semibold">Performance overview</p>
+        <span className="rounded-full bg-[#f4f5f2] px-2.5 py-1 text-[9px] font-medium text-[#788078]">Sample data</span>
+      </div>
       <div className="grid grid-cols-3 gap-2.5">
         {stat("Followers", 12840, "+11%")}
         {stat("Reactions", 1594, "+72%")}
