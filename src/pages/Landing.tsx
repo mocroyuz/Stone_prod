@@ -161,7 +161,7 @@ function FeatureText({ title, reveal = "right" }: { title: ReactNode; reveal?: "
 ============================================================ */
 
 type MenuLink = { label: string; href: string; hint?: string };
-type MenuKey = "Product" | "Made for" | "Resources";
+type MenuKey = "Product" | "Made for";
 
 const TOOLS: { name: string; icon: (p: { className?: string }) => ReactNode }[] = [
   { name: "Canva", icon: CanvaIcon },
@@ -178,16 +178,6 @@ const MADE_FOR: MenuLink[] = [
   { label: "Enseignement supérieur", href: "#features", hint: "Une gestion des réseaux sociaux pensée pour les écoles et les universités" },
   { label: "Développeur·ses", href: "#features", hint: "Ajoutez une couche sociale à tout ce que vous construisez" },
   { label: "Médias", href: "#features", hint: "Un seul endroit pour gérer les réseaux sociaux de tous vos titres" },
-];
-
-const RESOURCES: MenuLink[] = [
-  { label: "Blog", href: "/resources", hint: "Témoignages et ressources concrètes pour développer une audience engagée" },
-  { label: "Modèles", href: "/resources", hint: "Des modèles de contenu prêts à l’emploi pour démarrer votre planification" },
-  { label: "Outils gratuits", href: "/resources", hint: "Des outils simples à utiliser pour développer votre présence sur les réseaux sociaux" },
-  { label: "Notre communauté", href: "/resources", hint: "Apprenez, échangez et progressez avec des créateur·rices du monde entier" },
-  { label: "Support", href: "/resources", hint: `Articles d’aide et tutoriels pour tirer le meilleur de ${BRAND}` },
-  { label: "Documentation développeur·ses", href: "/resources", hint: `Connectez ${BRAND} à vos agents, outils d’automatisation, ou créez quelque chose d’entièrement nouveau` },
-  { label: "Études de cas", href: "/resources", hint: `Comment les utilisateur·rices expérimenté·es tirent le meilleur de ${BRAND}` },
 ];
 
 function NavTrigger({ label, open }: { label: string; open: boolean }) {
@@ -257,7 +247,7 @@ function MegaPanel({ menu }: { menu: MenuKey }) {
     );
   }
 
-  const items = menu === "Made for" ? MADE_FOR : RESOURCES;
+  const items = MADE_FOR;
   return (
     <ul className="grid grid-cols-2 gap-x-2 gap-y-1">
       {items.map(({ label, href, hint }) => (
