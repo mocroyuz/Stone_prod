@@ -6,7 +6,9 @@ export type Connection = {
   needsReconnect?: boolean;
 };
 
-export type CacheProvider = "tiktok" | "pinterest" | "youtube" | "instagram" | "threads";
+export type CacheProvider =
+  | "tiktok" | "pinterest" | "youtube" | "instagram" | "threads"
+  | "facebook" | "linkedin" | "x" | "bluesky" | "mastodon" | "google_business";
 export type CachedProfile = { connection: Connection; savedAt: number };
 export type CachedTikTok = CachedProfile;
 
@@ -19,6 +21,12 @@ export const CACHE_PROVIDERS: CacheProvider[] = [
   "pinterest",
   "instagram",
   "threads",
+  "facebook",
+  "linkedin",
+  "x",
+  "bluesky",
+  "mastodon",
+  "google_business",
 ];
 export const CHANNELS_CHANGED_EVENT = "stone:channels-changed";
 
@@ -28,6 +36,12 @@ const CACHE_PREFIXES: Record<CacheProvider, string> = {
   youtube: "stone_youtube_profile_",
   instagram: "stone_instagram_profile_",
   threads: "stone_threads_profile_",
+  facebook: "stone_facebook_profile_",
+  linkedin: "stone_linkedin_profile_",
+  x: "stone_x_profile_",
+  bluesky: "stone_bluesky_profile_",
+  mastodon: "stone_mastodon_profile_",
+  google_business: "stone_google_business_profile_",
 };
 
 const memoryCache = new Map<string, CachedProfile>();
