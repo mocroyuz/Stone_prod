@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 export type WarpItem = {
-  gradient: { start: string; middle: string; end: string; glow: string };
+  gradient: { start: string; middle: string; end: string; glow: string; flare: string };
   title: string;
   /** A short line under the title: what the work was. */
   meta?: string;
@@ -267,10 +267,23 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
         paint.fillStyle = base;
         paint.fillRect(0, 0, source.width, source.height);
 
-        const glow = paint.createRadialGradient(150, 100, 0, 150, 100, 430);
+        const glow = paint.createRadialGradient(155, 95, 0, 155, 95, 430);
         glow.addColorStop(0, it.gradient.glow);
-        glow.addColorStop(1, "rgba(255,255,255,0)");
+        glow.addColorStop(1, "rgba(0,0,0,0)");
         paint.fillStyle = glow;
+        paint.fillRect(0, 0, source.width, source.height);
+
+        const flare = paint.createRadialGradient(565, 365, 0, 565, 365, 330);
+        flare.addColorStop(0, it.gradient.flare);
+        flare.addColorStop(1, "rgba(0,0,0,0)");
+        paint.fillStyle = flare;
+        paint.fillRect(0, 0, source.width, source.height);
+
+        // A soft vignette keeps the edges deep so the saturated highlights stand out.
+        const vignette = paint.createRadialGradient(320, 210, 115, 320, 210, 540);
+        vignette.addColorStop(0, "rgba(0,0,0,0)");
+        vignette.addColorStop(1, "rgba(0,0,0,0.38)");
+        paint.fillStyle = vignette;
         paint.fillRect(0, 0, source.width, source.height);
       }
 
@@ -504,7 +517,7 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
                 className="relative w-full overflow-hidden rounded-[16px]"
                 style={{
                   aspectRatio: aspect,
-                  backgroundImage: `radial-gradient(ellipse at 24% 22%, ${it.gradient.glow} 0%, transparent 54%), linear-gradient(135deg, ${it.gradient.start}, ${it.gradient.middle} 52%, ${it.gradient.end})`,
+                  backgroundImage: `radial-gradient(ellipse at 24% 22%, ${it.gradient.glow} 0%, transparent 54%), radial-gradient(ellipse at 88% 86%, ${it.gradient.flare} 0%, transparent 43%), radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,0.38) 100%), linear-gradient(135deg, ${it.gradient.start} 0%, ${it.gradient.middle} 48%, ${it.gradient.end} 100%)`,
                 }}
               />
               <p className="relative mt-4 text-[clamp(1.25rem,2vw,1.75rem)] leading-tight font-medium tracking-[-0.02em]">
