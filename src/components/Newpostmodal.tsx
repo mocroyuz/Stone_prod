@@ -1077,6 +1077,11 @@ export async function submitNewPost(payload: NewPostPayload): Promise<void> {
     backendProviders.includes(network)
   );
   if (backendNetworks.length) {
+    const hasSharedMedia = payload.media.length > 0;
+    const hasChannelMedia = backendNetworks.some((network) => (payload.mediaByNetwork?.[network] || []).length > 0);
+    if (hasSharedMedia || hasChannelMedia) {
+      throw new Error("Facebook, LinkedIn, X, Bluesky, Mastodon and Google Business Profile currently support text-only publishing in Stone. Remove media from those channels or publish it to a media-supported channel.");
+    }
     const contents = Object.fromEntries(
       backendNetworks.map((network) => [network, payload.contents?.[network] ?? payload.content])
     );
