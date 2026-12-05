@@ -519,7 +519,13 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
                   backgroundImage: `radial-gradient(ellipse at 24% 22%, ${it.gradient.glow} 0%, transparent 54%), radial-gradient(ellipse at 88% 86%, ${it.gradient.flare} 0%, transparent 43%), radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,0.38) 100%), linear-gradient(135deg, ${it.gradient.start} 0%, ${it.gradient.middle} 48%, ${it.gradient.end} 100%)`,
                 }}
               >
-                <div className="absolute inset-x-0 bottom-0 flex flex-col items-start p-5 text-white sm:p-7 lg:p-8">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-[16px]"
+                >
+                  <span className="absolute left-[-25%] top-[-35%] h-[170%] w-[30%] rotate-[18deg] bg-gradient-to-r from-transparent via-white/45 to-transparent opacity-0 transition-[transform,opacity] duration-[1000ms] ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:translate-x-[480%] group-hover:opacity-100 motion-reduce:transition-none" />
+                </span>
+                <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-start p-5 text-white sm:p-7 lg:p-8">
                   <p className="relative text-[clamp(1.45rem,2.25vw,2.1rem)] leading-[1.08] font-semibold tracking-[-0.035em]">
                     {/* The arrow slides in before the title on hover and pushes it across. */}
                     <svg
@@ -545,11 +551,11 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
           return (
             <li key={it.title + i}>
               {it.href ? (
-                <a data-card href={it.href} className="group block rounded-[16px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current">
+                <a data-card href={it.href} className="group block cursor-pointer rounded-[16px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current">
                   {body}
                 </a>
               ) : (
-                <div data-card className="group">
+                <div data-card className="group cursor-pointer">
                   {body}
                 </div>
               )}
