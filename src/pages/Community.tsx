@@ -14,12 +14,11 @@ import BottomBar, { type BottomBarTab } from "../components/Bottombar";
 import Folder from "../components/Folder";
 import NewPostModal, {
   type NewPostPayload,
-  unavailablePostActionMessage,
+  submitNewPost,
 } from "../components/Newpostmodal";
 import ChannelMenu from "../components/ChannelMenu";
 import { useConnectedChannels } from "../hooks/useConnectedChannels";
 import HelpChatButton from "../components/Helpchatbutton";
-import { createPosts } from "../services/posts";
 import {
   fetchYouTubeComments,
   fetchYouTubeVideos,
@@ -1409,14 +1408,7 @@ export default function Community() {
     }
   };
 
-  const handleCreatePost = async (payload: NewPostPayload) => {
-    if (payload.scheduleMode === "later") {
-      await createPosts(payload);
-      return;
-    }
-
-    throw new Error(unavailablePostActionMessage(payload));
-  };
+  const handleCreatePost = (payload: NewPostPayload) => submitNewPost(payload);
 
   const inboxClassName = sheetMode
     ? [

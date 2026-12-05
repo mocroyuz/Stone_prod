@@ -13,9 +13,8 @@ import { useTheme } from "../hooks/useTheme";
 
 import NewPostModal, {
   type NewPostPayload,
-  unavailablePostActionMessage,
+  submitNewPost,
 } from "../components/Newpostmodal";
-import { createPosts } from "../services/posts";
 
 import Folder from "../components/Folder";
 
@@ -549,14 +548,7 @@ export default function TemplatesPage() {
   -------------------------------------------------------------------------- */
 
   const handleCreatePost = useCallback(
-    async (payload: NewPostPayload) => {
-      if (payload.scheduleMode === "later") {
-        await createPosts(payload);
-        return;
-      }
-
-      throw new Error(unavailablePostActionMessage(payload));
-    },
+    (payload: NewPostPayload) => submitNewPost(payload),
     []
   );
 

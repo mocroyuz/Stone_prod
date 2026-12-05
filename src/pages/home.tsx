@@ -20,13 +20,12 @@ import {
 import DashboardSidebar, { useSidebarOffset } from "../components/DashboardSidebar";
 import NewPostModal, {
   type NewPostPayload,
-  unavailablePostActionMessage,
+  submitNewPost,
 } from "../components/Newpostmodal";
 import HelpChatButton from "../components/Helpchatbutton";
 import BottomBar, { type BottomBarTab } from "../components/Bottombar";
 import Folder from "../components/Folder";
 import { useUser } from "../contexts/UserContext";
-import { createPosts } from "../services/posts";
 import { useYouTubeInsights } from "../services/youtube";
 import { navigateToSettingsSection } from "../utils/settingsNavigation";
 // Demande à Settings de s'ouvrir directement sur la section Channels.
@@ -2679,13 +2678,7 @@ export default function Home() {
       maximumFractionDigits: 1,
     }).format(n);
 
-  const handleCreatePost = async (payload: NewPostPayload) => {
-    if (payload.scheduleMode === "later") {
-      await createPosts(payload);
-      return;
-    }
-    throw new Error(unavailablePostActionMessage(payload));
-  };
+  const handleCreatePost = (payload: NewPostPayload) => submitNewPost(payload);
 
   const handleBottomBarChange = (id: BottomBarTab) => {
     switch (id) {

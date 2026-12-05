@@ -32,7 +32,7 @@ import {
 } from "../services/NewPostBus";
 // ── Tags ──
 import { listTags, type Tag as ApiTag } from "../services/supabase";
-import { tagHex } from "../services/posts";
+import { createPosts, tagHex } from "../services/posts";
 // ──────────
 import {
   getTikTokCreatorInfo,
@@ -289,6 +289,10 @@ type Copy = {
     youtubeNeedsVideo: string;
     youtubeFormat: string;
     youtubeNeedsTitle: string;
+    threadsFormat: string;
+    threadsImageSize: string;
+    threadsTooMany: string;
+    threadsLinks: string;
   };
   results: {
     videoScheduled: string;
@@ -563,6 +567,10 @@ const COPY: Record<Lang, Copy> = {
       youtubeNeedsVideo: "YouTube Shorts needs a video.",
       youtubeFormat: "Unsupported video format for YouTube Shorts. Use MP4, MOV, MPEG, AVI, WebM or WMV.",
       youtubeNeedsTitle: "Add a title for your YouTube Shorts video.",
+      threadsFormat: "Threads only accepts JPEG or PNG images and MP4 or MOV videos.",
+      threadsImageSize: "Threads images must be 8 MB or smaller.",
+      threadsTooMany: "Threads accepts up to 20 images or videos per post.",
+      threadsLinks: "Threads posts can contain at most 5 links.",
     },
     results: {
       videoScheduled: "Video",
@@ -835,6 +843,10 @@ const COPY: Record<Lang, Copy> = {
       youtubeNeedsVideo: "YouTube Shorts nécessite une vidéo.",
       youtubeFormat: "Format vidéo non pris en charge par YouTube Shorts. Utilisez MP4, MOV, MPEG, AVI, WebM ou WMV.",
       youtubeNeedsTitle: "Ajoutez un titre pour votre vidéo YouTube Shorts.",
+      threadsFormat: "Threads n'accepte que les images JPEG ou PNG et les vidéos MP4 ou MOV.",
+      threadsImageSize: "Les images Threads doivent faire 8 Mo maximum.",
+      threadsTooMany: "Threads accepte jusqu'à 20 images ou vidéos par post.",
+      threadsLinks: "Un post Threads peut contenir 5 liens maximum.",
     },
     results: {
       videoScheduled: "Vidéo",
@@ -1041,6 +1053,37 @@ export function unavailablePostActionMessage(
     : c.unavailable.publishing(channels);
 }
 
+/**
+ * Envoie un post depuis la fenêtre de création.
+ * - « Programmer » : tout part au backend.
+ * - « Publier maintenant » : TikTok et YouTube sont déjà publiés par la fenêtre ;
+ *   Threads est publié par le backend, on ne lui envoie donc que Threads. Les
+ *   autres réseaux ne savent pas encore publier : on le signale.
+ */
+export async function submitNewPost(payload: NewPostPayload): Promise<void> {
+  if (payload.scheduleMode === "later") {
+    await createPosts(payload);
+    return;
+  }
+  if (payload.scheduleMode === "now" && payload.externalNetworks?.includes("threads")) {
+    const text = payload.contents?.threads ?? payload.content;
+    const threadsMedia = payload.mediaByNetwork?.threads;
+    const threadsKey = payload.channelKeys?.threads;
+    await createPosts({
+      ...payload,
+      content: text,
+      contents: { threads: text },
+      networks: ["threads"],
+      externalNetworks: ["threads"],
+      mediaByNetwork: threadsMedia ? { threads: threadsMedia } : undefined,
+      channelKeys: threadsKey ? { threads: threadsKey } : undefined,
+      youtube: undefined,
+    });
+  }
+  const message = unavailablePostActionMessage(payload);
+  if (message) throw new Error(message);
+}
+
 interface NewPostModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -1052,6 +1095,9 @@ interface NewPostModalProps {
 }
 
 const MAX_MEDIA = 20;
+
+const THREADS_MEDIA_TYPES = new Set(["image/jpeg", "image/png", "video/mp4", "video/quicktime"]);
+const THREADS_MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 
 const SOCIAL_NETWORKS: {
   id: SocialNetworkId;
@@ -3437,6 +3483,20 @@ export default function NewPostModal({
     : !youtubeEffectiveTitle
     ? c.blocking.youtubeNeedsTitle
     : null;
+  // Règles Threads vérifiées avant l'envoi (le backend les revérifie) :
+  // JPEG/PNG ≤ 8 Mo, MP4/MOV, 20 médias max, 5 liens max.
+  const threadsBlockingReason: string | null = (() => {
+    if (!validNetworks.includes("threads") || scheduleAction === "save_in_folder") return null;
+    const items = mediaFor("threads");
+    if (items.length > 20) return c.blocking.threadsTooMany;
+    const type = (file: File) => (file.type || "").toLowerCase();
+    if (items.some((m) => !THREADS_MEDIA_TYPES.has(type(m.file)))) return c.blocking.threadsFormat;
+    if (items.some((m) => type(m.file).startsWith("image/") && m.file.size > THREADS_MAX_IMAGE_BYTES)) {
+      return c.blocking.threadsImageSize;
+    }
+    if ((contentFor("threads").match(/https?:\/\/\S+/gi) ?? []).length > 5) return c.blocking.threadsLinks;
+    return null;
+  })();
   const updateYoutube = <K extends keyof YouTubeOptions>(
     key: K,
     value: YouTubeOptions[K]
@@ -3455,7 +3515,7 @@ export default function NewPostModal({
       ? c.blocking.pickFuture
       : overLimitNetworks.length > 0
       ? c.blocking.tooLongFor(overLimitNetworks.map(labelOf).join(", "))
-      : tiktokBlockingReason || youtubeBlockingReason || null;
+      : tiktokBlockingReason || youtubeBlockingReason || threadsBlockingReason || null;
   const canSubmit = !blockingReason && !isSubmitting;
   const showTikTokDeclaration = tiktokSelected && scheduleAction === "now";
 

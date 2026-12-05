@@ -19,11 +19,10 @@ import HelpChatButton from "../components/Helpchatbutton";
 import ChannelMenu from "../components/ChannelMenu";
 import NewPostModal, {
   type NewPostPayload,
-  unavailablePostActionMessage,
+  submitNewPost,
 } from "../components/Newpostmodal";
 import { useConnectedChannels } from "../hooks/useConnectedChannels";
 import { navigateToSettingsSection } from "../utils/settingsNavigation";
-import { createPosts } from "../services/posts";
 import { useYouTubeInsights } from "../services/youtube";
 import { readPostingGoal } from "../components/OnboardingModals";
 import { useNewPostRequest } from "../services/NewPostBus";
@@ -617,15 +616,7 @@ export default function Insights() {
         isDark={isDark}
         initialScheduledAt={scheduledAt}
         onRequestOpen={() => setIsNewPostOpen(true)}
-        onSubmit={async (payload: NewPostPayload) => {
-          try {
-            await createPosts(payload);
-          } catch (err) {
-            if (err instanceof Error) {
-              console.warn(unavailablePostActionMessage, err.message);
-            }
-          }
-        }}
+        onSubmit={(payload: NewPostPayload) => submitNewPost(payload)}
       />
       <HelpChatButton isDark={isDark} />
     </main>

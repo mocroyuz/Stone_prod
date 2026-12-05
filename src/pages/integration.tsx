@@ -10,10 +10,9 @@ import BottomBar, { type BottomBarTab } from "../components/Bottombar";
 import Folder from "../components/Folder";
 import NewPostModal, {
   type NewPostPayload,
-  unavailablePostActionMessage,
+  submitNewPost,
 } from "../components/Newpostmodal";
 import HelpChatButton from "../components/Helpchatbutton";
-import { createPosts } from "../services/posts";
 import {
   ZapierIcon,
   ClaudeIcon,
@@ -851,14 +850,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
     }
   };
 
-  const handleCreatePost = async (payload: NewPostPayload) => {
-    if (payload.scheduleMode === "later") {
-      await createPosts(payload);
-      return;
-    }
-
-    throw new Error(unavailablePostActionMessage(payload));
-  };
+  const handleCreatePost = (payload: NewPostPayload) => submitNewPost(payload);
 
   const handleCanvaConnect = async () => {
     if (canvaBusy || canvaConnected) return;
