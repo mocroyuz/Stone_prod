@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { MousePointer2 } from "lucide-react";
+import { Image as ImageIcon, MousePointer2 } from "lucide-react";
 import { CHANNELS, type ChannelKey } from "../../data/channelConfig";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -71,7 +71,7 @@ function Stage({ stageRef, children }: { stageRef: RefObject<HTMLDivElement | nu
   return (
     <div
       ref={stageRef}
-      className="relative h-[400px] w-full overflow-hidden rounded-[14px] border-[1.5px] border-[#111] bg-white p-4 shadow-[0_16px_32px_-16px_rgba(17,17,17,0.25)] sm:h-[430px] sm:p-5"
+      className="relative min-h-[400px] w-full overflow-hidden rounded-[14px] border-[1.5px] border-[#111] bg-white p-4 shadow-[0_16px_32px_-16px_rgba(17,17,17,0.25)] sm:min-h-[430px] sm:p-5"
     >
       {children}
     </div>
@@ -253,7 +253,9 @@ export function ComposeScene() {
           <span className="typed">{POST_TEXT}</span>
         </p>
         <div className="mt-2 flex gap-2">
-          <img src="/images/case-1.jpg" alt="" className="thumb h-14 w-14 rounded-md object-cover" />
+          <span className="thumb flex h-14 w-14 items-center justify-center rounded-md bg-[linear-gradient(135deg,#e9e4da,#cfd8d2)] text-[#5d6170]">
+            <ImageIcon className="h-5 w-5" strokeWidth={1.6} />
+          </span>
           <span className="flex h-14 w-14 items-center justify-center rounded-md border border-dashed border-[#c9c9c5] text-[18px] text-[#9a9ea9]">
             +
           </span>
@@ -278,7 +280,7 @@ export function ComposeScene() {
           <span className={`${pill} border-[#111]`}>Customized</span>
         </div>
       </div>
-      <div className="c-row absolute bottom-4 left-4 right-4 flex items-center justify-between sm:bottom-5 sm:left-5 sm:right-5">
+      <div className="c-row mt-4 flex items-center justify-between gap-3">
         <p className="text-[11px] text-[#6b6f7b]">Tue, 6:30 pm &middot; Europe/Paris</p>
         <span className="btn relative inline-flex h-9 min-w-[118px] items-center justify-center rounded-full bg-[#111] px-4 text-[11px] font-semibold text-white">
           <span className="btn-a">Schedule</span>
