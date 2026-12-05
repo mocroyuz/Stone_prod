@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 export type WarpItem = {
-  src: string;
-  alt: string;
+  gradient: { start: string; middle: string; end: string; glow: string };
   title: string;
   /** A short line under the title: what the work was. */
   meta?: string;
@@ -94,7 +93,7 @@ void main() {
   color = texture(u_image, uv) * alpha;
 }`;
 
-type Card = { tex: WebGLTexture; w: number; h: number; ready: boolean; img: HTMLImageElement | null; hover: number; target: number; grow: number; goal: number };
+type Card = { tex: WebGLTexture; w: number; h: number; ready: boolean; source: HTMLCanvasElement | null; hover: number; target: number; grow: number; goal: number };
 
 const reducedMotion = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -250,26 +249,42 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
     // Pictures still loading when this unmounts (or React mounts it twice in development) must not land in
     // another mount's textures.
     let live = true;
-    const loading: HTMLImageElement[] = [];
     const cards: Card[] = items.map((it) => {
       const tex = g.createTexture()!;
       g.bindTexture(g.TEXTURE_2D, tex);
       g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, 1, 1, 0, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
-      const card: Card = { tex, w: 1, h: 1, ready: false, img: null, hover: 0, target: 0, grow: -1, goal: 0 };
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.decoding = "async";
-      // A loaded picture waits to go to the GPU until its card comes near the screen (see upload), so a long grid
-      // doesn't stall the page uploading pictures nobody can see yet.
-      img.onload = async () => {
-        await img.decode().catch(() => {});
-        if (!live || g.isContextLost()) return;
-        card.img = img;
-        wake();
+
+      // Build a lightweight gradient texture locally; no illustration files or network image requests are needed.
+      const source = document.createElement("canvas");
+      source.width = 640;
+      source.height = 420;
+      const paint = source.getContext("2d");
+      if (paint) {
+        const base = paint.createLinearGradient(0, 0, source.width, source.height);
+        base.addColorStop(0, it.gradient.start);
+        base.addColorStop(0.52, it.gradient.middle);
+        base.addColorStop(1, it.gradient.end);
+        paint.fillStyle = base;
+        paint.fillRect(0, 0, source.width, source.height);
+
+        const glow = paint.createRadialGradient(150, 100, 0, 150, 100, 430);
+        glow.addColorStop(0, it.gradient.glow);
+        glow.addColorStop(1, "rgba(255,255,255,0)");
+        paint.fillStyle = glow;
+        paint.fillRect(0, 0, source.width, source.height);
+      }
+
+      return {
+        tex,
+        w: source.width,
+        h: source.height,
+        ready: false,
+        source,
+        hover: 0,
+        target: 0,
+        grow: -1,
+        goal: 0,
       };
-      img.src = it.src;
-      loading.push(img);
-      return card;
     });
 
     // A hovered card eases its picture in.
@@ -300,7 +315,7 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
       let pick = -1;
       let best = Infinity;
       cards.forEach((c, i) => {
-        if (c.ready || !c.img || !boxes[i]) return;
+        if (c.ready || !c.source || !boxes[i]) return;
         const top = boxes[i].y - y;
         const d = top + boxes[i].h < 0 ? -(top + boxes[i].h) : Math.max(0, top - vh);
         if (d < vh && d < best) {
@@ -310,17 +325,15 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
       });
       if (pick < 0) return false;
       const c = cards[pick];
-      const img = c.img!;
+      const source = c.source!;
       g.bindTexture(g.TEXTURE_2D, c.tex);
-      // Premultiplied, to match the blending and keep the picture's transparent edges clean in the mipmaps.
       g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-      g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img);
+      g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, source);
       g.generateMipmap(g.TEXTURE_2D);
       g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
       g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
       g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
-      Object.assign(c, { w: img.naturalWidth, h: img.naturalHeight, ready: true, img: null });
-      slots[pick]?.querySelector("img")?.style.setProperty("opacity", "0");
+      Object.assign(c, { w: source.width, h: source.height, ready: true, source: null });
       redraw = true;
       return true;
     };
@@ -465,7 +478,6 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
     wake();
     return () => {
       live = false;
-      loading.forEach((img) => (img.onload = null));
       cancelAnimationFrame(frame);
       watch.disconnect();
       ro.disconnect();
@@ -476,7 +488,6 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
       g.deleteBuffer(buffer);
       g.deleteProgram(program);
       shaders.forEach((s) => g.deleteShader(s));
-      slots.forEach((el) => el.querySelector("img")?.style.removeProperty("opacity"));
     };
   }, [items]);
 
@@ -487,10 +498,15 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
         {items.map((it, i) => {
           const body = (
             <>
-              <div data-picture className="relative w-full" style={{ aspectRatio: aspect }}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- any source; shown as is without WebGL */}
-                <img src={it.src} alt={it.alt} loading="lazy" decoding="async" className="absolute inset-0 size-full rounded-[16px] object-cover transition-opacity duration-300" />
-              </div>
+              <div
+                data-picture
+                aria-hidden="true"
+                className="relative w-full overflow-hidden rounded-[16px]"
+                style={{
+                  aspectRatio: aspect,
+                  backgroundImage: `radial-gradient(ellipse at 24% 22%, ${it.gradient.glow} 0%, transparent 54%), linear-gradient(135deg, ${it.gradient.start}, ${it.gradient.middle} 52%, ${it.gradient.end})`,
+                }}
+              />
               <p className="relative mt-4 text-[clamp(1.25rem,2vw,1.75rem)] leading-tight font-medium tracking-[-0.02em]">
                 {/* The arrow slides in before the title on hover and pushes it across. */}
                 <svg
@@ -512,7 +528,7 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
             </>
           );
           return (
-            <li key={it.src + i}>
+            <li key={it.title + i}>
               {it.href ? (
                 <a data-card href={it.href} className="group block rounded-[16px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current">
                   {body}
