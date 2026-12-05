@@ -519,10 +519,6 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
                   backgroundImage: `radial-gradient(ellipse at 24% 22%, ${it.gradient.glow} 0%, transparent 54%), radial-gradient(ellipse at 88% 86%, ${it.gradient.flare} 0%, transparent 43%), radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,0.38) 100%), linear-gradient(135deg, ${it.gradient.start} 0%, ${it.gradient.middle} 48%, ${it.gradient.end} 100%)`,
                 }}
               >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"
-                />
                 <div className="absolute inset-x-0 bottom-0 flex flex-col items-start p-5 text-white sm:p-7 lg:p-8">
                   <p className="relative text-[clamp(1.45rem,2.25vw,2.1rem)] leading-[1.08] font-semibold tracking-[-0.035em]">
                     {/* The arrow slides in before the title on hover and pushes it across. */}
