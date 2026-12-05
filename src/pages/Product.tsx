@@ -10,37 +10,37 @@ const CATEGORIES: ProductCategory[] = ["All", "Product", "Design", "Startup Grow
 
 const FEATURE_ITEMS: FeatureItem[] = [
   {
-    gradient: { start: "#315CFA", middle: "#829CF8", end: "#E5EBFF", glow: "rgba(255,255,255,0.42)" },
+    gradient: { start: "#071B48", middle: "#1769F5", end: "#10213C", glow: "rgba(52,137,255,0.84)", flare: "rgba(0,231,255,0.72)" },
     title: "Content Approval",
     meta: "Review drafts, leave feedback and approve posts before they are scheduled.",
     categories: ["Product", "Startup Growth"],
   },
   {
-    gradient: { start: "#493078", middle: "#9878CF", end: "#E8DFF8", glow: "rgba(255,255,255,0.42)" },
+    gradient: { start: "#1D0B3D", middle: "#7139C6", end: "#160D2B", glow: "rgba(177,89,255,0.85)", flare: "rgba(255,66,182,0.68)" },
     title: "MCP Server for AI",
     meta: "Connect AI assistants to Stone to consult your workspace, prepare content and surface insights—with permissions under your control.",
     categories: ["Product", "Design", "Startup Growth"],
   },
   {
-    gradient: { start: "#DB956B", middle: "#F0C2A3", end: "#FAE8DA", glow: "rgba(255,255,255,0.52)" },
+    gradient: { start: "#4B1D13", middle: "#D15B2F", end: "#28110F", glow: "rgba(255,158,72,0.84)", flare: "rgba(255,213,116,0.68)" },
     title: "Co-working",
     meta: "Bring your team into one shared workspace to assign work, coordinate calendars and stay aligned.",
     categories: ["Product", "Startup Growth"],
   },
   {
-    gradient: { start: "#347B68", middle: "#87BBA2", end: "#DDEFE5", glow: "rgba(255,255,255,0.46)" },
+    gradient: { start: "#062F2B", middle: "#07866A", end: "#0B201D", glow: "rgba(48,221,158,0.84)", flare: "rgba(192,244,97,0.68)" },
     title: "Tags",
     meta: "Organise ideas, drafts and campaigns with your own shared labels.",
     categories: ["Product", "Design", "Startup Growth"],
   },
   {
-    gradient: { start: "#28556E", middle: "#73A5B5", end: "#DFEDF0", glow: "rgba(255,255,255,0.44)" },
+    gradient: { start: "#071F39", middle: "#087F9B", end: "#081B2A", glow: "rgba(39,191,226,0.84)", flare: "rgba(108,255,230,0.68)" },
     title: "Two-factor authentication",
     meta: "Protect sign-ins with an authenticator app or an email verification code.",
     categories: ["Product", "Startup Growth"],
   },
   {
-    gradient: { start: "#BD5B66", middle: "#E89A9A", end: "#FBE3DD", glow: "rgba(255,255,255,0.5)" },
+    gradient: { start: "#3B1024", middle: "#BA365C", end: "#241024", glow: "rgba(255,78,130,0.85)", flare: "rgba(255,165,83,0.68)" },
     title: "Community",
     meta: "Keep up with YouTube comments, mark them as read and reply from Stone.",
     categories: ["Product", "Startup Growth"],
