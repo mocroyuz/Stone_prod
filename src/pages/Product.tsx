@@ -1,8 +1,8 @@
-import { Fragment, useLayoutEffect, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { Fragment, useLayoutEffect, useRef, type ComponentPropsWithoutRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { AlignLeft, ArrowUpRight, CalendarDays, CircleDot, Clock, FileText, MessageCircle } from "lucide-react";
-import { CHANNELS, type ChannelKey } from "../data/channelConfig";
+import { ArrowUpRight } from "lucide-react";
+import WarpGrid, { type WarpItem } from "../components/product/WarpGrid";
 import { Nav } from "./Landing";
 
 const INK = "#111111";
@@ -19,10 +19,6 @@ function prefersReducedMotion() {
 
 function canHover() {
   return typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches;
-}
-
-function clamp(v: number, min = 0, max = 1) {
-  return Math.min(max, Math.max(min, v));
 }
 
 /** Hover = scale + léger tilt 3D qui suit la souris. */
@@ -171,346 +167,54 @@ const STYLES = `
 `;
 
 /* -------------------------------------------------------------------------- */
-/*  Mocks d'interface                                                         */
+/*  Product feature grid — WarpGrid                                           */
 /* -------------------------------------------------------------------------- */
 
-const STEP_CARD_BG = "linear-gradient(180deg, #cfe8f5 0%, #e2f1f9 40%, #f7fbfd 64%, #ffffff 86%)";
-const MOCK_SHADOW = "0 1px 2px rgba(16,40,56,.05), 0 10px 26px -14px rgba(16,40,56,.22)";
-
-function Glyph({ k }: { k: ChannelKey }) {
-  const channel = CHANNELS.find((c) => c.key === k);
-  if (!channel) return null;
-  const Icon = channel.icon;
-  return <Icon mono="black" className="h-3.5 w-3.5 shrink-0" />;
-}
-
-function MockCard({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={`rounded-[14px] bg-white p-4 ${className}`} style={{ boxShadow: MOCK_SHADOW }}>
-      {children}
-    </div>
-  );
-}
-
-function MockRow({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-center gap-2 py-1.5 text-[11px]">
-      <span className="flex w-[72px] shrink-0 items-center gap-1.5 text-[#8a918d]">
-        {icon}
-        {label}
-      </span>
-      <span className="font-medium text-[#171a18]">{children}</span>
-    </div>
-  );
-}
-
-function ChannelsMock() {
-  const rows: { k: ChannelKey; name: string; tint: string }[] = [
-    { k: "instagram", name: "Instagram", tint: "#fdeef1" },
-    { k: "tiktok", name: "TikTok", tint: "#e8f6f2" },
-  ];
-  return (
-    <MockCard>
-      <p className="text-[14px] font-semibold tracking-[-0.02em] text-[#171a18]">2 of 3 channels</p>
-      <div className="mt-2.5 h-[5px] overflow-hidden rounded-full bg-[#eef0f2]">
-        <div className="h-full w-2/3 rounded-full bg-[#3f86bd]" />
-      </div>
-      <div className="mt-2 flex justify-between text-[10px] text-[#8a918d]">
-        <span>Free plan</span>
-        <span>1 slot left</span>
-      </div>
-      <div className="mt-3 space-y-3 border-t border-[#eef0f2] pt-3">
-        {rows.map((r) => (
-          <div key={r.k} className="flex items-center gap-2.5">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full" style={{ background: r.tint }}>
-              <Glyph k={r.k} />
-            </span>
-            <span>
-              <span className="block text-[10px] text-[#8a918d]">{r.name}</span>
-              <span className="block text-[11.5px] font-medium text-[#171a18]">Connected</span>
-            </span>
-          </div>
-        ))}
-      </div>
-    </MockCard>
-  );
-}
-
-function PostMock() {
-  return (
-    <MockCard>
-      <p className="flex items-center gap-1.5 text-[10px] text-[#5f6864]">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#f0a43a]" />
-        Post
-      </p>
-      <p className="mt-1.5 text-[14px] font-semibold tracking-[-0.02em] text-[#171a18]">Spring launch post</p>
-      <div className="mt-3 flex gap-4 border-b border-[#eef0f2] text-[10.5px]">
-        <span className="-mb-px flex items-center gap-1 border-b border-[#171a18] pb-2 font-medium text-[#171a18]">
-          <FileText className="h-3 w-3" strokeWidth={1.8} /> Details
-        </span>
-        <span className="flex items-center gap-1 pb-2 text-[#8a918d]">
-          <MessageCircle className="h-3 w-3" strokeWidth={1.8} /> Comments
-        </span>
-      </div>
-      <div className="mt-1.5">
-        <MockRow icon={<CircleDot className="h-3 w-3" strokeWidth={1.8} />} label="Status">
-          <span className="rounded-[5px] bg-[#e3f5ea] px-1.5 py-0.5 text-[10px] font-medium text-[#2f8a4e]">Scheduled</span>
-        </MockRow>
-        <MockRow icon={<CalendarDays className="h-3 w-3" strokeWidth={1.8} />} label="Date">
-          Thu 11 Dec, 18:30
-        </MockRow>
-        <MockRow icon={<AlignLeft className="h-3 w-3" strokeWidth={1.8} />} label="Caption">
-          <span className="block h-1.5 w-24 rounded-full bg-[#eceeed]" />
-        </MockRow>
-      </div>
-    </MockCard>
-  );
-}
-
-function ReportCard() {
-  return (
-    <MockCard className="py-3">
-      <div className="flex items-center justify-between">
-        <p className="text-[11.5px] font-semibold text-[#171a18]">Weekly report</p>
-        <span className="rounded-[5px] bg-[#fdeaea] px-1.5 py-0.5 text-[9.5px] font-medium text-[#d64545]">Top post</span>
-      </div>
-      <div className="mt-1.5">
-        <MockRow icon={<CalendarDays className="h-3 w-3" strokeWidth={1.8} />} label="Dates">
-          Mon 1 Dec <span className="mx-1 text-[#8a918d]">→</span> Sun 7 Dec
-        </MockRow>
-        <MockRow icon={<Clock className="h-3 w-3" strokeWidth={1.8} />} label="Reach">
-          12.4k
-        </MockRow>
-      </div>
-      <div className="mt-1.5 space-y-1.5">
-        <span className="block h-1.5 rounded-full bg-[#eceeed]" />
-        <span className="block h-1.5 w-3/4 rounded-full bg-[#eceeed]" />
-      </div>
-    </MockCard>
-  );
-}
-
-function InsightsMock() {
-  return (
-    <div className="space-y-2.5">
-      <ReportCard />
-      <ReportCard />
-    </div>
-  );
-}
-
-function CommentMock() {
-  return (
-    <MockCard>
-      <p className="flex items-center gap-1.5 text-[10px] text-[#5f6864]">
-        <MessageCircle className="h-3 w-3" strokeWidth={1.8} /> New comment
-      </p>
-      <p className="mt-1.5 text-[13px] font-semibold tracking-[-0.02em] text-[#171a18]">“Love this launch!”</p>
-      <div className="mt-2.5 space-y-1.5">
-        <span className="block h-1.5 rounded-full bg-[#eceeed]" />
-        <span className="block h-1.5 w-2/3 rounded-full bg-[#eceeed]" />
-      </div>
-      <div className="mt-3 flex items-center gap-2 text-[10.5px] text-[#8a918d]">
-        <span className="rounded-[5px] bg-[#e8f1fb] px-1.5 py-0.5 font-medium text-[#3f86bd]">Reply</span>
-        <span>2 min ago</span>
-      </div>
-    </MockCard>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Démo scroll : texte fixe + cadre fixe + interface qui monte               */
-/* -------------------------------------------------------------------------- */
-
-const DEMO_FRAME_BG = "linear-gradient(155deg, #3f86bd 0%, #7fb8e0 52%, #cfe8f5 100%)";
-
-const DEMO_ITEMS: ReactNode[] = [
-  <ChannelsMock key="channels" />,
-  <PostMock key="post" />,
-  <ReportCard key="report-1" />,
-  <CommentMock key="comment" />,
-  <InsightsMock key="insights" />,
+const FEATURE_ITEMS: WarpItem[] = [
+  {
+    src: "/images/product/tags.svg",
+    alt: "Stone tags workspace showing a shared colour-coded library of ideas and posts",
+    title: "Tags",
+    meta: "Organise ideas, drafts and campaigns with your own shared labels.",
+  },
+  {
+    src: "/images/product/two-factor.svg",
+    alt: "Stone security settings showing two-factor authentication methods",
+    title: "Two-factor authentication",
+    meta: "Protect sign-ins with an authenticator app or an email verification code.",
+  },
+  {
+    src: "/images/product/community.svg",
+    alt: "Stone Community inbox showing YouTube comments and reply actions",
+    title: "Community",
+    meta: "Keep up with YouTube comments, mark them as read and reply from Stone.",
+  },
 ];
 
-function ScrollDemo() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const frameRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const reduced = prefersReducedMotion();
-
-  useLayoutEffect(() => {
-    const section = sectionRef.current;
-    const frame = frameRef.current;
-    const track = trackRef.current;
-    if (!section || !frame || !track || prefersReducedMotion()) return;
-
-    const ctx = gsap.context(() => {
-      const items = gsap.utils.toArray<HTMLElement>(".demo-item", track);
-
-      let frameH = 0;
-      let startY = 0;
-      let endY = 0;
-      let tops: number[] = [];
-      let heights: number[] = [];
-
-      const measure = () => {
-        frameH = frame.clientHeight;
-        startY = frameH * 0.78; // le premier élément pointe déjà par le bas
-        endY = Math.min(0, frameH - track.scrollHeight); // le dernier se pose en bas du cadre
-        tops = items.map((el) => el.offsetTop);
-        heights = items.map((el) => el.offsetHeight);
-      };
-
-      const render = (p: number) => {
-        const move = clamp(p / 0.92); // les 8 % finaux = pause avant la section suivante
-        const y = startY + (endY - startY) * move;
-        gsap.set(track, { y });
-
-        items.forEach((el, i) => {
-          // t = 0 : l'élément est sous le cadre, t = 1 : il est entièrement entré
-          const t = clamp((frameH - (y + tops[i])) / (heights[i] * 0.85));
-          const e = 1 - Math.pow(1 - t, 3);
-          gsap.set(el, { opacity: e, scale: 0.94 + 0.06 * e });
-        });
-      };
-
-      measure();
-      render(0);
-
-      ScrollTrigger.create({
-        trigger: section,
-        start: "top top",
-        end: "bottom bottom", // la section haute défile pendant que le bloc sticky reste collé
-        scrub: 0.5,
-        invalidateOnRefresh: true,
-        onRefresh: () => {
-          measure();
-          render(0);
-        },
-        onUpdate: (self) => render(self.progress),
-      });
-    }, section);
-
-    return () => ctx.revert();
-  }, []);
-
+function FeatureGridSection() {
   return (
-    <section ref={sectionRef} className={`relative bg-white ${reduced ? "" : "h-[420vh]"}`}>
-      <div
-        className={`${reduced ? "" : "sticky top-0 h-screen"} mx-auto grid w-full max-w-[1200px] grid-cols-1 items-center gap-8 px-5 pb-8 pt-24 sm:px-7 md:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] md:gap-14`}
-      >
-        {/* 1. Texte fixe à gauche */}
-        <div>
-          <p className="text-[9px] font-semibold uppercase tracking-[0.19em] text-[#68716d]">Workspace</p>
-          <h2 className="mt-4 max-w-[420px] text-[clamp(30px,4vw,48px)] font-medium leading-[1.02] tracking-[-0.055em] text-[#171a18]">
-            Everything you publish, in one place.
-          </h2>
-          <p className="mt-4 max-w-[340px] text-[14px] leading-[1.65] text-[#5f6864]">
-            Connect your channels, plan each post and read the results — without ever leaving the workspace.
+    <section className="bg-white px-5 pb-24 pt-16 sm:px-7 sm:pb-32 sm:pt-24">
+      <div className="mx-auto w-full max-w-[1200px]">
+        <div className="grid gap-6 md:grid-cols-[minmax(0,1.2fr)_minmax(240px,.8fr)] md:items-end md:gap-12">
+          <div>
+            <p className="text-[9px] font-semibold uppercase tracking-[0.19em] text-[#68716d]">
+              Product / Features
+            </p>
+            <h2 className="mt-5 max-w-[700px] text-[clamp(36px,5vw,62px)] font-medium leading-[1.02] tracking-[-0.06em] text-[#171a18]">
+              Every detail has its place.
+            </h2>
+          </div>
+          <p className="max-w-[360px] pb-1 text-[14px] leading-[1.65] text-[#5f6864]">
+            Organise your content, protect your account and stay close to the conversations around your work.
           </p>
         </div>
 
-        {/* 2. Grand cadre coloré immobile à droite */}
-        <div
-          ref={frameRef}
-          className={`relative h-[46vh] w-full overflow-hidden rounded-[28px] md:h-[72vh] ${reduced ? "overflow-y-auto" : ""}`}
-          style={{ background: DEMO_FRAME_BG }}
-        >
-          {/* 3 & 4. Les éléments d'interface montent et arrivent par le bas */}
-          <div
-            ref={trackRef}
-            className="absolute inset-x-0 top-0 mx-auto flex w-full max-w-[380px] flex-col gap-4 px-5 py-6 will-change-transform"
-          >
-            {DEMO_ITEMS.map((item, i) => (
-              <div key={i} className="demo-item will-change-transform">
-                {item}
-              </div>
-            ))}
-          </div>
-
-          {/* Léger fondu en haut du cadre quand les éléments sortent */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#3f86bd]/40 to-transparent"
-          />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Étapes                                                                    */
-/* -------------------------------------------------------------------------- */
-
-const STEPS = [
-  { title: "Connect channels", text: "Link Instagram, TikTok and your other accounts in a few clicks.", mock: <ChannelsMock /> },
-  { title: "Plan your posts", text: "Write each post, tailor it per channel and pick when it goes live.", mock: <PostMock /> },
-  { title: "See insights", text: "Find out which posts, formats and times bring the most reach.", mock: <InsightsMock /> },
-];
-
-function StepCard({ n, title, text, mock }: { n: number; title: string; text: string; mock: ReactNode }) {
-  return (
-    <article className="step-card relative flex flex-col overflow-hidden rounded-[26px]" style={{ background: STEP_CARD_BG }}>
-      <div className="relative h-[236px] px-5 pt-5">
-        <div
-          aria-hidden
-          className="h-[188px] overflow-hidden"
-          style={{
-            maskImage: "linear-gradient(to bottom, #000 55%, transparent 100%)",
-            WebkitMaskImage: "linear-gradient(to bottom, #000 55%, transparent 100%)",
-          }}
-        >
-          {mock}
-        </div>
-        <span className="absolute bottom-4 left-1/2 inline-flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-white text-[14px] font-medium text-[#171a18] shadow-[0_1px_3px_rgba(16,40,56,.1)]">
-          {n}
-        </span>
-      </div>
-      <div className="mx-4 border-t border-dashed border-[#cbdfea]" />
-      <div className="px-6 pb-9 pt-7 text-center">
-        <h3 className="font-display text-[22px] font-normal leading-tight tracking-[-0.03em] text-[#171a18]">{title}</h3>
-        <p className="mx-auto mt-2.5 max-w-[240px] text-[13px] leading-[1.6] text-[#5f6864]">{text}</p>
-      </div>
-    </article>
-  );
-}
-
-function Steps() {
-  const ref = useRef<HTMLElement>(null);
-
-  useLayoutEffect(() => {
-    const root = ref.current;
-    if (!root || prefersReducedMotion()) return;
-
-    const ctx = gsap.context(() => {
-      const q = gsap.utils.selector(root);
-      gsap
-        .timeline({ scrollTrigger: { trigger: root, start: "top 75%", once: true }, defaults: { ease: "power3.out" } })
-        .from(q(".steps-head > *"), { opacity: 0, y: 16, duration: 0.6, stagger: 0.08 })
-        .from(q(".step-card"), { opacity: 0, y: 28, duration: 0.65, stagger: 0.1, clearProps: "opacity,transform" }, "-=0.35");
-    }, root);
-
-    return () => ctx.revert();
-  }, []);
-
-  return (
-    <section ref={ref} className="px-5 pb-24 pt-8 sm:px-7 sm:pb-28 sm:pt-12">
-      <div className="mx-auto w-full max-w-[960px]">
-        <div className="steps-head text-center">
-          <h2 className="font-display text-[clamp(32px,4.2vw,46px)] font-normal leading-[1.06] tracking-[-0.045em] text-[#171a18]">
-            Get started in minutes
-          </h2>
-          <p className="mx-auto mt-4 max-w-[310px] text-[14px] leading-[1.6] text-[#5f6864]">
-            Connect your accounts, plan your first post and follow the results from one workspace.
-          </p>
-        </div>
-
-        <div className="mx-auto mt-14 grid max-w-[380px] gap-5 md:max-w-none md:grid-cols-3">
-          {STEPS.map((step, i) => (
-            <StepCard key={step.title} n={i + 1} {...step} />
-          ))}
-        </div>
+        <WarpGrid
+          items={FEATURE_ITEMS}
+          warp={1}
+          aspect={3 / 2}
+          className="mt-12 sm:mt-16"
+        />
       </div>
     </section>
   );
@@ -808,8 +512,7 @@ export default function Product() {
       <Nav />
       <main className="min-h-screen bg-white font-display text-[#111]">
         <Hero />
-        <ScrollDemo />
-        <Steps />
+        <FeatureGridSection />
         <Marquee />
         <ProblemSolution />
       </main>
