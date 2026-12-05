@@ -5,6 +5,10 @@
       "destination": "https://stone-serv.onrender.com/api/:path*"
     },
     {
+      "source": "/auth/threads/callback",
+      "destination": "https://stone-serv.onrender.com/auth/threads/callback"
+    },
+    {
       "source": "/((?!assets/|.*\\..*).*)",
       "destination": "/index.html"
     }
