@@ -279,12 +279,6 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
         paint.fillStyle = flare;
         paint.fillRect(0, 0, source.width, source.height);
 
-        // A soft vignette keeps the edges deep so the saturated highlights stand out.
-        const vignette = paint.createRadialGradient(320, 210, 115, 320, 210, 540);
-        vignette.addColorStop(0, "rgba(0,0,0,0)");
-        vignette.addColorStop(1, "rgba(0,0,0,0.38)");
-        paint.fillStyle = vignette;
-        paint.fillRect(0, 0, source.width, source.height);
       }
 
       return {
@@ -516,14 +510,14 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
                 className="relative w-full overflow-hidden rounded-[16px]"
                 style={{
                   aspectRatio: aspect,
-                  backgroundImage: `radial-gradient(ellipse at 24% 22%, ${it.gradient.glow} 0%, transparent 54%), radial-gradient(ellipse at 88% 86%, ${it.gradient.flare} 0%, transparent 43%), radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,0.38) 100%), linear-gradient(135deg, ${it.gradient.start} 0%, ${it.gradient.middle} 48%, ${it.gradient.end} 100%)`,
+                  backgroundImage: `radial-gradient(ellipse at 24% 22%, ${it.gradient.glow} 0%, transparent 54%), radial-gradient(ellipse at 88% 86%, ${it.gradient.flare} 0%, transparent 43%), linear-gradient(135deg, ${it.gradient.start} 0%, ${it.gradient.middle} 48%, ${it.gradient.end} 100%)`,
                 }}
               >
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-[16px]"
                 >
-                  <span className="absolute left-[-25%] top-[-35%] h-[170%] w-[30%] rotate-[18deg] bg-gradient-to-r from-transparent via-white/45 to-transparent opacity-0 transition-[transform,opacity] duration-[1000ms] ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:translate-x-[480%] group-hover:opacity-100 motion-reduce:transition-none" />
+                  <span className="absolute left-[-45%] top-[69%] h-[26%] w-[40%] rotate-[8deg] bg-gradient-to-r from-transparent via-white/75 to-transparent opacity-0 blur-[3px] transition-[transform,opacity] duration-[1000ms] ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:translate-x-[400%] group-hover:opacity-100 motion-reduce:transition-none" />
                 </span>
                 <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-start p-5 text-white sm:p-7 lg:p-8">
                   <p className="relative text-[clamp(1.45rem,2.25vw,2.1rem)] leading-[1.08] font-semibold tracking-[-0.035em]">
