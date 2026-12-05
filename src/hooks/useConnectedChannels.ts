@@ -22,6 +22,12 @@ const PROVIDER_NAMES: Record<CacheProvider, string> = {
   pinterest: "Pinterest",
   instagram: "Instagram",
   threads: "Threads",
+  facebook: "Facebook",
+  linkedin: "LinkedIn",
+  x: "X",
+  bluesky: "Bluesky",
+  mastodon: "Mastodon",
+  google_business: "Google Business Profile",
 };
 
 function readAll(userId: string | null): ConnectedChannel[] {
