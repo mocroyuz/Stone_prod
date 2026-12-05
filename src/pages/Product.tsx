@@ -32,36 +32,42 @@ const FEATURE_ITEMS: FeatureItem[] = [
 ];
 
 const HEADER_STYLES = `
-.product-page-header{min-height:395px;background:#090909;color:#f5f5f5;padding:16px 24px 62px}
-.product-page-title{margin:0;font-size:clamp(34px,3.18vw,64px);line-height:1.12;letter-spacing:-.045em;font-weight:600}
-.product-page-subtitle{margin-top:24px;color:#a6a6a6;font-size:clamp(18px,1.78vw,36px);line-height:1.3;letter-spacing:-.02em}
-.product-page-controls{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:108px}
-.product-page-filters{display:inline-flex;align-items:center;gap:4px;padding:5px;border-radius:19px;background:#292929}
-.product-page-filter{height:51px;padding:0 23px;border:1px solid transparent;border-radius:15px;color:#a5a5a5;font-size:clamp(14px,1.35vw,25px);font-weight:550;white-space:nowrap;transition:background .2s ease,color .2s ease,border-color .2s ease}
-.product-page-filter[aria-pressed=true]{background:#303030;border-color:#494949;color:#f7f7f7;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.product-page-search{display:flex;align-items:center;gap:13px;width:min(405px,32vw);height:57px;padding:0 20px;border:1px solid #393939;border-radius:19px;background:#171717;color:#a6a6a6}
-.product-page-search input{width:100%;border:0;outline:0;background:transparent;color:#f5f5f5;font-size:clamp(14px,1.25vw,23px)}
+.product-page-header{background:#090909;color:#f5f5f5;padding:48px 24px 40px}
+.product-page-header-inner{max-width:1600px;margin:0 auto}
+.product-page-title{margin:0;font-size:clamp(30px,2.6vw,44px);line-height:1.15;letter-spacing:-.035em;font-weight:600}
+.product-page-subtitle{margin:12px 0 0;color:#a6a6a6;font-size:clamp(16px,1.15vw,19px);line-height:1.5;letter-spacing:-.01em}
+.product-page-controls{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:44px}
+.product-page-filters{display:inline-flex;align-items:center;gap:2px;padding:4px;border-radius:12px;background:#292929}
+.product-page-filter{height:36px;padding:0 16px;border:1px solid transparent;border-radius:9px;background:transparent;color:#a5a5a5;font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease}
+.product-page-filter:hover{color:#f7f7f7}
+.product-page-filter[aria-pressed=true]{background:#303030;border-color:#494949;color:#f7f7f7;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.product-page-filter:focus-visible{outline:2px solid #f5f5f5;outline-offset:2px}
+.product-page-search{display:flex;align-items:center;gap:10px;width:min(320px,30vw);height:44px;padding:0 14px;border:1px solid #393939;border-radius:12px;background:#171717;color:#a6a6a6;transition:border-color .2s ease}
+.product-page-search:focus-within{border-color:#6b6b6b}
+.product-page-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f5f5f5;font-size:14px}
 .product-page-search input::placeholder{color:#a6a6a6;opacity:1}
 .product-page-grid{background:#fff;padding:62px 24px 112px}
 .product-page-grid-inner{max-width:1600px;margin:0 auto}
 .product-page-empty{padding:80px 20px;text-align:center;color:#777}
 @media(max-width:900px){
- .product-page-header{min-height:0;padding:26px 20px 42px}
- .product-page-controls{margin-top:54px;align-items:stretch;flex-direction:column;gap:16px}
- .product-page-filters{width:100%;overflow-x:auto}
- .product-page-filter{flex:1;padding:0 15px;height:46px;font-size:14px}
- .product-page-search{width:100%;height:52px}
+ .product-page-header{padding:40px 20px 32px}
+ .product-page-controls{margin-top:32px;align-items:stretch;flex-direction:column;gap:12px}
+ .product-page-filters{display:flex;width:100%;overflow-x:auto;scrollbar-width:none}
+ .product-page-filters::-webkit-scrollbar{display:none}
+ .product-page-filter{flex:1 0 auto;padding:0 14px}
+ .product-page-search{width:100%}
  .product-page-grid{padding:42px 20px 80px}
 }
 @media(max-width:560px){
- .product-page-title{font-size:clamp(32px,9vw,44px);line-height:1.08}
- .product-page-subtitle{margin-top:18px;font-size:18px;line-height:1.45}
- .product-page-controls{margin-top:38px}
- .product-page-filters{gap:2px;padding:4px;border-radius:15px}
- .product-page-filter{padding:0 11px;height:42px;font-size:12px;border-radius:11px}
+ .product-page-header{padding:32px 20px 28px}
+ .product-page-title{font-size:clamp(26px,7.5vw,32px);line-height:1.12}
+ .product-page-subtitle{margin-top:10px;font-size:15px}
+ .product-page-controls{margin-top:24px}
+ .product-page-filter{height:34px;padding:0 10px;font-size:13px;border-radius:8px}
+ .product-page-search{height:42px}
 }
 @media(prefers-reduced-motion:reduce){
- .product-page-filter{transition:none}
+ .product-page-filter,.product-page-search{transition:none}
 }
 `;
 
@@ -78,36 +84,38 @@ function ProductHeader({
 }) {
   return (
     <header className="product-page-header">
-      <h1 className="product-page-title">Build Better Products with Insights &amp; Inspiration.</h1>
-      <p className="product-page-subtitle">
-        Practical insights and real stories to guide your product from vision to reality.
-      </p>
+      <div className="product-page-header-inner">
+        <h1 className="product-page-title">Build Better Products with Insights &amp; Inspiration.</h1>
+        <p className="product-page-subtitle">
+          Practical insights and real stories to guide your product from vision to reality.
+        </p>
 
-      <div className="product-page-controls">
-        <nav className="product-page-filters" aria-label="Filter product features">
-          {CATEGORIES.map((item) => (
-            <button
-              key={item}
-              type="button"
-              className="product-page-filter"
-              aria-pressed={category === item}
-              onClick={() => onCategoryChange(item)}
-            >
-              {item}
-            </button>
-          ))}
-        </nav>
+        <div className="product-page-controls">
+          <nav className="product-page-filters" aria-label="Filter product features">
+            {CATEGORIES.map((item) => (
+              <button
+                key={item}
+                type="button"
+                className="product-page-filter"
+                aria-pressed={category === item}
+                onClick={() => onCategoryChange(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </nav>
 
-        <label className="product-page-search">
-          <Search className="h-6 w-6 shrink-0" strokeWidth={1.8} aria-hidden="true" />
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Search"
-            aria-label="Search product features"
-          />
-        </label>
+          <label className="product-page-search">
+            <Search size={18} strokeWidth={1.8} className="shrink-0" aria-hidden="true" />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => onSearchChange(event.target.value)}
+              placeholder="Search"
+              aria-label="Search product features"
+            />
+          </label>
+        </div>
       </div>
     </header>
   );
