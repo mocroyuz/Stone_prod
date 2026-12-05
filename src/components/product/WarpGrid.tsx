@@ -513,31 +513,37 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
             <>
               <div
                 data-picture
-                aria-hidden="true"
                 className="relative w-full overflow-hidden rounded-[16px]"
                 style={{
                   aspectRatio: aspect,
                   backgroundImage: `radial-gradient(ellipse at 24% 22%, ${it.gradient.glow} 0%, transparent 54%), radial-gradient(ellipse at 88% 86%, ${it.gradient.flare} 0%, transparent 43%), radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,0.38) 100%), linear-gradient(135deg, ${it.gradient.start} 0%, ${it.gradient.middle} 48%, ${it.gradient.end} 100%)`,
                 }}
-              />
-              <p className="relative mt-4 text-[clamp(1.25rem,2vw,1.75rem)] leading-tight font-medium tracking-[-0.02em]">
-                {/* The arrow slides in before the title on hover and pushes it across. */}
-                <svg
+              >
+                <div
                   aria-hidden="true"
-                  viewBox="0 0 20 20"
-                  className="absolute top-1/2 left-0 h-[0.8em] w-[0.8em] -translate-x-2 -translate-y-1/2 opacity-0 transition-[opacity,translate] duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
-                >
-                  <path d="M2 10h15M11 4l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" />
-                </svg>
-                <span className="inline-block transition-transform duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[1.15em] group-focus-visible:translate-x-[1.15em]">
-                  <Roll text={it.title} shown={settled} />
-                </span>
-              </p>
-              {it.meta && (
-                <p className="mt-1.5 text-[14px] leading-5 opacity-70">
-                  <Scramble text={it.meta} shown={settled} />
-                </p>
-              )}
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"
+                />
+                <div className="absolute inset-x-0 bottom-0 flex flex-col items-start p-5 text-white sm:p-7 lg:p-8">
+                  <p className="relative text-[clamp(1.45rem,2.25vw,2.1rem)] leading-[1.08] font-semibold tracking-[-0.035em]">
+                    {/* The arrow slides in before the title on hover and pushes it across. */}
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 20 20"
+                      className="absolute top-1/2 left-0 h-[0.8em] w-[0.8em] -translate-x-2 -translate-y-1/2 opacity-0 transition-[opacity,translate] duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                    >
+                      <path d="M2 10h15M11 4l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                    </svg>
+                    <span className="inline-block transition-transform duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[1.15em] group-focus-visible:translate-x-[1.15em]">
+                      <Roll text={it.title} shown={settled} />
+                    </span>
+                  </p>
+                  {it.meta && (
+                    <p className="mt-3 max-w-[58ch] text-[clamp(1rem,1.25vw,1.2rem)] leading-[1.48] text-white/90">
+                      <Scramble text={it.meta} shown={settled} />
+                    </p>
+                  )}
+                </div>
+              </div>
             </>
           );
           return (
