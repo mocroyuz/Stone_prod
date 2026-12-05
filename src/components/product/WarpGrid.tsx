@@ -250,7 +250,7 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
     // another mount's textures.
     let live = true;
     const loading: HTMLImageElement[] = [];
-    const cards: Card[] = items.map((it, i) => {
+    const cards: Card[] = items.map((it) => {
       const tex = g.createTexture()!;
       g.bindTexture(g.TEXTURE_2D, tex);
       g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, 1, 1, 0, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
