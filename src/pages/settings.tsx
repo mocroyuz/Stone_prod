@@ -52,10 +52,18 @@ import {
   disconnectInstagram,
 } from "../services/instagram";
 import { getThreadsStatus, startThreadsLogin, disconnectThreads } from "../services/threads";
+import {
+  connectBluesky,
+  disconnectSocial,
+  getSocialStatus,
+  startSocialLogin,
+  type SocialProvider,
+} from "../services/socialChannels";
 import { fetchInvoices, fetchSubscription, openBillingPortal, type StripeInvoice, type Subscription } from "../services/stripe";
 import {
   CHANNELS_CHANGED_EVENT,
   CACHE_MAX_AGE_MS,
+  CACHE_PROVIDERS,
   clearCache,
   readCache,
   writeCache,
@@ -5154,17 +5162,13 @@ function ChannelsSection({
 
   const [connections, setConnections] = useState<ConnectionState>(() => {
     if (!userId) return initialConnections;
-    const tiktok = readCache(userId, "tiktok");
-    const pinterest = readCache(userId, "pinterest");
-    const youtube = readCache(userId, "youtube");
-    const instagram = readCache(userId, "instagram");
-    return {
-      ...initialConnections,
-      ...(tiktok ? { tiktok: tiktok.connection } : {}),
-      ...(pinterest ? { pinterest: pinterest.connection } : {}),
-      ...(youtube ? { youtube: youtube.connection } : {}),
-      ...(instagram ? { instagram: instagram.connection } : {}),
-    };
+    const cached = Object.fromEntries(
+      CACHE_PROVIDERS.flatMap((provider) => {
+        const entry = readCache(userId, provider);
+        return entry ? [[provider, entry.connection]] : [];
+      })
+    ) as Partial<ConnectionState>;
+    return { ...initialConnections, ...cached };
   });
   const [pendingKey, setPendingKey] = useState<ChannelKey | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
