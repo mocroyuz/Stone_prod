@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import WarpGrid, { type WarpItem } from "../components/product/WarpGrid";
+import { Nav } from "./Landing";
 
 type ProductCategory = "All" | "Product" | "Design" | "Startup Growth";
 type FeatureItem = WarpItem & { categories: Exclude<ProductCategory, "All">[] };
@@ -32,7 +33,7 @@ const FEATURE_ITEMS: FeatureItem[] = [
 ];
 
 const HEADER_STYLES = `
-.product-page-header{background:#fff;color:#111;padding:48px 24px 40px}
+.product-page-header{background:#fff;color:#111;padding:124px 24px 40px}
 .product-page-header-inner{max-width:1600px;margin:0 auto}
 .product-page-title{margin:0;font-size:clamp(30px,2.6vw,44px);line-height:1.15;letter-spacing:-.035em;font-weight:600}
 .product-page-subtitle{margin:12px 0 0;color:#6b6b6b;font-size:clamp(16px,1.15vw,19px);line-height:1.5;letter-spacing:-.01em}
@@ -50,7 +51,7 @@ const HEADER_STYLES = `
 .product-page-grid-inner{max-width:1600px;margin:0 auto}
 .product-page-empty{padding:80px 20px;text-align:center;color:#777}
 @media(max-width:900px){
- .product-page-header{padding:40px 20px 32px}
+ .product-page-header{padding:116px 20px 32px}
  .product-page-controls{margin-top:32px;align-items:stretch;flex-direction:column;gap:12px}
  .product-page-filters{display:flex;width:100%;overflow-x:auto;scrollbar-width:none}
  .product-page-filters::-webkit-scrollbar{display:none}
@@ -59,7 +60,7 @@ const HEADER_STYLES = `
  .product-page-grid{padding:28px 20px 80px}
 }
 @media(max-width:560px){
- .product-page-header{padding:32px 20px 28px}
+ .product-page-header{padding:108px 20px 28px}
  .product-page-title{font-size:clamp(26px,7.5vw,32px);line-height:1.12}
  .product-page-subtitle{margin-top:10px;font-size:15px}
  .product-page-controls{margin-top:24px}
@@ -138,6 +139,7 @@ export default function Product() {
   return (
     <>
       <style>{HEADER_STYLES}</style>
+      <Nav />
       <main className="min-h-screen bg-white font-display text-[#111]">
         <ProductHeader
           category={category}
