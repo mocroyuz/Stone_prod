@@ -5294,26 +5294,34 @@ function ChannelsSection({
     const pinterestError = params.get("pinterest_error");
     const youtubeError = params.get("youtube_error");
     const instagramError = params.get("instagram_error");
-    const fromUrl: Record<CacheProvider, boolean> = {
-      tiktok: params.has("tiktok") || Boolean(tiktokError),
-      pinterest: params.has("pinterest") || Boolean(pinterestError),
-      youtube: params.has("youtube") || Boolean(youtubeError),
-      instagram: params.has("instagram") || Boolean(instagramError),
-      threads: params.has("threads") || Boolean(params.get("threads_error")),
-    };
-    const oauthErrors: Record<CacheProvider, string | null> = {
+    const providerErrors: Partial<Record<CacheProvider, string | null>> = {
       tiktok: tiktokError,
       pinterest: pinterestError,
       youtube: youtubeError,
       instagram: instagramError,
       threads: params.get("threads_error"),
+      facebook: params.get("facebook_error"),
+      linkedin: params.get("linkedin_error"),
+      x: params.get("x_error"),
+      mastodon: params.get("mastodon_error"),
+      google_business: params.get("google_business_error"),
     };
+    const fromUrl: Partial<Record<CacheProvider, boolean>> = {
+      tiktok: params.has("tiktok") || Boolean(tiktokError),
+      pinterest: params.has("pinterest") || Boolean(pinterestError),
+      youtube: params.has("youtube") || Boolean(youtubeError),
+      instagram: params.has("instagram") || Boolean(instagramError),
+      threads: params.has("threads") || Boolean(providerErrors.threads),
+      facebook: params.has("facebook") || Boolean(providerErrors.facebook),
+      linkedin: params.has("linkedin") || Boolean(providerErrors.linkedin),
+      x: params.has("x") || Boolean(providerErrors.x),
+      mastodon: params.has("mastodon") || Boolean(providerErrors.mastodon),
+      google_business: params.has("google_business") || Boolean(providerErrors.google_business),
+    };
+    const oauthErrors = providerErrors;
     const providers: CacheProvider[] = [
-      "tiktok",
-      "pinterest",
-      "youtube",
-      "instagram",
-      "threads",
+      "tiktok", "pinterest", "youtube", "instagram", "threads",
+      "facebook", "linkedin", "x", "mastodon", "google_business",
     ];
     const pendingReturn = new Set<CacheProvider>(readReturned());
     providers.forEach((p) => {
@@ -5321,13 +5329,9 @@ function ChannelsSection({
       if (oauthErrors[p]) pendingReturn.delete(p);
     });
     writeReturned([...pendingReturn]);
-    const returned: Record<CacheProvider, boolean> = {
-      tiktok: pendingReturn.has("tiktok"),
-      pinterest: pendingReturn.has("pinterest"),
-      youtube: pendingReturn.has("youtube"),
-      instagram: pendingReturn.has("instagram"),
-      threads: pendingReturn.has("threads"),
-    };
+    const returned = Object.fromEntries(
+      CACHE_PROVIDERS.map((provider) => [provider, pendingReturn.has(provider)])
+    ) as Record<CacheProvider, boolean>;
     if (tiktokError)
       setErrorMessage(c.channels.oauthError("TikTok", tiktokError));
     if (pinterestError)
@@ -5338,6 +5342,14 @@ function ChannelsSection({
       setErrorMessage(c.channels.oauthError("Instagram", instagramError));
     const threadsError = params.get("threads_error");
     if (threadsError) setErrorMessage(c.channels.oauthError("Threads", threadsError));
+    for (const [provider, error] of Object.entries(providerErrors)) {
+      if (!error || ["tiktok", "pinterest", "youtube", "instagram", "threads"].includes(provider)) continue;
+      const labels: Record<string, string> = {
+        facebook: "Facebook", linkedin: "LinkedIn", x: "X",
+        mastodon: "Mastodon", google_business: "Google Business Profile",
+      };
+      setErrorMessage(c.channels.oauthError(labels[provider] || provider, error));
+    }
 
     if (returned.tiktok) clearCache(userId, "tiktok");
     if (returned.pinterest) clearCache(userId, "pinterest");
@@ -5345,24 +5357,18 @@ function ChannelsSection({
     if (returned.instagram) clearCache(userId, "instagram");
     if (returned.threads) clearCache(userId, "threads");
 
-    if (
-      fromUrl.tiktok ||
-      fromUrl.pinterest ||
-      fromUrl.youtube ||
-      fromUrl.instagram ||
-      fromUrl.threads
-    ) {
+    if (Object.values(fromUrl).some(Boolean)) {
       [
-        "tiktok",
-        "tiktok_error",
-        "pinterest",
-        "pinterest_error",
-        "youtube",
-        "youtube_error",
-        "instagram",
-        "instagram_error",
-        "threads",
-        "threads_error",
+        "tiktok", "tiktok_error",
+        "pinterest", "pinterest_error",
+        "youtube", "youtube_error",
+        "instagram", "instagram_error",
+        "threads", "threads_error",
+        "facebook", "facebook_error",
+        "linkedin", "linkedin_error",
+        "x", "x_error",
+        "mastodon", "mastodon_error",
+        "google_business", "google_business_error",
       ].forEach((key) => params.delete(key));
       const qs = params.toString();
       window.history.replaceState(
@@ -5417,6 +5423,12 @@ function ChannelsSection({
     // même si le compte est déjà lié côté backend.
     sync("instagram", returned.instagram, getInstagramStatus);
     sync("threads", returned.threads, getThreadsStatus);
+    sync("facebook", returned.facebook, () => getSocialStatus("facebook"));
+    sync("linkedin", returned.linkedin, () => getSocialStatus("linkedin"));
+    sync("x", returned.x, () => getSocialStatus("x"));
+    sync("bluesky", false, () => getSocialStatus("bluesky"));
+    sync("mastodon", returned.mastodon, () => getSocialStatus("mastodon"));
+    sync("google_business", returned.google_business, () => getSocialStatus("google_business"));
     return () => {
       cancelled = true;
     };
@@ -5426,19 +5438,15 @@ function ChannelsSection({
   useEffect(() => {
     if (!userId) return;
     const refreshConnections = () => {
-      setConnections((current) => ({
-        ...current,
-        tiktok:
-          readCache(userId, "tiktok")?.connection ?? { connected: false },
-        pinterest:
-          readCache(userId, "pinterest")?.connection ?? { connected: false },
-        youtube:
-          readCache(userId, "youtube")?.connection ?? { connected: false },
-        instagram:
-          readCache(userId, "instagram")?.connection ?? { connected: false },
-        threads:
-          readCache(userId, "threads")?.connection ?? { connected: false },
-      }));
+      setConnections((current) => {
+        const cached = Object.fromEntries(
+          CACHE_PROVIDERS.map((provider) => [
+            provider,
+            readCache(userId, provider)?.connection ?? { connected: false },
+          ])
+        ) as Partial<ConnectionState>;
+        return { ...current, ...cached };
+      });
     };
     window.addEventListener(CHANNELS_CHANGED_EVENT, refreshConnections);
     return () =>
