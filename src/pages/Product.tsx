@@ -10,6 +10,27 @@ const CATEGORIES: ProductCategory[] = ["All", "Product", "Design", "Startup Grow
 
 const FEATURE_ITEMS: FeatureItem[] = [
   {
+    src: "/images/product/content-approval.svg",
+    alt: "Stone content approval dashboard with posts awaiting review and approve or request changes actions",
+    title: "Content Approval",
+    meta: "Review drafts, leave feedback and approve posts before they are scheduled.",
+    categories: ["Product", "Startup Growth"],
+  },
+  {
+    src: "/images/product/mcp-ai-server.svg",
+    alt: "Stone MCP server dashboard connecting AI assistants with permission-controlled workspace tools",
+    title: "MCP Server for AI",
+    meta: "Connect AI assistants to Stone to consult your workspace, prepare content and surface insights—with permissions under your control.",
+    categories: ["Product", "Design", "Startup Growth"],
+  },
+  {
+    src: "/images/product/co-working.svg",
+    alt: "Stone shared team workspace with assigned tasks, team members and shared content calendar",
+    title: "Co-working",
+    meta: "Bring your team into one shared workspace to assign work, coordinate calendars and stay aligned.",
+    categories: ["Product", "Startup Growth"],
+  },
+  {
     src: "/images/product/tags.svg",
     alt: "Stone tags workspace showing a shared colour-coded library of ideas and posts",
     title: "Tags",
