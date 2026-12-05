@@ -16,7 +16,7 @@ const FEATURE_ITEMS: FeatureItem[] = [
     categories: ["Product", "Startup Growth"],
   },
   {
-    gradient: { start: "#1D0B3D", middle: "#7139C6", end: "#160D2B", glow: "rgba(177,89,255,0.85)", flare: "rgba(255,66,182,0.68)" },
+    gradient: { start: "#48256F", middle: "#8246D0", end: "#24103A", glow: "rgba(177,89,255,0.85)", flare: "rgba(255,66,182,0.68)" },
     title: "MCP Server for AI",
     meta: "Connect AI assistants to Stone to consult your workspace, prepare content and surface insights—with permissions under your control.",
     categories: ["Product", "Design", "Startup Growth"],
@@ -28,7 +28,7 @@ const FEATURE_ITEMS: FeatureItem[] = [
     categories: ["Product", "Startup Growth"],
   },
   {
-    gradient: { start: "#062F2B", middle: "#07866A", end: "#0B201D", glow: "rgba(48,221,158,0.84)", flare: "rgba(192,244,97,0.68)" },
+    gradient: { start: "#145747", middle: "#0B9875", end: "#0B3028", glow: "rgba(48,221,158,0.84)", flare: "rgba(192,244,97,0.68)" },
     title: "Tags",
     meta: "Organise ideas, drafts and campaigns with your own shared labels.",
     categories: ["Product", "Design", "Startup Growth"],
@@ -40,7 +40,7 @@ const FEATURE_ITEMS: FeatureItem[] = [
     categories: ["Product", "Startup Growth"],
   },
   {
-    gradient: { start: "#3B1024", middle: "#BA365C", end: "#241024", glow: "rgba(255,78,130,0.85)", flare: "rgba(255,165,83,0.68)" },
+    gradient: { start: "#68233F", middle: "#D04470", end: "#30152B", glow: "rgba(255,78,130,0.85)", flare: "rgba(255,165,83,0.68)" },
     title: "Community",
     meta: "Keep up with YouTube comments, mark them as read and reply from Stone.",
     categories: ["Product", "Startup Growth"],
