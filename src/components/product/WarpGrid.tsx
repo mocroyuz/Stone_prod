@@ -260,9 +260,10 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
       source.height = 420;
       const paint = source.getContext("2d");
       if (paint) {
-        const base = paint.createLinearGradient(0, 0, source.width, source.height);
-        base.addColorStop(0, it.gradient.start);
-        base.addColorStop(0.52, it.gradient.middle);
+        // Keep the inner/left edge vivid; the darker tone now begins toward the centre instead of forming a dark strip at the edge.
+        const base = paint.createLinearGradient(0, 0, source.width, 0);
+        base.addColorStop(0, it.gradient.middle);
+        base.addColorStop(0.55, it.gradient.start);
         base.addColorStop(1, it.gradient.end);
         paint.fillStyle = base;
         paint.fillRect(0, 0, source.width, source.height);
@@ -510,7 +511,7 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
                 className="relative w-full overflow-hidden rounded-[16px]"
                 style={{
                   aspectRatio: aspect,
-                  backgroundImage: `radial-gradient(ellipse at 24% 22%, ${it.gradient.glow} 0%, transparent 54%), radial-gradient(ellipse at 88% 86%, ${it.gradient.flare} 0%, transparent 43%), linear-gradient(135deg, ${it.gradient.start} 0%, ${it.gradient.middle} 48%, ${it.gradient.end} 100%)`,
+                  backgroundImage: `radial-gradient(ellipse at 24% 22%, ${it.gradient.glow} 0%, transparent 54%), radial-gradient(ellipse at 88% 86%, ${it.gradient.flare} 0%, transparent 43%), linear-gradient(90deg, ${it.gradient.middle} 0%, ${it.gradient.start} 55%, ${it.gradient.end} 100%)`,
                 }}
               >
                 <span
