@@ -11,7 +11,8 @@ import {
 } from "lucide-react";
 import {
   XIcon, FacebookIcon, InstagramIcon, LinkedInIcon,
-  TikTokIcon, YouTubeIcon, PinterestIcon, ThreadsIcon, isFullBleedIcon,
+  TikTokIcon, YouTubeIcon, PinterestIcon, ThreadsIcon,
+  BlueskyIcon, MastodonIcon, GoogleBusinessIcon, isFullBleedIcon,
   CanvaIcon as IntegrationCanvaIcon,
   DropboxIcon as IntegrationDropboxIcon,
   GoogleDriveIcon as IntegrationGoogleDriveIcon,
@@ -77,7 +78,8 @@ import {
 
 export type SocialNetworkId =
   | "x" | "facebook" | "instagram" | "linkedin"
-  | "tiktok" | "youtube" | "pinterest" | "threads";
+  | "tiktok" | "youtube" | "pinterest" | "threads"
+  | "bluesky" | "mastodon" | "google_business";
 
 type NetworkIconComponent = (props: { className?: string }) => ReactNode;
 type MediaKind = "image" | "video";
@@ -1039,6 +1041,9 @@ export function unavailablePostActionMessage(
     youtube: "YouTube Shorts",
     pinterest: "Pinterest",
     threads: "Threads",
+    bluesky: "Bluesky",
+    mastodon: "Mastodon",
+    google_business: "Google Business Profile",
   };
   const externallyHandled = new Set(payload.externalNetworks ?? []);
   const pendingNetworks = payload.networks.filter(
@@ -1065,18 +1070,35 @@ export async function submitNewPost(payload: NewPostPayload): Promise<void> {
     await createPosts(payload);
     return;
   }
-  if (payload.scheduleMode === "now" && payload.externalNetworks?.includes("threads")) {
-    const text = payload.contents?.threads ?? payload.content;
-    const threadsMedia = payload.mediaByNetwork?.threads;
-    const threadsKey = payload.channelKeys?.threads;
+  const backendProviders: SocialNetworkId[] = [
+    "threads", "facebook", "linkedin", "x", "bluesky", "mastodon", "google_business",
+  ];
+  const backendNetworks = (payload.externalNetworks || []).filter((network) =>
+    backendProviders.includes(network)
+  );
+  if (backendNetworks.length) {
+    const contents = Object.fromEntries(
+      backendNetworks.map((network) => [network, payload.contents?.[network] ?? payload.content])
+    );
+    const mediaByNetwork = Object.fromEntries(
+      backendNetworks
+        .filter((network) => payload.mediaByNetwork?.[network]?.length)
+        .map((network) => [network, payload.mediaByNetwork?.[network] || []])
+    ) as Partial<Record<SocialNetworkId, File[]>>;
+    const channelKeys = Object.fromEntries(
+      backendNetworks
+        .filter((network) => payload.channelKeys?.[network])
+        .map((network) => [network, payload.channelKeys?.[network]])
+    ) as Partial<Record<SocialNetworkId, string>>;
     await createPosts({
       ...payload,
-      content: text,
-      contents: { threads: text },
-      networks: ["threads"],
-      externalNetworks: ["threads"],
-      mediaByNetwork: threadsMedia ? { threads: threadsMedia } : undefined,
-      channelKeys: threadsKey ? { threads: threadsKey } : undefined,
+      content: contents[backendNetworks[0]] ?? payload.content,
+      contents,
+      networks: backendNetworks,
+      externalNetworks: backendNetworks,
+      media: [],
+      mediaByNetwork,
+      channelKeys,
       youtube: undefined,
     });
   }
@@ -1116,6 +1138,9 @@ const SOCIAL_NETWORKS: {
     label: "Threads",
     Icon: ThreadsIcon as unknown as NetworkIconComponent,
   },
+  { id: "bluesky", label: "Bluesky", Icon: BlueskyIcon },
+  { id: "mastodon", label: "Mastodon", Icon: MastodonIcon },
+  { id: "google_business", label: "Google Business Profile", Icon: GoogleBusinessIcon },
 ];
 
 const CHAR_LIMITS: Record<SocialNetworkId, number> = {
@@ -1127,6 +1152,9 @@ const CHAR_LIMITS: Record<SocialNetworkId, number> = {
   youtube: 5000,
   pinterest: 500,
   threads: 500,
+  bluesky: 300,
+  mastodon: 500,
+  google_business: 1500,
 };
 
 const SCHEDULE_ACTION_IDS: ScheduleAction[] = ["save_in_folder", "now", "set_date"];
@@ -1595,6 +1623,9 @@ function getNetworkId(channel: ConnectedChannel): SocialNetworkId | null {
   if (raw.includes("linkedin")) return "linkedin";
   if (raw.includes("pinterest")) return "pinterest";
   if (raw.includes("threads")) return "threads";
+  if (raw.includes("bluesky")) return "bluesky";
+  if (raw.includes("mastodon")) return "mastodon";
+  if (raw.includes("google_business") || raw.includes("google business")) return "google_business";
   if (raw === "x" || raw.includes("twitter")) return "x";
   return null;
 }
@@ -3540,6 +3571,9 @@ export default function NewPostModal({
       ...(validNetworks.includes("threads") && scheduleAction !== "save_in_folder"
         ? (["threads"] as const)
         : []),
+      ...validNetworks.filter((network) =>
+        ["facebook", "linkedin", "x", "bluesky", "mastodon", "google_business"].includes(network)
+      ),
     ];
 
     const mediaByNetwork: Partial<Record<SocialNetworkId, File[]>> = {};
