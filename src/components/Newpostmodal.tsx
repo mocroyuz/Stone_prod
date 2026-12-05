@@ -6,7 +6,7 @@ import { EmojiPicker as FrimousseEmojiPicker } from "frimousse";
 import {
   Maximize2, Minimize2, X, Tag, FileText, Smile, Hash,
   Image as ImageIcon, ImagePlus, Pencil, ChevronDown, CalendarClock,
-  Check, ArrowLeft, Wand2, Plus, Play, Info, RotateCcw,
+  Check, ArrowLeft, Wand2, Plus, Play, Info, Loader2, RotateCcw,
   PanelRightClose, PanelRightOpen, ChevronRight, ExternalLink,
 } from "lucide-react";
 import {
@@ -19,7 +19,6 @@ import {
 import { CalendarPicker } from "./CalendarPicker";
 import { TimePicker } from "./TimePicker";
 import EditMediaModal from "./EditMediaModal";
-import Spinner from "./Spinner";
 import { navigateToSettingsSection } from "../utils/settingsNavigation";
 import {
   useConnectedChannels,
@@ -3823,7 +3822,7 @@ export default function NewPostModal({
             role="status"
             className={["mt-3 flex items-center gap-2 text-[12.5px]", textSecondary].join(" ")}
           >
-            <Spinner variant="pulse" size="sm" aria-hidden="true" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
             {c.canva.opening}
           </p>
         )}
@@ -3867,7 +3866,7 @@ export default function NewPostModal({
                   : "bg-neutral-900 text-white hover:bg-neutral-800",
               ].join(" ")}
             >
-              {design.importing && <Spinner size="sm" aria-hidden="true" />}
+              {design.importing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {design.importing ? c.canva.importing : c.canva.importDesign}
             </button>
             <button
@@ -4820,7 +4819,7 @@ export default function NewPostModal({
             {submitError ? (
               <Info className="h-4 w-4 shrink-0" />
             ) : (
-              <Spinner aria-hidden="true" />
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
             )}
             <span className="min-w-0">{submitError ?? submitProgress}</span>
           </div>
@@ -4885,7 +4884,7 @@ export default function NewPostModal({
                     : isDark ? "cursor-not-allowed text-neutral-600" : "cursor-not-allowed text-neutral-500",
                 ].join(" ")}
               >
-                {isSubmitting && <Spinner variant="dots" aria-hidden="true" />}
+                {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 {submitLabel}
               </button>
             </div>
@@ -5100,7 +5099,7 @@ export default function NewPostModal({
                     disabled={dropboxLoading}
                     className="mt-5 flex items-center gap-2 rounded-lg bg-[#0061ff] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#0754d3] disabled:opacity-60"
                   >
-                    {dropboxLoading && <Spinner variant="pulse" aria-hidden="true" />}
+                    {dropboxLoading && <Loader2 className="h-4 w-4 animate-spin" />}
                     {c.mediaPicker.connectDropboxBtn}
                   </button>
                 </div>
@@ -5173,7 +5172,7 @@ export default function NewPostModal({
                                 isDark ? "bg-white/10 text-white hover:bg-white/15" : "bg-black/[0.06] text-neutral-900 hover:bg-black/10",
                               ].join(" ")}
                             >
-                              {importing && <Spinner size="sm" aria-hidden="true" />}
+                              {importing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                               {importing ? c.mediaPicker.importing : c.mediaPicker.add}
                             </button>
                           )}
@@ -5182,7 +5181,7 @@ export default function NewPostModal({
                     })}
                     {dropboxLoading && !dropboxNeedsConnection && (
                       <div className={["flex items-center justify-center gap-2 py-10 text-[12.5px]", textSecondary].join(" ")}>
-                        <Spinner aria-hidden="true" />
+                        <Loader2 className="h-4 w-4 animate-spin" />
                         {c.mediaPicker.loadingDropbox}
                       </div>
                     )}
@@ -5270,7 +5269,7 @@ export default function NewPostModal({
                     disabled={googleDriveLoading}
                     className="mt-5 flex items-center gap-2 rounded-lg bg-[#34a853] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#278b43] disabled:opacity-60"
                   >
-                    {googleDriveLoading && <Spinner variant="pulse" aria-hidden="true" />}
+                    {googleDriveLoading && <Loader2 className="h-4 w-4 animate-spin" />}
                     {c.mediaPicker.connectDriveBtn}
                   </button>
                 </div>
@@ -5353,7 +5352,7 @@ export default function NewPostModal({
                                 isDark ? "bg-white/10 text-white hover:bg-white/15" : "bg-black/[0.06] text-neutral-900 hover:bg-black/10",
                               ].join(" ")}
                             >
-                              {importing && <Spinner size="sm" aria-hidden="true" />}
+                              {importing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                               {importing ? c.mediaPicker.importing : c.mediaPicker.add}
                             </button>
                           )}
@@ -5362,7 +5361,7 @@ export default function NewPostModal({
                     })}
                     {googleDriveLoading && !googleDriveNeedsConnection && (
                       <div className={["flex items-center justify-center gap-2 py-10 text-[12.5px]", textSecondary].join(" ")}>
-                        <Spinner aria-hidden="true" />
+                        <Loader2 className="h-4 w-4 animate-spin" />
                         {c.mediaPicker.loadingDrive}
                       </div>
                     )}
@@ -5437,7 +5436,7 @@ export default function NewPostModal({
                 <GooglePhotosIcon className="h-10 w-10" />
                 {googlePhotosLoading ? (
                   <div className={["mt-4 flex items-center gap-2 text-[13px]", textSecondary].join(" ")}>
-                    <Spinner variant="pulse" aria-hidden="true" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                     {googlePhotosChecking ? c.mediaPicker.checkingPhotos : c.mediaPicker.importingMedia}
                   </div>
                 ) : googlePhotosNeedsConnection ? (

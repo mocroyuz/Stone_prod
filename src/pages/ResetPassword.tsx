@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from "react";
 
 import { navigate } from "../hooks/useHashRoute";
 import { useTheme } from "../hooks/useTheme";
-import Spinner from "../components/Spinner";
 import {
   clearRecoveryParamsFromUrl,
   readRecoveryError,
@@ -454,7 +453,7 @@ export default function ResetPassword() {
                     </div>
 
                     <button type="submit" disabled={loading} className={primaryButton}>
-                      {loading ? <span className="inline-flex items-center justify-center gap-2"><Spinner variant="dots" aria-hidden="true" />Updating...</span> : "Update password"}
+                      {loading ? "Updating..." : "Update password"}
                     </button>
                   </form>
                 </div>

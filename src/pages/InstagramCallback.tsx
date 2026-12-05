@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { useTheme } from "../hooks/useTheme";
-import Spinner from "../components/Spinner";
 
 const STORAGE_KEY = "instagram_oauth_params";
 
@@ -59,7 +58,7 @@ export default function InstagramCallback() {
   const dark = theme === "dark";
   return (
     <div className={`flex h-full min-h-screen w-full flex-col items-center justify-center gap-4 ${dark ? "bg-[#050506] text-[#f3f3ef]" : "bg-[#faf9f7] text-[#151515]"}`}>
-      <Spinner variant="pulse" className="size-8" aria-hidden="true" />
+      <span aria-hidden="true" className={`h-8 w-8 animate-spin rounded-full border-2 ${dark ? "border-white/20 border-t-white" : "border-black/15 border-t-black"}`} />
       <p className="text-[14px] font-medium">Connecting your Instagram account...</p>
     </div>
   );

@@ -10,7 +10,6 @@ import {
 import { navigate } from "../hooks/useHashRoute";
 import AuthSidePanel from "../components/AuthSidePanel";
 import { useTheme } from "../hooks/useTheme";
-import Spinner from "../components/Spinner";
 import { useUser } from "../contexts/UserContext";
 import {
   signUp,
@@ -909,7 +908,7 @@ export default function Signup() {
                         : "bg-black text-white hover:bg-neutral-800",
                     ].join(" ")}
                   >
-                    {loading ? <span className="inline-flex items-center justify-center gap-2"><Spinner variant="dots" aria-hidden="true" />Creating your account...</span> : "Sign Up"}
+                    {loading ? "Creating your account..." : "Sign Up"}
                   </button>
                 </form>
 

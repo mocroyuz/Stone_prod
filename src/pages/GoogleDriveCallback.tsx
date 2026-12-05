@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 
 import { useTheme } from "../hooks/useTheme";
-import Spinner from "../components/Spinner";
 import { completeGoogleDriveAuth } from "../services/googledrive";
 
 const GOOGLE_DRIVE_OAUTH_STORAGE_KEY = "google_drive_oauth_params";
@@ -96,7 +95,15 @@ export default function GoogleDriveCallback() {
         isDark ? "bg-[#050506] text-[#f3f3ef]" : "bg-[#faf9f7] text-[#151515]",
       ].join(" ")}
     >
-      <Spinner variant="pulse" className="size-8" aria-hidden="true" />
+      <span
+        aria-hidden="true"
+        className={[
+          "h-8 w-8 animate-spin rounded-full border-2",
+          isDark
+            ? "border-white/20 border-t-white"
+            : "border-black/15 border-t-black",
+        ].join(" ")}
+      />
       <p className="text-[14px] font-medium">
         Connecting your Google Drive account...
       </p>

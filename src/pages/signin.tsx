@@ -5,7 +5,6 @@ import { navigateAfterSignin } from "../utils/authNavigation";
 
 import AuthSidePanel from "../components/AuthSidePanel";
 import { useTheme } from "../hooks/useTheme";
-import Spinner from "../components/Spinner";
 import { useUser } from "../contexts/UserContext";
 
 import {
@@ -503,7 +502,7 @@ export default function Signin() {
                     disabled={loading || googleLoading || githubLoading}
                     className="mt-1 w-full cursor-pointer rounded-[10px] bg-white py-[clamp(10px,0.95vw,13px)] text-[clamp(12.5px,1vw,14.5px)] font-semibold text-neutral-900 transition hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
-                    {loading ? <span className="inline-flex items-center justify-center gap-2"><Spinner variant="dots" aria-hidden="true" />Signing in...</span> : "Log In"}
+                    {loading ? "Signing in..." : "Log In"}
                   </button>
                 </form>
 

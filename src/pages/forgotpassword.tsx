@@ -2,7 +2,6 @@ import { useState, type FormEvent } from "react";
 
 import { navigate } from "../hooks/useHashRoute";
 import { useTheme } from "../hooks/useTheme";
-import Spinner from "../components/Spinner";
 import { requestPasswordReset } from "../services/supabase";
 
 /* ============================================================
@@ -244,7 +243,7 @@ export default function ForgotPassword() {
                   disabled={loading}
                   className="mt-1 w-full cursor-pointer rounded-[10px] bg-white py-[clamp(10px,0.95vw,13px)] text-[clamp(12.5px,1vw,14.5px)] font-semibold text-neutral-900 transition hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  {loading ? <span className="inline-flex items-center justify-center gap-2"><Spinner variant="dots" aria-hidden="true" />Sending...</span> : sentMessage ? "Resend reset link" : "Send reset link"}
+                  {loading ? "Sending..." : sentMessage ? "Resend reset link" : "Send reset link"}
                 </button>
               </form>
             </div>
