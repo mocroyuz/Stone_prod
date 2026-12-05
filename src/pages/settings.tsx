@@ -5176,6 +5176,9 @@ function ChannelsSection({
     useState<OnboardingAccount | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [igPickerOpen, setIgPickerOpen] = useState(false);
+  const [blueskySetupOpen, setBlueskySetupOpen] = useState(false);
+  const [blueskyIdentifier, setBlueskyIdentifier] = useState("");
+  const [blueskyAppPassword, setBlueskyAppPassword] = useState("");
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [subscriptionLoading, setSubscriptionLoading] = useState(true);
   const tiktokBusy = useRef(false);
@@ -5677,6 +5680,78 @@ function ChannelsSection({
     }
   };
 
+  const handleSocialToggle = async (provider: SocialProvider, isReconnect = false) => {
+    if (pendingKey) return;
+    if (connections[provider]?.connected && !isReconnect) {
+      setPendingKey(provider);
+      try {
+        await disconnectSocial(provider);
+        if (userId) clearCache(userId, provider);
+        setConnections((current) => ({ ...current, [provider]: { connected: false } }));
+        notify(c.channels.disconnectedToast(provider === "google_business" ? "Google Business Profile" : provider === "x" ? "X" : provider[0].toUpperCase() + provider.slice(1)), "success");
+      } catch (error) {
+        console.error(provider + " disconnect error:", error);
+        setErrorMessage(formatOAuthError(provider, error, c));
+      } finally {
+        setPendingKey(null);
+      }
+      return;
+    }
+
+    if (provider === "bluesky") {
+      setBlueskyIdentifier("");
+      setBlueskyAppPassword("");
+      setBlueskySetupOpen(true);
+      return;
+    }
+
+    let options: { instance?: string } | undefined;
+    if (provider === "mastodon") {
+      const instance = window.prompt("Enter your Mastodon server (for example mastodon.social):");
+      if (!instance?.trim()) return;
+      options = { instance: instance.trim() };
+    }
+    setPendingKey(provider);
+    let redirecting = false;
+    try {
+      markReturning(provider);
+      await startSocialLogin(provider, options);
+      redirecting = true;
+    } catch (error) {
+      console.error(provider + " OAuth error:", error);
+      if (userId) clearCache(userId, provider);
+      setErrorMessage(formatOAuthError(provider === "google_business" ? "Google Business Profile" : provider, error, c));
+    } finally {
+      if (!redirecting) {
+        setPendingKey(null);
+      }
+    }
+  };
+
+  const handleBlueskyConnect = async () => {
+    if (pendingKey || !blueskyIdentifier.trim() || !blueskyAppPassword.trim()) return;
+    setPendingKey("bluesky");
+    try {
+      const result = await connectBluesky({
+        identifier: blueskyIdentifier.trim(),
+        appPassword: blueskyAppPassword.trim(),
+      });
+      const connection = toConnection(result);
+      if (!connection.connected) throw new Error("Bluesky did not confirm the connection.");
+      if (userId) writeCache(userId, connection, "bluesky");
+      setConnections((current) => ({ ...current, bluesky: connection }));
+      setBlueskySetupOpen(false);
+      setBlueskyIdentifier("");
+      setBlueskyAppPassword("");
+      notify("Bluesky connected.", "success");
+    } catch (error) {
+      console.error("Bluesky connection error:", error);
+      setErrorMessage(formatOAuthError("Bluesky", error, c));
+    } finally {
+      setPendingKey(null);
+    }
+  };
+
   const handlePlaceholderToggle = (_key: ChannelKey) => {
     setErrorMessage(c.channels.unavailable);
   };
@@ -5696,6 +5771,9 @@ function ChannelsSection({
     if (key === "youtube") return void handleYouTubeToggle();
     if (key === "instagram") return void handleInstagramToggle();
     if (key === "threads") return void handleThreadsToggle();
+    if (["facebook", "linkedin", "x", "bluesky", "mastodon", "google_business"].includes(key)) {
+      return void handleSocialToggle(key as SocialProvider);
+    }
     handlePlaceholderToggle(key);
   }
 
@@ -5706,6 +5784,9 @@ function ChannelsSection({
     if (key === "youtube") return void handleYouTubeToggle(true);
     if (key === "instagram") return void handleInstagramToggle(true);
     if (key === "threads") return void handleThreadsToggle(true);
+    if (["facebook", "linkedin", "x", "bluesky", "mastodon", "google_business"].includes(key)) {
+      return void handleSocialToggle(key as SocialProvider, true);
+    }
     handlePlaceholderReconnect(key);
   }
 
@@ -5784,7 +5865,7 @@ function ChannelsSection({
             channel={channel}
             connection={connections[channel.key] ?? { connected: false }}
             pending={pendingKey === channel.key}
-            disabled={channel.key === "facebook"}
+            disabled={channel.key === "reddit"}
             t={t}
             isDark={isDark}
             onToggle={() => handleToggle(channel.key)}
@@ -5815,6 +5896,53 @@ function ChannelsSection({
           onClose={handleInstagramPickerClose}
           onChoose={handleInstagramChoose}
         />
+      )}
+
+      {blueskySetupOpen && (
+        <div className="fixed inset-0 z-[160] flex items-center justify-center bg-black/55 p-4" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget && !pendingKey) setBlueskySetupOpen(false);
+        }}>
+          <form
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="bluesky-connect-title"
+            onSubmit={(event) => { event.preventDefault(); void handleBlueskyConnect(); }}
+            className={cx(
+              "w-full max-w-[440px] rounded-2xl border p-6 shadow-2xl",
+              isDark ? "border-white/10 bg-[#151519] text-white" : "border-black/10 bg-white text-neutral-900"
+            )}
+          >
+            <h3 id="bluesky-connect-title" className="text-lg font-semibold">Connect Bluesky</h3>
+            <p className={cx("mt-2 text-sm leading-6", isDark ? "text-neutral-400" : "text-neutral-600")}>
+              Use your handle and a dedicated app password. Your app password is sent directly to Stone's backend for sign-in and is not stored.
+            </p>
+            <label className="mt-5 block text-xs font-medium">Bluesky handle</label>
+            <input
+              value={blueskyIdentifier}
+              onChange={(event) => setBlueskyIdentifier(event.target.value)}
+              placeholder="name.bsky.social"
+              autoComplete="username"
+              required
+              className={cx("mt-2 h-11 w-full rounded-xl border px-3 text-sm outline-none focus:ring-2", isDark ? "border-white/10 bg-white/[0.04] text-white focus:ring-white/20" : "border-black/10 bg-white text-neutral-900 focus:ring-black/10")}
+            />
+            <label className="mt-4 block text-xs font-medium">App password</label>
+            <input
+              type="password"
+              value={blueskyAppPassword}
+              onChange={(event) => setBlueskyAppPassword(event.target.value)}
+              placeholder="xxxx-xxxx-xxxx-xxxx"
+              autoComplete="off"
+              required
+              className={cx("mt-2 h-11 w-full rounded-xl border px-3 text-sm outline-none focus:ring-2", isDark ? "border-white/10 bg-white/[0.04] text-white focus:ring-white/20" : "border-black/10 bg-white text-neutral-900 focus:ring-black/10")}
+            />
+            <div className="mt-6 flex justify-end gap-2">
+              <button type="button" disabled={Boolean(pendingKey)} onClick={() => setBlueskySetupOpen(false)} className={cx("rounded-xl px-4 py-2 text-sm", isDark ? "text-neutral-300 hover:bg-white/[0.06]" : "text-neutral-600 hover:bg-black/[0.04]")}>Cancel</button>
+              <button type="submit" disabled={pendingKey === "bluesky" || !blueskyIdentifier.trim() || !blueskyAppPassword.trim()} className="rounded-xl bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-black">
+                {pendingKey === "bluesky" ? "Connecting…" : "Connect"}
+              </button>
+            </div>
+          </form>
+        </div>
       )}
     </>
   );
