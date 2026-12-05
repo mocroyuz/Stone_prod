@@ -90,7 +90,8 @@ void main() {
   // The frame is a mask over the picture: while it's small the picture inside is larger, and it settles back as the
   // frame grows, so the card opens onto the picture rather than shrinking it.
   vec2 uv = (v_uv - 0.5) * cover * scale * scale * (1.0 - 0.05 * u_hover) + 0.5;
-  color = vec4(texture(u_image, uv).rgb * alpha, alpha);
+  // The picture is premultiplied, so its own transparent corners stay transparent instead of turning black.
+  color = texture(u_image, uv) * alpha;
 }`;
 
 type Card = { tex: WebGLTexture; w: number; h: number; ready: boolean; img: HTMLImageElement | null; hover: number; target: number; grow: number; goal: number };
@@ -311,6 +312,8 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
       const c = cards[pick];
       const img = c.img!;
       g.bindTexture(g.TEXTURE_2D, c.tex);
+      // Premultiplied, to match the blending and keep the picture's transparent edges clean in the mipmaps.
+      g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
       g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img);
       g.generateMipmap(g.TEXTURE_2D);
       g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
