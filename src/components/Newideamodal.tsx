@@ -7,6 +7,7 @@ import {
   type FormEvent,
 } from "react";
 import { useDialog } from "../hooks/useDialog";
+import Spinner from "./Spinner";
 import {
   X,
   ImagePlus,
@@ -752,13 +753,14 @@ export default function NewIdeaModal({
             form="idea-form"
             disabled={!canSubmit}
             className={[
-              "flex h-10 items-center rounded-xl px-5 text-[14px] font-semibold transition",
+              "flex h-10 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold transition",
               "disabled:cursor-not-allowed disabled:opacity-40",
               isDark
                 ? "bg-white text-[#141416] hover:bg-neutral-200"
                 : "bg-neutral-900 text-white hover:bg-neutral-800",
             ].join(" ")}
           >
+            {isSubmitting && <Spinner variant="dots" aria-hidden="true" />}
             {isSubmitting ? "Saving…" : "Save Idea"}
           </button>
         </div>

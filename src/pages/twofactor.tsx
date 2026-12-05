@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { navigate } from "../hooks/useHashRoute";
 import { useTheme } from "../hooks/useTheme";
+import Spinner from "../components/Spinner";
 import { useUser } from "../contexts/UserContext";
 import {
   getMfaStatus,
@@ -119,30 +120,6 @@ const CheckIcon = () => (
     aria-hidden="true"
   >
     <path d="m5 12.5 4.2 4.2L19 7" />
-  </svg>
-);
-
-const Spinner = ({ className = "h-4 w-4" }: { className?: string }) => (
-  <svg
-    viewBox="0 0 24 24"
-    className={`${className} animate-spin`}
-    fill="none"
-    aria-hidden
-  >
-    <circle
-      cx="12"
-      cy="12"
-      r="9"
-      stroke="currentColor"
-      strokeOpacity="0.25"
-      strokeWidth="3"
-    />
-    <path
-      d="M21 12a9 9 0 0 0-9-9"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-    />
   </svg>
 );
 
@@ -552,7 +529,7 @@ function MfaChallenge({
         </div>
       ) : !method ? (
         <div className={`mt-8 flex justify-center ${ui.muted}`}>
-          <Spinner className="h-5 w-5" />
+          <Spinner className="size-5" label="Chargement de la vérification" />
         </div>
       ) : (
         <form
@@ -607,7 +584,7 @@ function MfaChallenge({
                 "Code verified"
               ) : busy ? (
                 <>
-                  <Spinner className="h-3.5 w-3.5" /> Verifying…
+                  <Spinner size="sm" aria-hidden="true" /> Verifying…
                 </>
               ) : isEmail ? (
                 "The code expires in 10 minutes."
@@ -666,7 +643,7 @@ function MfaChallenge({
           >
             {busy ? (
               <>
-                <Spinner /> Verifying…
+                <Spinner aria-hidden="true" /> Verifying…
               </>
             ) : (
               "Verify & continue"

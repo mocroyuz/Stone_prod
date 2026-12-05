@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactElement } from "rea
 import { useDialog } from "../hooks/useDialog";
 import { createPortal } from "react-dom";
 import { useTheme } from "../hooks/useTheme";
+import Spinner from "../components/Spinner";
 import DashboardSidebar, {
   useSidebarOffset,
   useFavorites,
@@ -1258,8 +1259,9 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
             {view === null && (
               <p
                 role="status"
-                className={["mt-6 text-[13px]", mutedClass(isDark)].join(" ")}
+                className={["mt-6 flex items-center gap-2 text-[13px]", mutedClass(isDark)].join(" ")}
               >
+                <Spinner variant="dither" aria-hidden="true" />
                 Chargement des intégrations…
               </p>
             )}

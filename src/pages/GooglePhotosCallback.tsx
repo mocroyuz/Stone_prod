@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 import { useTheme } from "../hooks/useTheme";
+import Spinner from "../components/Spinner";
 import { completeGooglePhotosAuth } from "../services/googlephotos";
 
 const GOOGLE_PHOTOS_OAUTH_STORAGE_KEY = "google_photos_oauth_params";
@@ -95,15 +96,7 @@ export default function GooglePhotosCallback() {
         isDark ? "bg-[#050506] text-[#f3f3ef]" : "bg-[#faf9f7] text-[#151515]",
       ].join(" ")}
     >
-      <span
-        aria-hidden="true"
-        className={[
-          "h-8 w-8 animate-spin rounded-full border-2",
-          isDark
-            ? "border-white/20 border-t-white"
-            : "border-black/15 border-t-black",
-        ].join(" ")}
-      />
+      <Spinner variant="pulse" className="size-8" aria-hidden="true" />
       <p className="text-[14px] font-medium">
         Connecting your Google Photos account...
       </p>
