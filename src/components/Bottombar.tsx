@@ -183,11 +183,11 @@ const PostIcon = (
 
 const ANIMATION_KEYFRAMES = `
 @keyframes addMenuIn {
-  0%   { opacity: 0; transform: translateY(10px) scale(.94); }
+  0%   { opacity: 0; transform: translateY(6px) scale(.985); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes addItemIn {
-  0%   { opacity: 0; transform: translateY(6px); }
+  0%   { opacity: 0; transform: translateY(3px); }
   100% { opacity: 1; transform: translateY(0); }
 }
 @keyframes scrimIn {
@@ -196,9 +196,9 @@ const ANIMATION_KEYFRAMES = `
 }
 .bb-motion {
   transition:
-    transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
-    scale 500ms cubic-bezier(0.22, 1, 0.36, 1),
-    rotate 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 550ms cubic-bezier(0.4, 0, 0.2, 1),
+    scale 550ms cubic-bezier(0.4, 0, 0.2, 1),
+    rotate 450ms cubic-bezier(0.4, 0, 0.2, 1),
     background-color 200ms ease-out,
     border-color 200ms ease-out,
     color 200ms ease-out;
@@ -437,7 +437,7 @@ export default function BottomBar({
           onClick={() => closeMenu()}
           className={[
             "bb-anim fixed inset-0 z-20 backdrop-blur-[3px]",
-            "animate-[scrimIn_200ms_ease-out_both]",
+            "animate-[scrimIn_280ms_ease-out_both]",
             isDark ? "bg-black/55" : "bg-black/25",
           ].join(" ")}
         />
@@ -474,7 +474,7 @@ export default function BottomBar({
                 onClick={handleCollaboratorsClick}
                 className={[
                   "bb-motion relative flex h-12 w-12 items-center justify-center rounded-full",
-                  "hover:scale-[1.06] active:scale-95",
+                  "hover:scale-[1.025] active:scale-[0.985]",
                   focusRing,
                   collaboratorsTone,
                 ].join(" ")}
@@ -503,7 +503,7 @@ export default function BottomBar({
                   className={[
                     "bb-anim pointer-events-auto absolute bottom-full left-0 mb-5 origin-bottom-left",
                     "w-[min(300px,calc(100vw-32px))] rounded-[22px] p-1.5 backdrop-blur-xl",
-                    "animate-[addMenuIn_220ms_cubic-bezier(0.22,1,0.36,1)_both]",
+                    "animate-[addMenuIn_360ms_cubic-bezier(0.4,0,0.2,1)_both]",
                     menuTone,
                   ].join(" ")}
                 >
@@ -545,7 +545,7 @@ export default function BottomBar({
                 onClick={handleAddClick}
                 className={[
                   "bb-motion flex h-12 w-12 items-center justify-center rounded-full",
-                  "hover:scale-[1.06] active:scale-95",
+                  "hover:scale-[1.025] active:scale-[0.985]",
                   focusRing,
                   addTone,
                 ].join(" ")}
@@ -614,8 +614,8 @@ function MenuItem({
       style={{ animationDelay: `${delay}ms` }}
       className={[
         "bb-anim bb-motion group flex w-full items-center gap-3 rounded-[16px] p-2 text-left",
-        "outline-none active:scale-[0.98]",
-        "animate-[addItemIn_240ms_cubic-bezier(0.22,1,0.36,1)_both]",
+        "outline-none active:scale-[0.995]",
+        "animate-[addItemIn_320ms_cubic-bezier(0.4,0,0.2,1)_both]",
         isDark
           ? "hover:bg-white/[0.07] focus-visible:bg-white/[0.09] focus-visible:ring-1 focus-visible:ring-white/25"
           : "hover:bg-black/[0.04] focus-visible:bg-black/[0.05] focus-visible:ring-1 focus-visible:ring-black/20",
@@ -624,7 +624,7 @@ function MenuItem({
       <span
         className={[
           "flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px]",
-          "bb-motion group-hover:scale-105",
+          "bb-motion group-hover:scale-[1.02]",
           isDark ? "bg-white/10 text-white" : "bg-black/[0.05] text-black",
         ].join(" ")}
       >
