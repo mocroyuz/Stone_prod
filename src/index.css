@@ -774,29 +774,130 @@ img,
 
 
 
-/* Ouverture fluide du panneau Collaborateurs depuis la barre du bas. */
-.stone-invite-backdrop {
+/* Collaborators dialog — a restrained surface reveal, anchored to the bottom bar. */
+.stone-invite-backdrop[data-motion="refined"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(0) saturate(100%);
+  backdrop-filter: blur(0) saturate(100%);
   transition:
-    opacity 220ms ease-out,
-    visibility 220ms linear,
-    backdrop-filter 220ms ease-out;
+    opacity 250ms cubic-bezier(.33, 1, .68, 1),
+    backdrop-filter 300ms cubic-bezier(.2, .72, .24, 1),
+    visibility 0s linear 280ms;
 }
-/* Fermeture : rapide, qui accélère. */
-.stone-invite-panel {
+.stone-invite-backdrop[data-motion="refined"][data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  -webkit-backdrop-filter: blur(8px) saturate(108%);
+  backdrop-filter: blur(8px) saturate(108%);
+  transition-delay: 0ms, 0ms, 0ms;
+}
+
+/* The panel resolves as a surface: no artificial zoom or elastic overshoot. */
+.stone-invite-panel[data-motion="refined"] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 9px, 0);
+  transform-origin: bottom center;
+  clip-path: inset(7px 0 0 0 round 26px);
   transition:
-    opacity 160ms ease-in,
-    transform 200ms cubic-bezier(.4, 0, 1, 1);
+    opacity 170ms cubic-bezier(.4, 0, .8, .2),
+    transform 250ms cubic-bezier(.4, 0, .8, .2),
+    clip-path 250ms cubic-bezier(.4, 0, .8, .2),
+    visibility 0s linear 265ms;
 }
-/* Ouverture : le panneau « sort » de la barre et se pose sans rebond. */
-.stone-invite-panel[data-open="true"] {
+.stone-invite-panel[data-motion="refined"][data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0);
+  clip-path: inset(0 0 0 0 round 26px);
   transition:
-    opacity 200ms ease-out,
-    transform 340ms cubic-bezier(.2, .8, .2, 1);
+    opacity 235ms cubic-bezier(.22, .72, .24, 1),
+    transform 380ms cubic-bezier(.2, .72, .24, 1),
+    clip-path 340ms cubic-bezier(.2, .72, .24, 1),
+    visibility 0s linear 0ms;
+  transition-delay: 15ms, 0ms, 0ms, 0ms;
 }
+
+/* Content appears in a deliberate reading order, not as one simultaneous block. */
+.stone-invite-panel[data-motion="refined"] [data-invite-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 5px, 0);
+  transition:
+    opacity 135ms ease-in,
+    transform 165ms ease-in;
+}
+.stone-invite-panel[data-motion="refined"] [data-invite-reveal="header"] {
+  --invite-reveal-delay: 15ms;
+}
+.stone-invite-panel[data-motion="refined"] [data-invite-reveal="share"] {
+  --invite-reveal-delay: 55ms;
+}
+.stone-invite-panel[data-motion="refined"] [data-invite-reveal="email-label"] {
+  --invite-reveal-delay: 90ms;
+}
+.stone-invite-panel[data-motion="refined"] [data-invite-reveal="email-form"] {
+  --invite-reveal-delay: 115ms;
+}
+.stone-invite-panel[data-motion="refined"] [data-invite-reveal="notice"] {
+  --invite-reveal-delay: 145ms;
+}
+.stone-invite-panel[data-motion="refined"] [data-invite-reveal="members-heading"] {
+  --invite-reveal-delay: 155ms;
+}
+.stone-invite-panel[data-motion="refined"] [data-invite-reveal="members-list"] {
+  --invite-reveal-delay: 185ms;
+}
+.stone-invite-panel[data-motion="refined"][data-open="true"] [data-invite-reveal] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 220ms cubic-bezier(.2, .72, .24, 1),
+    transform 250ms cubic-bezier(.2, .72, .24, 1);
+  transition-delay: var(--invite-reveal-delay, 0ms);
+}
+
+/* Controls keep their existing visual states, with a tighter tactile response. */
+.stone-invite-panel[data-motion="refined"] button,
+.stone-invite-panel[data-motion="refined"] select,
+.stone-invite-panel[data-motion="refined"] input {
+  transition-timing-function: cubic-bezier(.2, .7, .25, 1);
+}
+.stone-invite-panel[data-motion="refined"] button {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter;
+  transition-duration: 155ms;
+}
+.stone-invite-panel[data-motion="refined"] button:not(:disabled):active {
+  filter: brightness(.975);
+  transition-duration: 90ms;
+}
+.stone-invite-panel[data-motion="refined"] select,
+.stone-invite-panel[data-motion="refined"] input {
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: 165ms;
+}
+.stone-invite-panel[data-motion="refined"] button:disabled {
+  transition-duration: 130ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .stone-invite-backdrop,
-  .stone-invite-panel,
-  .stone-invite-panel[data-open="true"] {
-    transition-duration: 1ms !important;
+  .stone-invite-backdrop[data-motion="refined"],
+  .stone-invite-panel[data-motion="refined"],
+  .stone-invite-panel[data-motion="refined"] [data-invite-reveal],
+  .stone-invite-panel[data-motion="refined"] button,
+  .stone-invite-panel[data-motion="refined"] select,
+  .stone-invite-panel[data-motion="refined"] input {
+    transition: none !important;
+    animation: none !important;
+  }
+  .stone-invite-panel[data-motion="refined"] [data-invite-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .stone-invite-panel[data-motion="refined"] {
+    clip-path: none !important;
+    transform: none !important;
   }
 }
