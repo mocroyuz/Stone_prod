@@ -14,7 +14,6 @@ import DashboardSidebar, {
   useSidebarOffset,
 } from "../components/DashboardSidebar";
 import BottomBar, { type BottomBarTab } from "../components/Bottombar";
-import Folder from "../components/Folder";
 import HelpChatButton from "../components/Helpchatbutton";
 import ChannelMenu from "../components/ChannelMenu";
 import NewPostModal, {
@@ -130,14 +129,12 @@ export default function Insights() {
   const [metric, setMetric] = useState<NumKey>("reactions");
   const [compare, setCompare] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const [isFolderOpen, setIsFolderOpen] = useState(false);
   const [isNewPostOpen, setIsNewPostOpen] = useState(false);
   const [scheduledAt, setScheduledAt] = useState<Date | null>(null);
 
   /* ── Composer ── */
 
   const openComposer = useCallback((at?: Date) => {
-    setIsFolderOpen(false);
     setScheduledAt(at ?? null);
     setIsNewPostOpen(true);
   }, []);
@@ -158,7 +155,6 @@ export default function Insights() {
 
   const handleBottomBar = (id: BottomBarTab) => {
     if (id === "add") openComposer();
-    else if (id === "files") setIsFolderOpen((o) => !o);
   };
 
   /* ── Données ── */
@@ -597,16 +593,10 @@ export default function Insights() {
         </div>
       </div>
 
-      <Folder
-        isOpen={isFolderOpen}
-        onClose={() => setIsFolderOpen(false)}
-        isDark={isDark}
-        offsetLeft={sidebarOffset}
-      />
       <BottomBar
         isDark={isDark}
         offsetLeft={sidebarOffset}
-        active={isFolderOpen ? "files" : null}
+        active="followers"
         onChange={handleBottomBar}
         onCreatePost={() => handleBottomBar("add")}
       />

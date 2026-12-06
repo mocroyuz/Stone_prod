@@ -24,7 +24,6 @@ import NewPostModal, {
 } from "../components/Newpostmodal";
 import HelpChatButton from "../components/Helpchatbutton";
 import BottomBar, { type BottomBarTab } from "../components/Bottombar";
-import Folder from "../components/Folder";
 import { useUser } from "../contexts/UserContext";
 import { useYouTubeInsights } from "../services/youtube";
 import { navigateToSettingsSection } from "../utils/settingsNavigation";
@@ -2637,7 +2636,6 @@ export default function Home() {
   const isMobile = useIsMobile();
 
   const [isNewPostOpen, setIsNewPostOpen] = useState(false);
-  const [isFolderOpen, setIsFolderOpen] = useState(false);
   const { user, loading: userLoading } = useUser();
   const userLoaded = !userLoading;
   const [now, setNow] = useState(() => new Date());
@@ -2683,11 +2681,7 @@ export default function Home() {
   const handleBottomBarChange = (id: BottomBarTab) => {
     switch (id) {
       case "add":
-        setIsFolderOpen(false);
         setIsNewPostOpen(true);
-        break;
-      case "files":
-        setIsFolderOpen((open) => !open);
         break;
       default:
         break;
@@ -2910,16 +2904,9 @@ export default function Home() {
         </div>
       </div>
 
-      <Folder
-        isOpen={isFolderOpen}
-        onClose={() => setIsFolderOpen(false)}
-        isDark={isDark}
-        offsetLeft={sidebarOffset}
-      />
       <BottomBar
         isDark={isDark}
         offsetLeft={sidebarOffset}
-        active={isFolderOpen ? "files" : null}
         onChange={handleBottomBarChange}
         onCreatePost={() => handleBottomBarChange("add")}
       />

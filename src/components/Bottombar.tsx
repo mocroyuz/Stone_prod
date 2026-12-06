@@ -6,6 +6,8 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
+import { Users } from "lucide-react";
+import { navigate } from "../hooks/useHashRoute";
 import NewIdeaModal, { type NewIdeaValues } from "./Newideamodal";
 
 /* ─────────────────────────────────────────────────────────
@@ -53,8 +55,8 @@ function useLanguage(): Lang {
 
 type Copy = {
   quickActionsAria: string;
-  filesLabel: string;
-  filesTitle: string;
+  followersLabel: string;
+  followersTitle: string;
   defaultAddLabel: string;
   closeMenu: string;
   menu: {
@@ -66,8 +68,8 @@ type Copy = {
 const COPY: Record<Lang, Copy> = {
   en: {
     quickActionsAria: "Quick actions",
-    filesLabel: "Files",
-    filesTitle: "Files",
+    followersLabel: "Followers",
+    followersTitle: "Followers",
     defaultAddLabel: "New post",
     closeMenu: "Close menu",
     menu: {
@@ -83,8 +85,8 @@ const COPY: Record<Lang, Copy> = {
   },
   fr: {
     quickActionsAria: "Actions rapides",
-    filesLabel: "Dossiers",
-    filesTitle: "Dossiers",
+    followersLabel: "Abonnés",
+    followersTitle: "Abonnés",
     defaultAddLabel: "Nouvelle publication",
     closeMenu: "Fermer le menu",
     menu: {
@@ -104,7 +106,7 @@ const COPY: Record<Lang, Copy> = {
  * Types publics
  * ───────────────────────────────────────────────────────── */
 
-export type BottomBarTab = "files" | "add";
+export type BottomBarTab = "followers" | "add";
 
 type BottomBarProps = {
   /** Thème. */
@@ -118,9 +120,6 @@ type BottomBarProps = {
 
   /** Décalage à gauche (ex : largeur d'une sidebar). */
   offsetLeft?: number;
-
-  /** Clic sur l'onglet Dossiers. */
-  onSelectFiles?: () => void;
 
   /** Soumission de la modale « Nouvelle idée » (gérée par le BottomBar). */
   onSubmitIdea?: (values: NewIdeaValues) => void | Promise<void>;
@@ -151,10 +150,9 @@ const svgProps = {
   "aria-hidden": true,
 };
 
-const FilesIcon = (
-  <svg {...svgProps}>
-    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
-  </svg>
+/** Même icône que la carte « Abonnés » de /home. */
+const FollowersIcon = (
+  <Users width={20} height={20} strokeWidth={1.8} aria-hidden="true" />
 );
 
 const PlusIcon = (
@@ -211,7 +209,6 @@ export default function BottomBar({
   active = null,
   addLabel,
   offsetLeft = 0,
-  onSelectFiles,
   onSubmitIdea,
   onCreatePost,
   onChange,
@@ -239,11 +236,10 @@ export default function BottomBar({
     if (restoreFocus) addButtonRef.current?.focus();
   }, []);
 
-  const handleFilesClick = useCallback(() => {
+  const handleFollowersClick = useCallback(() => {
     setIsAddMenuOpen(false);
-    if (onSelectFiles) onSelectFiles();
-    else onChange?.("files");
-  }, [onSelectFiles, onChange]);
+    navigate("insights");
+  }, []);
 
   const handleAddClick = useCallback(() => {
     if (!hasMenu) {
@@ -362,13 +358,13 @@ export default function BottomBar({
       : "focus-visible:ring-offset-[#faf9f6]",
   ].join(" ");
 
-  const isFilesActive = active === "files";
+  const isFollowersActive = active === "followers";
 
-  const filesTone = isDark
-    ? isFilesActive
+  const followersTone = isDark
+    ? isFollowersActive
       ? "border border-white/50 bg-white/10 text-white"
       : "border border-white/10 bg-[#141416] text-neutral-300 hover:border-white/25 hover:text-white"
-    : isFilesActive
+    : isFollowersActive
       ? "border border-black/70 bg-black/[0.04] text-black"
       : "border border-black/10 bg-white text-black/70 hover:border-black/25 hover:text-black";
 
@@ -419,23 +415,23 @@ export default function BottomBar({
               barTone,
             ].join(" ")}
           >
-            {/* Dossiers / Files */}
+            {/* Abonnés / Followers */}
             <li>
               <button
                 type="button"
-                aria-label={c.filesLabel}
-                title={c.filesTitle}
-                aria-current={isFilesActive ? "page" : undefined}
-                onClick={handleFilesClick}
+                aria-label={c.followersLabel}
+                title={c.followersTitle}
+                aria-current={isFollowersActive ? "page" : undefined}
+                onClick={handleFollowersClick}
                 className={[
                   "bb-motion relative flex h-12 w-12 items-center justify-center rounded-full",
                   "transition duration-150 active:scale-90",
                   focusRing,
-                  filesTone,
+                  followersTone,
                 ].join(" ")}
               >
-                {FilesIcon}
-                {isFilesActive && (
+                {FollowersIcon}
+                {isFollowersActive && (
                   <span
                     aria-hidden
                     className="absolute bottom-1.5 h-1 w-1 rounded-full bg-current"

@@ -11,7 +11,6 @@ import DashboardSidebar, {
   setChannelUnreadCount,
 } from "../components/DashboardSidebar";
 import BottomBar, { type BottomBarTab } from "../components/Bottombar";
-import Folder from "../components/Folder";
 import NewPostModal, {
   type NewPostPayload,
   submitNewPost,
@@ -1178,7 +1177,6 @@ export default function Community() {
   const [filter, setFilter] = useState<Filter>("all");
   const [postsOpen, setPostsOpen] = useState(true);
   const [showAll, setShowAll] = useState(false);
-  const [isFolderOpen, setIsFolderOpen] = useState(false);
   const [isNewPostOpen, setIsNewPostOpen] = useState(false);
   const [query] = useState("");
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
@@ -1399,11 +1397,7 @@ export default function Community() {
   const handleBottomBarChange = (id: BottomBarTab) => {
     switch (id) {
       case "add":
-        setIsFolderOpen(false);
         setIsNewPostOpen(true);
-        break;
-      case "files":
-        setIsFolderOpen((open) => !open);
         break;
     }
   };
@@ -2553,16 +2547,9 @@ export default function Community() {
         </div>
       </div>
 
-      <Folder
-        isOpen={isFolderOpen}
-        onClose={() => setIsFolderOpen(false)}
-        isDark={isDark}
-        offsetLeft={sidebarOffset}
-      />
       <BottomBar
         isDark={isDark}
         offsetLeft={sidebarOffset}
-        active={isFolderOpen ? "files" : null}
         onChange={handleBottomBarChange}
         onCreatePost={() => handleBottomBarChange("add")}
       />

@@ -48,8 +48,7 @@ import DashboardSidebar, {
   useSidebarOffset,
   useFavorites,
 } from "../components/DashboardSidebar";
-import BottomBar, { type BottomBarTab } from "../components/Bottombar";
-import Folder from "../components/Folder";
+import BottomBar from "../components/Bottombar";
 import HelpChatButton from "../components/Helpchatbutton";
 import { requestNewPost } from "../services/NewPostBus";
 import type { Group, Tag } from "../services/supabase";
@@ -1846,7 +1845,6 @@ export default function Create() {
   /** Filtre par tags (vide = pas de filtre). Non persisté. */
   const [activeTags, setActiveTags] = useState<string[]>([]);
   const [query] = useState("");
-  const [isFolderOpen, setIsFolderOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -2192,11 +2190,6 @@ export default function Create() {
       ...tagsOf(idea).map((t) => t.label),
     ].some((value) => value.toLowerCase().includes(searchTerm));
   });
-
-  const handleBottomBarChange = (id: BottomBarTab) => {
-    if (id === "add") return;
-    setIsFolderOpen((open) => !open);
-  };
 
   const tabs: { key: Tab; label: string }[] = [
     { key: "ideas", label: c.tabs.ideas },
@@ -2984,19 +2977,10 @@ export default function Create() {
         </BottomSheet>
       )}
 
-      <Folder
-        isOpen={isFolderOpen}
-        onClose={() => setIsFolderOpen(false)}
-        isDark={isDark}
-        offsetLeft={sidebarOffset}
-      />
-
       <BottomBar
         isDark={isDark}
         offsetLeft={sidebarOffset}
-        active={isFolderOpen ? "files" : null}
         addLabel={c.bottomBar.newIdea}
-        onChange={handleBottomBarChange}
         onSubmitIdea={async ({ title, notes, files, groupId, tagIds }) => {
           // Récupère la première image uploadée et la convertit en data URL
           // pour qu'elle survive à la fermeture du modal (qui révoque ses

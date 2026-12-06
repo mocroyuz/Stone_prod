@@ -30,7 +30,6 @@ import DashboardSidebar, {
   useFavorites,
 } from "../components/DashboardSidebar";
 import BottomBar, { type BottomBarTab } from "../components/Bottombar";
-import Folder from "../components/Folder";
 import NewPostModal, {
   type NewPostPayload,
   type SocialNetworkId,
@@ -2389,7 +2388,6 @@ export default function Schedule() {
   const [eventFormOpen, setEventFormOpen] = useState(false);
   const [editingEventId, setEditingEventId] = useState<string | null>(null);
 
-  const [isFolderOpen, setIsFolderOpen] = useState(false);
   const [isNewPostOpen, setIsNewPostOpen] = useState(false);
   const [newPostDate, setNewPostDate] = useState<Date | null>(null);
 
@@ -3024,14 +3022,12 @@ export default function Schedule() {
     : null;
 
   const openNewPost = () => {
-    setIsFolderOpen(false);
     setNewPostDate(null);
     setIsNewPostOpen(true);
   };
 
   const handleBottomBarChange = (id: BottomBarTab) => {
     if (id === "add") openNewPost();
-    else if (id === "files") setIsFolderOpen((open) => !open);
   };
 
   const openNewPostAt = (day: Date, hour: number) => {
@@ -3046,7 +3042,6 @@ export default function Schedule() {
     } else {
       setNewPostDate(instant);
     }
-    setIsFolderOpen(false);
     setIsNewPostOpen(true);
   };
 
@@ -4132,17 +4127,9 @@ export default function Schedule() {
         />
       )}
 
-      <Folder
-        isOpen={isFolderOpen}
-        onClose={() => setIsFolderOpen(false)}
-        isDark={isDark}
-        offsetLeft={sidebarOffset}
-      />
-
       <BottomBar
         isDark={isDark}
         offsetLeft={sidebarOffset}
-        active={isFolderOpen ? "files" : null}
         onChange={handleBottomBarChange}
         onCreatePost={openNewPost}
       />

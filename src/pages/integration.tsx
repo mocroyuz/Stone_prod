@@ -7,7 +7,6 @@ import DashboardSidebar, {
   useFavorites,
 } from "../components/DashboardSidebar";
 import BottomBar, { type BottomBarTab } from "../components/Bottombar";
-import Folder from "../components/Folder";
 import NewPostModal, {
   type NewPostPayload,
   submitNewPost,
@@ -696,7 +695,6 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
   const [chosenView, setChosenView] = useState<View | null>(null);
   const [settledChecks, setSettledChecks] = useState(0);
 
-  const [isFolderOpen, setIsFolderOpen] = useState(false);
   const [isNewPostOpen, setIsNewPostOpen] = useState(false);
 
   const [canvaConnected, setCanvaConnected] = useState(false);
@@ -841,11 +839,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
   const handleBottomBarChange = (id: BottomBarTab) => {
     switch (id) {
       case "add":
-        setIsFolderOpen(false);
         setIsNewPostOpen(true);
-        break;
-      case "files":
-        setIsFolderOpen((open) => !open);
         break;
     }
   };
@@ -1453,19 +1447,10 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
 
       {!embedded && (
         <>
-          {/* FOLDER */}
-          <Folder
-            isOpen={isFolderOpen}
-            onClose={() => setIsFolderOpen(false)}
-            isDark={isDark}
-            offsetLeft={sidebarOffset}
-          />
-
           {/* BOTTOM BAR */}
           <BottomBar
             isDark={isDark}
             offsetLeft={sidebarOffset}
-            active={isFolderOpen ? "files" : null}
             onChange={handleBottomBarChange}
             onCreatePost={() => handleBottomBarChange("add")}
           />

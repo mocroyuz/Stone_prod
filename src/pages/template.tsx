@@ -16,8 +16,6 @@ import NewPostModal, {
   submitNewPost,
 } from "../components/Newpostmodal";
 
-import Folder from "../components/Folder";
-
 import BottomBar, {
   type BottomBarTab,
 } from "../components/Bottombar";
@@ -311,7 +309,6 @@ export default function TemplatesPage() {
 
   /* Modaux pilotés par la BottomBar */
   const [isNewPostOpen, setIsNewPostOpen] = useState(false);
-  const [isFolderOpen, setIsFolderOpen] = useState(false);
 
   /* --------------------------------------------------------------------------
      Theme tokens
@@ -559,12 +556,7 @@ export default function TemplatesPage() {
   const handleBottomBarChange = useCallback((id: BottomBarTab) => {
     switch (id) {
       case "add":
-        setIsFolderOpen(false);
         setIsNewPostOpen(true);
-        break;
-
-      case "files":
-        setIsFolderOpen((open) => !open);
         break;
 
       default:
@@ -964,22 +956,11 @@ export default function TemplatesPage() {
       </main>
 
       {/* ============================================================
-          FOLDER
-      ============================================================ */}
-      <Folder
-        isOpen={isFolderOpen}
-        onClose={() => setIsFolderOpen(false)}
-        isDark={isDark}
-        offsetLeft={sidebarOffset}
-      />
-
-      {/* ============================================================
           BOTTOM BAR
       ============================================================ */}
       <BottomBar
         isDark={isDark}
         offsetLeft={sidebarOffset}
-        active={isFolderOpen ? "files" : null}
         onChange={handleBottomBarChange}
         onCreatePost={() => handleBottomBarChange("add")}
       />
