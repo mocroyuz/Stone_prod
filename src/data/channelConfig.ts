@@ -11,8 +11,6 @@ import {
   XIcon,
   BlueskyIcon,
   MastodonIcon,
-  GoogleBusinessIcon,
-  RedditIcon,
 } from "../components/IntegrationIcons";
 import type { Connection } from "../services/channelsCache";
 
@@ -27,8 +25,6 @@ export type ChannelKey =
   | "x"
   | "bluesky"
   | "mastodon"
-  | "google_business"
-  | "reddit";
 
 export type IconComponent = ComponentType<{
   className?: string;
@@ -98,6 +94,4 @@ export const CHANNELS: Channel[] = [
   { key: "x", name: "X", subtitle: "Profile", accountLabel: "X Account", icon: XIcon },
   { key: "bluesky", name: "Bluesky", subtitle: "Profile · Bientôt disponible", accountLabel: "Bluesky Account", icon: BlueskyIcon },
   { key: "mastodon", name: "Mastodon", subtitle: "Profile · Bientôt disponible", accountLabel: "Mastodon Account", icon: MastodonIcon },
-  { key: "google_business", name: "Google Business Profile", subtitle: "Business listing", accountLabel: "Business Profile", icon: GoogleBusinessIcon },
-  { key: "reddit", name: "Reddit", subtitle: "Community", accountLabel: "Reddit Account", icon: RedditIcon },
 ];
