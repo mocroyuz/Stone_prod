@@ -4853,8 +4853,6 @@ const initialConnections: ConnectionState = {
   x: { connected: false },
   bluesky: { connected: false },
   mastodon: { connected: false },
-  google_business: { connected: false },
-  reddit: { connected: false },
 };
 
 function formatOAuthError(provider: string, error: unknown, c: Copy): string {
@@ -5307,7 +5305,6 @@ function ChannelsSection({
       linkedin: params.get("linkedin_error"),
       x: params.get("x_error"),
       mastodon: params.get("mastodon_error"),
-      google_business: params.get("google_business_error"),
     };
     const fromUrl: Partial<Record<CacheProvider, boolean>> = {
       tiktok: params.has("tiktok") || Boolean(tiktokError),
@@ -5319,12 +5316,10 @@ function ChannelsSection({
       linkedin: params.has("linkedin") || Boolean(providerErrors.linkedin),
       x: params.has("x") || Boolean(providerErrors.x),
       mastodon: params.has("mastodon") || Boolean(providerErrors.mastodon),
-      google_business: params.has("google_business") || Boolean(providerErrors.google_business),
     };
     const oauthErrors = providerErrors;
     const providers: CacheProvider[] = [
       "tiktok", "pinterest", "youtube", "instagram", "threads",
-      "facebook", "linkedin", "x", "mastodon", "google_business",
     ];
     const pendingReturn = new Set<CacheProvider>(readReturned());
     providers.forEach((p) => {
@@ -5349,7 +5344,6 @@ function ChannelsSection({
       if (!error || ["tiktok", "pinterest", "youtube", "instagram", "threads"].includes(provider)) continue;
       const labels: Record<string, string> = {
         facebook: "Facebook", linkedin: "LinkedIn", x: "X",
-        mastodon: "Mastodon", google_business: "Google Business Profile",
       };
       setErrorMessage(c.channels.oauthError(labels[provider] || provider, error));
     }
@@ -5371,7 +5365,6 @@ function ChannelsSection({
         "linkedin", "linkedin_error",
         "x", "x_error",
         "mastodon", "mastodon_error",
-        "google_business", "google_business_error",
       ].forEach((key) => params.delete(key));
       const qs = params.toString();
       window.history.replaceState(
@@ -5431,7 +5424,6 @@ function ChannelsSection({
     sync("x", returned.x, () => getSocialStatus("x"));
     sync("bluesky", false, () => getSocialStatus("bluesky"));
     sync("mastodon", returned.mastodon, () => getSocialStatus("mastodon"));
-    sync("google_business", returned.google_business, () => getSocialStatus("google_business"));
     return () => {
       cancelled = true;
     };
@@ -5688,7 +5680,6 @@ function ChannelsSection({
         await disconnectSocial(provider);
         if (userId) clearCache(userId, provider);
         setConnections((current) => ({ ...current, [provider]: { connected: false } }));
-        notify(c.channels.disconnectedToast(provider === "google_business" ? "Google Business Profile" : provider === "x" ? "X" : provider[0].toUpperCase() + provider.slice(1)), "success");
       } catch (error) {
         console.error(provider + " disconnect error:", error);
         setErrorMessage(formatOAuthError(provider, error, c));
@@ -5720,7 +5711,6 @@ function ChannelsSection({
     } catch (error) {
       console.error(provider + " OAuth error:", error);
       if (userId) clearCache(userId, provider);
-      setErrorMessage(formatOAuthError(provider === "google_business" ? "Google Business Profile" : provider, error, c));
     } finally {
       if (!redirecting) {
         setPendingKey(null);
@@ -5771,7 +5761,6 @@ function ChannelsSection({
     if (key === "youtube") return void handleYouTubeToggle();
     if (key === "instagram") return void handleInstagramToggle();
     if (key === "threads") return void handleThreadsToggle();
-    if (["facebook", "linkedin", "x", "bluesky", "mastodon", "google_business"].includes(key)) {
       return void handleSocialToggle(key as SocialProvider);
     }
     handlePlaceholderToggle(key);
@@ -5784,7 +5773,6 @@ function ChannelsSection({
     if (key === "youtube") return void handleYouTubeToggle(true);
     if (key === "instagram") return void handleInstagramToggle(true);
     if (key === "threads") return void handleThreadsToggle(true);
-    if (["facebook", "linkedin", "x", "bluesky", "mastodon", "google_business"].includes(key)) {
       return void handleSocialToggle(key as SocialProvider, true);
     }
     handlePlaceholderReconnect(key);
@@ -5865,7 +5853,6 @@ function ChannelsSection({
             channel={channel}
             connection={connections[channel.key] ?? { connected: false }}
             pending={pendingKey === channel.key}
-            disabled={channel.key === "reddit"}
             t={t}
             isDark={isDark}
             onToggle={() => handleToggle(channel.key)}
