@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useDialog } from "../hooks/useDialog";
 import Avatar from "./Avatar";
+import { CalendarPicker } from "./CalendarPicker";
 
 export type InviteRole = "Viewer" | "Editor" | "Admin";
 type Lang = "en" | "fr";
@@ -87,7 +88,9 @@ const COPY: Record<Lang, {
   copied: string;
   copyFailed: string;
   schedule: string;
-  scheduleUnavailable: string;
+  calendarTitle: string;
+  calendarDescription: string;
+  closeCalendar: string;
   embed: string;
   embedUnavailable: string;
   removeEmail: string;
@@ -125,8 +128,10 @@ const COPY: Record<Lang, {
     copyLink: "Copy link",
     copied: "Copied",
     copyFailed: "Could not copy the invite link.",
-    schedule: "Schedule",
-    scheduleUnavailable: "Link scheduling is not connected yet.",
+    schedule: "Open calendar",
+    calendarTitle: "Choose a date",
+    calendarDescription: "Select a date from the calendar.",
+    closeCalendar: "Close calendar",
     embed: "Get embed code",
     embedUnavailable: "Embed code is not available yet.",
     removeEmail: "Remove",
@@ -164,8 +169,10 @@ const COPY: Record<Lang, {
     copyLink: "Copier le lien",
     copied: "Copié",
     copyFailed: "Impossible de copier le lien.",
-    schedule: "Planifier",
-    scheduleUnavailable: "La planification du lien n’est pas encore connectée.",
+    schedule: "Ouvrir le calendrier",
+    calendarTitle: "Choisir une date",
+    calendarDescription: "Sélectionnez une date dans le calendrier.",
+    closeCalendar: "Fermer le calendrier",
     embed: "Code d’intégration",
     embedUnavailable: "Le code d’intégration n’est pas encore disponible.",
     removeEmail: "Retirer",
@@ -207,6 +214,11 @@ export default function InviteMembersModal({
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState("");
   const [access, setAccess] = useState<LinkAccess>("anyone");
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [calendarDate, setCalendarDate] = useState<Date>(() => new Date());
+  const calendarTriggerRef = useRef<HTMLButtonElement>(null);
+  const calendarCloseRef = useRef<HTMLButtonElement>(null);
+  const calendarWasOpenRef = useRef(false);
   const nextId = useRef(0);
 
   useDialog({
@@ -219,9 +231,25 @@ export default function InviteMembersModal({
     if (!open) return;
     setNotice("");
     setCopied(false);
+    setCalendarOpen(false);
     const timer = window.setTimeout(() => inputRef.current?.focus(), 180);
     return () => window.clearTimeout(timer);
   }, [open]);
+
+  useEffect(() => {
+    if (calendarOpen) {
+      calendarWasOpenRef.current = true;
+      const timer = window.setTimeout(() => calendarCloseRef.current?.focus(), 0);
+      return () => window.clearTimeout(timer);
+    }
+    if (calendarWasOpenRef.current) {
+      calendarWasOpenRef.current = false;
+      const timer = window.setTimeout(() => calendarTriggerRef.current?.focus(), 0);
+      return () => window.clearTimeout(timer);
+    }
+  }, [calendarOpen]);
+
+  const closeCalendar = () => setCalendarOpen(false);
 
   const addEmails = (raw: string) => {
     const values = raw
@@ -344,16 +372,69 @@ export default function InviteMembersModal({
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="stone-invite-title"
+        aria-labelledby={calendarOpen ? "stone-invite-calendar-title" : "stone-invite-title"}
         tabIndex={-1}
         data-motion="refined"
         data-open={open}
         className="stone-invite-panel relative w-full max-w-[350px] outline-none"
       >
         <div
-          className={`overflow-y-auto rounded-[26px] p-4 ${card}`}
-          style={{ maxHeight: "calc(100dvh - 106px - max(16px, env(safe-area-inset-bottom)))" }}
+          className={`rounded-[26px] p-4 ${card} ${calendarOpen ? "flex flex-col overflow-hidden" : "overflow-y-auto"}`}
+          style={{
+            maxHeight: "calc(100dvh - 106px - max(16px, env(safe-area-inset-bottom)))",
+            height: calendarOpen
+              ? "min(560px, calc(100dvh - 106px - max(16px, env(safe-area-inset-bottom))))"
+              : undefined,
+          }}
         >
+          {calendarOpen ? (
+            <section className="flex min-h-[380px] flex-1 flex-col" aria-labelledby="stone-invite-calendar-title">
+              <header className={`mb-4 flex items-center gap-3 border-b pb-3 ${divider}`}>
+                <div className="min-w-0 flex-1">
+                  <h2 id="stone-invite-calendar-title" className="text-[17px] font-semibold tracking-[-0.02em]">
+                    {copy.calendarTitle}
+                  </h2>
+                  <p className={`mt-1 text-[12px] ${muted}`}>
+                    {calendarDate.toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </p>
+                </div>
+                <button
+                  ref={calendarCloseRef}
+                  type="button"
+                  onClick={closeCalendar}
+                  aria-label={copy.closeCalendar}
+                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-full transition ${muted} ${isDark ? "hover:bg-white/[0.08]" : "hover:bg-black/[0.05]"}`}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </header>
+
+              <div className="min-h-0 flex-1">
+                <CalendarPicker
+                  value={calendarDate}
+                  onChange={setCalendarDate}
+                  isDark={isDark}
+                  onClose={closeCalendar}
+                  variant="expanded"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={closeCalendar}
+                className={`mt-4 flex h-10 w-full items-center justify-center rounded-xl border text-[13px] font-semibold transition ${isDark
+                  ? "border-white/10 bg-white/[0.05] text-zinc-200 hover:bg-white/[0.09]"
+                  : "border-black/[0.08] bg-white text-zinc-700 hover:bg-zinc-50"}`}
+              >
+                {copy.closeCalendar}
+              </button>
+            </section>
+          ) : (
+          <>
           {/* En-tête */}
           <div data-invite-reveal="header" className="flex items-center gap-3">
             <span
@@ -390,12 +471,18 @@ export default function InviteMembersModal({
                   id="stone-invite-access"
                   value={access}
                   onChange={(event) => setAccess(event.target.value as LinkAccess)}
-                  className={`h-9 w-full appearance-none rounded-[10px] py-1 pl-3 pr-8 text-[12px] font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-zinc-400/40 ${raised} ${raisedHover}`}
+                  className={[
+                    "w-full cursor-pointer appearance-none rounded-xl border py-2.5 pl-4 pr-10 text-[14px] font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-zinc-400/40",
+                    isDark
+                      ? "border-white/10 bg-[#242427] text-white hover:bg-[#2b2b2e] focus:border-white/30"
+                      : "border-black/10 bg-white text-neutral-900 hover:bg-neutral-50 focus:border-black/30",
+                  ].join(" ")}
+                  style={{ colorScheme: isDark ? "dark" : "light" }}
                 >
                   <option value="anyone">{copy.linkAccess.anyone}</option>
                   <option value="invited">{copy.linkAccess.invited}</option>
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 opacity-60" />
+                <ChevronDown className={`pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 ${isDark ? "text-neutral-300" : "text-neutral-500"}`} />
               </div>
             </div>
 
@@ -418,7 +505,8 @@ export default function InviteMembersModal({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setNotice(copy.scheduleUnavailable)}
+                  ref={calendarTriggerRef}
+                  onClick={() => setCalendarOpen(true)}
                   aria-label={copy.schedule}
                   title={copy.schedule}
                   className={`grid h-10 w-10 shrink-0 place-items-center rounded-[10px] transition active:scale-[.96] ${raised} ${raisedHover}`}
@@ -485,13 +573,19 @@ export default function InviteMembersModal({
                   id="stone-invite-role"
                   value={role}
                   onChange={(event) => setRole(event.target.value as InviteRole)}
-                  className={`h-7 appearance-none rounded-lg bg-transparent py-1 pl-2 pr-6 text-[12px] font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-zinc-400/40 ${muted}`}
+                  className={[
+                    "h-8 cursor-pointer appearance-none rounded-lg border px-2.5 pr-7 text-[12px] font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-zinc-400/40",
+                    isDark
+                      ? "border-white/10 bg-[#242427] text-zinc-200 hover:bg-[#2b2b2e] focus:border-white/30"
+                      : "border-black/[0.08] bg-white text-zinc-700 hover:bg-neutral-50 focus:border-black/25",
+                  ].join(" ")}
+                  style={{ colorScheme: isDark ? "dark" : "light" }}
                 >
                   {ROLES.map((item) => (
                     <option key={item.value} value={item.value}>{item.value}</option>
                   ))}
                 </select>
-                <ChevronDown className={`pointer-events-none absolute right-1.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 opacity-60 ${muted}`} />
+                <ChevronDown className={`pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 ${muted}`} />
               </div>
             </div>
             <button
@@ -561,18 +655,26 @@ export default function InviteMembersModal({
                       id={`stone-invite-member-${member.id}`}
                       value={member.role}
                       onChange={(event) => updateMemberRole(member.id, event.target.value as InviteRole)}
-                      className={`h-8 appearance-none rounded-lg bg-transparent py-1 pl-2 pr-6 text-right text-[13px] outline-none transition focus-visible:ring-2 focus-visible:ring-zinc-400/40 ${isDark ? "hover:bg-white/[0.06]" : "hover:bg-zinc-50"}`}
+                      className={[
+                        "h-9 cursor-pointer appearance-none rounded-xl border px-3 pr-8 text-right text-[13px] font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-zinc-400/40",
+                        isDark
+                          ? "border-white/10 bg-[#242427] text-zinc-200 hover:bg-[#2b2b2e] focus:border-white/30"
+                          : "border-black/[0.08] bg-white text-zinc-700 hover:bg-neutral-50 focus:border-black/25",
+                      ].join(" ")}
+                      style={{ colorScheme: isDark ? "dark" : "light" }}
                     >
                       {ROLES.map((item) => (
                         <option key={item.value} value={item.value}>{item.value}</option>
                       ))}
                     </select>
-                    <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 opacity-60" />
+                    <ChevronDown className={`pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 ${muted}`} />
                   </div>
                 )}
               </li>
             ))}
           </ul>
+          </>
+          )}
         </div>
       </div>
     </div>
