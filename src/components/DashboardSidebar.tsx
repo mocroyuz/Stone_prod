@@ -32,6 +32,7 @@ import {
   YouTubeIcon,
   PinterestIcon,
   ThreadsIcon,
+  BlueskyIcon,
   type MonoTone,
 } from "./IntegrationIcons";
 import { PLAN } from "../data/channelConfig";
@@ -1140,7 +1141,8 @@ type NetworkKey =
   | "tiktok"
   | "youtube"
   | "pinterest"
-  | "threads";
+  | "threads"
+  | "bluesky";
 
 const channelsMemory = { open: [] as string[] };
 
@@ -1153,6 +1155,7 @@ const NETWORK_ICONS: Record<NetworkKey, IconComponent> = {
   youtube: YouTubeIcon,
   pinterest: PinterestIcon,
   threads: ThreadsIcon as IconComponent,
+  bluesky: BlueskyIcon,
 };
 
 /**
@@ -1173,6 +1176,7 @@ function getNetworkId(channel: ConnectedChannel): NetworkKey | null {
   if (raw.includes("linkedin")) return "linkedin";
   if (raw.includes("pinterest")) return "pinterest";
   if (raw.includes("threads")) return "threads";
+  if (raw.includes("bluesky")) return "bluesky";
   if (raw === "x" || raw.includes("twitter")) return "x";
   return null;
 }
