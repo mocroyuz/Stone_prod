@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -17,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { useDialog } from "../hooks/useDialog";
+import Avatar from "./Avatar";
 
 export type InviteRole = "Viewer" | "Editor" | "Admin";
 type Lang = "en" | "fr";
@@ -28,6 +30,8 @@ export interface WorkspaceMember {
   avatar?: string;
   role: InviteRole | "Owner";
   pending?: boolean;
+  /** Le membre est l'utilisateur connecté. */
+  you?: boolean;
 }
 
 type InviteMembersModalProps = {
@@ -77,6 +81,7 @@ const COPY: Record<Lang, {
   inviteSuccess: string;
   owner: string;
   invited: string;
+  you: string;
   linkTitle: string;
   linkSubtitle: Record<LinkAccess, string>;
   linkAccess: Record<LinkAccess, string>;
@@ -112,6 +117,7 @@ const COPY: Record<Lang, {
     inviteSuccess: "Invitation request sent.",
     owner: "Owner",
     invited: "Invited",
+    you: "You",
     linkTitle: "Link to share",
     linkSubtitle: {
       anyone: "Anyone with the link can access",
@@ -150,6 +156,7 @@ const COPY: Record<Lang, {
     inviteSuccess: "Demande d’invitation envoyée.",
     owner: "Propriétaire",
     invited: "Invité",
+    you: "Vous",
     linkTitle: "Lien de partage",
     linkSubtitle: {
       anyone: "Toute personne ayant le lien peut accéder",
@@ -184,7 +191,19 @@ export default function InviteMembersModal({
   const copy = COPY[lang];
   const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [members, setMembers] = useState<WorkspaceMember[]>(initialMembers);
+  // Les invitations envoyées pendant la session s'ajoutent aux membres reçus
+  // en props (qui peuvent arriver après coup, ex. profil chargé en différé).
+  const [invited, setInvited] = useState<WorkspaceMember[]>([]);
+  const [roleOverrides, setRoleOverrides] = useState<Record<string, InviteRole>>({});
+  const members = useMemo<WorkspaceMember[]>(
+    () =>
+      [...invited, ...initialMembers].map((member) =>
+        member.role !== "Owner" && roleOverrides[member.id]
+          ? { ...member, role: roleOverrides[member.id] }
+          : member
+      ),
+    [invited, initialMembers, roleOverrides]
+  );
   const [chips, setChips] = useState<EmailChip[]>([]);
   const [draft, setDraft] = useState("");
   const [role, setRole] = useState<InviteRole>("Editor");
@@ -236,6 +255,7 @@ export default function InviteMembersModal({
     if (event.key === "Enter" || event.key === ",") {
       event.preventDefault();
       if (draft.trim()) addEmails(draft);
+      else if (event.key === "Enter") void send();
     } else if (event.key === "Backspace" && !draft && chips.length) {
       setChips((current) => current.slice(0, -1));
     }
@@ -255,7 +275,7 @@ export default function InviteMembersModal({
     try {
       const emails = validChips.map((chip) => chip.email);
       await onInvite(emails, role);
-      setMembers((current) => [
+      setInvited((current) => [
         ...emails.map((email) => ({
           id: `invite-${email}`,
           name: email.split("@")[0].replace(/[._-]+/g, " "),
@@ -304,9 +324,7 @@ export default function InviteMembersModal({
   };
 
   const updateMemberRole = (id: string, next: InviteRole) =>
-    setMembers((current) =>
-      current.map((member) => (member.id === id ? { ...member, role: next } : member))
-    );
+    setRoleOverrides((current) => ({ ...current, [id]: next }));
 
   const frame = isDark
     ? "border-white/10 bg-[#1d1d22] shadow-[0_30px_90px_-28px_rgba(0,0,0,.8)]"
@@ -324,7 +342,9 @@ export default function InviteMembersModal({
   const field = isDark
     ? "border-white/10 bg-white/[0.04] focus-within:border-white/25"
     : "border-zinc-200 bg-white focus-within:border-zinc-400";
-  const accent = isDark ? "text-teal-300 hover:text-teal-200" : "text-[#0d8585] hover:text-[#0a6a6a]";
+  const accent = isDark
+    ? "text-zinc-300 hover:text-white"
+    : "text-zinc-600 hover:text-zinc-950";
 
   return (
     <div
@@ -372,7 +392,7 @@ export default function InviteMembersModal({
             >
               <Users className="h-5 w-5" strokeWidth={1.8} />
             </span>
-            <h2 id="stone-invite-title" className="min-w-0 flex-1 truncate text-[20px] font-semibold leading-tight tracking-tight">
+            <h2 id="stone-invite-title" className="min-w-0 flex-1 truncate font-display text-[21px] font-semibold leading-tight tracking-[-0.02em]">
               {copy.title}
             </h2>
             <button
@@ -410,6 +430,7 @@ export default function InviteMembersModal({
             <div className={`mt-3 border-t pt-3 ${divider}`}>
               <div className="flex items-center gap-2">
                 <div className={`flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[10px] pl-3 pr-1.5 ${raised}`}>
+                  <Link2 aria-hidden className={`h-3.5 w-3.5 shrink-0 ${muted}`} />
                   <span className={`min-w-0 flex-1 truncate text-[12px] ${inviteLink ? "" : muted}`}>
                     {inviteLink ?? copy.linkUnavailable}
                   </span>
@@ -426,10 +447,11 @@ export default function InviteMembersModal({
                 <button
                   type="button"
                   onClick={() => setNotice(copy.scheduleUnavailable)}
-                  className={`flex h-10 shrink-0 items-center gap-2 rounded-[10px] px-3.5 text-[13px] font-medium transition active:scale-[.98] ${raised} ${raisedHover}`}
+                  aria-label={copy.schedule}
+                  title={copy.schedule}
+                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-[10px] transition active:scale-[.96] ${raised} ${raisedHover}`}
                 >
                   <CalendarDays className={`h-4 w-4 ${muted}`} />
-                  {copy.schedule}
                 </button>
               </div>
             </div>
@@ -526,7 +548,10 @@ export default function InviteMembersModal({
           )}
 
           {/* Membres */}
-          <h3 className="mt-6 text-[14px] font-semibold">{copy.members}</h3>
+          <h3 className="mt-6 flex items-baseline gap-2 text-[14px] font-semibold">
+            {copy.members}
+            <span className={`text-[12px] font-normal tabular-nums ${muted}`}>{members.length}</span>
+          </h3>
           <ul className="mt-2 max-h-[240px] overflow-y-auto">
             {members.length === 0 ? (
               <li className={`rounded-xl border border-dashed px-3 py-4 text-center text-[12px] ${isDark ? "border-white/10 text-zinc-500" : "border-zinc-200 text-zinc-400"}`}>
@@ -534,16 +559,18 @@ export default function InviteMembersModal({
               </li>
             ) : members.map((member) => (
               <li key={member.id} className="flex items-center gap-3 py-2">
-                {member.avatar ? (
-                  <img src={member.avatar} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
-                ) : (
-                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-[13px] font-semibold uppercase ${isDark ? "bg-white/10 text-zinc-300" : "bg-zinc-100 text-zinc-600"}`}>
-                    {member.email.slice(0, 1)}
-                  </span>
-                )}
+                <Avatar
+                  name={member.name}
+                  photoUrl={member.avatar}
+                  isDark={isDark}
+                  sizeClass="h-10 w-10"
+                />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5">
                     <span className="truncate text-[14px] font-medium leading-tight">{member.name}</span>
+                    {member.you && (
+                      <span className={`shrink-0 text-[12px] font-normal ${muted}`}>{copy.you}</span>
+                    )}
                     {member.pending && (
                       <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium ${isDark ? "bg-white/10 text-zinc-300" : "bg-zinc-100 text-zinc-500"}`}>
                         {copy.invited}
@@ -553,10 +580,7 @@ export default function InviteMembersModal({
                   <span className={`mt-0.5 block truncate text-[12px] leading-tight ${muted}`}>{member.email}</span>
                 </span>
                 {member.role === "Owner" ? (
-                  <span className="flex shrink-0 items-center gap-1.5 pr-1 text-[13px]">
-                    {copy.owner}
-                    <ChevronDown className="h-3.5 w-3.5 opacity-0" aria-hidden />
-                  </span>
+                  <span className="shrink-0 py-1 pl-2 pr-6 text-[13px]">{copy.owner}</span>
                 ) : (
                   <div className="relative shrink-0">
                     <label htmlFor={`stone-invite-member-${member.id}`} className="sr-only">{copy.memberRole(member.name)}</label>

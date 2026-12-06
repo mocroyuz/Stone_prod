@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -8,7 +9,8 @@ import {
 } from "react";
 import { Users } from "lucide-react";
 import NewIdeaModal, { type NewIdeaValues } from "./Newideamodal";
-import InviteMembersModal from "./InviteMembersModal";
+import InviteMembersModal, { type WorkspaceMember } from "./InviteMembersModal";
+import { useUser } from "../contexts/UserContext";
 
 /* ─────────────────────────────────────────────────────────
  * Language / i18n
@@ -215,6 +217,23 @@ export default function BottomBar({
 }: BottomBarProps) {
   const lang = useLanguage();
   const c = COPY[lang];
+  const { user } = useUser();
+
+  // Le compte connecté est le propriétaire du workspace.
+  const members = useMemo<WorkspaceMember[]>(() => {
+    if (!user) return [];
+    const fullName = `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim();
+    return [
+      {
+        id: user.id,
+        name: fullName || user.email.split("@")[0],
+        email: user.email,
+        avatar: user.avatar_url,
+        role: "Owner",
+        you: true,
+      },
+    ];
+  }, [user]);
 
   const resolvedAddLabel = addLabel ?? c.defaultAddLabel;
 
@@ -552,6 +571,7 @@ export default function BottomBar({
         isDark={isDark}
         lang={lang}
         offsetLeft={offsetLeft}
+        members={members}
       />
     </>
   );
