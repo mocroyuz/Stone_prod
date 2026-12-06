@@ -27,7 +27,6 @@ const PROVIDER_NAMES: Record<CacheProvider, string> = {
   x: "X",
   bluesky: "Bluesky",
   mastodon: "Mastodon",
-  google_business: "Google Business Profile",
 };
 
 function readAll(userId: string | null): ConnectedChannel[] {
