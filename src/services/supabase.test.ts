@@ -37,8 +37,8 @@ function callHeaders(fetchMock: FetchMock, index: number): Headers {
 function jwtWithExpiry(exp: number): string {
   const payload = btoa(JSON.stringify({ exp }))
     .replace(/=/g, "")
-    .replace(/\\+/g, "-")
-    .replace(/\\//g, "_");
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
   return `e30.${payload}.signature`;
 }
 
