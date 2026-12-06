@@ -7,7 +7,16 @@ export type Connection = {
 };
 
 export type CacheProvider =
-  | "tiktok" | "pinterest" | "youtube" | "instagram" | "threads"
+  | "tiktok"
+  | "pinterest"
+  | "youtube"
+  | "instagram"
+  | "threads"
+  | "facebook"
+  | "linkedin"
+  | "x"
+  | "bluesky"
+  | "mastodon"
 export type CachedProfile = { connection: Connection; savedAt: number };
 export type CachedTikTok = CachedProfile;
 
