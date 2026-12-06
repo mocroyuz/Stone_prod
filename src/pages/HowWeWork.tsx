@@ -66,7 +66,9 @@ const PAGE_STYLES = `
   height: 8px;
   background: var(--dot-start);
 }
-.how-connector::after {
+.how-connector-runner {
+  position: absolute;
+  z-index: 1;
   top: -1px;
   left: 0;
   width: 22px;
@@ -74,7 +76,7 @@ const PAGE_STYLES = `
   border-radius: 999px;
   background: linear-gradient(90deg, var(--dot-start), var(--dot-end));
   box-shadow: 0 0 9px color-mix(in srgb, var(--dot-end) 55%, transparent);
-  animation: how-line-travel 3.6s cubic-bezier(.45, 0, .35, 1) infinite;
+  animation: how-line-travel 3.2s linear infinite;
 }
 .how-connector-end {
   position: absolute;
@@ -101,8 +103,8 @@ const PAGE_STYLES = `
   --dot-start: #5bd4e6;
   --dot-end: #9871ed;
 }
-.how-connector-two::after {
-  animation-delay: 1.8s;
+.how-connector-two .how-connector-runner {
+  animation-delay: -1.6s;
 }
 .how-step {
   position: relative;
@@ -213,9 +215,7 @@ const PAGE_STYLES = `
     font-size: 13px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .how-connector::after { animation: none; display: none; }
-}
+/* Explicit page animation requested: keep the route indicator moving. */
 `;
 
 const STEPS = [
@@ -251,9 +251,11 @@ export default function HowWeWork() {
 
             <div className="how-process">
               <span className="how-connector how-connector-one" aria-hidden="true">
+                <span className="how-connector-runner" />
                 <span className="how-connector-end" />
               </span>
               <span className="how-connector how-connector-two" aria-hidden="true">
+                <span className="how-connector-runner" />
                 <span className="how-connector-end" />
               </span>
 
