@@ -1,18 +1,25 @@
 import {
   useEffect,
+  useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type KeyboardEvent,
+  type ReactNode,
   type RefObject,
 } from "react";
+import { createPortal } from "react-dom";
 import {
   CalendarDays,
   Check,
   ChevronDown,
   Copy,
+  Globe,
   Link2,
   Loader2,
+  Lock,
+  RotateCcw,
   Users,
   X,
 } from "lucide-react";
@@ -25,6 +32,7 @@ type Lang = "en" | "fr";
 
 export interface WorkspaceMember {
   id: string;
+  /** Pseudo affiché dans la liste (à gauche de « Vous »). Sert de nom par défaut à l'espace pour le Owner. */
   name: string;
   email: string;
   avatar?: string;
@@ -32,11 +40,6 @@ export interface WorkspaceMember {
   pending?: boolean;
   /** Le membre est l'utilisateur connecté. */
   you?: boolean;
-  /**
-   * Pseudo issu du profil (distinct du nom complet et de l'e-mail).
-   * Pour le propriétaire, il sert de nom par défaut à l'espace de travail.
-   */
-  pseudo?: string;
 }
 
 type InviteMembersModalProps = {
@@ -59,6 +62,8 @@ const ROLES: { value: InviteRole; description: Record<Lang, string> }[] = [
 ];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const WORKSPACE_NAME_MAX = 120;
+const WORKSPACE_NAME_COUNTER_FROM = 100;
 
 type LinkAccess = "anyone" | "invited";
 
@@ -69,6 +74,8 @@ const COPY: Record<Lang, {
   subtitle: (workspace: string) => string;
   workspaceNameLabel: string;
   workspaceNamePlaceholder: string;
+  resetName: string;
+  nameSaved: string;
   emailLabel: string;
   placeholder: string;
   addHint: string;
@@ -109,6 +116,8 @@ const COPY: Record<Lang, {
     subtitle: (workspace) => `Collaborate with your team on ${workspace}.`,
     workspaceNameLabel: "Workspace name",
     workspaceNamePlaceholder: "Name your workspace",
+    resetName: "Reset to default name",
+    nameSaved: "Name saved",
     emailLabel: "Email",
     placeholder: "name@company.com",
     addHint: "Press Enter or comma to add",
@@ -152,6 +161,8 @@ const COPY: Record<Lang, {
     subtitle: (workspace) => `Travaillez avec votre équipe sur ${workspace}.`,
     workspaceNameLabel: "Nom de l’espace de travail",
     workspaceNamePlaceholder: "Nommer votre espace de travail",
+    resetName: "Rétablir le nom par défaut",
+    nameSaved: "Nom enregistré",
     emailLabel: "E-mail",
     placeholder: "nom@entreprise.com",
     addHint: "Appuyez sur Entrée ou une virgule pour ajouter",
@@ -192,6 +203,312 @@ const COPY: Record<Lang, {
   },
 };
 
+/** Teinte stable (0–359) calculée à partir d'une chaîne : sert au monogramme de l'espace. */
+function hueFromString(value: string) {
+  let hash = 0;
+  for (let i = 0; i < value.length; i++) hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
+  return hash % 360;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Dropdown : sélecteur personnalisé (remplace les <select> natifs)          */
+/* -------------------------------------------------------------------------- */
+
+type DropdownOption<T extends string> = {
+  value: T;
+  label: string;
+  description?: string;
+  icon?: ReactNode;
+};
+
+type DropdownSize = "lg" | "md" | "sm";
+
+type MenuPosition = {
+  top?: number;
+  bottom?: number;
+  left: number;
+  width: number;
+  maxHeight: number;
+  above: boolean;
+  fixed: boolean;
+};
+
+/**
+ * Sélecteur accessible (pattern « select-only combobox ») :
+ * le focus reste sur le bouton, la liste est pilotée par aria-activedescendant.
+ * Le menu est rendu dans le `role="dialog"` le plus proche pour ne pas être
+ * rogné par les conteneurs `overflow` de la modale.
+ */
+function Dropdown<T extends string>({
+  id,
+  value,
+  options,
+  onChange,
+  isDark,
+  size = "md",
+}: {
+  id: string;
+  value: T;
+  options: DropdownOption<T>[];
+  onChange: (value: T) => void;
+  isDark: boolean;
+  size?: DropdownSize;
+}) {
+  const listboxId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const [entered, setEntered] = useState(false);
+  const [placement, setPlacement] = useState<{ host: HTMLElement; pos: MenuPosition } | null>(null);
+
+  const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value));
+  const selected = options[selectedIndex];
+  const muted = isDark ? "text-zinc-400" : "text-zinc-500";
+
+  const openMenu = () => {
+    setActive(selectedIndex);
+    setOpen(true);
+  };
+
+  const commit = (index: number) => {
+    const option = options[index];
+    if (option) onChange(option.value);
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  // Position du menu (calculée avant le paint pour éviter tout saut visuel).
+  useLayoutEffect(() => {
+    const trigger = triggerRef.current;
+    if (!open || !trigger) {
+      setPlacement(null);
+      setEntered(false);
+      return;
+    }
+    const rect = trigger.getBoundingClientRect();
+    const dialog = trigger.closest<HTMLElement>('[role="dialog"]');
+    const host = dialog ?? document.body;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const base = dialog ? dialog.getBoundingClientRect() : { left: 0, top: 0, bottom: vh };
+    const gap = 6;
+    const margin = 8;
+    const width = size === "lg" ? rect.width : Math.min(224, vw - margin * 2);
+    const left =
+      size === "lg"
+        ? rect.left
+        : Math.min(Math.max(rect.right - width, margin), vw - width - margin);
+    const estimatedHeight = options.length * (size === "lg" ? 40 : 54) + 8;
+    const spaceBelow = vh - rect.bottom - margin - gap;
+    const spaceAbove = rect.top - margin - gap;
+    const above = spaceBelow < estimatedHeight && spaceAbove > spaceBelow;
+
+    setPlacement({
+      host,
+      pos: {
+        left: left - base.left,
+        width,
+        above,
+        fixed: !dialog,
+        maxHeight: Math.max(120, above ? spaceAbove : spaceBelow),
+        ...(above
+          ? { bottom: base.bottom - rect.top + gap }
+          : { top: rect.bottom - base.top + gap }),
+      },
+    });
+    const frame = window.requestAnimationFrame(() => setEntered(true));
+    return () => window.cancelAnimationFrame(frame);
+  }, [open, size, options.length]);
+
+  // Fermeture : clic à l'extérieur, scroll d'un conteneur, redimensionnement.
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) return;
+      setOpen(false);
+    };
+    const onScroll = (event: Event) => {
+      if (menuRef.current?.contains(event.target as Node)) return;
+      setOpen(false);
+    };
+    const close = () => setOpen(false);
+    document.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("scroll", onScroll, true);
+    window.addEventListener("resize", close);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [open]);
+
+  // Garde l'option active visible dans les longues listes.
+  useEffect(() => {
+    if (!open || !placement) return;
+    document.getElementById(`${listboxId}-${active}`)?.scrollIntoView({ block: "nearest" });
+  }, [open, placement, active, listboxId]);
+
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (!open) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openMenu();
+      }
+      return;
+    }
+    switch (event.key) {
+      case "ArrowDown":
+        event.preventDefault();
+        setActive((index) => Math.min(options.length - 1, index + 1));
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        setActive((index) => Math.max(0, index - 1));
+        break;
+      case "Home":
+        event.preventDefault();
+        setActive(0);
+        break;
+      case "End":
+        event.preventDefault();
+        setActive(options.length - 1);
+        break;
+      case "Enter":
+      case " ":
+        event.preventDefault();
+        commit(active);
+        break;
+      case "Escape":
+        // Ferme uniquement le menu, pas la modale.
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false);
+        break;
+      case "Tab":
+        setOpen(false);
+        break;
+    }
+  };
+
+  const sizeClass = {
+    lg: "h-11 w-full gap-2.5 rounded-[12px] border px-3.5 text-[14px] font-medium",
+    md: "h-9 gap-1.5 rounded-xl border pl-3 pr-2 text-[13px] font-medium",
+    sm: "h-8 gap-1 rounded-lg pl-2.5 pr-1.5 text-[12px] font-semibold",
+  }[size];
+
+  const surface =
+    size === "sm"
+      ? isDark
+        ? "bg-white/[0.08] text-zinc-200 hover:bg-white/[0.13]"
+        : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200/70"
+      : isDark
+        ? "border-white/10 bg-white/[0.06] text-zinc-100 hover:bg-white/[0.1]"
+        : "border-black/[0.08] bg-white text-zinc-800 shadow-[0_1px_2px_rgba(16,24,40,.04)] hover:bg-zinc-50";
+
+  return (
+    <div className={size === "lg" ? "relative w-full" : "relative"}>
+      <button
+        ref={triggerRef}
+        id={id}
+        type="button"
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listboxId : undefined}
+        aria-activedescendant={open ? `${listboxId}-${active}` : undefined}
+        onClick={() => (open ? setOpen(false) : openMenu())}
+        onKeyDown={onKeyDown}
+        onKeyUp={(event) => {
+          // Évite qu'un Espace relâché ne rouvre le menu qu'on vient de fermer.
+          if (event.key === " ") event.preventDefault();
+        }}
+        onBlur={() => setOpen(false)}
+        className={`inline-flex cursor-pointer select-none items-center outline-none transition motion-reduce:transition-none focus-visible:ring-2 ${isDark ? "focus-visible:ring-white/25" : "focus-visible:ring-zinc-400/40"} ${sizeClass} ${surface}`}
+      >
+        {selected.icon && (
+          <span aria-hidden className={`shrink-0 ${muted}`}>
+            {selected.icon}
+          </span>
+        )}
+        <span className={size === "lg" ? "min-w-0 flex-1 truncate text-left" : "truncate"}>
+          {selected.label}
+        </span>
+        <ChevronDown
+          aria-hidden
+          className={`shrink-0 transition-transform duration-200 motion-reduce:transition-none ${size === "lg" ? "h-4 w-4" : "h-3.5 w-3.5"} ${muted} ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {open &&
+        placement &&
+        createPortal(
+          <div
+            ref={menuRef}
+            id={listboxId}
+            role="listbox"
+            // Garde le focus sur le bouton déclencheur.
+            onMouseDown={(event) => event.preventDefault()}
+            style={{
+              position: placement.pos.fixed ? "fixed" : "absolute",
+              top: placement.pos.top,
+              bottom: placement.pos.bottom,
+              left: placement.pos.left,
+              width: placement.pos.width,
+              maxHeight: placement.pos.maxHeight,
+              zIndex: 120,
+            }}
+            className={`overflow-y-auto rounded-[14px] border p-1 transition duration-150 ease-out motion-reduce:transition-none ${placement.pos.above ? "origin-bottom" : "origin-top"} ${entered
+              ? "translate-y-0 scale-100 opacity-100"
+              : `${placement.pos.above ? "translate-y-1" : "-translate-y-1"} scale-[.97] opacity-0`} ${isDark
+              ? "border-white/10 bg-[#1d1d22] text-zinc-100 shadow-[0_16px_40px_-10px_rgba(0,0,0,.85),0_2px_6px_rgba(0,0,0,.4)]"
+              : "border-black/[0.06] bg-white text-zinc-900 shadow-[0_18px_40px_-12px_rgba(16,24,40,.3),0_2px_6px_rgba(16,24,40,.06)]"}`}
+          >
+            {options.map((option, index) => {
+              const isSelected = option.value === value;
+              return (
+                <div
+                  key={option.value}
+                  id={`${listboxId}-${index}`}
+                  role="option"
+                  aria-selected={isSelected}
+                  onMouseMove={() => index !== active && setActive(index)}
+                  onClick={() => commit(index)}
+                  className={`flex cursor-pointer items-start gap-2.5 rounded-[10px] px-2.5 py-2 transition-colors motion-reduce:transition-none ${index === active
+                    ? isDark ? "bg-white/[0.08]" : "bg-black/[0.045]"
+                    : ""}`}
+                >
+                  {option.icon && (
+                    <span aria-hidden className={`mt-0.5 shrink-0 ${muted}`}>
+                      {option.icon}
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className={`block text-[13px] leading-tight ${isSelected ? "font-semibold" : "font-medium"}`}>
+                      {option.label}
+                    </span>
+                    {option.description && (
+                      <span className={`mt-0.5 block text-[11.5px] leading-snug ${muted}`}>
+                        {option.description}
+                      </span>
+                    )}
+                  </span>
+                  {isSelected && <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />}
+                </div>
+              );
+            })}
+          </div>,
+          placement.host
+        )}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  InviteMembersModal                                                        */
+/* -------------------------------------------------------------------------- */
+
 export default function InviteMembersModal({
   open,
   onClose,
@@ -205,6 +522,7 @@ export default function InviteMembersModal({
   const copy = COPY[lang];
   const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const workspaceNameInputRef = useRef<HTMLInputElement>(null);
   // Les invitations envoyées pendant la session s'ajoutent aux membres reçus
   // en props (qui peuvent arriver après coup, ex. profil chargé en différé).
   const [invited, setInvited] = useState<WorkspaceMember[]>([]);
@@ -220,21 +538,26 @@ export default function InviteMembersModal({
   );
 
   // Nom de l'espace de travail.
-  // - Valeur par défaut : le pseudo du profil du propriétaire (ni nom complet, ni e-mail).
-  // - `null` = jamais modifié : on affiche le pseudo. Une chaîne, même vide, est un choix
+  // - Valeur par défaut : le nom du Owner, tel qu'affiché à gauche de « Vous » dans la liste.
+  // - `null` = jamais modifié : on affiche ce nom. Une chaîne, même vide, est un choix
   //   explicite de l'utilisateur et prime toujours.
-  // - Totalement indépendant de la liste des collaborateurs et du profil du propriétaire.
+  // - Indépendant de la liste des collaborateurs, et sans effet sur le profil du Owner.
   const owner = members.find((member) => member.role === "Owner");
-  const ownerPseudo = owner?.pseudo?.trim() ?? "";
+  const ownerName = owner?.name.trim() ?? "";
   const workspaceNameStorageKey = owner?.id ? `stone:workspace-name:${owner.id}` : null;
   const [customWorkspaceName, setCustomWorkspaceName] = useState<string | null>(null);
-  const workspaceName = customWorkspaceName ?? ownerPseudo;
+  const workspaceName = customWorkspaceName ?? ownerName;
+  const canResetWorkspaceName =
+    ownerName !== "" && customWorkspaceName !== null && customWorkspaceName !== ownerName;
+  const [nameSaved, setNameSaved] = useState(false);
+  const nameSavedTimerRef = useRef<number | undefined>(undefined);
 
   const [chips, setChips] = useState<EmailChip[]>([]);
   const [draft, setDraft] = useState("");
   const [role, setRole] = useState<InviteRole>("Editor");
   const [sending, setSending] = useState(false);
   const [copied, setCopied] = useState(false);
+  const copiedTimerRef = useRef<number | undefined>(undefined);
   const [notice, setNotice] = useState("");
   const [access, setAccess] = useState<LinkAccess>("anyone");
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -259,7 +582,16 @@ export default function InviteMembersModal({
     return () => window.clearTimeout(timer);
   }, [open]);
 
-  // Restaure le nom enregistré dès que le propriétaire (donc la clé) est connu.
+  // Nettoyage des minuteries d'indicateurs (coche « enregistré », « copié »).
+  useEffect(
+    () => () => {
+      window.clearTimeout(nameSavedTimerRef.current);
+      window.clearTimeout(copiedTimerRef.current);
+    },
+    []
+  );
+
+  // Restaure le nom enregistré dès que le Owner (donc la clé) est connu.
   // Ne dépend pas de `open` : rouvrir la modale ne réinitialise rien.
   useEffect(() => {
     if (!workspaceNameStorageKey) return;
@@ -272,13 +604,31 @@ export default function InviteMembersModal({
     }
   }, [workspaceNameStorageKey]);
 
+  const flashNameSaved = () => {
+    window.clearTimeout(nameSavedTimerRef.current);
+    setNameSaved(true);
+    nameSavedTimerRef.current = window.setTimeout(() => setNameSaved(false), 1500);
+  };
+
   const handleWorkspaceNameChange = (value: string) => {
     setCustomWorkspaceName(value);
     if (!workspaceNameStorageKey) return;
     try {
       window.localStorage.setItem(workspaceNameStorageKey, value);
+      flashNameSaved();
     } catch {
-      // Le champ reste utilisable pendant la session.
+      // Le champ reste utilisable pendant la session (sans indicateur « enregistré »).
+    }
+  };
+
+  const resetWorkspaceName = () => {
+    setCustomWorkspaceName(null);
+    if (!workspaceNameStorageKey) return;
+    try {
+      window.localStorage.removeItem(workspaceNameStorageKey);
+      flashNameSaved();
+    } catch {
+      // Sans stockage local, le nom par défaut est tout de même rétabli pour la session.
     }
   };
 
@@ -374,7 +724,8 @@ export default function InviteMembersModal({
       await navigator.clipboard.writeText(inviteLink);
       setNotice("");
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      window.clearTimeout(copiedTimerRef.current);
+      copiedTimerRef.current = window.setTimeout(() => setCopied(false), 1800);
     } catch {
       setNotice(copy.copyFailed);
     }
@@ -383,19 +734,59 @@ export default function InviteMembersModal({
   const updateMemberRole = (id: string, next: InviteRole) =>
     setRoleOverrides((current) => ({ ...current, [id]: next }));
 
+  // Options des sélecteurs.
+  const accessOptions: DropdownOption<LinkAccess>[] = [
+    { value: "anyone", label: copy.linkAccess.anyone, icon: <Globe className="h-4 w-4" /> },
+    { value: "invited", label: copy.linkAccess.invited, icon: <Lock className="h-4 w-4" /> },
+  ];
+  const roleOptions = useMemo<DropdownOption<InviteRole>[]>(
+    () =>
+      ROLES.map((item) => ({
+        value: item.value,
+        label: item.value,
+        description: item.description[lang],
+      })),
+    [lang]
+  );
+
+  // Monogramme de l'espace : initiale du nom, teinte stable (liée au Owner, pas au texte saisi).
+  const displayName = workspaceName.trim();
+  const initial = Array.from(displayName)[0]?.toLocaleUpperCase(lang);
+  const monogramSeed = owner?.id || ownerName;
+  const monogramHue = monogramSeed ? hueFromString(monogramSeed) : null;
+  const monogramStyle =
+    monogramHue === null
+      ? undefined
+      : isDark
+        ? {
+            backgroundColor: `hsl(${monogramHue}, 30%, 20%)`,
+            color: `hsl(${monogramHue}, 75%, 82%)`,
+            borderColor: `hsl(${monogramHue}, 30%, 28%)`,
+          }
+        : {
+            backgroundColor: `hsl(${monogramHue}, 70%, 93%)`,
+            color: `hsl(${monogramHue}, 45%, 30%)`,
+            borderColor: `hsl(${monogramHue}, 50%, 85%)`,
+          };
+
   const card = isDark
     ? "bg-[#151519] text-white shadow-[0_2px_6px_rgba(0,0,0,.4),0_30px_80px_-24px_rgba(0,0,0,.85)]"
     : "bg-white text-zinc-900 shadow-[0_2px_6px_rgba(16,24,40,.06),0_30px_80px_-28px_rgba(16,24,40,.35)]";
   const muted = isDark ? "text-zinc-400" : "text-zinc-500";
+  const success = isDark ? "text-emerald-400" : "text-emerald-600";
   const section = isDark ? "bg-white/[0.04]" : "bg-[#f3f4f6]";
   const divider = isDark ? "border-white/[0.08]" : "border-zinc-200/80";
   const raised = isDark
     ? "bg-white/[0.07] text-white shadow-[0_1px_2px_rgba(0,0,0,.35)]"
     : "bg-white text-zinc-800 shadow-[0_1px_2px_rgba(16,24,40,.07),0_0_0_1px_rgba(16,24,40,.04)]";
   const raisedHover = isDark ? "hover:bg-white/[0.11]" : "hover:bg-zinc-50";
+  // Style commun à tous les champs de saisie (e-mail, nom de l'espace), focus compris.
   const field = isDark
-    ? "border-white/10 bg-white/[0.04] focus-within:border-white/25"
-    : "border-zinc-200 bg-white focus-within:border-zinc-400";
+    ? "border-white/10 bg-white/[0.04] focus-within:border-white/25 focus-within:ring-2 focus-within:ring-white/10"
+    : "border-zinc-200 bg-white focus-within:border-zinc-400 focus-within:ring-2 focus-within:ring-zinc-400/20";
+  const tileShadow = isDark
+    ? "shadow-[0_1px_2px_rgba(0,0,0,.4)]"
+    : "shadow-[0_1px_2px_rgba(16,24,40,.06),0_4px_10px_-6px_rgba(16,24,40,.12)]";
 
   return (
     <div
@@ -456,7 +847,7 @@ export default function InviteMembersModal({
                   type="button"
                   onClick={closeCalendar}
                   aria-label={copy.closeCalendar}
-                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-full transition ${muted} ${isDark ? "hover:bg-white/[0.08]" : "hover:bg-black/[0.05]"}`}
+                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-full transition motion-reduce:transition-none ${muted} ${isDark ? "hover:bg-white/[0.08]" : "hover:bg-black/[0.05]"}`}
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -474,7 +865,7 @@ export default function InviteMembersModal({
               <button
                 type="button"
                 onClick={closeCalendar}
-                className={`mt-4 flex h-10 w-full items-center justify-center rounded-xl border text-[13px] font-semibold transition ${isDark
+                className={`mt-4 flex h-10 w-full items-center justify-center rounded-xl border text-[13px] font-semibold transition motion-reduce:transition-none ${isDark
                   ? "border-white/10 bg-white/[0.05] text-zinc-200 hover:bg-white/[0.09]"
                   : "border-black/[0.08] bg-white text-zinc-700 hover:bg-zinc-50"}`}
               >
@@ -483,54 +874,60 @@ export default function InviteMembersModal({
             </section>
           ) : (
           <>
-          {/* En-tête */}
+          {/* En-tête : monogramme de l'espace + titre + nom en direct */}
           <div data-invite-reveal="header" className="flex items-center gap-3">
             <span
               aria-hidden
-              className={`grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border ${isDark
-                ? "border-white/10 bg-white/[0.05] text-zinc-300 shadow-[0_1px_2px_rgba(0,0,0,.4)]"
-                : "border-black/[0.06] bg-white text-zinc-500 shadow-[0_1px_2px_rgba(16,24,40,.06),0_4px_10px_-6px_rgba(16,24,40,.12)]"}`}
+              style={monogramStyle}
+              className={`grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border transition-colors duration-300 motion-reduce:transition-none ${tileShadow} ${monogramStyle
+                ? ""
+                : isDark
+                  ? "border-white/10 bg-white/[0.05] text-zinc-300"
+                  : "border-black/[0.06] bg-white text-zinc-500"}`}
             >
-              <Users className="h-5 w-5" strokeWidth={1.8} />
+              {initial ? (
+                <span className="font-display text-[19px] font-semibold leading-none">{initial}</span>
+              ) : (
+                <Users className="h-5 w-5" strokeWidth={1.8} />
+              )}
             </span>
-            <h2 id="stone-invite-title" className="min-w-0 flex-1 truncate font-display text-[21px] font-semibold leading-tight tracking-[-0.02em]">
-              {copy.title}
-            </h2>
+            <div className="min-w-0 flex-1">
+              <h2 id="stone-invite-title" className="truncate font-display text-[21px] font-semibold leading-tight tracking-[-0.02em]">
+                {copy.title}
+              </h2>
+              {displayName && (
+                <p className={`mt-0.5 truncate text-[12px] leading-4 ${muted}`}>
+                  {copy.subtitle(displayName)}
+                </p>
+              )}
+            </div>
             <button
               type="button"
               onClick={onClose}
               aria-label={copy.close}
-              className={`-mr-1 grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors ${muted} ${isDark ? "hover:bg-white/[0.08]" : "hover:bg-black/[0.05]"}`}
+              className={`-mr-1 grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors motion-reduce:transition-none ${muted} ${isDark ? "hover:bg-white/[0.08]" : "hover:bg-black/[0.05]"}`}
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
           {/* Lien de partage */}
-          <div data-invite-reveal="share" className={`mt-5 rounded-[18px] p-3.5 ${section}`}>
+          <div data-invite-reveal="share" className={`mt-6 rounded-[18px] p-3.5 ${section}`}>
             <div className="flex flex-col gap-3 px-0.5">
               <div className="min-w-0">
                 <p className="text-[14px] font-semibold leading-tight">{copy.linkTitle}</p>
                 <p className={`mt-1 text-[12px] leading-4 ${muted}`}>{copy.linkSubtitle[access]}</p>
               </div>
-              <div className="relative">
+              <div>
                 <label htmlFor="stone-invite-access" className="sr-only">{copy.linkTitle}</label>
-                <select
+                <Dropdown
                   id="stone-invite-access"
+                  size="lg"
+                  isDark={isDark}
                   value={access}
-                  onChange={(event) => setAccess(event.target.value as LinkAccess)}
-                  className={[
-                    "w-full cursor-pointer appearance-none rounded-xl border py-2.5 pl-4 pr-10 text-[14px] font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-zinc-400/40",
-                    isDark
-                      ? "border-white/10 bg-[#242427] text-white hover:bg-[#2b2b2e] focus:border-white/30"
-                      : "border-black/10 bg-white text-neutral-900 hover:bg-neutral-50 focus:border-black/30",
-                  ].join(" ")}
-                  style={{ colorScheme: isDark ? "dark" : "light" }}
-                >
-                  <option value="anyone">{copy.linkAccess.anyone}</option>
-                  <option value="invited">{copy.linkAccess.invited}</option>
-                </select>
-                <ChevronDown className={`pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 ${isDark ? "text-neutral-300" : "text-neutral-500"}`} />
+                  options={accessOptions}
+                  onChange={setAccess}
+                />
               </div>
             </div>
 
@@ -546,7 +943,7 @@ export default function InviteMembersModal({
                     onClick={() => void copyInviteLink()}
                     aria-label={copy.copyLink}
                     title={copy.copyLink}
-                    className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg transition ${muted} ${isDark ? "hover:bg-white/10 hover:text-white" : "hover:bg-zinc-100 hover:text-zinc-800"}`}
+                    className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg transition motion-reduce:transition-none ${muted} ${isDark ? "hover:bg-white/10 hover:text-white" : "hover:bg-zinc-100 hover:text-zinc-800"}`}
                   >
                     {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   </button>
@@ -557,7 +954,7 @@ export default function InviteMembersModal({
                   onClick={() => setCalendarOpen(true)}
                   aria-label={copy.schedule}
                   title={copy.schedule}
-                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-[10px] transition active:scale-[.96] ${raised} ${raisedHover}`}
+                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-[10px] transition motion-reduce:transition-none active:scale-[.96] ${raised} ${raisedHover}`}
                 >
                   <CalendarDays className={`h-4 w-4 ${muted}`} />
                 </button>
@@ -565,25 +962,56 @@ export default function InviteMembersModal({
             </div>
           </div>
 
-          {/* Nom de l'espace de travail : même gabarit que le champ e-mail (label, bordure, hauteur, police) */}
+          {/* Nom de l'espace de travail : même gabarit que le champ e-mail.
+              Cliquer sur le cadre place le curseur dans le champ et sélectionne le nom. */}
           <div data-invite-reveal="workspace-name" className="mt-6">
             <label htmlFor="stone-workspace-name" className="block text-[14px] font-semibold">
               {copy.workspaceNameLabel}
             </label>
             <div
-              className={`mt-2 flex min-h-[44px] min-w-0 items-center rounded-[12px] border p-1.5 transition-colors ${field}`}
+              className={`mt-2 flex min-h-[44px] min-w-0 cursor-text items-center gap-1 rounded-[12px] border p-1.5 transition-colors motion-reduce:transition-none ${field}`}
+              onClick={() => workspaceNameInputRef.current?.focus()}
             >
               <input
                 id="stone-workspace-name"
+                ref={workspaceNameInputRef}
                 type="text"
                 value={workspaceName}
                 onChange={(event) => handleWorkspaceNameChange(event.target.value)}
-                maxLength={120}
+                onFocus={(event) => {
+                  // Sélectionne tout le nom : taper remplace directement le pseudo par défaut.
+                  const input = event.currentTarget;
+                  window.requestAnimationFrame(() => input.select());
+                }}
+                maxLength={WORKSPACE_NAME_MAX}
                 autoComplete="off"
                 spellCheck={false}
                 placeholder={copy.workspaceNamePlaceholder}
                 className="h-8 min-w-0 flex-1 bg-transparent px-1.5 text-[13px] outline-none placeholder:text-zinc-400"
               />
+              <div className="flex shrink-0 items-center gap-1 pr-0.5">
+                {workspaceName.length >= WORKSPACE_NAME_COUNTER_FROM && (
+                  <span className={`text-[11px] tabular-nums ${muted}`}>
+                    {workspaceName.length}/{WORKSPACE_NAME_MAX}
+                  </span>
+                )}
+                <Check
+                  aria-hidden
+                  className={`h-4 w-4 shrink-0 transition-opacity duration-300 motion-reduce:transition-none ${success} ${nameSaved ? "opacity-100" : "opacity-0"}`}
+                />
+                {canResetWorkspaceName && (
+                  <button
+                    type="button"
+                    onClick={resetWorkspaceName}
+                    aria-label={copy.resetName}
+                    title={copy.resetName}
+                    className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg transition motion-reduce:transition-none ${muted} ${isDark ? "hover:bg-white/10 hover:text-white" : "hover:bg-zinc-100 hover:text-zinc-800"}`}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+              <span role="status" className="sr-only">{nameSaved ? copy.nameSaved : ""}</span>
             </div>
           </div>
 
@@ -593,7 +1021,7 @@ export default function InviteMembersModal({
           </label>
           <div data-invite-reveal="email-form" className="mt-2 flex flex-col gap-2">
             <div
-              className={`flex min-h-[44px] min-w-0 flex-1 flex-wrap items-center gap-1.5 rounded-[12px] border p-1.5 transition-colors ${field}`}
+              className={`flex min-h-[44px] min-w-0 flex-1 flex-wrap items-center gap-1.5 rounded-[12px] border p-1.5 transition-colors motion-reduce:transition-none ${field}`}
               onClick={() => inputRef.current?.focus()}
             >
               {chips.map((chip) => (
@@ -610,7 +1038,7 @@ export default function InviteMembersModal({
                     type="button"
                     aria-label={`${copy.removeEmail} ${chip.email}`}
                     onClick={() => setChips((current) => current.filter((item) => item.id !== chip.id))}
-                    className="grid h-5 w-5 shrink-0 place-items-center rounded-md opacity-70 transition hover:bg-black/10 hover:opacity-100"
+                    className="grid h-5 w-5 shrink-0 place-items-center rounded-md opacity-70 transition motion-reduce:transition-none hover:bg-black/10 hover:opacity-100"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -637,32 +1065,25 @@ export default function InviteMembersModal({
                 placeholder={chips.length ? copy.addAnother : copy.placeholder}
                 className="h-7 min-w-[110px] flex-1 bg-transparent px-1.5 text-[13px] outline-none placeholder:text-zinc-400"
               />
-              <div className="relative ml-auto shrink-0">
+              <div className="ml-auto shrink-0">
                 <label htmlFor="stone-invite-role" className="sr-only">{copy.roleLabel}</label>
-                <select
+                <Dropdown
                   id="stone-invite-role"
+                  size="sm"
+                  isDark={isDark}
                   value={role}
-                  onChange={(event) => setRole(event.target.value as InviteRole)}
-                  className={[
-                    "h-8 cursor-pointer appearance-none rounded-lg border px-2.5 pr-7 text-[12px] font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-zinc-400/40",
-                    isDark
-                      ? "border-white/10 bg-[#242427] text-zinc-200 hover:bg-[#2b2b2e] focus:border-white/30"
-                      : "border-black/[0.08] bg-white text-zinc-700 hover:bg-neutral-50 focus:border-black/25",
-                  ].join(" ")}
-                  style={{ colorScheme: isDark ? "dark" : "light" }}
-                >
-                  {ROLES.map((item) => (
-                    <option key={item.value} value={item.value}>{item.value}</option>
-                  ))}
-                </select>
-                <ChevronDown className={`pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 ${muted}`} />
+                  options={roleOptions}
+                  onChange={setRole}
+                />
               </div>
             </div>
             <button
               type="button"
               onClick={() => void send()}
               disabled={sending || chips.length === 0 || invalidCount > 0}
-              className="flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-[12px] bg-[#111c26] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(16,24,40,.25),0_6px_14px_-6px_rgba(16,24,40,.45)] transition duration-200 hover:bg-[#0a131b] active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+              className={`flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-[12px] px-4 text-[13px] font-semibold shadow-[0_1px_2px_rgba(16,24,40,.25),0_6px_14px_-6px_rgba(16,24,40,.45)] transition duration-200 motion-reduce:transition-none active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40 ${isDark
+                ? "bg-white text-zinc-900 hover:bg-zinc-200"
+                : "bg-[#111c26] text-white hover:bg-[#0a131b]"}`}
             >
               {sending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {sending ? copy.sending : copy.send}
@@ -676,7 +1097,7 @@ export default function InviteMembersModal({
               className={`mt-3 rounded-xl px-3 py-2 text-[12px] ${invalidCount > 0
                 ? "bg-rose-500/10 text-rose-500"
                 : notice === copy.inviteSuccess
-                  ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  ? `bg-emerald-500/10 ${success}`
                   : isDark ? "bg-white/[0.06] text-zinc-300" : "bg-zinc-100 text-zinc-600"
               }`}
             >
@@ -719,25 +1140,16 @@ export default function InviteMembersModal({
                 {member.role === "Owner" ? (
                   <span className="shrink-0 py-1 pl-2 pr-6 text-[13px]">{copy.owner}</span>
                 ) : (
-                  <div className="relative shrink-0">
+                  <div className="shrink-0">
                     <label htmlFor={`stone-invite-member-${member.id}`} className="sr-only">{copy.memberRole(member.name)}</label>
-                    <select
+                    <Dropdown
                       id={`stone-invite-member-${member.id}`}
+                      size="md"
+                      isDark={isDark}
                       value={member.role}
-                      onChange={(event) => updateMemberRole(member.id, event.target.value as InviteRole)}
-                      className={[
-                        "h-9 cursor-pointer appearance-none rounded-xl border px-3 pr-8 text-right text-[13px] font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-zinc-400/40",
-                        isDark
-                          ? "border-white/10 bg-[#242427] text-zinc-200 hover:bg-[#2b2b2e] focus:border-white/30"
-                          : "border-black/[0.08] bg-white text-zinc-700 hover:bg-neutral-50 focus:border-black/25",
-                      ].join(" ")}
-                      style={{ colorScheme: isDark ? "dark" : "light" }}
-                    >
-                      {ROLES.map((item) => (
-                        <option key={item.value} value={item.value}>{item.value}</option>
-                      ))}
-                    </select>
-                    <ChevronDown className={`pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 ${muted}`} />
+                      options={roleOptions}
+                      onChange={(next) => updateMemberRole(member.id, next)}
+                    />
                   </div>
                 )}
               </li>
