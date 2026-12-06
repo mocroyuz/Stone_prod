@@ -139,6 +139,7 @@ export function CalendarPicker({
   max,
   /** true (défaut) : désactive les dates avant aujourd'hui (comportement NewPostModal). */
   disablePast = true,
+  variant = "default",
 }: {
   value: Date;
   onChange: (date: Date) => void;
@@ -147,10 +148,13 @@ export function CalendarPicker({
   min?: Date;
   max?: Date;
   disablePast?: boolean;
+  /** Présentation étendue pour les vues calendrier occupant une modale. */
+  variant?: "default" | "expanded";
 }) {
   const lang = useLanguage();
   const c = COPY[lang];
   const weekdayLabels = WEEKDAYS[lang];
+  const expanded = variant === "expanded";
 
   const [viewMonth, setViewMonth] = useState(() => startOfMonth(value));
 
@@ -185,20 +189,23 @@ export function CalendarPicker({
   return (
     <div
       className={[
-        "w-full rounded-[16px] border p-3 shadow-lg",
+        expanded
+          ? "flex h-full min-h-[380px] w-full flex-col rounded-[20px] border p-4 shadow-none"
+          : "w-full rounded-[16px] border p-3 shadow-lg",
         isDark
           ? "border-white/10 bg-[#1c1c1e]"
           : "border-black/[0.06] bg-white",
       ].join(" ")}
     >
       {/* Header : mois + navigation */}
-      <div className="mb-2 flex items-center justify-between px-1">
+      <div className={["flex items-center justify-between px-1", expanded ? "mb-5" : "mb-2"].join(" ")}>
         <button
           type="button"
           onClick={() => setViewMonth((m) => addMonths(m, -1))}
           aria-label={c.prevMonth}
           className={[
-            "flex h-7 w-7 items-center justify-center rounded-full transition",
+            "flex items-center justify-center rounded-full transition",
+            expanded ? "h-9 w-9" : "h-7 w-7",
             isDark
               ? "text-neutral-400 hover:bg-white/10"
               : "text-neutral-500 hover:bg-black/5",
@@ -209,7 +216,7 @@ export function CalendarPicker({
 
         <span
           className={[
-            "text-[13px] font-semibold capitalize",
+            expanded ? "text-[15px] font-semibold capitalize" : "text-[13px] font-semibold capitalize",
             isDark ? "text-white" : "text-neutral-900",
           ].join(" ")}
         >
@@ -221,7 +228,8 @@ export function CalendarPicker({
           onClick={() => setViewMonth((m) => addMonths(m, 1))}
           aria-label={c.nextMonth}
           className={[
-            "flex h-7 w-7 items-center justify-center rounded-full transition",
+            "flex items-center justify-center rounded-full transition",
+            expanded ? "h-9 w-9" : "h-7 w-7",
             isDark
               ? "text-neutral-400 hover:bg-white/10"
               : "text-neutral-500 hover:bg-black/5",
@@ -232,12 +240,12 @@ export function CalendarPicker({
       </div>
 
       {/* En-tête des jours */}
-      <div className="mb-1 grid grid-cols-7">
+      <div className={["grid grid-cols-7", expanded ? "mb-3" : "mb-1"].join(" ")}>
         {weekdayLabels.map((w) => (
           <div
             key={w}
             className={[
-              "py-1 text-center text-[11px] font-medium",
+              expanded ? "py-2 text-center text-[12px] font-medium" : "py-1 text-center text-[11px] font-medium",
               isDark ? "text-neutral-500" : "text-neutral-500",
             ].join(" ")}
           >
@@ -247,7 +255,7 @@ export function CalendarPicker({
       </div>
 
       {/* Grille des jours */}
-      <div className="flex flex-col gap-0.5">
+      <div className={expanded ? "flex flex-1 flex-col justify-between gap-1.5" : "flex flex-col gap-0.5"}>
         {weeks.map((week, wi) => {
           const rowHasSelected = week.some((d) => isSameDay(d.date, value));
 
@@ -255,7 +263,8 @@ export function CalendarPicker({
             <div
               key={wi}
               className={[
-                "grid grid-cols-7 rounded-full",
+                "grid grid-cols-7",
+                expanded ? "gap-1 rounded-[18px]" : "rounded-full",
                 rowHasSelected
                   ? isDark
                     ? "bg-white/5"
@@ -279,7 +288,10 @@ export function CalendarPicker({
                       onClose?.();
                     }}
                     className={[
-                      "flex h-8 w-8 items-center justify-center justify-self-center rounded-full text-[12.5px] transition",
+                      "flex items-center justify-center justify-self-center rounded-full transition",
+                      expanded
+                        ? "aspect-square h-auto max-h-[48px] w-full max-w-[48px] text-[14px]"
+                        : "h-8 w-8 text-[12.5px]",
 
                       /* Dates hors plage = GRIS */
                       disabled
