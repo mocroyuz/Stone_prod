@@ -754,6 +754,11 @@ export default function ChannelsSection({
       youtube: params.has("youtube") || Boolean(youtubeError),
       instagram: false,
       threads: false,
+      facebook: false,
+      linkedin: false,
+      x: false,
+      bluesky: false,
+      mastodon: false,
     };
     const oauthErrors: Record<CacheProvider, string | null> = {
       tiktok: tiktokError,
@@ -761,6 +766,11 @@ export default function ChannelsSection({
       youtube: youtubeError,
       instagram: null,
       threads: null,
+      facebook: null,
+      linkedin: null,
+      x: null,
+      bluesky: null,
+      mastodon: null,
     };
 
     const providers: CacheProvider[] = ["tiktok", "pinterest", "youtube"];
@@ -777,6 +787,11 @@ export default function ChannelsSection({
       youtube: pendingReturn.has("youtube"),
       instagram: false,
       threads: false,
+      facebook: false,
+      linkedin: false,
+      x: false,
+      bluesky: false,
+      mastodon: false,
     };
 
     if (tiktokError)
