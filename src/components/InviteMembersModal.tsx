@@ -275,7 +275,7 @@ export default function InviteMembersModal({
         aria-modal="true"
         aria-labelledby="stone-invite-title"
         tabIndex={-1}
-        className={`stone-invite-panel relative w-full max-w-[430px] overflow-y-auto rounded-[26px] border p-5 sm:p-6 outline-none ${surface}`}
+        className={`stone-invite-panel relative w-full max-w-[360px] overflow-y-auto rounded-[26px] border p-5 sm:p-6 outline-none ${surface}`}
         style={{
           opacity: open ? 1 : 0,
           transform: open ? "translateY(0) scale(1)" : "translateY(28px) scale(.96)",
