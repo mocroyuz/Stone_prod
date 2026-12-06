@@ -777,31 +777,26 @@ img,
 /* Ouverture fluide du panneau Collaborateurs depuis la barre du bas. */
 .stone-invite-backdrop {
   transition:
-    opacity 320ms cubic-bezier(.22, 1, .36, 1),
-    visibility 320ms linear,
-    backdrop-filter 320ms cubic-bezier(.22, 1, .36, 1);
+    opacity 220ms ease-out,
+    visibility 220ms linear,
+    backdrop-filter 220ms ease-out;
 }
+/* Fermeture : rapide, qui accélère. */
 .stone-invite-panel {
   transition:
-    opacity 380ms cubic-bezier(.22, 1, .36, 1),
-    transform 560ms cubic-bezier(.16, 1, .3, 1);
-  will-change: transform, opacity;
+    opacity 160ms ease-in,
+    transform 200ms cubic-bezier(.4, 0, 1, 1);
 }
-/* Les blocs apparaissent l'un après l'autre une fois le panneau en place. */
-@keyframes stoneInviteReveal {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.stone-invite-panel[data-open="true"] .stone-invite-reveal {
-  animation: stoneInviteReveal 480ms cubic-bezier(.16, 1, .3, 1) both;
-  animation-delay: calc(110ms + var(--i, 0) * 55ms);
+/* Ouverture : le panneau « sort » de la barre et se pose sans rebond. */
+.stone-invite-panel[data-open="true"] {
+  transition:
+    opacity 200ms ease-out,
+    transform 340ms cubic-bezier(.2, .8, .2, 1);
 }
 @media (prefers-reduced-motion: reduce) {
   .stone-invite-backdrop,
-  .stone-invite-panel {
+  .stone-invite-panel,
+  .stone-invite-panel[data-open="true"] {
     transition-duration: 1ms !important;
-  }
-  .stone-invite-panel[data-open="true"] .stone-invite-reveal {
-    animation: none;
   }
 }

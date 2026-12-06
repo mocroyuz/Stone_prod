@@ -465,19 +465,13 @@ export default function BottomBar({
                 aria-controls="stone-invite-members-dialog"
                 onClick={handleCollaboratorsClick}
                 className={[
-                  "bb-motion group relative flex h-12 w-12 items-center justify-center rounded-full",
-                  "transition duration-300 hover:-translate-y-0.5 active:translate-y-0 active:scale-90",
-                  EASE,
-                  isDark
-                    ? "hover:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.8)]"
-                    : "hover:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.35)]",
+                  "bb-motion relative flex h-12 w-12 items-center justify-center rounded-full",
+                  "transition duration-200 ease-out hover:scale-[1.06] active:scale-95",
                   focusRing,
                   collaboratorsTone,
                 ].join(" ")}
               >
-                <span className="bb-motion flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
-                  {CollaboratorsIcon}
-                </span>
+                {CollaboratorsIcon}
                 {isCollaboratorsActive && (
                   <span
                     aria-hidden
@@ -542,12 +536,8 @@ export default function BottomBar({
                 aria-controls={hasMenu ? "bottombar-add-menu" : undefined}
                 onClick={handleAddClick}
                 className={[
-                  "bb-motion group flex h-12 w-12 items-center justify-center rounded-full",
-                  "transition duration-300 hover:-translate-y-0.5 active:translate-y-0 active:scale-90",
-                  EASE,
-                  isDark
-                    ? "hover:shadow-[0_8px_18px_-8px_rgba(255,255,255,0.35)]"
-                    : "hover:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.55)]",
+                  "bb-motion flex h-12 w-12 items-center justify-center rounded-full",
+                  "transition duration-200 ease-out hover:scale-[1.06] active:scale-95",
                   focusRing,
                   addTone,
                 ].join(" ")}
@@ -557,7 +547,7 @@ export default function BottomBar({
                     "bb-motion flex items-center justify-center",
                     "transition-transform duration-300",
                     EASE,
-                    isAddMenuOpen ? "rotate-[135deg]" : "rotate-0 group-hover:rotate-90",
+                    isAddMenuOpen ? "rotate-[135deg]" : "rotate-0",
                   ].join(" ")}
                 >
                   {PlusIcon}
