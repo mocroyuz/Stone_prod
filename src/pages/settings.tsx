@@ -5041,7 +5041,11 @@ function ChannelRow({
 
   return (
     <div
-      onClick={() => !isConnected && !disabled && !pending && onToggle()}
+      onClick={() => {
+        if (isConnected || disabled || pending) return;
+        if (connection.needsReconnect) onReconnect();
+        else onToggle();
+      }}
       className={cx(
         "group relative flex items-center gap-4 rounded-xl px-4 py-4 transition-colors",
         !isConnected && !disabled
@@ -5058,7 +5062,13 @@ function ChannelRow({
           {isConnected ? connection.handle || channel.name : channel.name}
         </span>
         <span className="truncate text-[12.5px] text-neutral-400">
-          {disabled ? c.channels.unavailable : isConnected ? c.channels.connected : channel.subtitle}
+          {disabled
+            ? c.channels.unavailable
+            : connection.needsReconnect
+              ? c.channels.reconnect
+              : isConnected
+                ? c.channels.connected
+                : channel.subtitle}
         </span>
       </div>
       {isConnected ? (
@@ -5872,7 +5882,11 @@ function ChannelsSection({
             channel={channel}
             connection={connections[channel.key] ?? { connected: false }}
             pending={pendingKey === channel.key}
-            disabled={limitReached && !connections[channel.key]?.connected}
+            disabled={
+              limitReached &&
+              !connections[channel.key]?.connected &&
+              !connections[channel.key]?.needsReconnect
+            }
             t={t}
             isDark={isDark}
             onToggle={() => handleToggle(channel.key)}
