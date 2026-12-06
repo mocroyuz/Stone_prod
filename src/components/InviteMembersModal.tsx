@@ -102,7 +102,7 @@ const COPY: Record<Lang, {
   en: {
     title: "Invite collaborators",
     subtitle: (workspace) => `Collaborate with your team on ${workspace}.`,
-    workspaceNameLabel: "WORKSPACE NAME",
+    workspaceNameLabel: "Workspace name",
     workspaceNamePlaceholder: "Name your workspace",
     emailLabel: "Email",
     placeholder: "name@company.com",
@@ -145,7 +145,7 @@ const COPY: Record<Lang, {
   fr: {
     title: "Inviter des collaborateurs",
     subtitle: (workspace) => `Travaillez avec votre équipe sur ${workspace}.`,
-    workspaceNameLabel: "NOM DE L’ESPACE DE TRAVAIL",
+    workspaceNameLabel: "Nom de l’espace de travail",
     workspaceNamePlaceholder: "Nommer votre espace de travail",
     emailLabel: "E-mail",
     placeholder: "nom@entreprise.com",
@@ -434,13 +434,10 @@ export default function InviteMembersModal({
           }}
         >
           {!calendarOpen && (
-            <div
-              data-invite-reveal="workspace-name"
-              className={`mb-4 rounded-[15px] border p-3 ${field}`}
-            >
+            <div data-invite-reveal="workspace-name" className="mb-5">
               <label
                 htmlFor="stone-workspace-name"
-                className={`block text-[10px] font-semibold tracking-[0.12em] ${muted}`}
+                className="mb-1.5 block text-[14px] font-semibold"
               >
                 {copy.workspaceNameLabel}
               </label>
@@ -452,7 +449,9 @@ export default function InviteMembersModal({
                 maxLength={120}
                 placeholder={copy.workspaceNamePlaceholder}
                 aria-label={copy.workspaceNameLabel}
-                className="mt-1.5 w-full bg-transparent text-[16px] font-semibold tracking-[-0.02em] text-inherit outline-none placeholder:font-normal placeholder:text-zinc-400"
+                className={`h-11 w-full rounded-[12px] border px-3 text-[14px] font-normal outline-none transition-colors focus:ring-2 focus:ring-zinc-400/20 ${isDark
+                  ? "border-white/10 bg-white/[0.04] text-white placeholder:text-zinc-500 focus:border-white/25"
+                  : "border-zinc-200 bg-white text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400"}`}
               />
             </div>
           )}
