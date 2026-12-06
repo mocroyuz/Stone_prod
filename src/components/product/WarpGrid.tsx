@@ -343,6 +343,10 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
       g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
       g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
       g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+      // The DOM gradient is only a loading / WebGL fallback. Once the texture is uploaded,
+      // let the animated WebGL card be the single visible surface; keeping both layers
+      // creates a darker offset strip along the card's inner edge during its reveal.
+      slots[pick].style.backgroundImage = "none";
       Object.assign(c, { w: source.width, h: source.height, ready: true, source: null });
       redraw = true;
       return true;
