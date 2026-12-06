@@ -13,6 +13,7 @@ import {
   getCurrentUser,
   consumeOAuthRedirect,
   refreshMfaPending,
+  keepSessionAlive,
   type UserProfile,
 } from "../services/supabase";
 
@@ -170,6 +171,48 @@ export function UserProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("stone:auth-expired", handleAuthExpired);
     };
   }, []);
+
+  /**
+   * Le client n'utilise pas supabase-js autoRefreshToken : sans requête API,
+   * aucun renouvellement n'est déclenché. On entretient donc le JWT pendant
+   * que le dashboard est ouvert, puis on vérifie immédiatement au retour
+   * d'un onglet masqué.
+   */
+  useEffect(() => {
+    if (!user?.id) return;
+
+    let refreshing = false;
+
+    const refreshIfNeeded = () => {
+      if (refreshing || document.visibilityState === "hidden") return;
+
+      refreshing = true;
+      void keepSessionAlive()
+        .catch((error) => {
+          // Une panne réseau temporaire ne doit pas déconnecter l'utilisateur.
+          console.warn("[Stone] Session refresh will be retried:", error);
+        })
+        .finally(() => {
+          refreshing = false;
+        });
+    };
+
+    refreshIfNeeded();
+
+    const intervalId = window.setInterval(refreshIfNeeded, 60_000);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") refreshIfNeeded();
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("focus", refreshIfNeeded);
+
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("focus", refreshIfNeeded);
+    };
+  }, [user?.id]);
 
   /**
    * Une pause d'onglet peut dépasser l'expiration de l'access token. Vérifie
