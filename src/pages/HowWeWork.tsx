@@ -247,7 +247,6 @@ export default function HowWeWork() {
       <main className="how-page">
         <section className="how-canvas" aria-labelledby={titleId}>
           <div className="how-intro">
-            <p className="how-eyebrow">A CLEARER WAY TO MANAGE SOCIAL MEDIA</p>
             <h1 className="how-title" id={titleId}>
               Your best content starts<br />with a better process
             </h1>
