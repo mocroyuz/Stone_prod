@@ -64,7 +64,6 @@ const ROLES: { value: InviteRole; description: Record<Lang, string> }[] = [
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const WORKSPACE_NAME_MAX = 120;
 const WORKSPACE_NAME_COUNTER_FROM = 100;
-const WORKSPACE_NAME_CHANGED_EVENT = "stone:workspace-name-changed";
 
 type LinkAccess = "anyone" | "invited";
 
@@ -203,13 +202,6 @@ const COPY: Record<Lang, {
     memberRole: (name) => `Rôle de ${name}`,
   },
 };
-
-/** Teinte stable (0–359) calculée à partir d'une chaîne : sert au monogramme de l'espace. */
-function hueFromString(value: string) {
-  let hash = 0;
-  for (let i = 0; i < value.length; i++) hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
-  return hash % 360;
-}
 
 /* -------------------------------------------------------------------------- */
 /*  Dropdown : sélecteur personnalisé (remplace les <select> natifs)          */
@@ -592,9 +584,9 @@ export default function InviteMembersModal({
     []
   );
 
-  // Charge le nom avant le paint dès que l'identifiant du Owner est connu.
-  // Ainsi, le modal affiche directement la valeur enregistrée, sans rafraîchir la page.
-  useLayoutEffect(() => {
+  // Restaure le nom enregistré dès que le Owner (donc la clé) est connu.
+  // Ne dépend pas de `open` : rouvrir la modale ne réinitialise rien.
+  useEffect(() => {
     if (!workspaceNameStorageKey) return;
     try {
       const saved = window.localStorage.getItem(workspaceNameStorageKey);
@@ -605,49 +597,17 @@ export default function InviteMembersModal({
     }
   }, [workspaceNameStorageKey]);
 
-  // Synchronise le nom entre les onglets, sans rechargement.
-  useEffect(() => {
-    if (!workspaceNameStorageKey) return;
-
-    const syncName = (value: string | null) => setCustomWorkspaceName(value);
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === workspaceNameStorageKey) syncName(event.newValue);
-    };
-    const onWorkspaceNameChanged = (event: Event) => {
-      const detail = (event as CustomEvent<{ ownerId: string; name: string | null }>).detail;
-      if (detail?.ownerId === owner?.id) syncName(detail.name);
-    };
-
-    window.addEventListener("storage", onStorage);
-    window.addEventListener(WORKSPACE_NAME_CHANGED_EVENT, onWorkspaceNameChanged);
-    return () => {
-      window.removeEventListener("storage", onStorage);
-      window.removeEventListener(WORKSPACE_NAME_CHANGED_EVENT, onWorkspaceNameChanged);
-    };
-  }, [workspaceNameStorageKey, owner?.id]);
-
   const flashNameSaved = () => {
     window.clearTimeout(nameSavedTimerRef.current);
     setNameSaved(true);
     nameSavedTimerRef.current = window.setTimeout(() => setNameSaved(false), 1500);
   };
 
-  const publishWorkspaceNameChange = (name: string | null) => {
-    if (!owner?.id) return;
-    window.dispatchEvent(
-      new CustomEvent(WORKSPACE_NAME_CHANGED_EVENT, {
-        detail: { ownerId: owner.id, name },
-      })
-    );
-  };
-
   const handleWorkspaceNameChange = (value: string) => {
-    // Met à jour l'interface immédiatement, sans attendre le stockage.
     setCustomWorkspaceName(value);
     if (!workspaceNameStorageKey) return;
     try {
       window.localStorage.setItem(workspaceNameStorageKey, value);
-      publishWorkspaceNameChange(value);
       flashNameSaved();
     } catch {
       // Le champ reste utilisable pendant la session (sans indicateur « enregistré »).
@@ -659,7 +619,6 @@ export default function InviteMembersModal({
     if (!workspaceNameStorageKey) return;
     try {
       window.localStorage.removeItem(workspaceNameStorageKey);
-      publishWorkspaceNameChange(null);
       flashNameSaved();
     } catch {
       // Sans stockage local, le nom par défaut est tout de même rétabli pour la session.
@@ -783,25 +742,7 @@ export default function InviteMembersModal({
     [lang]
   );
 
-  // Monogramme de l'espace : initiale du nom, teinte stable (liée au Owner, pas au texte saisi).
   const displayName = workspaceName.trim();
-  const initial = Array.from(displayName)[0]?.toLocaleUpperCase(lang);
-  const monogramSeed = owner?.id || ownerName;
-  const monogramHue = monogramSeed ? hueFromString(monogramSeed) : null;
-  const monogramStyle =
-    monogramHue === null
-      ? undefined
-      : isDark
-        ? {
-            backgroundColor: `hsl(${monogramHue}, 30%, 20%)`,
-            color: `hsl(${monogramHue}, 75%, 82%)`,
-            borderColor: `hsl(${monogramHue}, 30%, 28%)`,
-          }
-        : {
-            backgroundColor: `hsl(${monogramHue}, 70%, 93%)`,
-            color: `hsl(${monogramHue}, 45%, 30%)`,
-            borderColor: `hsl(${monogramHue}, 50%, 85%)`,
-          };
 
   const card = isDark
     ? "bg-[#151519] text-white shadow-[0_2px_6px_rgba(0,0,0,.4),0_30px_80px_-24px_rgba(0,0,0,.85)]"
@@ -818,9 +759,6 @@ export default function InviteMembersModal({
   const field = isDark
     ? "border-white/10 bg-white/[0.04] focus-within:border-white/25 focus-within:ring-2 focus-within:ring-white/10"
     : "border-zinc-200 bg-white focus-within:border-zinc-400 focus-within:ring-2 focus-within:ring-zinc-400/20";
-  const tileShadow = isDark
-    ? "shadow-[0_1px_2px_rgba(0,0,0,.4)]"
-    : "shadow-[0_1px_2px_rgba(16,24,40,.06),0_4px_10px_-6px_rgba(16,24,40,.12)]";
 
   return (
     <div
@@ -908,22 +846,15 @@ export default function InviteMembersModal({
             </section>
           ) : (
           <>
-          {/* En-tête : monogramme de l'espace + titre + nom en direct */}
+          {/* En-tête : icône fixe et neutre (jamais modifiée par le nom de l'espace) */}
           <div data-invite-reveal="header" className="flex items-center gap-3">
             <span
               aria-hidden
-              style={monogramStyle}
-              className={`grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border transition-colors duration-300 motion-reduce:transition-none ${tileShadow} ${monogramStyle
-                ? ""
-                : isDark
-                  ? "border-white/10 bg-white/[0.05] text-zinc-300"
-                  : "border-black/[0.06] bg-white text-zinc-500"}`}
+              className={`grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border ${isDark
+                ? "border-white/10 bg-white/[0.05] text-zinc-300 shadow-[0_1px_2px_rgba(0,0,0,.4)]"
+                : "border-black/[0.06] bg-white text-zinc-500 shadow-[0_1px_2px_rgba(16,24,40,.06),0_4px_10px_-6px_rgba(16,24,40,.12)]"}`}
             >
-              {initial ? (
-                <span className="font-display text-[19px] font-semibold leading-none">{initial}</span>
-              ) : (
-                <Users className="h-5 w-5" strokeWidth={1.8} />
-              )}
+              <Users className="h-5 w-5" strokeWidth={1.8} />
             </span>
             <div className="min-w-0 flex-1">
               <h2 id="stone-invite-title" className="truncate font-display text-[21px] font-semibold leading-tight tracking-[-0.02em]">
