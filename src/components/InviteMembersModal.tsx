@@ -250,12 +250,12 @@ export default function InviteMembersModal({
   return (
     <div
       aria-hidden={!open}
-      className="fixed inset-0 z-[90] flex items-center justify-center p-4"
+      id="stone-invite-members-dialog"
+      className="stone-invite-backdrop fixed inset-0 z-[90] flex items-center justify-center p-4"
       style={{
         opacity: open ? 1 : 0,
         visibility: open ? "visible" : "hidden",
         pointerEvents: open ? "auto" : "none",
-        transition: "opacity 240ms cubic-bezier(.22,1,.36,1), visibility 240ms linear",
         background: isDark ? "rgba(0,0,0,.54)" : "rgba(14,14,18,.28)",
         backdropFilter: open ? "blur(7px)" : "blur(0px)",
       }}
@@ -269,11 +269,10 @@ export default function InviteMembersModal({
         aria-modal="true"
         aria-labelledby="stone-invite-title"
         tabIndex={-1}
-        className={`relative w-full max-w-[430px] overflow-hidden rounded-[26px] border p-5 sm:p-6 outline-none ${surface}`}
+        className={`stone-invite-panel relative w-full max-w-[430px] overflow-hidden rounded-[26px] border p-5 sm:p-6 outline-none ${surface}`}
         style={{
           opacity: open ? 1 : 0,
           transform: open ? "translateY(0) scale(1)" : "translateY(14px) scale(.97)",
-          transition: "opacity 280ms cubic-bezier(.22,1,.36,1), transform 360ms cubic-bezier(.22,1,.36,1)",
         }}
       >
         <div className="flex items-start gap-3">
