@@ -181,7 +181,6 @@ const initialConnections: ConnectionState = {
   x: { connected: false },
   bluesky: { connected: false },
   mastodon: { connected: false },
-  reddit: { connected: false },
 };
 
 const cx = (...parts: (string | false | null | undefined)[]) =>
@@ -355,7 +354,6 @@ function mockHandleFor(key: ChannelKey): string {
     x: "",
     bluesky: "",
     mastodon: "",
-    reddit: "",
   };
   return handles[key];
 }
