@@ -351,7 +351,7 @@ export default function InviteMembersModal({
         aria-modal="true"
         aria-labelledby="stone-invite-title"
         tabIndex={-1}
-        className={`stone-invite-panel relative w-full max-w-[460px] overflow-hidden rounded-[30px] border p-2 outline-none ${frame}`}
+        className={`stone-invite-panel relative w-full max-w-[350px] overflow-hidden rounded-[30px] border p-2 outline-none ${frame}`}
         style={{
           opacity: open ? 1 : 0,
           transform: open ? "translateY(0) scale(1)" : "translateY(28px) scale(.96)",
@@ -359,7 +359,7 @@ export default function InviteMembersModal({
         }}
       >
         <div
-          className={`overflow-y-auto rounded-[22px] p-5 sm:p-6 ${card}`}
+          className={`overflow-y-auto rounded-[22px] p-4 ${card}`}
           style={{ maxHeight: "calc(100dvh - 122px - max(16px, env(safe-area-inset-bottom)))" }}
         >
           {/* En-tête */}
@@ -384,18 +384,18 @@ export default function InviteMembersModal({
 
           {/* Lien de partage */}
           <div className={`mt-5 rounded-[18px] p-3.5 ${section}`}>
-            <div className="flex items-start justify-between gap-3 px-0.5">
+            <div className="flex flex-col gap-3 px-0.5">
               <div className="min-w-0">
                 <p className="text-[14px] font-semibold leading-tight">{copy.linkTitle}</p>
                 <p className={`mt-1 text-[12px] leading-4 ${muted}`}>{copy.linkSubtitle[access]}</p>
               </div>
-              <div className="relative shrink-0">
+              <div className="relative">
                 <label htmlFor="stone-invite-access" className="sr-only">{copy.linkTitle}</label>
                 <select
                   id="stone-invite-access"
                   value={access}
                   onChange={(event) => setAccess(event.target.value as LinkAccess)}
-                  className={`h-9 appearance-none rounded-[10px] py-1 pl-3 pr-8 text-[12px] font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-zinc-400/40 ${raised} ${raisedHover}`}
+                  className={`h-9 w-full appearance-none rounded-[10px] py-1 pl-3 pr-8 text-[12px] font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-zinc-400/40 ${raised} ${raisedHover}`}
                 >
                   <option value="anyone">{copy.linkAccess.anyone}</option>
                   <option value="invited">{copy.linkAccess.invited}</option>
@@ -436,7 +436,7 @@ export default function InviteMembersModal({
           <label htmlFor="stone-invite-email" className="mt-6 block text-[14px] font-semibold">
             {copy.emailLabel}
           </label>
-          <div className="mt-2 flex items-stretch gap-2">
+          <div className="mt-2 flex flex-col gap-2">
             <div
               className={`flex min-h-[44px] min-w-0 flex-1 flex-wrap items-center gap-1.5 rounded-[12px] border p-1.5 transition-colors ${field}`}
               onClick={() => inputRef.current?.focus()}
@@ -450,7 +450,7 @@ export default function InviteMembersModal({
                     : "bg-rose-500/10 text-rose-500"
                   }`}
                 >
-                  <span className="max-w-[170px] truncate">{chip.email}</span>
+                  <span className="max-w-[130px] truncate">{chip.email}</span>
                   <button
                     type="button"
                     aria-label={`${copy.removeEmail} ${chip.email}`}
@@ -501,7 +501,7 @@ export default function InviteMembersModal({
               type="button"
               onClick={() => void send()}
               disabled={sending || chips.length === 0 || invalidCount > 0}
-              className="flex shrink-0 items-center justify-center gap-2 rounded-[12px] bg-[#111c26] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(16,24,40,.25),0_6px_14px_-6px_rgba(16,24,40,.45)] transition duration-200 hover:bg-[#0a131b] active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+              className="flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-[12px] bg-[#111c26] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(16,24,40,.25),0_6px_14px_-6px_rgba(16,24,40,.45)] transition duration-200 hover:bg-[#0a131b] active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
             >
               {sending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {sending ? copy.sending : copy.send}
@@ -575,7 +575,7 @@ export default function InviteMembersModal({
           </ul>
 
           {/* Pied */}
-          <div className={`mt-4 flex items-center gap-5 border-t pt-4 ${divider}`}>
+          <div className={`mt-4 flex items-center gap-4 border-t pt-4 ${divider}`}>
             <button
               type="button"
               onClick={() => void copyInviteLink()}
