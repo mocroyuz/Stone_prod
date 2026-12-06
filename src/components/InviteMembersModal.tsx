@@ -424,7 +424,7 @@ export default function InviteMembersModal({
         {inviteLink && (
           <div className={`mt-4 flex items-center gap-2 rounded-xl border p-2 pl-3 ${soft}`}>
             <Link2 className={`h-3.5 w-3.5 shrink-0 ${muted}`} />
-            <span className={`min-w-0 flex-1 truncate text-[10px] ${muted}`}>{inviteLink.replace(/^https?:\\/\\//, "")}</span>
+            <span className={`min-w-0 flex-1 truncate text-[10px] ${muted}`}>{inviteLink.replace(/^https?:\/\//, "")}</span>
             <button
               type="button"
               onClick={() => void copyInviteLink()}
