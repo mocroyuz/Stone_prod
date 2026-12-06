@@ -150,8 +150,8 @@ const svgProps = {
   "aria-hidden": true,
 };
 
-/** Même icône que la carte « Abonnés » de /home. */
-const FollowersIcon = (
+/** Icône du panneau collaborateurs. */
+const CollaboratorsIcon = (
   <Users width={20} height={20} strokeWidth={1.8} aria-hidden="true" />
 );
 
@@ -420,7 +420,7 @@ export default function BottomBar({
               barTone,
             ].join(" ")}
           >
-            {/* Abonnés / Followers */}
+            {/* Collaborateurs */}
             <li>
               <button
                 type="button"
@@ -437,7 +437,7 @@ export default function BottomBar({
                   collaboratorsTone,
                 ].join(" ")}
               >
-                {FollowersIcon}
+                {CollaboratorsIcon}
                 {isCollaboratorsActive && (
                   <span
                     aria-hidden
