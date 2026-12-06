@@ -214,7 +214,6 @@ const ANIMATION_KEYFRAMES = `
 
 export default function BottomBar({
   isDark = false,
-  active = null,
   addLabel,
   offsetLeft = 0,
   onSubmitIdea,
@@ -400,15 +399,11 @@ export default function BottomBar({
       : "focus-visible:ring-offset-[#faf9f6]",
   ].join(" ");
 
-  const isCollaboratorsActive = active === "collaborators" || isCollaboratorsOpen;
-
+  // L'icône Collaborateurs garde exactement le même aspect, même lorsque
+  // la modale est ouverte ou que le bouton reçoit le focus / survol.
   const collaboratorsTone = isDark
-    ? isCollaboratorsActive
-      ? "border border-white/50 bg-white/10 text-white"
-      : "border border-white/10 bg-[#141416] text-neutral-300 hover:border-white/25 hover:text-white"
-    : isCollaboratorsActive
-      ? "border border-black/70 bg-black/[0.04] text-black"
-      : "border border-black/10 bg-white text-black/70 hover:border-black/25 hover:text-black";
+    ? "border border-white/10 bg-[#141416] text-neutral-300 hover:border-white/10 hover:bg-[#141416] hover:text-neutral-300"
+    : "border border-black/10 bg-white text-black/70 hover:border-black/10 hover:bg-white hover:text-black/70";
 
   const addTone = isDark
     ? "bg-white text-neutral-900 hover:bg-neutral-200"
