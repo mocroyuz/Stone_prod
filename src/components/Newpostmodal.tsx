@@ -12,6 +12,7 @@ import {
 import {
   XIcon, FacebookIcon, InstagramIcon, LinkedInIcon,
   TikTokIcon, YouTubeIcon, PinterestIcon, ThreadsIcon,
+  BlueskyIcon, MastodonIcon, isFullBleedIcon,
   CanvaIcon as IntegrationCanvaIcon,
   DropboxIcon as IntegrationDropboxIcon,
   GoogleDriveIcon as IntegrationGoogleDriveIcon,
@@ -78,6 +79,7 @@ import {
 export type SocialNetworkId =
   | "x" | "facebook" | "instagram" | "linkedin"
   | "tiktok" | "youtube" | "pinterest" | "threads"
+  | "bluesky" | "mastodon"
 
 type NetworkIconComponent = (props: { className?: string }) => ReactNode;
 type MediaKind = "image" | "video";

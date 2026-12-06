@@ -261,11 +261,8 @@ export default function Faq() {
 
   return (
     <>
-      {/* Connecté → flèche retour vers /home. Non connecté → navbar.
-          Pendant le chargement de la session, on n'affiche rien
-          pour éviter un flash de la navbar. */}
-      {!loading && !user && <DashboardSidebar theme="light" onToggleTheme={() => {}} showThemeToggle={false} lightAppearance />}
-
+      {/* Connecté → flèche retour vers /home. Non connecté → rien : la navbar
+          partagée a été retirée des pages publiques. */}
       {!loading && user && (
         <button
           type="button"

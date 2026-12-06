@@ -67,6 +67,8 @@ import {
   isFullBleedIcon,
   PinterestIcon,
   ThreadsIcon,
+  BlueskyIcon,
+  MastodonIcon,
 } from "../components/IntegrationIcons";
 
 /* ------------------------------------------------------------------ */
@@ -765,6 +767,8 @@ const NETWORK_ICONS: Record<SocialNetworkId, NetIcon> = {
   youtube: YouTubeIcon,
   pinterest: PinterestIcon,
   threads: ThreadsIcon as unknown as NetIcon,
+  bluesky: BlueskyIcon as unknown as NetIcon,
+  mastodon: MastodonIcon as unknown as NetIcon,
 };
 
 function networkOf(post: CalendarPost): SocialNetworkId {
