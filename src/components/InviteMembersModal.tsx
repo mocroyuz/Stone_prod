@@ -326,17 +326,15 @@ export default function InviteMembersModal({
   return (
     <div
       aria-hidden={!open}
+      data-motion="refined"
+      data-open={open}
       id="stone-invite-members-dialog"
       className="stone-invite-backdrop fixed inset-0 z-[90] flex items-end justify-center px-4"
       style={{
         // Collée à la bottom bar : safe-area/16px + barre (64px) + 6px d'écart.
         paddingLeft: `calc(1rem + ${offsetLeft}px)`,
         paddingBottom: "calc(max(16px, env(safe-area-inset-bottom)) + 64px + 6px)",
-        opacity: open ? 1 : 0,
-        visibility: open ? "visible" : "hidden",
-        pointerEvents: open ? "auto" : "none",
-        background: isDark ? "rgba(0,0,0,.54)" : "rgba(14,14,18,.28)",
-        backdropFilter: open ? "blur(7px)" : "blur(0px)",
+        backgroundColor: isDark ? "rgba(0,0,0,.54)" : "rgba(14,14,18,.28)",
       }}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -348,20 +346,16 @@ export default function InviteMembersModal({
         aria-modal="true"
         aria-labelledby="stone-invite-title"
         tabIndex={-1}
+        data-motion="refined"
         data-open={open}
-        className={`stone-invite-panel relative w-full max-w-[350px] outline-none`}
-        style={{
-          opacity: open ? 1 : 0,
-          transform: open ? "translateY(0) scale(1)" : "translateY(12px) scale(.9)",
-          transformOrigin: "bottom center",
-        }}
+        className="stone-invite-panel relative w-full max-w-[350px] outline-none"
       >
         <div
           className={`overflow-y-auto rounded-[26px] p-4 ${card}`}
           style={{ maxHeight: "calc(100dvh - 106px - max(16px, env(safe-area-inset-bottom)))" }}
         >
           {/* En-tête */}
-          <div className="flex items-center gap-3">
+          <div data-invite-reveal="header" className="flex items-center gap-3">
             <span
               aria-hidden
               className={`grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border ${isDark
@@ -384,7 +378,7 @@ export default function InviteMembersModal({
           </div>
 
           {/* Lien de partage */}
-          <div className={`mt-5 rounded-[18px] p-3.5 ${section}`}>
+          <div data-invite-reveal="share" className={`mt-5 rounded-[18px] p-3.5 ${section}`}>
             <div className="flex flex-col gap-3 px-0.5">
               <div className="min-w-0">
                 <p className="text-[14px] font-semibold leading-tight">{copy.linkTitle}</p>
@@ -436,10 +430,10 @@ export default function InviteMembersModal({
           </div>
 
           {/* E-mail */}
-          <label htmlFor="stone-invite-email" className="mt-6 block text-[14px] font-semibold">
+          <label data-invite-reveal="email-label" htmlFor="stone-invite-email" className="mt-6 block text-[14px] font-semibold">
             {copy.emailLabel}
           </label>
-          <div className="mt-2 flex flex-col gap-2">
+          <div data-invite-reveal="email-form" className="mt-2 flex flex-col gap-2">
             <div
               className={`flex min-h-[44px] min-w-0 flex-1 flex-wrap items-center gap-1.5 rounded-[12px] border p-1.5 transition-colors ${field}`}
               onClick={() => inputRef.current?.focus()}
@@ -513,6 +507,7 @@ export default function InviteMembersModal({
 
           {(invalidCount > 0 || notice) && (
             <p
+              data-invite-reveal="notice"
               role="status"
               className={`mt-3 rounded-xl px-3 py-2 text-[12px] ${invalidCount > 0
                 ? "bg-rose-500/10 text-rose-500"
@@ -526,11 +521,11 @@ export default function InviteMembersModal({
           )}
 
           {/* Membres */}
-          <h3 className="mt-6 flex items-baseline gap-2 text-[14px] font-semibold">
+          <h3 data-invite-reveal="members-heading" className="mt-6 flex items-baseline gap-2 text-[14px] font-semibold">
             {copy.members}
             <span className={`text-[12px] font-normal tabular-nums ${muted}`}>{members.length}</span>
           </h3>
-          <ul className="mt-2 max-h-[240px] overflow-y-auto">
+          <ul data-invite-reveal="members-list" className="mt-2 max-h-[240px] overflow-y-auto">
             {members.length === 0 ? (
               <li className={`rounded-xl border border-dashed px-3 py-4 text-center text-[12px] ${isDark ? "border-white/10 text-zinc-500" : "border-zinc-200 text-zinc-400"}`}>
                 {copy.emptyMembers}
