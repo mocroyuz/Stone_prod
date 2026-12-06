@@ -326,12 +326,9 @@ export default function InviteMembersModal({
   const updateMemberRole = (id: string, next: InviteRole) =>
     setRoleOverrides((current) => ({ ...current, [id]: next }));
 
-  const frame = isDark
-    ? "border-white/10 bg-[#1d1d22] shadow-[0_30px_90px_-28px_rgba(0,0,0,.8)]"
-    : "border-black/[0.05] bg-[#eef0f3] shadow-[0_30px_90px_-28px_rgba(0,0,0,.28)]";
   const card = isDark
-    ? "bg-[#151519] text-white shadow-[0_1px_2px_rgba(0,0,0,.4),0_10px_28px_-14px_rgba(0,0,0,.6)]"
-    : "bg-white text-zinc-900 shadow-[0_1px_2px_rgba(16,24,40,.06),0_10px_28px_-14px_rgba(16,24,40,.16)]";
+    ? "bg-[#151519] text-white shadow-[0_2px_6px_rgba(0,0,0,.4),0_30px_80px_-24px_rgba(0,0,0,.85)]"
+    : "bg-white text-zinc-900 shadow-[0_2px_6px_rgba(16,24,40,.06),0_30px_80px_-28px_rgba(16,24,40,.35)]";
   const muted = isDark ? "text-zinc-400" : "text-zinc-500";
   const section = isDark ? "bg-white/[0.04]" : "bg-[#f3f4f6]";
   const divider = isDark ? "border-white/[0.08]" : "border-zinc-200/80";
@@ -371,7 +368,7 @@ export default function InviteMembersModal({
         aria-modal="true"
         aria-labelledby="stone-invite-title"
         tabIndex={-1}
-        className={`stone-invite-panel relative w-full max-w-[350px] overflow-hidden rounded-[30px] border p-2 outline-none ${frame}`}
+        className={`stone-invite-panel relative w-full max-w-[350px] outline-none`}
         style={{
           opacity: open ? 1 : 0,
           transform: open ? "translateY(0) scale(1)" : "translateY(28px) scale(.96)",
@@ -379,8 +376,8 @@ export default function InviteMembersModal({
         }}
       >
         <div
-          className={`overflow-y-auto rounded-[22px] p-4 ${card}`}
-          style={{ maxHeight: "calc(100dvh - 122px - max(16px, env(safe-area-inset-bottom)))" }}
+          className={`overflow-y-auto rounded-[26px] p-4 ${card}`}
+          style={{ maxHeight: "calc(100dvh - 106px - max(16px, env(safe-area-inset-bottom)))" }}
         >
           {/* En-tête */}
           <div className="flex items-center gap-3">
