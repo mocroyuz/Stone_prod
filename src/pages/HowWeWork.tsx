@@ -111,6 +111,24 @@ const PAGE_STYLES = `
 .how-step-number {
   display: none;
 }
+@media (min-width: 761px) {
+  .how-step-3 .how-step-number {
+    display: inline;
+    position: static;
+    width: auto;
+    height: auto;
+    margin-right: 5px;
+    border-radius: 0;
+    background: transparent;
+    color: #111;
+    font-size: 12px;
+    font-weight: 700;
+    vertical-align: baseline;
+  }
+  .how-step-3 .how-step-title {
+    display: inline;
+  }
+}
 @media (max-width: 760px) {
   .how-page {
     display: block;
