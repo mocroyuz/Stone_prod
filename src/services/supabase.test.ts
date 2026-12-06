@@ -34,6 +34,14 @@ function callHeaders(fetchMock: FetchMock, index: number): Headers {
   return new Headers((fetchMock.mock.calls[index][1] as RequestInit).headers);
 }
 
+function jwtWithExpiry(exp: number): string {
+  const payload = btoa(JSON.stringify({ exp }))
+    .replace(/=/g, "")
+    .replace(/\\+/g, "-")
+    .replace(/\\//g, "_");
+  return `e30.${payload}.signature`;
+}
+
 beforeEach(() => {
   sessionStorage.clear();
   localStorage.clear();
@@ -154,6 +162,61 @@ describe("restauration de session", () => {
     expect(callUrl(fetchMock, 0)).toBe("/api/auth/refresh");
     expect(callUrl(fetchMock, 1)).toBe("/api/user/profile");
     expect(callHeaders(fetchMock, 1).get("Authorization")).toBe("Bearer RESTORED");
+  });
+});
+
+describe("renouvellement préventif de session", () => {
+  it("renouvelle le JWT avant son expiration même sans requête utilisateur", async () => {
+    const mod = await loadModule();
+    const expiringToken = jwtWithExpiry(Math.floor(Date.now() / 1000) + 120);
+    mockFetch(jsonResponse({ session: { access_token: expiringToken } }));
+    await mod.signIn("a@b.c", "pw");
+
+    const fetchMock = mockFetch(
+      jsonResponse({ session: { access_token: "FRESH_ACCESS" } })
+    );
+
+    await mod.keepSessionAlive();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(callUrl(fetchMock, 0)).toBe("/api/auth/refresh");
+    expect(mod.getAccessToken()).toBe("FRESH_ACCESS");
+  });
+
+  it("ne renouvelle pas un JWT encore suffisamment valide", async () => {
+    const mod = await loadModule();
+    const validToken = jwtWithExpiry(Math.floor(Date.now() / 1000) + 3600);
+    mockFetch(jsonResponse({ session: { access_token: validToken } }));
+    await mod.signIn("a@b.c", "pw");
+
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    await mod.keepSessionAlive();
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("ne renouvelle pas pendant la grâce MFA", async () => {
+    const mod = await loadModule();
+    const expiringToken = jwtWithExpiry(Math.floor(Date.now() / 1000) + 120);
+    mockFetch(jsonResponse({ session: { access_token: expiringToken } }));
+    await mod.signIn("a@b.c", "pw");
+
+    mockFetch(
+      jsonResponse({
+        success: true,
+        session: { access_token: expiringToken },
+      })
+    );
+    await mod.verifyMfaFactorCode("factor-1", "123456");
+
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    await mod.keepSessionAlive();
+
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 
