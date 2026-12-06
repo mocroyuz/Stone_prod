@@ -480,6 +480,34 @@ async function refreshAccessToken(legacyRefreshToken?: string): Promise<boolean>
   return refreshPromise;
 }
 
+
+/**
+ * Maintient la session active quand le dashboard reste ouvert sans requête API.
+ * Le refresh token reste exclusivement dans le cookie HttpOnly du serveur.
+ * On renouvelle cinq minutes avant l'expiration du JWT et uniquement lorsque
+ * l'onglet est visible. La grâce MFA est respectée pour éviter une rétrogradation AAL2.
+ */
+const SESSION_REFRESH_MARGIN_SECONDS = 5 * 60;
+
+export async function keepSessionAlive(): Promise<void> {
+  if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+    return;
+  }
+
+  if (inMfaGrace()) return;
+
+  const currentToken = getAccessToken();
+  if (currentToken && !isTokenExpiring(currentToken, SESSION_REFRESH_MARGIN_SECONDS)) {
+    return;
+  }
+
+  if (!currentToken && !shouldAttemptSessionRestore()) {
+    return;
+  }
+
+  await refreshAccessToken();
+}
+
 // ============================================================
 // API REQUEST
 // ============================================================
