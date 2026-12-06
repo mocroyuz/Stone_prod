@@ -596,7 +596,6 @@ export default function Insights() {
       <BottomBar
         isDark={isDark}
         offsetLeft={sidebarOffset}
-        active="collaborators"
         onChange={handleBottomBar}
         onCreatePost={() => handleBottomBar("add")}
       />
