@@ -153,9 +153,8 @@ const svgProps = {
 };
 
 /** Icône du panneau collaborateurs. */
-const CollaboratorsIcon = (
-  <Users width={20} height={20} strokeWidth={1.8} aria-hidden="true" />
-);
+// Même pictogramme et mêmes dimensions que l'indicateur Followers de Home.
+const CollaboratorsIcon = <Users className="h-4 w-4" aria-hidden="true" />;
 
 const PlusIcon = (
   <svg {...svgProps} width={20} height={20} strokeWidth={2.4}>
