@@ -5761,6 +5761,16 @@ function ChannelsSection({
     setErrorMessage(c.channels.unavailable);
   };
 
+  function isSocialProvider(key: ChannelKey): key is SocialProvider {
+    return (
+      key === "facebook" ||
+      key === "linkedin" ||
+      key === "x" ||
+      key === "bluesky" ||
+      key === "mastodon"
+    );
+  }
+
   function handleToggle(key: ChannelKey) {
     setErrorMessage(null);
     if (!connections[key].connected && limitReached) {
@@ -5772,8 +5782,7 @@ function ChannelsSection({
     if (key === "youtube") return void handleYouTubeToggle();
     if (key === "instagram") return void handleInstagramToggle();
     if (key === "threads") return void handleThreadsToggle();
-      return void handleSocialToggle(key as SocialProvider);
-    }
+    if (isSocialProvider(key)) return void handleSocialToggle(key);
     handlePlaceholderToggle(key);
   }
 
@@ -5784,8 +5793,7 @@ function ChannelsSection({
     if (key === "youtube") return void handleYouTubeToggle(true);
     if (key === "instagram") return void handleInstagramToggle(true);
     if (key === "threads") return void handleThreadsToggle(true);
-      return void handleSocialToggle(key as SocialProvider, true);
-    }
+    if (isSocialProvider(key)) return void handleSocialToggle(key, true);
     handlePlaceholderReconnect(key);
   }
 
