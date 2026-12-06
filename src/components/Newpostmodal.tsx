@@ -12,7 +12,6 @@ import {
 import {
   XIcon, FacebookIcon, InstagramIcon, LinkedInIcon,
   TikTokIcon, YouTubeIcon, PinterestIcon, ThreadsIcon,
-  BlueskyIcon, MastodonIcon, GoogleBusinessIcon, isFullBleedIcon,
   CanvaIcon as IntegrationCanvaIcon,
   DropboxIcon as IntegrationDropboxIcon,
   GoogleDriveIcon as IntegrationGoogleDriveIcon,
@@ -79,7 +78,6 @@ import {
 export type SocialNetworkId =
   | "x" | "facebook" | "instagram" | "linkedin"
   | "tiktok" | "youtube" | "pinterest" | "threads"
-  | "bluesky" | "mastodon" | "google_business";
 
 type NetworkIconComponent = (props: { className?: string }) => ReactNode;
 type MediaKind = "image" | "video";
@@ -1043,7 +1041,6 @@ export function unavailablePostActionMessage(
     threads: "Threads",
     bluesky: "Bluesky",
     mastodon: "Mastodon",
-    google_business: "Google Business Profile",
   };
   const externallyHandled = new Set(payload.externalNetworks ?? []);
   const pendingNetworks = payload.networks.filter(
@@ -1071,7 +1068,6 @@ export async function submitNewPost(payload: NewPostPayload): Promise<void> {
     return;
   }
   const backendProviders: SocialNetworkId[] = [
-    "threads", "facebook", "linkedin", "x", "bluesky", "mastodon", "google_business",
   ];
   const backendNetworks = (payload.externalNetworks || []).filter((network) =>
     backendProviders.includes(network)
@@ -1081,7 +1077,6 @@ export async function submitNewPost(payload: NewPostPayload): Promise<void> {
     const hasSharedMedia = textOnlyNetworks.length > 0 && payload.media.length > 0;
     const hasChannelMedia = textOnlyNetworks.some((network) => (payload.mediaByNetwork?.[network] || []).length > 0);
     if (hasSharedMedia || hasChannelMedia) {
-      throw new Error("Facebook, LinkedIn, X, Bluesky, Mastodon and Google Business Profile currently support text-only publishing in Stone. Remove media from those channels or publish it to a media-supported channel.");
     }
     const contents = Object.fromEntries(
       backendNetworks.map((network) => [network, payload.contents?.[network] ?? payload.content])
@@ -1146,7 +1141,6 @@ const SOCIAL_NETWORKS: {
   },
   { id: "bluesky", label: "Bluesky", Icon: BlueskyIcon },
   { id: "mastodon", label: "Mastodon", Icon: MastodonIcon },
-  { id: "google_business", label: "Google Business Profile", Icon: GoogleBusinessIcon },
 ];
 
 const CHAR_LIMITS: Record<SocialNetworkId, number> = {
@@ -1160,7 +1154,6 @@ const CHAR_LIMITS: Record<SocialNetworkId, number> = {
   threads: 500,
   bluesky: 300,
   mastodon: 500,
-  google_business: 1500,
 };
 
 const SCHEDULE_ACTION_IDS: ScheduleAction[] = ["save_in_folder", "now", "set_date"];
@@ -1631,7 +1624,6 @@ function getNetworkId(channel: ConnectedChannel): SocialNetworkId | null {
   if (raw.includes("threads")) return "threads";
   if (raw.includes("bluesky")) return "bluesky";
   if (raw.includes("mastodon")) return "mastodon";
-  if (raw.includes("google_business") || raw.includes("google business")) return "google_business";
   if (raw === "x" || raw.includes("twitter")) return "x";
   return null;
 }
@@ -3578,7 +3570,6 @@ export default function NewPostModal({
         ? (["threads"] as const)
         : []),
       ...validNetworks.filter((network) =>
-        ["facebook", "linkedin", "x", "bluesky", "mastodon", "google_business"].includes(network)
       ),
     ];
 
