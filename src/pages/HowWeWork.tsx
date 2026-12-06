@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { Nav } from "./Landing";
 
 const PAGE_STYLES = `
 .how-page {
@@ -7,7 +8,7 @@ const PAGE_STYLES = `
   display: grid;
   place-items: center;
   padding: 8.75vh 5vw;
-  background: #e0e2e9;
+  background: #dedede;
   color: #101010;
   font-family: var(--font-display, inherit);
 }
@@ -30,7 +31,7 @@ const PAGE_STYLES = `
 }
 .how-eyebrow {
   margin: 0 0 13px;
-  color: #c97f72;
+  color: #777;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: -.015em;
@@ -62,7 +63,7 @@ const PAGE_STYLES = `
   margin-top: 13px;
   padding: 0 20px;
   border-radius: 999px;
-  background: #ed735f;
+  background: #111;
   color: #fff;
   font-size: 11px;
   font-weight: 650;
@@ -70,11 +71,11 @@ const PAGE_STYLES = `
   transition: background-color 180ms ease, transform 180ms ease;
 }
 .how-cta:hover {
-  background: #df6654;
+  background: #333;
   transform: translateY(-1px);
 }
 .how-cta:focus-visible {
-  outline: 2px solid #ed735f;
+  outline: 2px solid #111;
   outline-offset: 3px;
 }
 .how-illustration {
@@ -176,8 +177,8 @@ const PAGE_STYLES = `
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: #f7e8e4;
-    color: #d66d5b;
+    background: #ededed;
+    color: #111;
     font-size: 12px;
     font-weight: 700;
   }
@@ -221,6 +222,7 @@ export default function HowWeWork() {
 
   return (
     <>
+      <Nav />
       <style>{PAGE_STYLES}</style>
       <main className="how-page">
         <section className="how-canvas" aria-labelledby={titleId}>
@@ -245,7 +247,7 @@ export default function HowWeWork() {
           >
             <path
               d="M846 145 C894 118 964 126 1019 145 C1062 160 1080 190 1080 238 L1080 410 C1073 453 1034 480 988 477 C937 475 887 447 864 408 C839 365 844 315 850 276 C856 226 808 174 846 145Z"
-              fill="#f5f7ff"
+              fill="#f5f5f5"
             />
 
             <g fill="#f5f5f5" fontFamily="Arial, Helvetica, sans-serif" fontWeight="700">
@@ -255,7 +257,7 @@ export default function HowWeWork() {
             </g>
 
             <g
-              stroke="#ed735f"
+              stroke="#111"
               strokeWidth="3.5"
               strokeLinecap="round"
               strokeLinejoin="round"
