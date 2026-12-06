@@ -38,7 +38,7 @@ function jwtWithExpiry(exp: number): string {
   const payload = btoa(JSON.stringify({ exp }))
     .replace(/=/g, "")
     .replaceAll("+", "-")
-    .replaceAll("/", "_")
+    .replaceAll("/", "_");
   return `e30.${payload}.signature`;
 }
 
