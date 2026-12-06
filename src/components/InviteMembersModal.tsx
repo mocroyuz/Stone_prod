@@ -64,6 +64,7 @@ const ROLES: { value: InviteRole; description: Record<Lang, string> }[] = [
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const WORKSPACE_NAME_MAX = 120;
 const WORKSPACE_NAME_COUNTER_FROM = 100;
+const WORKSPACE_NAME_CHANGED_EVENT = "stone:workspace-name-changed";
 
 type LinkAccess = "anyone" | "invited";
 
@@ -591,9 +592,9 @@ export default function InviteMembersModal({
     []
   );
 
-  // Restaure le nom enregistré dès que le Owner (donc la clé) est connu.
-  // Ne dépend pas de `open` : rouvrir la modale ne réinitialise rien.
-  useEffect(() => {
+  // Charge le nom avant le paint dès que l'identifiant du Owner est connu.
+  // Ainsi, le modal affiche directement la valeur enregistrée, sans rafraîchir la page.
+  useLayoutEffect(() => {
     if (!workspaceNameStorageKey) return;
     try {
       const saved = window.localStorage.getItem(workspaceNameStorageKey);
@@ -604,17 +605,49 @@ export default function InviteMembersModal({
     }
   }, [workspaceNameStorageKey]);
 
+  // Synchronise le nom entre les onglets, sans rechargement.
+  useEffect(() => {
+    if (!workspaceNameStorageKey) return;
+
+    const syncName = (value: string | null) => setCustomWorkspaceName(value);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === workspaceNameStorageKey) syncName(event.newValue);
+    };
+    const onWorkspaceNameChanged = (event: Event) => {
+      const detail = (event as CustomEvent<{ ownerId: string; name: string | null }>).detail;
+      if (detail?.ownerId === owner?.id) syncName(detail.name);
+    };
+
+    window.addEventListener("storage", onStorage);
+    window.addEventListener(WORKSPACE_NAME_CHANGED_EVENT, onWorkspaceNameChanged);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener(WORKSPACE_NAME_CHANGED_EVENT, onWorkspaceNameChanged);
+    };
+  }, [workspaceNameStorageKey, owner?.id]);
+
   const flashNameSaved = () => {
     window.clearTimeout(nameSavedTimerRef.current);
     setNameSaved(true);
     nameSavedTimerRef.current = window.setTimeout(() => setNameSaved(false), 1500);
   };
 
+  const publishWorkspaceNameChange = (name: string | null) => {
+    if (!owner?.id) return;
+    window.dispatchEvent(
+      new CustomEvent(WORKSPACE_NAME_CHANGED_EVENT, {
+        detail: { ownerId: owner.id, name },
+      })
+    );
+  };
+
   const handleWorkspaceNameChange = (value: string) => {
+    // Met à jour l'interface immédiatement, sans attendre le stockage.
     setCustomWorkspaceName(value);
     if (!workspaceNameStorageKey) return;
     try {
       window.localStorage.setItem(workspaceNameStorageKey, value);
+      publishWorkspaceNameChange(value);
       flashNameSaved();
     } catch {
       // Le champ reste utilisable pendant la session (sans indicateur « enregistré »).
@@ -626,6 +659,7 @@ export default function InviteMembersModal({
     if (!workspaceNameStorageKey) return;
     try {
       window.localStorage.removeItem(workspaceNameStorageKey);
+      publishWorkspaceNameChange(null);
       flashNameSaved();
     } catch {
       // Sans stockage local, le nom par défaut est tout de même rétabli pour la session.
