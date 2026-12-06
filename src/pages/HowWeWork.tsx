@@ -1,5 +1,8 @@
+import { useEffect, useRef, useState } from "react";
 import { Building2, HandHelping, Search } from "lucide-react";
 import { Nav } from "./Landing";
+
+type ActivePopup = "plan" | "publish" | null;
 
 const PAGE_STYLES = `
 .how-page {
@@ -66,7 +69,7 @@ const PAGE_STYLES = `
   box-shadow: 0 0 0 1px rgba(141,120,228,.22);
   transform: translateX(-50%);
   pointer-events: none;
-  animation: how-dot-cross 3s linear infinite;
+  will-change: left;
 }
 .how-step {
   position: relative;
@@ -132,41 +135,19 @@ const PAGE_STYLES = `
   box-sizing: border-box;
   border: 1px solid #eeeeF2;
   border-radius: 12px;
-  background: rgba(255,255,255,.98);
+  background: #fff;
   box-shadow: 0 10px 28px rgba(20,20,35,.09);
   opacity: 0;
+  visibility: hidden;
   transform: translate(-50%, 8px) scale(.98);
+  transition: opacity .22s ease, transform .22s ease, visibility .22s ease;
   pointer-events: none;
 }
-.how-step-2 .how-step-description {
-  animation: how-plan-popup 3s linear infinite;
-}
-.how-step-3 .how-step-description {
-  animation: how-publish-popup 3s linear infinite;
-}
-@keyframes how-dot-cross {
-  from { left: 16.666667%; }
-  to { left: 83.333333%; }
-}
-@keyframes how-plan-popup {
-  0%, 41%, 59%, 100% {
-    opacity: 0;
-    transform: translate(-50%, 8px) scale(.98);
-  }
-  44%, 56% {
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1);
-  }
-}
-@keyframes how-publish-popup {
-  0%, 85%, 100% {
-    opacity: 0;
-    transform: translate(-50%, 8px) scale(.98);
-  }
-  89%, 98% {
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1);
-  }
+.how-step-2 .how-step-description.is-visible,
+.how-step-3 .how-step-description.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0) scale(1);
 }
 @media (min-width: 1500px) {
   .how-process { max-width: 1160px; }
@@ -226,29 +207,9 @@ const PAGE_STYLES = `
     color: #353535;
     font-size: 13px;
     opacity: 1;
+    visibility: visible;
     transform: none;
-    animation: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .how-dot,
-  .how-step-2 .how-step-description,
-  .how-step-3 .how-step-description {
-    animation: none !important;
-  }
-  .how-step-2 .how-step-description,
-  .how-step-3 .how-step-description {
-    position: static;
-    display: block;
-    width: auto;
-    max-width: 235px;
-    margin: 12px auto 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-    opacity: 1;
-    transform: none;
+    transition: none;
   }
 }
 `;
@@ -275,6 +236,44 @@ const STEPS = [
 ];
 
 export default function HowWeWork() {
+  const dotRef = useRef<HTMLSpanElement>(null);
+  const [activePopup, setActivePopup] = useState<ActivePopup>(null);
+
+  useEffect(() => {
+    const travelDuration = 3000;
+    const endPause = 700;
+    const cycleDuration = travelDuration + endPause;
+    const startTime = performance.now();
+    let animationFrame = 0;
+
+    const animate = (now: number) => {
+      const elapsed = (now - startTime) % cycleDuration;
+      const progress = Math.min(elapsed / travelDuration, 1);
+      const left = 16.666667 + progress * 66.666666;
+
+      if (dotRef.current) {
+        dotRef.current.style.left = `${left}%`;
+      }
+
+      let nextPopup: ActivePopup = null;
+      if (elapsed >= 1500 && elapsed < 2250) {
+        nextPopup = "plan";
+      } else if (elapsed >= travelDuration) {
+        nextPopup = "publish";
+      }
+
+      setActivePopup((current) =>
+        current === nextPopup ? current : nextPopup
+      );
+
+      animationFrame = window.requestAnimationFrame(animate);
+    };
+
+    animationFrame = window.requestAnimationFrame(animate);
+
+    return () => window.cancelAnimationFrame(animationFrame);
+  }, []);
+
   return (
     <>
       <Nav />
@@ -285,16 +284,27 @@ export default function HowWeWork() {
             <h1 className="how-title" id="how-we-work-title">How it works?</h1>
             <div className="how-process">
               <span className="how-track" aria-hidden="true" />
-              <span className="how-dot" aria-hidden="true" />
-              {STEPS.map((step, index) => (
-                <article className={`how-step how-step-${index + 1}`} key={step.title}>
-                  <div className={`how-icon ${step.iconClass}`}>
-                    {step.icon}
-                  </div>
-                  <h2 className="how-step-title">{step.title}</h2>
-                  <p className="how-step-description">{step.description}</p>
-                </article>
-              ))}
+              <span ref={dotRef} className="how-dot" aria-hidden="true" />
+              {STEPS.map((step, index) => {
+                const popupKey =
+                  index === 1 ? "plan" : index === 2 ? "publish" : null;
+                const isPopupVisible =
+                  popupKey !== null && activePopup === popupKey;
+
+                return (
+                  <article className={`how-step how-step-${index + 1}`} key={step.title}>
+                    <div className={`how-icon ${step.iconClass}`}>
+                      {step.icon}
+                    </div>
+                    <h2 className="how-step-title">{step.title}</h2>
+                    <p
+                      className={`how-step-description${isPopupVisible ? " is-visible" : ""}`}
+                    >
+                      {step.description}
+                    </p>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
