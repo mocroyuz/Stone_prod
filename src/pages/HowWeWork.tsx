@@ -1,4 +1,4 @@
-import { Building2, HandHelping, Search } from "lucide-react";
+import { Building2, HandHelping, Search, Sparkles } from "lucide-react";
 import { Nav } from "./Landing";
 
 const PAGE_STYLES = `
@@ -44,13 +44,17 @@ const PAGE_STYLES = `
   max-width: 1100px;
   margin: 0 auto;
 }
+
+/* FLOWLINE + LIVING PATH: the dotted track drifts while a soft stroke grows across it. */
 .how-connector {
   position: absolute;
   z-index: 0;
   top: 34px;
-  height: 0;
+  height: 2px;
   width: calc(33.333333% - 68px);
-  border-top: 2px dashed #e2def5;
+  background: repeating-linear-gradient(90deg, #e2def5 0 5px, transparent 5px 12px);
+  background-size: 24px 2px;
+  animation: how-flowline 1.6s linear infinite;
   pointer-events: none;
 }
 .how-connector::before,
@@ -60,38 +64,58 @@ const PAGE_STYLES = `
   content: "";
 }
 .how-connector::before {
-  top: -4px;
+  top: -3px;
   left: 0;
+  z-index: 3;
   width: 8px;
   height: 8px;
   background: var(--dot-start);
+  animation: how-soft-connection 3.2s ease-in-out infinite;
+}
+.how-connector-flow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, var(--dot-start), var(--dot-end));
+  opacity: .58;
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: how-living-path 3.2s ease-in-out infinite;
 }
 .how-connector-runner {
   position: absolute;
-  z-index: 1;
-  top: -1px;
+  z-index: 2;
+  top: 0;
   left: 0;
   width: 22px;
   height: 2px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--dot-start), var(--dot-end));
-  box-shadow: 0 0 9px color-mix(in srgb, var(--dot-end) 55%, transparent);
+  background: linear-gradient(90deg, var(--dot-start), #fff, var(--dot-end));
+  box-shadow: 0 0 9px color-mix(in srgb, var(--dot-end) 75%, transparent);
   animation: how-line-travel 3.2s linear infinite;
+}
+.how-connector-spark {
+  position: absolute;
+  z-index: 4;
+  top: -7px;
+  left: 0;
+  width: 13px;
+  height: 13px;
+  color: var(--dot-end);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--dot-end) 65%, transparent));
+  animation: how-spark-bridge 3.2s ease-in-out infinite;
 }
 .how-connector-end {
   position: absolute;
-  top: -4px;
+  z-index: 3;
+  top: -3px;
   right: 0;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--dot-end);
-}
-@keyframes how-line-travel {
-  0% { left: 0; opacity: 0; }
-  8% { opacity: 1; }
-  86% { opacity: 1; }
-  100% { left: calc(100% - 22px); opacity: 0; }
+  animation: how-soft-connection 3.2s ease-in-out infinite;
 }
 .how-connector-one {
   left: calc(16.666667% + 34px);
@@ -103,17 +127,46 @@ const PAGE_STYLES = `
   --dot-start: #5bd4e6;
   --dot-end: #9871ed;
 }
-.how-connector-two .how-connector-runner {
+.how-connector-two .how-connector-flow,
+.how-connector-two .how-connector-runner,
+.how-connector-two .how-connector-spark {
   animation-delay: -1.6s;
+}
+.how-connector-two::before,
+.how-connector-two .how-connector-end {
+  animation-delay: -1.6s;
+}
+
+/* CONTINUOUS JOURNEY: one signal crosses both links in a single uninterrupted pass. */
+.how-journey-runner {
+  position: absolute;
+  z-index: 1;
+  top: 29px;
+  left: calc(16.666667% + 34px);
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #8d78e4;
+  box-shadow: 0 0 0 3px rgba(141,120,228,.16), 0 0 13px rgba(141,120,228,.55);
+  pointer-events: none;
+  animation: how-continuous-journey 3.2s linear infinite;
 }
 .how-step {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   min-width: 0;
   padding: 0 14px;
   text-align: center;
+  --step-delay: 0s;
 }
+.how-step-2 { --step-delay: 1.0667s; }
+.how-step-3 { --step-delay: 2.1333s; }
+
+/* PULSE RELAY + PROGRESSIVE BLOOM + SYNCHRO. */
 .how-icon {
+  position: relative;
+  isolation: isolate;
   display: flex;
   width: 68px;
   height: 68px;
@@ -122,11 +175,40 @@ const PAGE_STYLES = `
   margin: 0 auto;
   border-radius: 14px;
   color: #fff;
+  animation:
+    how-progressive-bloom 3.2s ease-in-out infinite,
+    how-pulse-relay 3.2s ease-in-out infinite;
+  animation-delay: var(--step-delay), var(--step-delay);
+}
+.how-icon::before {
+  position: absolute;
+  z-index: -1;
+  inset: -7px;
+  border: 1px dashed rgba(139, 119, 222, .32);
+  border-radius: 20px;
+  content: "";
+  animation: how-orbit-signal 8s linear infinite;
+}
+/* ECHO MOTION: a quiet expanding ring follows each icon's relay pulse. */
+.how-icon::after {
+  position: absolute;
+  z-index: -2;
+  inset: -3px;
+  border: 1px solid rgba(139, 119, 222, .3);
+  border-radius: 17px;
+  content: "";
+  opacity: 0;
+  animation: how-echo-motion 3.2s ease-out infinite;
+  animation-delay: var(--step-delay);
 }
 .how-icon svg {
+  position: relative;
+  z-index: 1;
   width: 23px;
   height: 23px;
   stroke-width: 1.8;
+  animation: how-synchro 3.2s ease-in-out infinite;
+  animation-delay: var(--step-delay);
 }
 .how-icon-research {
   background: #9970ed;
@@ -140,6 +222,8 @@ const PAGE_STYLES = `
   background: #e6a5dc;
   box-shadow: 0 14px 26px rgba(230,165,220,.2);
 }
+
+/* DOMINO FLOW: text follows each icon in the same left-to-right sequence. */
 .how-step-title {
   margin: 37px 0 0;
   color: #111;
@@ -147,6 +231,8 @@ const PAGE_STYLES = `
   font-weight: 650;
   letter-spacing: -.035em;
   line-height: 1.25;
+  animation: how-domino-flow 3.2s ease-in-out infinite;
+  animation-delay: var(--step-delay);
 }
 .how-step-description {
   max-width: 235px;
@@ -156,7 +242,75 @@ const PAGE_STYLES = `
   font-weight: 400;
   letter-spacing: -.012em;
   line-height: 1.55;
+  animation: how-domino-flow 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--step-delay) + 90ms);
 }
+
+@keyframes how-flowline {
+  to { background-position: -24px 0; }
+}
+@keyframes how-living-path {
+  0% { transform: scaleX(0); opacity: .15; }
+  65% { transform: scaleX(1); opacity: .75; }
+  100% { transform: scaleX(1); opacity: .15; }
+}
+@keyframes how-line-travel {
+  0% { left: 0; opacity: 0; }
+  8% { opacity: 1; }
+  86% { opacity: 1; }
+  100% { left: calc(100% - 22px); opacity: 0; }
+}
+@keyframes how-spark-bridge {
+  0% { left: 0; opacity: 0; transform: scale(.6) rotate(-25deg); }
+  12% { opacity: 1; }
+  75% { opacity: 1; transform: scale(1) rotate(25deg); }
+  100% { left: calc(100% - 13px); opacity: 0; transform: scale(.65) rotate(65deg); }
+}
+@keyframes how-soft-connection {
+  0%, 100% { transform: scale(1); opacity: .78; }
+  48% { transform: scale(1.65); opacity: 1; }
+}
+@keyframes how-continuous-journey {
+  0% { left: calc(16.666667% + 34px); opacity: 0; }
+  5% { opacity: 1; }
+  95% { opacity: 1; }
+  100% { left: calc(83.333333% - 46px); opacity: 0; }
+}
+@keyframes how-progressive-bloom {
+  0%, 100% { transform: scale(1); }
+  42% { transform: scale(1.055); }
+  58% { transform: scale(1.015); }
+}
+@keyframes how-pulse-relay {
+  0%, 18%, 100% {
+    box-shadow: 0 14px 26px rgba(90, 90, 110, .12);
+    filter: saturate(1);
+  }
+  42% {
+    box-shadow: 0 0 0 7px rgba(151, 125, 232, .09), 0 16px 32px rgba(90, 90, 110, .2);
+    filter: saturate(1.12);
+  }
+}
+@keyframes how-synchro {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(-2px) rotate(-5deg); }
+  65% { transform: translateY(0) rotate(4deg); }
+}
+@keyframes how-domino-flow {
+  0%, 18%, 100% { transform: translateY(0); opacity: 1; }
+  38% { transform: translateY(-3px); opacity: .82; }
+  52% { transform: translateY(0); opacity: 1; }
+}
+@keyframes how-orbit-signal {
+  to { transform: rotate(360deg); }
+}
+@keyframes how-echo-motion {
+  0% { transform: scale(.9); opacity: 0; }
+  20% { opacity: .55; }
+  75% { opacity: 0; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
 @media (min-width: 1500px) {
   .how-process { max-width: 1160px; }
 }
@@ -203,7 +357,8 @@ const PAGE_STYLES = `
     gap: 42px;
     width: 100%;
   }
-  .how-connector { display: none; }
+  .how-connector,
+  .how-journey-runner { display: none; }
   .how-step { padding: 0 8px; }
   .how-step-title {
     margin-top: 19px;
@@ -215,7 +370,6 @@ const PAGE_STYLES = `
     font-size: 13px;
   }
 }
-/* Explicit page animation requested: keep the route indicator moving. */
 `;
 
 const STEPS = [
@@ -251,16 +405,21 @@ export default function HowWeWork() {
 
             <div className="how-process">
               <span className="how-connector how-connector-one" aria-hidden="true">
+                <span className="how-connector-flow" />
                 <span className="how-connector-runner" />
+                <Sparkles className="how-connector-spark" />
                 <span className="how-connector-end" />
               </span>
               <span className="how-connector how-connector-two" aria-hidden="true">
+                <span className="how-connector-flow" />
                 <span className="how-connector-runner" />
+                <Sparkles className="how-connector-spark" />
                 <span className="how-connector-end" />
               </span>
+              <span className="how-journey-runner" aria-hidden="true" />
 
-              {STEPS.map((step) => (
-                <article className="how-step" key={step.title}>
+              {STEPS.map((step, index) => (
+                <article className={`how-step how-step-${index + 1}`} key={step.title}>
                   <div className={`how-icon ${step.iconClass}`}>
                     {step.icon}
                   </div>
