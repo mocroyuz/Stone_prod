@@ -772,3 +772,23 @@ img,
 .landing-marquee { animation: landing-marquee 48s linear infinite !important; will-change: transform; }
 
 
+
+
+/* Ouverture fluide du panneau Collaborateurs depuis la barre du bas. */
+.stone-invite-backdrop {
+  transition:
+    opacity 240ms cubic-bezier(.22, 1, .36, 1),
+    visibility 240ms linear,
+    backdrop-filter 240ms cubic-bezier(.22, 1, .36, 1);
+}
+.stone-invite-panel {
+  transition:
+    opacity 280ms cubic-bezier(.22, 1, .36, 1),
+    transform 360ms cubic-bezier(.22, 1, .36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stone-invite-backdrop,
+  .stone-invite-panel {
+    transition-duration: 1ms !important;
+  }
+}
