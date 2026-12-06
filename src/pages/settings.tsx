@@ -5872,6 +5872,7 @@ function ChannelsSection({
             channel={channel}
             connection={connections[channel.key] ?? { connected: false }}
             pending={pendingKey === channel.key}
+            disabled={limitReached && !connections[channel.key]?.connected}
             t={t}
             isDark={isDark}
             onToggle={() => handleToggle(channel.key)}
