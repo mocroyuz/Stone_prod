@@ -7,7 +7,6 @@ export type SocialProvider =
   | "x"
   | "bluesky"
   | "mastodon"
-  | "google_business";
 
 export type SocialStatus = {
   success?: boolean;
@@ -27,7 +26,6 @@ const SLUG: Record<SocialProvider, string> = {
   x: "x",
   bluesky: "bluesky",
   mastodon: "mastodon",
-  google_business: "google-business",
 };
 
 const LABEL: Record<SocialProvider, string> = {
@@ -36,7 +34,6 @@ const LABEL: Record<SocialProvider, string> = {
   x: "X",
   bluesky: "Bluesky",
   mastodon: "Mastodon",
-  google_business: "Google Business Profile",
 };
 
 function toConnection(status: SocialStatus): Connection {
@@ -81,7 +78,6 @@ export async function startSocialLogin(
     linkedin: ["linkedin.com", "www.linkedin.com"],
     x: ["x.com", "www.x.com"],
     mastodon: [] as string[],
-    google_business: ["accounts.google.com"],
   }[provider];
   if (provider !== "mastodon" && !allowed.includes(target.hostname)) {
     throw new Error("Unexpected authorization host for " + LABEL[provider] + ".");
