@@ -198,6 +198,7 @@ const ANIMATION_KEYFRAMES = `
   transition:
     transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
     scale 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    rotate 300ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 200ms ease-out,
     border-color 200ms ease-out,
     color 200ms ease-out;
@@ -552,7 +553,6 @@ export default function BottomBar({
                 <span
                   className={[
                     "bb-motion flex items-center justify-center",
-                    
                     isAddMenuOpen ? "rotate-[135deg]" : "rotate-0",
                   ].join(" ")}
                 >
