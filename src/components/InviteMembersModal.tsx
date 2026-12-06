@@ -10,7 +10,6 @@ import {
   CalendarDays,
   Check,
   ChevronDown,
-  Code2,
   Copy,
   Link2,
   Loader2,
@@ -44,8 +43,6 @@ type InviteMembersModalProps = {
   workspace?: string;
   members?: WorkspaceMember[];
   inviteLink?: string;
-  /** Code d'intégration copié par « Get embed code ». */
-  embedCode?: string;
   onInvite?: (emails: string[], role: InviteRole) => void | Promise<void>;
 };
 
@@ -185,7 +182,6 @@ export default function InviteMembersModal({
   offsetLeft = 0,
   members: initialMembers = [],
   inviteLink,
-  embedCode,
   onInvite,
 }: InviteMembersModalProps) {
   const copy = COPY[lang];
@@ -310,19 +306,6 @@ export default function InviteMembersModal({
     }
   };
 
-  const copyEmbedCode = async () => {
-    if (!embedCode) {
-      setNotice(copy.embedUnavailable);
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(embedCode);
-      setNotice("");
-    } catch {
-      setNotice(copy.copyFailed);
-    }
-  };
-
   const updateMemberRole = (id: string, next: InviteRole) =>
     setRoleOverrides((current) => ({ ...current, [id]: next }));
 
@@ -339,9 +322,6 @@ export default function InviteMembersModal({
   const field = isDark
     ? "border-white/10 bg-white/[0.04] focus-within:border-white/25"
     : "border-zinc-200 bg-white focus-within:border-zinc-400";
-  const accent = isDark
-    ? "text-zinc-300 hover:text-white"
-    : "text-zinc-600 hover:text-zinc-950";
 
   return (
     <div
@@ -597,26 +577,6 @@ export default function InviteMembersModal({
               </li>
             ))}
           </ul>
-
-          {/* Pied */}
-          <div className={`mt-4 flex items-center gap-4 border-t pt-4 ${divider}`}>
-            <button
-              type="button"
-              onClick={() => void copyInviteLink()}
-              className={`flex items-center gap-1.5 text-[14px] font-medium transition ${accent}`}
-            >
-              {copied ? <Check className="h-4 w-4" /> : <Link2 className="h-4 w-4" />}
-              {copied ? copy.copied : copy.copyLink}
-            </button>
-            <button
-              type="button"
-              onClick={() => void copyEmbedCode()}
-              className={`flex items-center gap-1.5 text-[14px] font-medium transition ${accent}`}
-            >
-              <Code2 className="h-4 w-4" />
-              {copy.embed}
-            </button>
-          </div>
         </div>
       </div>
     </div>
