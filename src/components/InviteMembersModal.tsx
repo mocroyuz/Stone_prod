@@ -256,9 +256,9 @@ export default function InviteMembersModal({
       id="stone-invite-members-dialog"
       className="stone-invite-backdrop fixed inset-0 z-[90] flex items-end justify-center px-4"
       style={{
-        // Collée à la bottom bar : safe-area/16px + barre (64px) + 12px d'écart.
+        // Collée à la bottom bar : safe-area/16px + barre (64px) + 6px d'écart.
         paddingLeft: `calc(1rem + ${offsetLeft}px)`,
-        paddingBottom: "calc(max(16px, env(safe-area-inset-bottom)) + 64px + 12px)",
+        paddingBottom: "calc(max(16px, env(safe-area-inset-bottom)) + 64px + 6px)",
         opacity: open ? 1 : 0,
         visibility: open ? "visible" : "hidden",
         pointerEvents: open ? "auto" : "none",
@@ -280,7 +280,7 @@ export default function InviteMembersModal({
           opacity: open ? 1 : 0,
           transform: open ? "translateY(0) scale(1)" : "translateY(28px) scale(.96)",
           transformOrigin: "bottom center",
-          maxHeight: "calc(100dvh - 112px - max(16px, env(safe-area-inset-bottom)))",
+          maxHeight: "calc(100dvh - 106px - max(16px, env(safe-area-inset-bottom)))",
         }}
       >
         <div className="flex items-start gap-3">

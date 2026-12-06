@@ -222,6 +222,9 @@ export default function BottomBar({
   const [isIdeaOpen, setIsIdeaOpen] = useState(false);
   const [isCollaboratorsOpen, setIsCollaboratorsOpen] = useState(false);
   const [menuShift, setMenuShift] = useState(0);
+  // La barre reste au-dessus du voile de la modale (donc nette) pendant
+  // l'ouverture et jusqu'à la fin du fondu de fermeture.
+  const [isBarRaised, setIsBarRaised] = useState(false);
 
   const addButtonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -239,7 +242,7 @@ export default function BottomBar({
 
   const handleCollaboratorsClick = useCallback(() => {
     setIsAddMenuOpen(false);
-    setIsCollaboratorsOpen(true);
+    setIsCollaboratorsOpen((open) => !open);
   }, []);
 
   const closeCollaborators = useCallback(() => {
@@ -336,6 +339,15 @@ export default function BottomBar({
     };
   }, [isAddMenuOpen, closeMenu]);
 
+  useEffect(() => {
+    if (isCollaboratorsOpen) {
+      setIsBarRaised(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setIsBarRaised(false), 320);
+    return () => window.clearTimeout(timer);
+  }, [isCollaboratorsOpen]);
+
   // Bord gauche du menu = bord gauche du bouton « + » ;
   // on ne décale que si le menu dépasserait de l'écran.
   useEffect(() => {
@@ -406,7 +418,10 @@ export default function BottomBar({
 
       <nav
         aria-label={c.quickActionsAria}
-        className="pointer-events-none fixed bottom-0 right-0 z-30 flex justify-center px-4"
+        className={[
+          "pointer-events-none fixed bottom-0 right-0 flex justify-center px-4",
+          isBarRaised ? "z-[100]" : "z-30",
+        ].join(" ")}
         style={{
           left: offsetLeft,
           paddingBottom: "max(16px, env(safe-area-inset-bottom))",
