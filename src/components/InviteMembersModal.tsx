@@ -388,13 +388,16 @@ export default function InviteMembersModal({
           }}
         >
           {calendarOpen ? (
-            <section className="flex min-h-[380px] flex-1 flex-col" aria-labelledby="stone-invite-calendar-title">
+            <section className="flex min-h-0 flex-1 flex-col" aria-labelledby="stone-invite-calendar-title">
               <header className={`mb-4 flex items-center gap-3 border-b pb-3 ${divider}`}>
                 <div className="min-w-0 flex-1">
                   <h2 id="stone-invite-calendar-title" className="text-[17px] font-semibold tracking-[-0.02em]">
                     {copy.calendarTitle}
                   </h2>
                   <p className={`mt-1 text-[12px] ${muted}`}>
+                    {copy.calendarDescription}
+                  </p>
+                  <p className={`mt-1 text-[13px] font-medium ${muted}`}>
                     {calendarDate.toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", {
                       day: "numeric",
                       month: "long",
@@ -413,7 +416,7 @@ export default function InviteMembersModal({
                 </button>
               </header>
 
-              <div className="min-h-0 flex-1">
+              <div className="min-h-0 flex-1 overflow-y-auto">
                 <CalendarPicker
                   value={calendarDate}
                   onChange={setCalendarDate}
