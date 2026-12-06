@@ -1,8 +1,13 @@
-import { useEffect, useRef, useState } from "react";
 import { Building2, HandHelping, Search } from "lucide-react";
 import { Nav } from "./Landing";
 
-type ActivePopup = "plan" | "publish" | null;
+/*
+  Animation (cycle de 4 s) :
+  - 0 s → 3 s   : le point traverse la ligne de gauche à droite
+  - 1,5 s (37,5 %) : le point arrive sur "Plan your content"  → popup 1
+  - 3 s   (75 %)   : le point arrive sur "Publish and improve" → popup 2
+  - 3 s → 4 s   : pause, puis le cycle recommence
+*/
 
 const PAGE_STYLES = `
 .how-page {
@@ -55,6 +60,8 @@ const PAGE_STYLES = `
   background: #e6e6eb;
   pointer-events: none;
 }
+
+/* ---------- Le point ---------- */
 .how-dot {
   position: absolute;
   z-index: 4;
@@ -69,8 +76,14 @@ const PAGE_STYLES = `
   box-shadow: 0 0 0 1px rgba(141,120,228,.22);
   transform: translateX(-50%);
   pointer-events: none;
-  will-change: left;
+  animation: how-dot-move 4s linear infinite;
 }
+@keyframes how-dot-move {
+  0%        { left: 16.666667%; }
+  75%, 100% { left: 83.333333%; }
+}
+
+/* ---------- Étapes ---------- */
 .how-step {
   position: relative;
   z-index: 2;
@@ -122,6 +135,8 @@ const PAGE_STYLES = `
   letter-spacing: -.012em;
   line-height: 1.55;
 }
+
+/* ---------- Popups (étapes 2 et 3) ---------- */
 .how-step-2 .how-step-description,
 .how-step-3 .how-step-description {
   position: absolute;
@@ -133,22 +148,36 @@ const PAGE_STYLES = `
   margin: 0;
   padding: 12px 14px;
   box-sizing: border-box;
-  border: 1px solid #eeeeF2;
+  border: 1px solid #eeeef2;
   border-radius: 12px;
   background: #fff;
   box-shadow: 0 10px 28px rgba(20,20,35,.09);
   opacity: 0;
   visibility: hidden;
   transform: translate(-50%, 8px) scale(.98);
-  transition: opacity .22s ease, transform .22s ease, visibility .22s ease;
   pointer-events: none;
 }
-.how-step-2 .how-step-description.is-visible,
-.how-step-3 .how-step-description.is-visible {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(-50%, 0) scale(1);
+.how-step-2 .how-step-description {
+  animation: how-popup-plan 4s linear infinite;
 }
+.how-step-3 .how-step-description {
+  animation: how-popup-publish 4s linear infinite;
+}
+
+/* Popup 1 : apparaît quand le point arrive au milieu (37,5 %) */
+@keyframes how-popup-plan {
+  0%, 37.5% { opacity: 0; visibility: hidden;  transform: translate(-50%, 8px) scale(.98); }
+  41%, 58%  { opacity: 1; visibility: visible; transform: translate(-50%, 0) scale(1); }
+  62%, 100% { opacity: 0; visibility: hidden;  transform: translate(-50%, 8px) scale(.98); }
+}
+
+/* Popup 2 : apparaît quand le point arrive au bout (75 %) */
+@keyframes how-popup-publish {
+  0%, 75%   { opacity: 0; visibility: hidden;  transform: translate(-50%, 8px) scale(.98); }
+  79%, 96%  { opacity: 1; visibility: visible; transform: translate(-50%, 0) scale(1); }
+  99%, 100% { opacity: 0; visibility: hidden;  transform: translate(-50%, 8px) scale(.98); }
+}
+
 @media (min-width: 1500px) {
   .how-process { max-width: 1160px; }
 }
@@ -191,9 +220,11 @@ const PAGE_STYLES = `
     margin-top: 19px;
     font-size: 17px;
   }
+  /* Sur mobile : pas d'animation, les descriptions restent visibles */
   .how-step-description,
   .how-step-2 .how-step-description,
   .how-step-3 .how-step-description {
+    animation: none;
     position: static;
     display: block;
     width: auto;
@@ -236,44 +267,6 @@ const STEPS = [
 ];
 
 export default function HowWeWork() {
-  const dotRef = useRef<HTMLSpanElement>(null);
-  const [activePopup, setActivePopup] = useState<ActivePopup>(null);
-
-  useEffect(() => {
-    const travelDuration = 3000;
-    const endPause = 700;
-    const cycleDuration = travelDuration + endPause;
-    const startTime = performance.now();
-    let animationFrame = 0;
-
-    const animate = (now: number) => {
-      const elapsed = (now - startTime) % cycleDuration;
-      const progress = Math.min(elapsed / travelDuration, 1);
-      const left = 16.666667 + progress * 66.666666;
-
-      if (dotRef.current) {
-        dotRef.current.style.left = `${left}%`;
-      }
-
-      let nextPopup: ActivePopup = null;
-      if (elapsed >= 1500 && elapsed < 2250) {
-        nextPopup = "plan";
-      } else if (elapsed >= travelDuration) {
-        nextPopup = "publish";
-      }
-
-      setActivePopup((current) =>
-        current === nextPopup ? current : nextPopup
-      );
-
-      animationFrame = window.requestAnimationFrame(animate);
-    };
-
-    animationFrame = window.requestAnimationFrame(animate);
-
-    return () => window.cancelAnimationFrame(animationFrame);
-  }, []);
-
   return (
     <>
       <Nav />
@@ -284,27 +277,14 @@ export default function HowWeWork() {
             <h1 className="how-title" id="how-we-work-title">How it works?</h1>
             <div className="how-process">
               <span className="how-track" aria-hidden="true" />
-              <span ref={dotRef} className="how-dot" aria-hidden="true" />
-              {STEPS.map((step, index) => {
-                const popupKey =
-                  index === 1 ? "plan" : index === 2 ? "publish" : null;
-                const isPopupVisible =
-                  popupKey !== null && activePopup === popupKey;
-
-                return (
-                  <article className={`how-step how-step-${index + 1}`} key={step.title}>
-                    <div className={`how-icon ${step.iconClass}`}>
-                      {step.icon}
-                    </div>
-                    <h2 className="how-step-title">{step.title}</h2>
-                    <p
-                      className={`how-step-description${isPopupVisible ? " is-visible" : ""}`}
-                    >
-                      {step.description}
-                    </p>
-                  </article>
-                );
-              })}
+              <span className="how-dot" aria-hidden="true" />
+              {STEPS.map((step, index) => (
+                <article className={`how-step how-step-${index + 1}`} key={step.title}>
+                  <div className={`how-icon ${step.iconClass}`}>{step.icon}</div>
+                  <h2 className="how-step-title">{step.title}</h2>
+                  <p className="how-step-description">{step.description}</p>
+                </article>
+              ))}
             </div>
           </div>
         </section>
