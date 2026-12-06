@@ -88,7 +88,9 @@ void main() {
   vec2 cover = pic > box ? vec2(box / pic, 1.0) : vec2(1.0, pic / box);
   // The frame is a mask over the picture: while it's small the picture inside is larger, and it settles back as the
   // frame grows, so the card opens onto the picture rather than shrinking it.
-  vec2 uv = (v_uv - 0.5) * cover * scale * scale * (1.0 - 0.05 * u_hover) + 0.5;
+  // Keep the gradient aligned with the card while it scales in. This prevents the inner edge
+  // of right-column cards from sampling a darker strip of the image during the reveal.
+  vec2 uv = (v_uv - 0.5) * cover + 0.5;
   // The picture is premultiplied, so its own transparent corners stay transparent instead of turning black.
   color = texture(u_image, uv) * alpha;
 }`;
@@ -511,7 +513,7 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
                 className="relative w-full overflow-hidden rounded-[16px]"
                 style={{
                   aspectRatio: aspect,
-                  backgroundImage: `radial-gradient(ellipse at 24% 22%, ${it.gradient.glow} 0%, transparent 54%), radial-gradient(ellipse at 88% 86%, ${it.gradient.flare} 0%, transparent 43%), linear-gradient(90deg, ${it.gradient.middle} 0%, ${it.gradient.start} 55%, ${it.gradient.end} 100%)`,
+                  backgroundImage: `radial-gradient(ellipse 67.2% 102.4% at 24.2% 22.6%, ${it.gradient.glow} 0%, transparent 100%), radial-gradient(ellipse 51.6% 78.6% at 88.3% 86.9%, ${it.gradient.flare} 0%, transparent 100%), linear-gradient(90deg, ${it.gradient.middle} 0%, ${it.gradient.start} 55%, ${it.gradient.end} 100%)`,
                 }}
               >
                 <span
