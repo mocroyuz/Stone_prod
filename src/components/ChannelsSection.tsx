@@ -28,8 +28,6 @@ import {
   XIcon,
   BlueskyIcon,
   MastodonIcon,
-  GoogleBusinessIcon,
-  RedditIcon,
 } from "./IntegrationIcons";
 
 import {
@@ -73,8 +71,6 @@ export type ChannelKey =
   | "x"
   | "bluesky"
   | "mastodon"
-  | "google_business"
-  | "reddit";
 
 export type IconComponent = ComponentType<{
   className?: string;
@@ -172,8 +168,6 @@ export const CHANNELS: Channel[] = [
   { key: "x", name: "X", subtitle: "Profile", accountLabel: "X Account", icon: XIcon, comingSoon: true },
   { key: "bluesky", name: "Bluesky", subtitle: "Profile", accountLabel: "Bluesky Account", icon: BlueskyIcon, comingSoon: true },
   { key: "mastodon", name: "Mastodon", subtitle: "Profile", accountLabel: "Mastodon Account", icon: MastodonIcon, comingSoon: true },
-  { key: "google_business", name: "Google Business Profile", subtitle: "Business listing", accountLabel: "Business Profile", icon: GoogleBusinessIcon, comingSoon: true },
-  { key: "reddit", name: "Reddit", subtitle: "Community", accountLabel: "Reddit Account", icon: RedditIcon, comingSoon: true },
 ];
 
 const initialConnections: ConnectionState = {
@@ -187,7 +181,6 @@ const initialConnections: ConnectionState = {
   x: { connected: false },
   bluesky: { connected: false },
   mastodon: { connected: false },
-  google_business: { connected: false },
   reddit: { connected: false },
 };
 
@@ -362,7 +355,6 @@ function mockHandleFor(key: ChannelKey): string {
     x: "",
     bluesky: "",
     mastodon: "",
-    google_business: "",
     reddit: "",
   };
   return handles[key];
