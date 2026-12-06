@@ -3569,8 +3569,7 @@ export default function NewPostModal({
       ...(validNetworks.includes("threads") && scheduleAction !== "save_in_folder"
         ? (["threads"] as const)
         : []),
-      ...validNetworks.filter((network) =>
-      ),
+      // Only channels handled by the dedicated client-side publishing flows above.
     ];
 
     const mediaByNetwork: Partial<Record<SocialNetworkId, File[]>> = {};
