@@ -244,7 +244,6 @@ export default function BottomBar({
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
   const [isIdeaOpen, setIsIdeaOpen] = useState(false);
   const [isCollaboratorsOpen, setIsCollaboratorsOpen] = useState(false);
-  const [menuShift, setMenuShift] = useState(0);
   // La barre reste au-dessus du voile de la modale (donc nette) pendant
   // l'ouverture et jusqu'à la fin du fondu de fermeture.
   const [isBarRaised, setIsBarRaised] = useState(false);
@@ -371,23 +370,6 @@ export default function BottomBar({
     return () => window.clearTimeout(timer);
   }, [isCollaboratorsOpen]);
 
-  // Bord gauche du menu = bord gauche du bouton « + » ;
-  // on ne décale que si le menu dépasserait de l'écran.
-  useEffect(() => {
-    if (!isAddMenuOpen) {
-      setMenuShift(0);
-      return;
-    }
-    const menu = menuRef.current;
-    const button = addButtonRef.current;
-    if (!menu || !button) return;
-    const overflow =
-      button.getBoundingClientRect().left +
-      menu.offsetWidth -
-      (window.innerWidth - 16);
-    setMenuShift(overflow > 0 ? -overflow : 0);
-  }, [isAddMenuOpen]);
-
   /* ── Styles dérivés ────────────────────────────────────── */
 
   const focusRing = [
@@ -449,7 +431,7 @@ export default function BottomBar({
         <div className="relative">
           <ul
             className={[
-              "pointer-events-auto flex items-center gap-2 rounded-full p-2",
+              "pointer-events-auto relative flex items-center gap-2 rounded-full p-2",
               "backdrop-blur-xl backdrop-saturate-150",
               barTone,
             ].join(" ")}
@@ -476,7 +458,7 @@ export default function BottomBar({
             </li>
 
             {/* « + » */}
-            <li className="relative">
+            <li>
               {isAddMenuOpen && (
                 <div
                   ref={menuRef}
@@ -485,9 +467,8 @@ export default function BottomBar({
                   aria-label={resolvedAddLabel}
                   aria-orientation="vertical"
                   onKeyDown={handleMenuKeyDown}
-                  style={{ marginLeft: menuShift }}
                   className={[
-                    "bb-anim pointer-events-auto absolute bottom-full left-0 mb-5 origin-bottom-left",
+                    "bb-anim pointer-events-auto absolute bottom-full left-0 right-0 mx-auto mb-5 origin-bottom",
                     "w-[min(300px,calc(100vw-32px))] rounded-[22px] p-1.5 backdrop-blur-xl",
                     "animate-[addMenuIn_360ms_cubic-bezier(0.4,0,0.2,1)_both]",
                     menuTone,
