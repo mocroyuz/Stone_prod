@@ -183,6 +183,26 @@ describe("renouvellement préventif de session", () => {
     expect(mod.getAccessToken()).toBe("FRESH_ACCESS");
   });
 
+  it("renouvelle périodiquement une session active même si le JWT est encore valide", async () => {
+    const mod = await loadModule();
+    const validToken = jwtWithExpiry(Math.floor(Date.now() / 1000) + 3600);
+    mockFetch(jsonResponse({ session: { access_token: validToken } }));
+    await mod.signIn("a@b.c", "pw");
+
+    const startedAt = Date.now();
+    vi.useFakeTimers();
+    vi.setSystemTime(startedAt + 10 * 60_000);
+    const fetchMock = mockFetch(
+      jsonResponse({ session: { access_token: "PERIODIC_REFRESH" } })
+    );
+
+    await mod.keepSessionAlive();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(callUrl(fetchMock, 0)).toBe("/api/auth/refresh");
+    expect(mod.getAccessToken()).toBe("PERIODIC_REFRESH");
+  });
+
   it("ne renouvelle pas un JWT encore suffisamment valide", async () => {
     const mod = await loadModule();
     const validToken = jwtWithExpiry(Math.floor(Date.now() / 1000) + 3600);
