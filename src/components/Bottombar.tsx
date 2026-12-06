@@ -7,8 +7,8 @@ import {
   type ReactNode,
 } from "react";
 import { Users } from "lucide-react";
-import { navigate } from "../hooks/useHashRoute";
 import NewIdeaModal, { type NewIdeaValues } from "./Newideamodal";
+import InviteMembersModal from "./InviteMembersModal";
 
 /* ─────────────────────────────────────────────────────────
  * Language / i18n
@@ -55,8 +55,8 @@ function useLanguage(): Lang {
 
 type Copy = {
   quickActionsAria: string;
-  followersLabel: string;
-  followersTitle: string;
+  collaboratorsLabel: string;
+  collaboratorsTitle: string;
   defaultAddLabel: string;
   closeMenu: string;
   menu: {
@@ -68,8 +68,8 @@ type Copy = {
 const COPY: Record<Lang, Copy> = {
   en: {
     quickActionsAria: "Quick actions",
-    followersLabel: "Followers",
-    followersTitle: "Followers",
+    collaboratorsLabel: "Collaborators",
+    collaboratorsTitle: "Collaborators",
     defaultAddLabel: "New post",
     closeMenu: "Close menu",
     menu: {
@@ -85,8 +85,8 @@ const COPY: Record<Lang, Copy> = {
   },
   fr: {
     quickActionsAria: "Actions rapides",
-    followersLabel: "Abonnés",
-    followersTitle: "Abonnés",
+    collaboratorsLabel: "Collaborateurs",
+    collaboratorsTitle: "Collaborateurs",
     defaultAddLabel: "Nouvelle publication",
     closeMenu: "Fermer le menu",
     menu: {
@@ -106,7 +106,7 @@ const COPY: Record<Lang, Copy> = {
  * Types publics
  * ───────────────────────────────────────────────────────── */
 
-export type BottomBarTab = "followers" | "add";
+export type BottomBarTab = "collaborators" | "add";
 
 type BottomBarProps = {
   /** Thème. */
@@ -220,6 +220,7 @@ export default function BottomBar({
 
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
   const [isIdeaOpen, setIsIdeaOpen] = useState(false);
+  const [isCollaboratorsOpen, setIsCollaboratorsOpen] = useState(false);
   const [menuShift, setMenuShift] = useState(0);
 
   const addButtonRef = useRef<HTMLButtonElement>(null);
@@ -236,9 +237,13 @@ export default function BottomBar({
     if (restoreFocus) addButtonRef.current?.focus();
   }, []);
 
-  const handleFollowersClick = useCallback(() => {
+  const handleCollaboratorsClick = useCallback(() => {
     setIsAddMenuOpen(false);
-    navigate("insights");
+    setIsCollaboratorsOpen(true);
+  }, []);
+
+  const closeCollaborators = useCallback(() => {
+    setIsCollaboratorsOpen(false);
   }, []);
 
   const handleAddClick = useCallback(() => {
@@ -358,13 +363,13 @@ export default function BottomBar({
       : "focus-visible:ring-offset-[#faf9f6]",
   ].join(" ");
 
-  const isFollowersActive = active === "followers";
+  const isCollaboratorsActive = active === "collaborators" || isCollaboratorsOpen;
 
-  const followersTone = isDark
-    ? isFollowersActive
+  const collaboratorsTone = isDark
+    ? isCollaboratorsActive
       ? "border border-white/50 bg-white/10 text-white"
       : "border border-white/10 bg-[#141416] text-neutral-300 hover:border-white/25 hover:text-white"
-    : isFollowersActive
+    : isCollaboratorsActive
       ? "border border-black/70 bg-black/[0.04] text-black"
       : "border border-black/10 bg-white text-black/70 hover:border-black/25 hover:text-black";
 
@@ -419,19 +424,21 @@ export default function BottomBar({
             <li>
               <button
                 type="button"
-                aria-label={c.followersLabel}
-                title={c.followersTitle}
-                aria-current={isFollowersActive ? "page" : undefined}
-                onClick={handleFollowersClick}
+                aria-label={c.collaboratorsLabel}
+                title={c.collaboratorsTitle}
+                aria-haspopup="dialog"
+                aria-expanded={isCollaboratorsOpen}
+                aria-controls="stone-invite-members-dialog"
+                onClick={handleCollaboratorsClick}
                 className={[
                   "bb-motion relative flex h-12 w-12 items-center justify-center rounded-full",
                   "transition duration-150 active:scale-90",
                   focusRing,
-                  followersTone,
+                  collaboratorsTone,
                 ].join(" ")}
               >
                 {FollowersIcon}
-                {isFollowersActive && (
+                {isCollaboratorsActive && (
                   <span
                     aria-hidden
                     className="absolute bottom-1.5 h-1 w-1 rounded-full bg-current"
@@ -523,6 +530,12 @@ export default function BottomBar({
         onClose={closeIdea}
         onSubmit={submitIdea}
         isDark={isDark}
+      />
+      <InviteMembersModal
+        open={isCollaboratorsOpen}
+        onClose={closeCollaborators}
+        isDark={isDark}
+        lang={lang}
       />
     </>
   );
