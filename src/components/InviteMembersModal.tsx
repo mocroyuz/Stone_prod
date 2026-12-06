@@ -13,6 +13,7 @@ import {
   Copy,
   Link2,
   Loader2,
+  Users,
   X,
 } from "lucide-react";
 import { useDialog } from "../hooks/useDialog";
@@ -92,7 +93,7 @@ const COPY: Record<Lang, {
   memberRole: (name: string) => string;
 }> = {
   en: {
-    title: "Invite team to collaborate",
+    title: "Invite collaborators",
     subtitle: (workspace) => `Collaborate with your team on ${workspace}.`,
     emailLabel: "Email",
     placeholder: "name@company.com",
@@ -130,7 +131,7 @@ const COPY: Record<Lang, {
     memberRole: (name) => `Role of ${name}`,
   },
   fr: {
-    title: "Inviter l’équipe à collaborer",
+    title: "Inviter des collaborateurs",
     subtitle: (workspace) => `Travaillez avec votre équipe sur ${workspace}.`,
     emailLabel: "E-mail",
     placeholder: "nom@entreprise.com",
@@ -363,20 +364,23 @@ export default function InviteMembersModal({
           style={{ maxHeight: "calc(100dvh - 122px - max(16px, env(safe-area-inset-bottom)))" }}
         >
           {/* En-tête */}
-          <div className="flex items-start gap-3">
-            <div className="min-w-0 flex-1">
-              <h2 id="stone-invite-title" className="text-[19px] font-semibold leading-tight tracking-tight">
-                {copy.title}
-              </h2>
-              <p className={`mt-1.5 text-[13px] leading-5 ${muted}`}>
-                {copy.subtitle(workspace)}
-              </p>
-            </div>
+          <div className="flex items-center gap-3">
+            <span
+              aria-hidden
+              className={`grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border ${isDark
+                ? "border-white/10 bg-white/[0.05] text-zinc-300 shadow-[0_1px_2px_rgba(0,0,0,.4)]"
+                : "border-black/[0.06] bg-white text-zinc-500 shadow-[0_1px_2px_rgba(16,24,40,.06),0_4px_10px_-6px_rgba(16,24,40,.12)]"}`}
+            >
+              <Users className="h-5 w-5" strokeWidth={1.8} />
+            </span>
+            <h2 id="stone-invite-title" className="min-w-0 flex-1 truncate text-[20px] font-semibold leading-tight tracking-tight">
+              {copy.title}
+            </h2>
             <button
               type="button"
               onClick={onClose}
               aria-label={copy.close}
-              className={`-mr-1.5 -mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors ${muted} ${isDark ? "hover:bg-white/[0.08]" : "hover:bg-black/[0.05]"}`}
+              className={`-mr-1 grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors ${muted} ${isDark ? "hover:bg-white/[0.08]" : "hover:bg-black/[0.05]"}`}
             >
               <X className="h-4 w-4" />
             </button>
