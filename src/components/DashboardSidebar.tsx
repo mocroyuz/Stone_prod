@@ -33,6 +33,7 @@ import {
   PinterestIcon,
   ThreadsIcon,
   BlueskyIcon,
+  MastodonIcon,
   type MonoTone,
 } from "./IntegrationIcons";
 import { PLAN } from "../data/channelConfig";
@@ -1142,7 +1143,8 @@ type NetworkKey =
   | "youtube"
   | "pinterest"
   | "threads"
-  | "bluesky";
+  | "bluesky"
+  | "mastodon";
 
 const channelsMemory = { open: [] as string[] };
 
@@ -1156,6 +1158,7 @@ const NETWORK_ICONS: Record<NetworkKey, IconComponent> = {
   pinterest: PinterestIcon,
   threads: ThreadsIcon as IconComponent,
   bluesky: BlueskyIcon,
+  mastodon: MastodonIcon,
 };
 
 /**
@@ -1177,6 +1180,7 @@ function getNetworkId(channel: ConnectedChannel): NetworkKey | null {
   if (raw.includes("pinterest")) return "pinterest";
   if (raw.includes("threads")) return "threads";
   if (raw.includes("bluesky")) return "bluesky";
+  if (raw.includes("mastodon")) return "mastodon";
   if (raw === "x" || raw.includes("twitter")) return "x";
   return null;
 }
