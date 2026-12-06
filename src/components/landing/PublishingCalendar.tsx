@@ -22,6 +22,8 @@ import {
   TikTokIcon,
   XIcon,
   YouTubeIcon,
+  BlueskyIcon,
+  MastodonIcon,
   isFullBleedIcon,
 } from "../IntegrationIcons";
 
@@ -37,7 +39,17 @@ import {
    comme la vue « 3 Days » de l'app.
 ============================================================ */
 
-type Network = "instagram" | "tiktok" | "youtube" | "linkedin" | "pinterest" | "threads" | "facebook" | "x";
+type Network =
+  | "instagram"
+  | "tiktok"
+  | "youtube"
+  | "linkedin"
+  | "pinterest"
+  | "threads"
+  | "facebook"
+  | "x"
+  | "bluesky"
+  | "mastodon";
 type NetIcon = (props: { className?: string }) => ReactNode;
 
 const NETWORK_ICONS: Record<Network, NetIcon> = {
@@ -49,6 +61,8 @@ const NETWORK_ICONS: Record<Network, NetIcon> = {
   youtube: YouTubeIcon,
   pinterest: PinterestIcon,
   threads: ThreadsIcon as unknown as NetIcon,
+  bluesky: BlueskyIcon,
+  mastodon: MastodonIcon,
 };
 
 type Post = { day: number; time: number; network: Network; title: string; img?: string };
@@ -91,8 +105,10 @@ const POSTS: Post[] = [
   { day: 4, time: 15, network: "youtube", title: "Weekly recap and highlights", img: img("photo-1769175052948-368c307bb573") },
   { day: 4, time: 16.5, network: "instagram", title: "Weekly recap — carousel", img: img("photo-1769175052948-368c307bb573") },
   { day: 5, time: 10, network: "pinterest", title: "Moodboard for the next launch", img: img("photo-1708853162956-6610d9785508") },
+  { day: 5, time: 13.5, network: "bluesky", title: "A note for our community" },
   { day: 5, time: 17.5, network: "x", title: "Launch countdown thread" },
   { day: 6, time: 11.5, network: "threads", title: "A thought to share today" },
+  { day: 6, time: 15.5, network: "mastodon", title: "A thought from the team" },
 ];
 
 const EVENTS: Event[] = [
