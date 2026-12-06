@@ -62,6 +62,8 @@ type EmailChip = { id: number; email: string; valid: boolean };
 const COPY: Record<Lang, {
   title: string;
   subtitle: (workspace: string) => string;
+  workspaceNameLabel: string;
+  workspaceNamePlaceholder: string;
   emailLabel: string;
   placeholder: string;
   addHint: string;
@@ -100,6 +102,8 @@ const COPY: Record<Lang, {
   en: {
     title: "Invite collaborators",
     subtitle: (workspace) => `Collaborate with your team on ${workspace}.`,
+    workspaceNameLabel: "WORKSPACE NAME",
+    workspaceNamePlaceholder: "Name your workspace",
     emailLabel: "Email",
     placeholder: "name@company.com",
     addHint: "Press Enter or comma to add",
@@ -141,6 +145,8 @@ const COPY: Record<Lang, {
   fr: {
     title: "Inviter des collaborateurs",
     subtitle: (workspace) => `Travaillez avec votre équipe sur ${workspace}.`,
+    workspaceNameLabel: "NOM DE L’ESPACE DE TRAVAIL",
+    workspaceNamePlaceholder: "Nommer votre espace de travail",
     emailLabel: "E-mail",
     placeholder: "nom@entreprise.com",
     addHint: "Appuyez sur Entrée ou une virgule pour ajouter",
@@ -207,6 +213,16 @@ export default function InviteMembersModal({
       ),
     [invited, initialMembers, roleOverrides]
   );
+  const generatedWorkspaceName = useMemo(
+    () => members.map((member) => member.name.trim()).filter(Boolean).join(", "),
+    [members]
+  );
+  const workspaceOwnerId = members.find((member) => member.role === "Owner")?.id;
+  const workspaceNameStorageKey = workspaceOwnerId
+    ? `stone:workspace-name:${workspaceOwnerId}`
+    : null;
+  const [workspaceName, setWorkspaceName] = useState("");
+  const [workspaceNameCustomized, setWorkspaceNameCustomized] = useState(false);
   const [chips, setChips] = useState<EmailChip[]>([]);
   const [draft, setDraft] = useState("");
   const [role, setRole] = useState<InviteRole>("Editor");
@@ -235,6 +251,36 @@ export default function InviteMembersModal({
     const timer = window.setTimeout(() => inputRef.current?.focus(), 180);
     return () => window.clearTimeout(timer);
   }, [open]);
+
+  useEffect(() => {
+    if (workspaceNameCustomized) return;
+
+    try {
+      const savedName = workspaceNameStorageKey
+        ? window.localStorage.getItem(workspaceNameStorageKey)
+        : null;
+      if (savedName !== null) {
+        setWorkspaceName(savedName);
+        setWorkspaceNameCustomized(true);
+        return;
+      }
+    } catch {
+      // Le nom reste modifiable même si le stockage local est indisponible.
+    }
+
+    setWorkspaceName(generatedWorkspaceName);
+  }, [generatedWorkspaceName, workspaceNameStorageKey, workspaceNameCustomized]);
+
+  const handleWorkspaceNameChange = (value: string) => {
+    setWorkspaceName(value);
+    setWorkspaceNameCustomized(true);
+    if (!workspaceNameStorageKey) return;
+    try {
+      window.localStorage.setItem(workspaceNameStorageKey, value);
+    } catch {
+      // Le champ reste utilisable pendant la session.
+    }
+  };
 
   useEffect(() => {
     if (calendarOpen) {
@@ -387,6 +433,29 @@ export default function InviteMembersModal({
               : undefined,
           }}
         >
+          {!calendarOpen && (
+            <div
+              data-invite-reveal="workspace-name"
+              className={`mb-4 rounded-[15px] border p-3 ${field}`}
+            >
+              <label
+                htmlFor="stone-workspace-name"
+                className={`block text-[10px] font-semibold tracking-[0.12em] ${muted}`}
+              >
+                {copy.workspaceNameLabel}
+              </label>
+              <input
+                id="stone-workspace-name"
+                type="text"
+                value={workspaceName}
+                onChange={(event) => handleWorkspaceNameChange(event.target.value)}
+                maxLength={120}
+                placeholder={copy.workspaceNamePlaceholder}
+                aria-label={copy.workspaceNameLabel}
+                className="mt-1.5 w-full bg-transparent text-[16px] font-semibold tracking-[-0.02em] text-inherit outline-none placeholder:font-normal placeholder:text-zinc-400"
+              />
+            </div>
+          )}
           {calendarOpen ? (
             <section className="flex min-h-0 flex-1 flex-col" aria-labelledby="stone-invite-calendar-title">
               <header className={`mb-4 flex items-center gap-3 border-b pb-3 ${divider}`}>
