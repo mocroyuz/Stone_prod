@@ -32,6 +32,11 @@ export interface WorkspaceMember {
   pending?: boolean;
   /** Le membre est l'utilisateur connecté. */
   you?: boolean;
+  /**
+   * Pseudo issu du profil (distinct du nom complet et de l'e-mail).
+   * Pour le propriétaire, il sert de nom par défaut à l'espace de travail.
+   */
+  pseudo?: string;
 }
 
 type InviteMembersModalProps = {
@@ -213,16 +218,18 @@ export default function InviteMembersModal({
       ),
     [invited, initialMembers, roleOverrides]
   );
-  const generatedWorkspaceName = useMemo(
-    () => members.map((member) => member.name.trim()).filter(Boolean).join(", "),
-    [members]
-  );
-  const workspaceOwnerId = members.find((member) => member.role === "Owner")?.id;
-  const workspaceNameStorageKey = workspaceOwnerId
-    ? `stone:workspace-name:${workspaceOwnerId}`
-    : null;
-  const [workspaceName, setWorkspaceName] = useState("");
-  const [workspaceNameCustomized, setWorkspaceNameCustomized] = useState(false);
+
+  // Nom de l'espace de travail.
+  // - Valeur par défaut : le pseudo du profil du propriétaire (ni nom complet, ni e-mail).
+  // - `null` = jamais modifié : on affiche le pseudo. Une chaîne, même vide, est un choix
+  //   explicite de l'utilisateur et prime toujours.
+  // - Totalement indépendant de la liste des collaborateurs et du profil du propriétaire.
+  const owner = members.find((member) => member.role === "Owner");
+  const ownerPseudo = owner?.pseudo?.trim() ?? "";
+  const workspaceNameStorageKey = owner?.id ? `stone:workspace-name:${owner.id}` : null;
+  const [customWorkspaceName, setCustomWorkspaceName] = useState<string | null>(null);
+  const workspaceName = customWorkspaceName ?? ownerPseudo;
+
   const [chips, setChips] = useState<EmailChip[]>([]);
   const [draft, setDraft] = useState("");
   const [role, setRole] = useState<InviteRole>("Editor");
@@ -252,28 +259,21 @@ export default function InviteMembersModal({
     return () => window.clearTimeout(timer);
   }, [open]);
 
+  // Restaure le nom enregistré dès que le propriétaire (donc la clé) est connu.
+  // Ne dépend pas de `open` : rouvrir la modale ne réinitialise rien.
   useEffect(() => {
-    if (workspaceNameCustomized) return;
-
+    if (!workspaceNameStorageKey) return;
     try {
-      const savedName = workspaceNameStorageKey
-        ? window.localStorage.getItem(workspaceNameStorageKey)
-        : null;
-      if (savedName !== null) {
-        setWorkspaceName(savedName);
-        setWorkspaceNameCustomized(true);
-        return;
-      }
+      const saved = window.localStorage.getItem(workspaceNameStorageKey);
+      // Si l'utilisateur a déjà saisi quelque chose avant l'arrivée du profil, sa saisie prime.
+      if (saved !== null) setCustomWorkspaceName((current) => current ?? saved);
     } catch {
-      // Le nom reste modifiable même si le stockage local est indisponible.
+      // Le nom reste modifiable pendant la session même sans stockage local.
     }
-
-    setWorkspaceName(generatedWorkspaceName);
-  }, [generatedWorkspaceName, workspaceNameStorageKey, workspaceNameCustomized]);
+  }, [workspaceNameStorageKey]);
 
   const handleWorkspaceNameChange = (value: string) => {
-    setWorkspaceName(value);
-    setWorkspaceNameCustomized(true);
+    setCustomWorkspaceName(value);
     if (!workspaceNameStorageKey) return;
     try {
       window.localStorage.setItem(workspaceNameStorageKey, value);
@@ -433,28 +433,6 @@ export default function InviteMembersModal({
               : undefined,
           }}
         >
-          {!calendarOpen && (
-            <div data-invite-reveal="workspace-name" className="mb-5">
-              <label
-                htmlFor="stone-workspace-name"
-                className="mb-1.5 block text-[14px] font-semibold"
-              >
-                {copy.workspaceNameLabel}
-              </label>
-              <input
-                id="stone-workspace-name"
-                type="text"
-                value={workspaceName}
-                onChange={(event) => handleWorkspaceNameChange(event.target.value)}
-                maxLength={120}
-                placeholder={copy.workspaceNamePlaceholder}
-                aria-label={copy.workspaceNameLabel}
-                className={`h-11 w-full rounded-[12px] border px-3 text-[14px] font-normal outline-none transition-colors focus:ring-2 focus:ring-zinc-400/20 ${isDark
-                  ? "border-white/10 bg-white/[0.04] text-white placeholder:text-zinc-500 focus:border-white/25"
-                  : "border-zinc-200 bg-white text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400"}`}
-              />
-            </div>
-          )}
           {calendarOpen ? (
             <section className="flex min-h-0 flex-1 flex-col" aria-labelledby="stone-invite-calendar-title">
               <header className={`mb-4 flex items-center gap-3 border-b pb-3 ${divider}`}>
@@ -584,6 +562,28 @@ export default function InviteMembersModal({
                   <CalendarDays className={`h-4 w-4 ${muted}`} />
                 </button>
               </div>
+            </div>
+          </div>
+
+          {/* Nom de l'espace de travail : même gabarit que le champ e-mail (label, bordure, hauteur, police) */}
+          <div data-invite-reveal="workspace-name" className="mt-6">
+            <label htmlFor="stone-workspace-name" className="block text-[14px] font-semibold">
+              {copy.workspaceNameLabel}
+            </label>
+            <div
+              className={`mt-2 flex min-h-[44px] min-w-0 items-center rounded-[12px] border p-1.5 transition-colors ${field}`}
+            >
+              <input
+                id="stone-workspace-name"
+                type="text"
+                value={workspaceName}
+                onChange={(event) => handleWorkspaceNameChange(event.target.value)}
+                maxLength={120}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder={copy.workspaceNamePlaceholder}
+                className="h-8 min-w-0 flex-1 bg-transparent px-1.5 text-[13px] outline-none placeholder:text-zinc-400"
+              />
             </div>
           </div>
 
