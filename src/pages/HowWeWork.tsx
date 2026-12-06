@@ -5,20 +5,19 @@ const PAGE_STYLES = `
 .how-page {
   min-height: 100svh;
   box-sizing: border-box;
-  display: grid;
-  place-items: center;
-  padding: 8.75vh 5vw;
-  background: #dedede;
+  display: block;
+  padding: 76px 0 0;
+  background: #fff;
   color: #101010;
   font-family: var(--font-display, inherit);
 }
 .how-canvas {
   position: relative;
-  width: 90vw;
-  max-width: 1600px;
-  height: 82.5vh;
+  width: 100%;
+  max-width: none;
+  height: calc(100svh - 76px);
   min-height: 620px;
-  max-height: 1040px;
+  max-height: none;
   overflow: hidden;
   background: #fff;
 }
@@ -115,16 +114,19 @@ const PAGE_STYLES = `
 @media (max-width: 760px) {
   .how-page {
     display: block;
-    padding: 12px;
+    padding: 76px 0 0;
+    min-height: 100svh;
+    background: #fff;
   }
   .how-canvas {
     width: 100%;
     height: auto;
-    min-height: calc(100svh - 24px);
+    min-height: calc(100svh - 76px);
     max-height: none;
     padding: 54px 27px 48px;
     overflow: hidden;
     box-sizing: border-box;
+    background: #fff;
   }
   .how-intro {
     position: relative;
