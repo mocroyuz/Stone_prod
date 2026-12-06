@@ -90,7 +90,7 @@ void main() {
   // frame grows, so the card opens onto the picture rather than shrinking it.
   // Keep the gradient aligned with the card while it scales in. This prevents the inner edge
   // of right-column cards from sampling a darker strip of the image during the reveal.
-  vec2 uv = (v_uv - 0.5) * cover + 0.5;
+  vec2 uv = (v_uv - 0.5) * cover * (1.0 - 0.05 * u_hover) + 0.5;
   // The picture is premultiplied, so its own transparent corners stay transparent instead of turning black.
   color = texture(u_image, uv) * alpha;
 }`;
