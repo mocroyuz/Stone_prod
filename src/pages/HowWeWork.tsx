@@ -291,7 +291,17 @@ export default function HowWeWork() {
               <circle cx="560" cy="364" r="16" fill="#fff" />
               <circle cx="560" cy="364" r="8.5" fill="#c8c8c8" />
               <circle cx="811" cy="178" r="16" fill="#fff" />
-              <circle cx="811" cy="178" r="8.5" fill="#c8c8c8" />
+              <circle cx="811" cy="178" r="12" fill="#c8c8c8" />
+              <text
+                x="811"
+                y="178"
+                fill="#111"
+                fontFamily="Arial, Helvetica, sans-serif"
+                fontSize="16"
+                fontWeight="700"
+                textAnchor="middle"
+                dominantBaseline="central"
+              >3</text>
             </g>
           </svg>
 
