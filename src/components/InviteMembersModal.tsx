@@ -421,7 +421,6 @@ export default function InviteMembersModal({
                   value={calendarDate}
                   onChange={setCalendarDate}
                   isDark={isDark}
-                  onClose={closeCalendar}
                   variant="expanded"
                 />
               </div>
