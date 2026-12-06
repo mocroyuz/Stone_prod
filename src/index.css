@@ -783,8 +783,9 @@ img,
 }
 .stone-invite-panel {
   transition:
-    opacity 280ms cubic-bezier(.22, 1, .36, 1),
-    transform 360ms cubic-bezier(.22, 1, .36, 1);
+    opacity 300ms cubic-bezier(.22, 1, .36, 1),
+    transform 420ms cubic-bezier(.22, 1, .36, 1);
+  will-change: transform, opacity;
 }
 @media (prefers-reduced-motion: reduce) {
   .stone-invite-backdrop,

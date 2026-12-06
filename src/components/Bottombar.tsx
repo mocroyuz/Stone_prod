@@ -536,6 +536,7 @@ export default function BottomBar({
         onClose={closeCollaborators}
         isDark={isDark}
         lang={lang}
+        offsetLeft={offsetLeft}
       />
     </>
   );

@@ -34,6 +34,8 @@ type InviteMembersModalProps = {
   onClose: () => void;
   isDark?: boolean;
   lang?: Lang;
+  /** Décalage à gauche (ex : sidebar) : centre la modale sur la même zone que la bottom bar. */
+  offsetLeft?: number;
   workspace?: string;
   members?: WorkspaceMember[];
   inviteLink?: string;
@@ -127,6 +129,7 @@ export default function InviteMembersModal({
   onClose,
   isDark = false,
   lang = "en",
+  offsetLeft = 0,
   workspace = "Stone",
   members: initialMembers = [],
   inviteLink,
@@ -251,8 +254,11 @@ export default function InviteMembersModal({
     <div
       aria-hidden={!open}
       id="stone-invite-members-dialog"
-      className="stone-invite-backdrop fixed inset-0 z-[90] flex items-center justify-center p-4"
+      className="stone-invite-backdrop fixed inset-0 z-[90] flex items-end justify-center px-4"
       style={{
+        // Collée à la bottom bar : safe-area/16px + barre (64px) + 12px d'écart.
+        paddingLeft: `calc(1rem + ${offsetLeft}px)`,
+        paddingBottom: "calc(max(16px, env(safe-area-inset-bottom)) + 64px + 12px)",
         opacity: open ? 1 : 0,
         visibility: open ? "visible" : "hidden",
         pointerEvents: open ? "auto" : "none",
@@ -269,10 +275,12 @@ export default function InviteMembersModal({
         aria-modal="true"
         aria-labelledby="stone-invite-title"
         tabIndex={-1}
-        className={`stone-invite-panel relative w-full max-w-[430px] overflow-hidden rounded-[26px] border p-5 sm:p-6 outline-none ${surface}`}
+        className={`stone-invite-panel relative w-full max-w-[430px] overflow-y-auto rounded-[26px] border p-5 sm:p-6 outline-none ${surface}`}
         style={{
           opacity: open ? 1 : 0,
-          transform: open ? "translateY(0) scale(1)" : "translateY(14px) scale(.97)",
+          transform: open ? "translateY(0) scale(1)" : "translateY(28px) scale(.96)",
+          transformOrigin: "bottom center",
+          maxHeight: "calc(100dvh - 112px - max(16px, env(safe-area-inset-bottom)))",
         }}
       >
         <div className="flex items-start gap-3">
