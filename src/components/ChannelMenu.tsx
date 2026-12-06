@@ -17,6 +17,8 @@ import {
   isFullBleedIcon,
   PinterestIcon,
   ThreadsIcon,
+  BlueskyIcon,
+  MastodonIcon,
 } from "./IntegrationIcons";
 
 type IconComponent = ComponentType<{ className?: string }>;
@@ -30,6 +32,8 @@ const NETWORK_ICONS: Record<string, IconComponent> = {
   youtube: YouTubeIcon as IconComponent,
   pinterest: PinterestIcon as IconComponent,
   threads: ThreadsIcon as IconComponent,
+  bluesky: BlueskyIcon as IconComponent,
+  mastodon: MastodonIcon as IconComponent,
 };
 
 function getNetworkIcon(channel?: ConnectedChannel): IconComponent | undefined {
@@ -46,6 +50,8 @@ function getNetworkIcon(channel?: ConnectedChannel): IconComponent | undefined {
   if (raw.includes("linkedin")) return NETWORK_ICONS.linkedin;
   if (raw.includes("pinterest")) return NETWORK_ICONS.pinterest;
   if (raw.includes("threads")) return NETWORK_ICONS.threads;
+  if (raw.includes("bluesky")) return NETWORK_ICONS.bluesky;
+  if (raw.includes("mastodon")) return NETWORK_ICONS.mastodon;
   if (raw === "x" || raw.includes("twitter")) return NETWORK_ICONS.x;
   return undefined;
 }
