@@ -194,13 +194,20 @@ const ANIMATION_KEYFRAMES = `
   0%   { opacity: 0; }
   100% { opacity: 1; }
 }
+.bb-motion {
+  transition:
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease-out,
+    border-color 200ms ease-out,
+    color 200ms ease-out;
+}
 @media (prefers-reduced-motion: reduce) {
   .bb-anim { animation: none !important; }
   .bb-motion { transition: none !important; }
 }
 `;
 
-const EASE = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 
 /* ─────────────────────────────────────────────────────────
  * Composant
@@ -466,7 +473,7 @@ export default function BottomBar({
                 onClick={handleCollaboratorsClick}
                 className={[
                   "bb-motion relative flex h-12 w-12 items-center justify-center rounded-full",
-                  "transition duration-200 ease-out hover:scale-[1.06] active:scale-95",
+                  "hover:scale-[1.06] active:scale-95",
                   focusRing,
                   collaboratorsTone,
                 ].join(" ")}
@@ -537,7 +544,7 @@ export default function BottomBar({
                 onClick={handleAddClick}
                 className={[
                   "bb-motion flex h-12 w-12 items-center justify-center rounded-full",
-                  "transition duration-200 ease-out hover:scale-[1.06] active:scale-95",
+                  "hover:scale-[1.06] active:scale-95",
                   focusRing,
                   addTone,
                 ].join(" ")}
@@ -545,8 +552,7 @@ export default function BottomBar({
                 <span
                   className={[
                     "bb-motion flex items-center justify-center",
-                    "transition-transform duration-300",
-                    EASE,
+                    
                     isAddMenuOpen ? "rotate-[135deg]" : "rotate-0",
                   ].join(" ")}
                 >
@@ -607,8 +613,8 @@ function MenuItem({
       onClick={onClick}
       style={{ animationDelay: `${delay}ms` }}
       className={[
-        "bb-anim group flex w-full items-center gap-3 rounded-[16px] p-2 text-left",
-        "outline-none transition duration-150 active:scale-[0.98]",
+        "bb-anim bb-motion group flex w-full items-center gap-3 rounded-[16px] p-2 text-left",
+        "outline-none active:scale-[0.98]",
         "animate-[addItemIn_240ms_cubic-bezier(0.22,1,0.36,1)_both]",
         isDark
           ? "hover:bg-white/[0.07] focus-visible:bg-white/[0.09] focus-visible:ring-1 focus-visible:ring-white/25"
@@ -618,7 +624,7 @@ function MenuItem({
       <span
         className={[
           "flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px]",
-          "transition-transform duration-200 group-hover:scale-105",
+          "bb-motion group-hover:scale-105",
           isDark ? "bg-white/10 text-white" : "bg-black/[0.05] text-black",
         ].join(" ")}
       >
