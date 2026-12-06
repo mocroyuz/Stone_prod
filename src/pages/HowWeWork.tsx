@@ -15,7 +15,7 @@ const PAGE_STYLES = `
   overflow: hidden;
   background: #f2f2f2;
   color: #111;
-  font-family: var(--font-display, inherit);
+  font-family: 'Urbanist', 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 .how-board {
   position: relative;
@@ -41,7 +41,7 @@ const PAGE_STYLES = `
 }
 .how-eyebrow {
   margin: 2px 0 0;
-  color: #e4b900;
+  color: #777;
   font-size: clamp(14px, 1.35vw, 18px);
   font-weight: 750;
   letter-spacing: -.035em;
@@ -73,11 +73,11 @@ const PAGE_STYLES = `
 }
 .how-direction-light {
   background: rgba(255,255,255,.82);
-  color: #dfb600;
+  color: #888;
 }
 .how-direction-dark {
   background: #090909;
-  color: #f2c600;
+  color: #dedede;
 }
 .how-direction svg {
   width: 22px;
@@ -105,8 +105,8 @@ const PAGE_STYLES = `
   color: #111;
 }
 .how-step-card-featured {
-  border-color: #efc300;
-  background: #f3c900;
+  border-color: #bdbdbd;
+  background: #c9c9c9;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -250,7 +250,7 @@ function Road() {
     >
       <path
         d="M-70 238 C105 95 235 62 386 108 C535 154 627 273 790 292 C956 311 1084 263 1200 190 C1305 124 1390 86 1510 126"
-        stroke="#f3c800"
+        stroke="#bcbcbc"
         strokeWidth="66"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -265,7 +265,7 @@ function Road() {
       />
       <g transform="translate(744 281) rotate(31)">
         <rect x="-18" y="-9" width="36" height="18" rx="5" fill="#111" />
-        <rect x="-9" y="-6" width="18" height="12" rx="2.5" fill="#f3c800" />
+        <rect x="-9" y="-6" width="18" height="12" rx="2.5" fill="#d2d2d2" />
         <rect x="-14" y="-11" width="7" height="3" rx="1.2" fill="#111" />
         <rect x="7" y="-11" width="7" height="3" rx="1.2" fill="#111" />
         <rect x="-14" y="8" width="7" height="3" rx="1.2" fill="#111" />
