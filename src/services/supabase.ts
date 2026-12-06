@@ -290,6 +290,7 @@ function setMfaPending(value: boolean): void {
 // ============================================================
 
 let accessTokenInMemory: string | null = null;
+let accessTokenReceivedAt = 0;
 
 export function getAccessToken(): string | null {
   if (accessTokenInMemory) return accessTokenInMemory;
@@ -298,6 +299,7 @@ export function getAccessToken(): string | null {
   const legacyToken = readStoredValue(ACCESS_TOKEN_KEY);
   if (legacyToken) {
     accessTokenInMemory = legacyToken;
+    accessTokenReceivedAt = Date.now();
     removeStoredValue(ACCESS_TOKEN_KEY);
   }
   return accessTokenInMemory;
@@ -347,6 +349,7 @@ function saveSession(session: AuthSession | null): void {
 
   if (session.access_token) {
     accessTokenInMemory = session.access_token;
+    accessTokenReceivedAt = Date.now();
     writeSessionHint(true);
   }
 
@@ -357,6 +360,7 @@ function saveSession(session: AuthSession | null): void {
 
 export function clearSession(): void {
   accessTokenInMemory = null;
+  accessTokenReceivedAt = 0;
   removeStoredValue(ACCESS_TOKEN_KEY);
   removeStoredValue(REFRESH_TOKEN_KEY);
   writeSessionHint(false);
@@ -484,10 +488,12 @@ async function refreshAccessToken(legacyRefreshToken?: string): Promise<boolean>
 /**
  * Maintient la session active quand le dashboard reste ouvert sans requête API.
  * Le refresh token reste exclusivement dans le cookie HttpOnly du serveur.
- * On renouvelle cinq minutes avant l'expiration du JWT et uniquement lorsque
- * l'onglet est visible. La grâce MFA est respectée pour éviter une rétrogradation AAL2.
+ * Le renouvellement périodique évite qu'un éventuel délai d'inactivité Supabase
+ * expire avant le JWT. On renouvelle également cinq minutes avant l'expiration.
+ * L'onglet doit être visible et la grâce MFA est respectée (pas de downgrade AAL2).
  */
 const SESSION_REFRESH_MARGIN_SECONDS = 5 * 60;
+const SESSION_REFRESH_INTERVAL_MS = 10 * 60_000;
 
 export async function keepSessionAlive(): Promise<void> {
   if (typeof document !== "undefined" && document.visibilityState === "hidden") {
@@ -497,13 +503,18 @@ export async function keepSessionAlive(): Promise<void> {
   if (inMfaGrace()) return;
 
   const currentToken = getAccessToken();
-  if (currentToken && !isTokenExpiring(currentToken, SESSION_REFRESH_MARGIN_SECONDS)) {
-    return;
-  }
-
   if (!currentToken && !shouldAttemptSessionRestore()) {
     return;
   }
+
+  const tokenExpiring = currentToken
+    ? isTokenExpiring(currentToken, SESSION_REFRESH_MARGIN_SECONDS)
+    : false;
+  const refreshIntervalElapsed =
+    !accessTokenReceivedAt ||
+    Date.now() - accessTokenReceivedAt >= SESSION_REFRESH_INTERVAL_MS;
+
+  if (!tokenExpiring && !refreshIntervalElapsed) return;
 
   await refreshAccessToken();
 }
@@ -1055,6 +1066,7 @@ export function consumeOAuthRedirect(): Promise<OAuthRedirectResult> {
 
   oauthRedirectPromise = (async (): Promise<OAuthRedirectResult> => {
     const previousAccess = getAccessToken();
+    const previousAccessReceivedAt = accessTokenReceivedAt;
     const previouslyPending = isMfaPending();
 
     try {
@@ -1064,6 +1076,7 @@ export function consumeOAuthRedirect(): Promise<OAuthRedirectResult> {
       console.error("OAuth redirect handling failed:", error);
       try {
         accessTokenInMemory = previousAccess;
+        accessTokenReceivedAt = previousAccessReceivedAt;
         removeStoredValue(ACCESS_TOKEN_KEY);
         removeStoredValue(REFRESH_TOKEN_KEY);
         setMfaPending(previouslyPending);
