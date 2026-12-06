@@ -3,6 +3,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type RefObject,
 } from "react";
@@ -51,6 +52,10 @@ const ROLES: { value: InviteRole; description: Record<Lang, string> }[] = [
   { value: "Editor", description: { en: "Can create and edit projects", fr: "Peut créer et modifier les projets" } },
   { value: "Admin", description: { en: "Can manage members and workspace settings", fr: "Peut gérer les membres et les paramètres" } },
 ];
+
+/** Index d'apparition échelonnée des blocs à l'ouverture. */
+const reveal = (index: number): CSSProperties =>
+  ({ "--i": index }) as CSSProperties;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -348,10 +353,11 @@ export default function InviteMembersModal({
         aria-modal="true"
         aria-labelledby="stone-invite-title"
         tabIndex={-1}
+        data-open={open}
         className={`stone-invite-panel relative w-full max-w-[350px] outline-none`}
         style={{
           opacity: open ? 1 : 0,
-          transform: open ? "translateY(0) scale(1)" : "translateY(28px) scale(.96)",
+          transform: open ? "translateY(0) scale(1)" : "translateY(40px) scale(.94)",
           transformOrigin: "bottom center",
         }}
       >
@@ -360,7 +366,7 @@ export default function InviteMembersModal({
           style={{ maxHeight: "calc(100dvh - 106px - max(16px, env(safe-area-inset-bottom)))" }}
         >
           {/* En-tête */}
-          <div className="flex items-center gap-3">
+          <div className="stone-invite-reveal flex items-center gap-3" style={reveal(0)}>
             <span
               aria-hidden
               className={`grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border ${isDark
@@ -383,7 +389,7 @@ export default function InviteMembersModal({
           </div>
 
           {/* Lien de partage */}
-          <div className={`mt-5 rounded-[18px] p-3.5 ${section}`}>
+          <div className={`stone-invite-reveal mt-5 rounded-[18px] p-3.5 ${section}`} style={reveal(1)}>
             <div className="flex flex-col gap-3 px-0.5">
               <div className="min-w-0">
                 <p className="text-[14px] font-semibold leading-tight">{copy.linkTitle}</p>
@@ -435,10 +441,10 @@ export default function InviteMembersModal({
           </div>
 
           {/* E-mail */}
-          <label htmlFor="stone-invite-email" className="mt-6 block text-[14px] font-semibold">
+          <label htmlFor="stone-invite-email" className="stone-invite-reveal mt-6 block text-[14px] font-semibold" style={reveal(2)}>
             {copy.emailLabel}
           </label>
-          <div className="mt-2 flex flex-col gap-2">
+          <div className="stone-invite-reveal mt-2 flex flex-col gap-2" style={reveal(2)}>
             <div
               className={`flex min-h-[44px] min-w-0 flex-1 flex-wrap items-center gap-1.5 rounded-[12px] border p-1.5 transition-colors ${field}`}
               onClick={() => inputRef.current?.focus()}
@@ -525,11 +531,11 @@ export default function InviteMembersModal({
           )}
 
           {/* Membres */}
-          <h3 className="mt-6 flex items-baseline gap-2 text-[14px] font-semibold">
+          <h3 className="stone-invite-reveal mt-6 flex items-baseline gap-2 text-[14px] font-semibold" style={reveal(3)}>
             {copy.members}
             <span className={`text-[12px] font-normal tabular-nums ${muted}`}>{members.length}</span>
           </h3>
-          <ul className="mt-2 max-h-[240px] overflow-y-auto">
+          <ul className="stone-invite-reveal mt-2 max-h-[240px] overflow-y-auto" style={reveal(3)}>
             {members.length === 0 ? (
               <li className={`rounded-xl border border-dashed px-3 py-4 text-center text-[12px] ${isDark ? "border-white/10 text-zinc-500" : "border-zinc-200 text-zinc-400"}`}>
                 {copy.emptyMembers}
