@@ -5320,6 +5320,7 @@ function ChannelsSection({
     const oauthErrors = providerErrors;
     const providers: CacheProvider[] = [
       "tiktok", "pinterest", "youtube", "instagram", "threads",
+      "facebook", "linkedin", "x", "mastodon",
     ];
     const pendingReturn = new Set<CacheProvider>(readReturned());
     providers.forEach((p) => {
@@ -5379,7 +5380,11 @@ function ChannelsSection({
       justReturned: boolean,
       fetchStatus: () => Promise<StatusResponse>
     ) => {
-      const cached = justReturned ? null : readCache(userId, provider);
+      // LinkedIn token expiry/revocation must be checked server-side on each
+      // Settings visit instead of trusting a local profile cache for 24 hours.
+      const cached = justReturned || provider === "linkedin"
+        ? null
+        : readCache(userId, provider);
       if (cached) {
         setConnections((current) => ({
           ...current,
@@ -5444,8 +5449,11 @@ function ChannelsSection({
       });
     };
     window.addEventListener(CHANNELS_CHANGED_EVENT, refreshConnections);
-    return () =>
+    window.addEventListener("storage", refreshConnections);
+    return () => {
       window.removeEventListener(CHANNELS_CHANGED_EVENT, refreshConnections);
+      window.removeEventListener("storage", refreshConnections);
+    };
   }, [userId]);
 
   const handleTikTokToggle = async (isReconnect = false) => {
@@ -5710,7 +5718,10 @@ function ChannelsSection({
       redirecting = true;
     } catch (error) {
       console.error(provider + " OAuth error:", error);
-      if (userId) clearCache(userId, provider);
+      // A failed attempt to start reconnecting must not erase a still-valid
+      // server-side connection or make the channel look disconnected.
+      writeReturned(readReturned().filter((item) => item !== provider));
+      setErrorMessage(formatOAuthError(provider, error, c));
     } finally {
       if (!redirecting) {
         setPendingKey(null);
