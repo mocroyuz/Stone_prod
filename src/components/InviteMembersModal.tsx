@@ -176,7 +176,6 @@ export default function InviteMembersModal({
   isDark = false,
   lang = "en",
   offsetLeft = 0,
-  workspace = "Stone",
   members: initialMembers = [],
   inviteLink,
   embedCode,
