@@ -53,6 +53,8 @@ import {
   isFullBleedIcon,
   PinterestIcon,
   ThreadsIcon,
+  BlueskyIcon,
+  MastodonIcon,
 } from "../components/IntegrationIcons";
 
 /* ============================================================
@@ -650,7 +652,9 @@ type SocialNetworkKey =
   | "tiktok"
   | "youtube"
   | "pinterest"
-  | "threads";
+  | "threads"
+  | "bluesky"
+  | "mastodon";
 
 const NETWORK_ICONS: Record<
   SocialNetworkKey,
@@ -664,6 +668,8 @@ const NETWORK_ICONS: Record<
   youtube: YouTubeIcon,
   pinterest: PinterestIcon,
   threads: ThreadsIcon,
+  bluesky: BlueskyIcon,
+  mastodon: MastodonIcon,
 };
 
 function getNetworkId(channel: ConnectedChannel): SocialNetworkKey | null {
@@ -678,6 +684,8 @@ function getNetworkId(channel: ConnectedChannel): SocialNetworkKey | null {
   if (raw.includes("linkedin")) return "linkedin";
   if (raw.includes("pinterest")) return "pinterest";
   if (raw.includes("threads")) return "threads";
+  if (raw.includes("bluesky")) return "bluesky";
+  if (raw.includes("mastodon")) return "mastodon";
   if (raw === "x" || raw.includes("twitter")) return "x";
   return null;
 }
