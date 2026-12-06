@@ -6,13 +6,13 @@ import {
   type RefObject,
 } from "react";
 import {
+  CalendarDays,
   Check,
   ChevronDown,
+  Code2,
   Copy,
   Link2,
   Loader2,
-  Send,
-  UserPlus,
   X,
 } from "lucide-react";
 import { useDialog } from "../hooks/useDialog";
@@ -39,6 +39,8 @@ type InviteMembersModalProps = {
   workspace?: string;
   members?: WorkspaceMember[];
   inviteLink?: string;
+  /** Code d'intégration copié par « Get embed code ». */
+  embedCode?: string;
   onInvite?: (emails: string[], role: InviteRole) => void | Promise<void>;
 };
 
@@ -48,14 +50,9 @@ const ROLES: { value: InviteRole; description: Record<Lang, string> }[] = [
   { value: "Admin", description: { en: "Can manage members and workspace settings", fr: "Peut gérer les membres et les paramètres" } },
 ];
 
-const ROLE_BADGE: Record<InviteRole | "Owner", string> = {
-  Owner: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300",
-  Admin: "bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400",
-  Editor: "bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-400",
-  Viewer: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300",
-};
-
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+type LinkAccess = "anyone" | "invited";
 
 type EmailChip = { id: number; email: string; valid: boolean };
 
@@ -79,11 +76,25 @@ const COPY: Record<Lang, {
   inviteSuccess: string;
   owner: string;
   invited: string;
+  linkTitle: string;
+  linkSubtitle: Record<LinkAccess, string>;
+  linkAccess: Record<LinkAccess, string>;
+  linkUnavailable: string;
+  copyLink: string;
+  copied: string;
+  copyFailed: string;
+  schedule: string;
+  scheduleUnavailable: string;
+  embed: string;
+  embedUnavailable: string;
+  removeEmail: string;
+  addAnother: string;
+  memberRole: (name: string) => string;
 }> = {
   en: {
-    title: "Invite to workspace",
+    title: "Invite team to collaborate",
     subtitle: (workspace) => `Collaborate with your team on ${workspace}.`,
-    emailLabel: "Email addresses",
+    emailLabel: "Email",
     placeholder: "name@company.com",
     addHint: "Press Enter or comma to add",
     roleLabel: "Role for new invites",
@@ -100,15 +111,32 @@ const COPY: Record<Lang, {
     inviteSuccess: "Invitation request sent.",
     owner: "Owner",
     invited: "Invited",
+    linkTitle: "Link to share",
+    linkSubtitle: {
+      anyone: "Anyone with the link can access",
+      invited: "Only invited people can access",
+    },
+    linkAccess: { anyone: "Anyone with link", invited: "Invited only" },
+    linkUnavailable: "Invite link not available yet",
+    copyLink: "Copy link",
+    copied: "Copied",
+    copyFailed: "Could not copy the invite link.",
+    schedule: "Schedule",
+    scheduleUnavailable: "Link scheduling is not connected yet.",
+    embed: "Get embed code",
+    embedUnavailable: "Embed code is not available yet.",
+    removeEmail: "Remove",
+    addAnother: "Add another…",
+    memberRole: (name) => `Role of ${name}`,
   },
   fr: {
-    title: "Inviter des collaborateurs",
+    title: "Inviter l’équipe à collaborer",
     subtitle: (workspace) => `Travaillez avec votre équipe sur ${workspace}.`,
-    emailLabel: "Adresses e-mail",
+    emailLabel: "E-mail",
     placeholder: "nom@entreprise.com",
     addHint: "Appuyez sur Entrée ou une virgule pour ajouter",
     roleLabel: "Rôle des nouveaux invités",
-    send: "Envoyer l’invitation",
+    send: "Inviter",
     sending: "Envoi…",
     members: "Collaborateurs",
     memberCount: (count) => String(count),
@@ -121,6 +149,23 @@ const COPY: Record<Lang, {
     inviteSuccess: "Demande d’invitation envoyée.",
     owner: "Propriétaire",
     invited: "Invité",
+    linkTitle: "Lien de partage",
+    linkSubtitle: {
+      anyone: "Toute personne ayant le lien peut accéder",
+      invited: "Seules les personnes invitées peuvent accéder",
+    },
+    linkAccess: { anyone: "Toute personne avec le lien", invited: "Invités uniquement" },
+    linkUnavailable: "Lien d’invitation pas encore disponible",
+    copyLink: "Copier le lien",
+    copied: "Copié",
+    copyFailed: "Impossible de copier le lien.",
+    schedule: "Planifier",
+    scheduleUnavailable: "La planification du lien n’est pas encore connectée.",
+    embed: "Code d’intégration",
+    embedUnavailable: "Le code d’intégration n’est pas encore disponible.",
+    removeEmail: "Retirer",
+    addAnother: "Ajouter une adresse…",
+    memberRole: (name) => `Rôle de ${name}`,
   },
 };
 
@@ -133,6 +178,7 @@ export default function InviteMembersModal({
   workspace = "Stone",
   members: initialMembers = [],
   inviteLink,
+  embedCode,
   onInvite,
 }: InviteMembersModalProps) {
   const copy = COPY[lang];
@@ -145,6 +191,7 @@ export default function InviteMembersModal({
   const [sending, setSending] = useState(false);
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState("");
+  const [access, setAccess] = useState<LinkAccess>("anyone");
   const nextId = useRef(0);
 
   useDialog({
@@ -163,7 +210,7 @@ export default function InviteMembersModal({
 
   const addEmails = (raw: string) => {
     const values = raw
-      .split(/[\\s,;]+/)
+      .split(/[\s,;]+/)
       .map((value) => value.trim().toLowerCase())
       .filter(Boolean);
     if (!values.length) return;
@@ -229,26 +276,55 @@ export default function InviteMembersModal({
   };
 
   const copyInviteLink = async () => {
-    if (!inviteLink) return;
+    if (!inviteLink) {
+      setNotice(copy.linkUnavailable);
+      return;
+    }
     try {
       await navigator.clipboard.writeText(inviteLink);
+      setNotice("");
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      setNotice(lang === "fr" ? "Impossible de copier le lien." : "Could not copy the invite link.");
+      setNotice(copy.copyFailed);
     }
   };
 
-  const surface = isDark
-    ? "border-white/10 bg-[#151519] text-white shadow-[0_30px_90px_-28px_rgba(0,0,0,.8)]"
-    : "border-black/[0.07] bg-white text-zinc-900 shadow-[0_30px_90px_-28px_rgba(0,0,0,.28)]";
+  const copyEmbedCode = async () => {
+    if (!embedCode) {
+      setNotice(copy.embedUnavailable);
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(embedCode);
+      setNotice("");
+    } catch {
+      setNotice(copy.copyFailed);
+    }
+  };
+
+  const updateMemberRole = (id: string, next: InviteRole) =>
+    setMembers((current) =>
+      current.map((member) => (member.id === id ? { ...member, role: next } : member))
+    );
+
+  const frame = isDark
+    ? "border-white/10 bg-[#1d1d22] shadow-[0_30px_90px_-28px_rgba(0,0,0,.8)]"
+    : "border-black/[0.05] bg-[#eef0f3] shadow-[0_30px_90px_-28px_rgba(0,0,0,.28)]";
+  const card = isDark
+    ? "bg-[#151519] text-white shadow-[0_1px_2px_rgba(0,0,0,.4),0_10px_28px_-14px_rgba(0,0,0,.6)]"
+    : "bg-white text-zinc-900 shadow-[0_1px_2px_rgba(16,24,40,.06),0_10px_28px_-14px_rgba(16,24,40,.16)]";
   const muted = isDark ? "text-zinc-400" : "text-zinc-500";
+  const section = isDark ? "bg-white/[0.04]" : "bg-[#f3f4f6]";
+  const divider = isDark ? "border-white/[0.08]" : "border-zinc-200/80";
+  const raised = isDark
+    ? "bg-white/[0.07] text-white shadow-[0_1px_2px_rgba(0,0,0,.35)]"
+    : "bg-white text-zinc-800 shadow-[0_1px_2px_rgba(16,24,40,.07),0_0_0_1px_rgba(16,24,40,.04)]";
+  const raisedHover = isDark ? "hover:bg-white/[0.11]" : "hover:bg-zinc-50";
   const field = isDark
-    ? "border-white/10 bg-white/[0.04] text-white placeholder:text-zinc-500 focus:border-white/25 focus:bg-white/[0.06]"
-    : "border-zinc-200 bg-zinc-50/70 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:bg-white";
-  const soft = isDark
-    ? "border-white/[0.08] bg-white/[0.035] hover:bg-white/[0.07]"
-    : "border-zinc-200 bg-zinc-50/70 hover:bg-zinc-100";
+    ? "border-white/10 bg-white/[0.04] focus-within:border-white/25"
+    : "border-zinc-200 bg-white focus-within:border-zinc-400";
+  const accent = isDark ? "text-teal-300 hover:text-teal-200" : "text-[#0d8585] hover:text-[#0a6a6a]";
 
   return (
     <div
@@ -275,174 +351,249 @@ export default function InviteMembersModal({
         aria-modal="true"
         aria-labelledby="stone-invite-title"
         tabIndex={-1}
-        className={`stone-invite-panel relative w-full max-w-[360px] overflow-y-auto rounded-[26px] border p-5 sm:p-6 outline-none ${surface}`}
+        className={`stone-invite-panel relative w-full max-w-[460px] overflow-hidden rounded-[30px] border p-2 outline-none ${frame}`}
         style={{
           opacity: open ? 1 : 0,
           transform: open ? "translateY(0) scale(1)" : "translateY(28px) scale(.96)",
           transformOrigin: "bottom center",
-          maxHeight: "calc(100dvh - 106px - max(16px, env(safe-area-inset-bottom)))",
         }}
       >
-        <div className="flex items-start gap-3">
-          <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border ${soft}`}>
-            <UserPlus className="h-5 w-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <h2 id="stone-invite-title" className="text-[16px] font-semibold tracking-tight">
-              {copy.title}
-            </h2>
-            <p className={`mt-1 text-[12px] leading-5 ${muted}`}>
-              {copy.subtitle(workspace)}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={copy.close}
-            className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors ${muted} hover:bg-black/[0.06] dark:hover:bg-white/[0.08]`}
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <label className={`mt-5 block text-[10px] font-semibold uppercase tracking-[.13em] ${muted}`}>
-          {copy.emailLabel}
-        </label>
         <div
-          className={`mt-2 flex min-h-[48px] flex-wrap items-center gap-1.5 rounded-2xl border p-2 transition-colors ${field}`}
-          onClick={() => inputRef.current?.focus()}
+          className={`overflow-y-auto rounded-[22px] p-5 sm:p-6 ${card}`}
+          style={{ maxHeight: "calc(100dvh - 122px - max(16px, env(safe-area-inset-bottom)))" }}
         >
-          {chips.map((chip) => (
-            <span
-              key={chip.id}
-              title={chip.valid ? chip.email : copy.invalid}
-              className={`inline-flex h-7 max-w-full items-center gap-1 rounded-full border pl-2.5 pr-1 text-[11px] ${chip.valid
-                ? isDark ? "border-white/10 bg-white/[0.07] text-zinc-200" : "border-zinc-200 bg-white text-zinc-700"
-                : "border-rose-300 bg-rose-500/10 text-rose-500"
+          {/* En-tête */}
+          <div className="flex items-start gap-3">
+            <div className="min-w-0 flex-1">
+              <h2 id="stone-invite-title" className="text-[19px] font-semibold leading-tight tracking-tight">
+                {copy.title}
+              </h2>
+              <p className={`mt-1.5 text-[13px] leading-5 ${muted}`}>
+                {copy.subtitle(workspace)}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={copy.close}
+              className={`-mr-1.5 -mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors ${muted} ${isDark ? "hover:bg-white/[0.08]" : "hover:bg-black/[0.05]"}`}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          {/* Lien de partage */}
+          <div className={`mt-5 rounded-[18px] p-3.5 ${section}`}>
+            <div className="flex items-start justify-between gap-3 px-0.5">
+              <div className="min-w-0">
+                <p className="text-[14px] font-semibold leading-tight">{copy.linkTitle}</p>
+                <p className={`mt-1 text-[12px] leading-4 ${muted}`}>{copy.linkSubtitle[access]}</p>
+              </div>
+              <div className="relative shrink-0">
+                <label htmlFor="stone-invite-access" className="sr-only">{copy.linkTitle}</label>
+                <select
+                  id="stone-invite-access"
+                  value={access}
+                  onChange={(event) => setAccess(event.target.value as LinkAccess)}
+                  className={`h-9 appearance-none rounded-[10px] py-1 pl-3 pr-8 text-[12px] font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-zinc-400/40 ${raised} ${raisedHover}`}
+                >
+                  <option value="anyone">{copy.linkAccess.anyone}</option>
+                  <option value="invited">{copy.linkAccess.invited}</option>
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 opacity-60" />
+              </div>
+            </div>
+
+            <div className={`mt-3 border-t pt-3 ${divider}`}>
+              <div className="flex items-center gap-2">
+                <div className={`flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[10px] pl-3 pr-1.5 ${raised}`}>
+                  <span className={`min-w-0 flex-1 truncate text-[12px] ${inviteLink ? "" : muted}`}>
+                    {inviteLink ?? copy.linkUnavailable}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void copyInviteLink()}
+                    aria-label={copy.copyLink}
+                    title={copy.copyLink}
+                    className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg transition ${muted} ${isDark ? "hover:bg-white/10 hover:text-white" : "hover:bg-zinc-100 hover:text-zinc-800"}`}
+                  >
+                    {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setNotice(copy.scheduleUnavailable)}
+                  className={`flex h-10 shrink-0 items-center gap-2 rounded-[10px] px-3.5 text-[13px] font-medium transition active:scale-[.98] ${raised} ${raisedHover}`}
+                >
+                  <CalendarDays className={`h-4 w-4 ${muted}`} />
+                  {copy.schedule}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* E-mail */}
+          <label htmlFor="stone-invite-email" className="mt-6 block text-[14px] font-semibold">
+            {copy.emailLabel}
+          </label>
+          <div className="mt-2 flex items-stretch gap-2">
+            <div
+              className={`flex min-h-[44px] min-w-0 flex-1 flex-wrap items-center gap-1.5 rounded-[12px] border p-1.5 transition-colors ${field}`}
+              onClick={() => inputRef.current?.focus()}
+            >
+              {chips.map((chip) => (
+                <span
+                  key={chip.id}
+                  title={chip.valid ? chip.email : copy.invalid}
+                  className={`inline-flex h-7 max-w-full items-center gap-1 rounded-lg pl-2.5 pr-1 text-[12px] ${chip.valid
+                    ? isDark ? "bg-white/[0.08] text-zinc-200" : "bg-zinc-100 text-zinc-600"
+                    : "bg-rose-500/10 text-rose-500"
+                  }`}
+                >
+                  <span className="max-w-[170px] truncate">{chip.email}</span>
+                  <button
+                    type="button"
+                    aria-label={`${copy.removeEmail} ${chip.email}`}
+                    onClick={() => setChips((current) => current.filter((item) => item.id !== chip.id))}
+                    className="grid h-5 w-5 shrink-0 place-items-center rounded-md opacity-70 transition hover:bg-black/10 hover:opacity-100"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              ))}
+              <input
+                id="stone-invite-email"
+                ref={inputRef}
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={handleInputKeyDown}
+                onBlur={() => draft.trim() && addEmails(draft)}
+                onPaste={(event) => {
+                  const pasted = event.clipboardData.getData("text");
+                  if (/[\s,;]/.test(pasted.trim())) {
+                    event.preventDefault();
+                    addEmails(pasted);
+                  }
+                }}
+                type="text"
+                inputMode="email"
+                autoComplete="off"
+                title={copy.addHint}
+                placeholder={chips.length ? copy.addAnother : copy.placeholder}
+                className="h-7 min-w-[110px] flex-1 bg-transparent px-1.5 text-[13px] outline-none placeholder:text-zinc-400"
+              />
+              <div className="relative ml-auto shrink-0">
+                <label htmlFor="stone-invite-role" className="sr-only">{copy.roleLabel}</label>
+                <select
+                  id="stone-invite-role"
+                  value={role}
+                  onChange={(event) => setRole(event.target.value as InviteRole)}
+                  className={`h-7 appearance-none rounded-lg bg-transparent py-1 pl-2 pr-6 text-[12px] font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-zinc-400/40 ${muted}`}
+                >
+                  {ROLES.map((item) => (
+                    <option key={item.value} value={item.value}>{item.value}</option>
+                  ))}
+                </select>
+                <ChevronDown className={`pointer-events-none absolute right-1.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 opacity-60 ${muted}`} />
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => void send()}
+              disabled={sending || chips.length === 0 || invalidCount > 0}
+              className="flex shrink-0 items-center justify-center gap-2 rounded-[12px] bg-[#111c26] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(16,24,40,.25),0_6px_14px_-6px_rgba(16,24,40,.45)] transition duration-200 hover:bg-[#0a131b] active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+            >
+              {sending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {sending ? copy.sending : copy.send}
+            </button>
+          </div>
+
+          {(invalidCount > 0 || notice) && (
+            <p
+              role="status"
+              className={`mt-3 rounded-xl px-3 py-2 text-[12px] ${invalidCount > 0
+                ? "bg-rose-500/10 text-rose-500"
+                : notice === copy.inviteSuccess
+                  ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  : isDark ? "bg-white/[0.06] text-zinc-300" : "bg-zinc-100 text-zinc-600"
               }`}
             >
-              <span className="max-w-[220px] truncate">{chip.email}</span>
-              <button
-                type="button"
-                aria-label={`Remove ${chip.email}`}
-                onClick={() => setChips((current) => current.filter((item) => item.id !== chip.id))}
-                className="grid h-5 w-5 shrink-0 place-items-center rounded-full opacity-70 transition hover:bg-black/10 hover:opacity-100"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            </span>
-          ))}
-          <input
-            ref={inputRef}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={handleInputKeyDown}
-            onBlur={() => draft.trim() && addEmails(draft)}
-            onPaste={(event) => {
-              const pasted = event.clipboardData.getData("text");
-              if (/[\\s,;]/.test(pasted.trim())) {
-                event.preventDefault();
-                addEmails(pasted);
-              }
-            }}
-            type="text"
-            inputMode="email"
-            autoComplete="off"
-            placeholder={chips.length ? (lang === "fr" ? "Ajouter une adresse…" : "Add another…") : copy.placeholder}
-            className="h-7 min-w-[145px] flex-1 bg-transparent px-1 text-[12px] outline-none"
-          />
-        </div>
+              {invalidCount > 0 ? copy.invalid : notice}
+            </p>
+          )}
 
-        <div className="mt-3 flex items-center justify-between gap-3">
-          <p className={`min-w-0 text-[11px] ${muted}`}>
-            {invalidCount > 0
-              ? copy.invalid
-              : chips.length > 0
-                ? lang === "fr" ? `${validChips.length} adresse(s) prête(s)` : `${validChips.length} address(es) ready`
-                : copy.addHint}
-          </p>
-          <div className="relative shrink-0">
-            <label htmlFor="stone-invite-role" className="sr-only">{copy.roleLabel}</label>
-            <select
-              id="stone-invite-role"
-              value={role}
-              onChange={(event) => setRole(event.target.value as InviteRole)}
-              className={`h-8 appearance-none rounded-lg border py-1 pl-2.5 pr-7 text-[11px] font-medium outline-none transition focus:ring-2 focus:ring-zinc-400/30 ${field}`}
-            >
-              {ROLES.map((item) => (
-                <option key={item.value} value={item.value}>{item.value}</option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 opacity-60" />
-          </div>
-        </div>
-
-        {notice && (
-          <p role="status" className={`mt-3 rounded-xl px-3 py-2 text-[11px] ${notice === copy.inviteSuccess
-            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-            : isDark ? "bg-white/[0.06] text-zinc-300" : "bg-zinc-100 text-zinc-600"
-          }`}>
-            {notice}
-          </p>
-        )}
-
-        <button
-          type="button"
-          onClick={() => void send()}
-          disabled={sending || chips.length === 0 || invalidCount > 0}
-          className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#171719] px-4 text-[12px] font-semibold text-white transition duration-200 hover:bg-black active:scale-[.985] disabled:cursor-not-allowed disabled:opacity-35 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
-        >
-          {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
-          {sending ? copy.sending : copy.send}
-        </button>
-
-        <div className="mt-5 flex items-center justify-between">
-          <span className={`text-[10px] font-semibold uppercase tracking-[.13em] ${muted}`}>
-            {copy.members}
-          </span>
-          <span className={`text-[10px] tabular-nums ${muted}`}>
-            {copy.memberCount(members.length)}
-          </span>
-        </div>
-        <ul className="mt-2 max-h-[190px] space-y-1 overflow-y-auto">
-          {members.length === 0 ? (
-            <li className={`rounded-xl border border-dashed px-3 py-4 text-center text-[11px] ${isDark ? "border-white/10 text-zinc-500" : "border-zinc-200 text-zinc-400"}`}>
-              {copy.emptyMembers}
-            </li>
-          ) : members.map((member) => (
-            <li key={member.id} className={`flex items-center gap-2.5 rounded-xl px-2 py-2 ${isDark ? "hover:bg-white/[0.04]" : "hover:bg-zinc-50"}`}>
-              {member.avatar ? (
-                <img src={member.avatar} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" />
-              ) : (
-                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-[11px] font-semibold uppercase ${isDark ? "bg-white/10 text-zinc-300" : "bg-zinc-100 text-zinc-600"}`}>
-                  {member.email.slice(0, 1)}
+          {/* Membres */}
+          <h3 className="mt-6 text-[14px] font-semibold">{copy.members}</h3>
+          <ul className="mt-2 max-h-[240px] overflow-y-auto">
+            {members.length === 0 ? (
+              <li className={`rounded-xl border border-dashed px-3 py-4 text-center text-[12px] ${isDark ? "border-white/10 text-zinc-500" : "border-zinc-200 text-zinc-400"}`}>
+                {copy.emptyMembers}
+              </li>
+            ) : members.map((member) => (
+              <li key={member.id} className="flex items-center gap-3 py-2">
+                {member.avatar ? (
+                  <img src={member.avatar} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
+                ) : (
+                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-[13px] font-semibold uppercase ${isDark ? "bg-white/10 text-zinc-300" : "bg-zinc-100 text-zinc-600"}`}>
+                    {member.email.slice(0, 1)}
+                  </span>
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5">
+                    <span className="truncate text-[14px] font-medium leading-tight">{member.name}</span>
+                    {member.pending && (
+                      <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium ${isDark ? "bg-white/10 text-zinc-300" : "bg-zinc-100 text-zinc-500"}`}>
+                        {copy.invited}
+                      </span>
+                    )}
+                  </span>
+                  <span className={`mt-0.5 block truncate text-[12px] leading-tight ${muted}`}>{member.email}</span>
                 </span>
-              )}
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[12px] font-medium">{member.name}</span>
-                <span className={`block truncate text-[10px] ${muted}`}>{member.email}</span>
-              </span>
-              <span className={`shrink-0 rounded-lg px-2 py-1 text-[10px] font-medium ${ROLE_BADGE[member.role]}`}>
-                {member.role === "Owner" ? copy.owner : member.pending ? copy.invited : member.role}
-              </span>
-            </li>
-          ))}
-        </ul>
+                {member.role === "Owner" ? (
+                  <span className="flex shrink-0 items-center gap-1.5 pr-1 text-[13px]">
+                    {copy.owner}
+                    <ChevronDown className="h-3.5 w-3.5 opacity-0" aria-hidden />
+                  </span>
+                ) : (
+                  <div className="relative shrink-0">
+                    <label htmlFor={`stone-invite-member-${member.id}`} className="sr-only">{copy.memberRole(member.name)}</label>
+                    <select
+                      id={`stone-invite-member-${member.id}`}
+                      value={member.role}
+                      onChange={(event) => updateMemberRole(member.id, event.target.value as InviteRole)}
+                      className={`h-8 appearance-none rounded-lg bg-transparent py-1 pl-2 pr-6 text-right text-[13px] outline-none transition focus-visible:ring-2 focus-visible:ring-zinc-400/40 ${isDark ? "hover:bg-white/[0.06]" : "hover:bg-zinc-50"}`}
+                    >
+                      {ROLES.map((item) => (
+                        <option key={item.value} value={item.value}>{item.value}</option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 opacity-60" />
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
 
-        {inviteLink && (
-          <div className={`mt-4 flex items-center gap-2 rounded-xl border p-2 pl-3 ${soft}`}>
-            <Link2 className={`h-3.5 w-3.5 shrink-0 ${muted}`} />
-            <span className={`min-w-0 flex-1 truncate text-[10px] ${muted}`}>{inviteLink.replace(/^https?:\/\//, "")}</span>
+          {/* Pied */}
+          <div className={`mt-4 flex items-center gap-5 border-t pt-4 ${divider}`}>
             <button
               type="button"
               onClick={() => void copyInviteLink()}
-              className={`flex h-7 shrink-0 items-center gap-1 rounded-lg border px-2 text-[10px] font-medium transition ${isDark ? "border-white/10 bg-white/[0.06] hover:bg-white/10" : "border-zinc-200 bg-white hover:bg-zinc-50"}`}
+              className={`flex items-center gap-1.5 text-[14px] font-medium transition ${accent}`}
             >
-              {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-              {copied ? "Copied" : "Copy"}
+              {copied ? <Check className="h-4 w-4" /> : <Link2 className="h-4 w-4" />}
+              {copied ? copy.copied : copy.copyLink}
+            </button>
+            <button
+              type="button"
+              onClick={() => void copyEmbedCode()}
+              className={`flex items-center gap-1.5 text-[14px] font-medium transition ${accent}`}
+            >
+              <Code2 className="h-4 w-4" />
+              {copy.embed}
             </button>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
