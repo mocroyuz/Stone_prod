@@ -1,23 +1,23 @@
 import { Building2, HandHelping, Search } from "lucide-react";
+import { Nav } from "./Landing";
 
 const PAGE_STYLES = `
 .how-page {
   min-height: 100svh;
-  display: grid;
-  place-items: center;
+  display: block;
   box-sizing: border-box;
-  padding: 8.8vh 5vw;
-  background: #e0e2e9;
+  padding: 76px 0 0;
+  background: #fff;
   color: #111;
   font-family: 'Urbanist', 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 .how-canvas {
   position: relative;
-  width: 90vw;
-  max-width: 1600px;
-  height: 82.4vh;
+  width: 100%;
+  max-width: none;
+  height: calc(100svh - 76px);
   min-height: 620px;
-  max-height: 1100px;
+  max-height: none;
   overflow: hidden;
   background: #fff;
 }
@@ -56,14 +56,41 @@ const PAGE_STYLES = `
 .how-connector::before,
 .how-connector::after {
   position: absolute;
-  top: -4px;
-  width: 8px;
-  height: 8px;
   border-radius: 50%;
   content: "";
 }
-.how-connector::before { left: 0; background: var(--dot-start); }
-.how-connector::after { right: 0; background: var(--dot-end); }
+.how-connector::before {
+  top: -4px;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  background: var(--dot-start);
+}
+.how-connector::after {
+  top: -1px;
+  left: 0;
+  width: 22px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--dot-start), var(--dot-end));
+  box-shadow: 0 0 9px color-mix(in srgb, var(--dot-end) 55%, transparent);
+  animation: how-line-travel 3.6s cubic-bezier(.45, 0, .35, 1) infinite;
+}
+.how-connector-end {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot-end);
+}
+@keyframes how-line-travel {
+  0% { left: 0; opacity: 0; }
+  8% { opacity: 1; }
+  86% { opacity: 1; }
+  100% { left: calc(100% - 22px); opacity: 0; }
+}
 .how-connector-one {
   left: calc(16.666667% + 34px);
   --dot-start: #9871ed;
@@ -73,6 +100,9 @@ const PAGE_STYLES = `
   left: calc(50% + 34px);
   --dot-start: #5bd4e6;
   --dot-end: #9871ed;
+}
+.how-connector-two::after {
+  animation-delay: 1.8s;
 }
 .how-step {
   position: relative;
@@ -129,10 +159,10 @@ const PAGE_STYLES = `
   .how-process { max-width: 1160px; }
 }
 @media (max-width: 900px) {
-  .how-page { padding: 6vh 4vw; }
+  .how-page { padding: 76px 0 0; }
   .how-canvas {
-    width: 92vw;
-    height: 88vh;
+    width: 100%;
+    height: calc(100svh - 76px);
     min-height: 620px;
   }
   .how-content { top: 27%; }
@@ -143,14 +173,17 @@ const PAGE_STYLES = `
 @media (max-width: 640px) {
   .how-page {
     display: block;
-    padding: 18px;
+    min-height: 100svh;
+    padding: 76px 0 0;
+    background: #fff;
   }
   .how-canvas {
     width: 100%;
     height: auto;
-    min-height: calc(100svh - 36px);
+    min-height: calc(100svh - 76px);
     max-height: none;
     overflow: visible;
+    background: #fff;
   }
   .how-content {
     position: relative;
@@ -181,7 +214,7 @@ const PAGE_STYLES = `
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .how-icon { scroll-behavior: auto; }
+  .how-connector::after { animation: none; display: none; }
 }
 `;
 
@@ -209,6 +242,7 @@ const STEPS = [
 export default function HowWeWork() {
   return (
     <>
+      <Nav />
       <style>{PAGE_STYLES}</style>
       <main className="how-page">
         <section className="how-canvas" aria-labelledby="how-we-work-title">
@@ -216,8 +250,12 @@ export default function HowWeWork() {
             <h1 className="how-title" id="how-we-work-title">How it works?</h1>
 
             <div className="how-process">
-              <span className="how-connector how-connector-one" aria-hidden="true" />
-              <span className="how-connector how-connector-two" aria-hidden="true" />
+              <span className="how-connector how-connector-one" aria-hidden="true">
+                <span className="how-connector-end" />
+              </span>
+              <span className="how-connector how-connector-two" aria-hidden="true">
+                <span className="how-connector-end" />
+              </span>
 
               {STEPS.map((step) => (
                 <article className="how-step" key={step.title}>
