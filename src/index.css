@@ -800,7 +800,7 @@ img,
   opacity: 0;
   visibility: hidden;
   transform: translate3d(0, 9px, 0);
-  transform-origin: bottom center;
+  transform-origin: center center;
   filter: blur(1.25px);
   transition:
     opacity 170ms cubic-bezier(.4, 0, .8, .2),
