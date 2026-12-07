@@ -766,11 +766,8 @@ export default function InviteMembersModal({
       data-motion="refined"
       data-open={open}
       id="stone-invite-members-dialog"
-      className="stone-invite-backdrop fixed inset-0 z-[90] flex items-end justify-center px-4"
+      className="stone-invite-backdrop fixed inset-0 z-[110] flex items-center justify-center p-4"
       style={{
-        // Collée à la bottom bar : safe-area/16px + barre (64px) + 6px d'écart.
-        paddingLeft: `calc(1rem + ${offsetLeft}px)`,
-        paddingBottom: "calc(max(16px, env(safe-area-inset-bottom)) + 64px + 6px)",
         backgroundColor: isDark ? "rgba(0,0,0,.54)" : "rgba(14,14,18,.28)",
       }}
       onMouseDown={(event) => {
@@ -790,9 +787,9 @@ export default function InviteMembersModal({
         <div
           className={`rounded-[26px] p-4 ${card} ${calendarOpen ? "flex flex-col overflow-hidden" : "overflow-y-auto"}`}
           style={{
-            maxHeight: "calc(100dvh - 106px - max(16px, env(safe-area-inset-bottom)))",
+            maxHeight: "calc(100dvh - 2rem)",
             height: calendarOpen
-              ? "min(560px, calc(100dvh - 106px - max(16px, env(safe-area-inset-bottom))))"
+              ? "min(560px, calc(100dvh - 2rem))"
               : undefined,
           }}
         >
