@@ -250,7 +250,6 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
     const links = [...list.current!.querySelectorAll<HTMLElement>("[data-card]")];
     // Pictures still loading when this unmounts (or React mounts it twice in development) must not land in
     // another mount's textures.
-    let live = true;
     const cards: Card[] = items.map((it) => {
       const tex = g.createTexture()!;
       g.bindTexture(g.TEXTURE_2D, tex);
@@ -491,7 +490,6 @@ export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Pr
     };
     wake();
     return () => {
-      live = false;
       cancelAnimationFrame(frame);
       watch.disconnect();
       ro.disconnect();
