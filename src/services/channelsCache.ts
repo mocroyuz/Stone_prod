@@ -30,7 +30,6 @@ export const CACHE_PROVIDERS: CacheProvider[] = [
   "instagram",
   "threads",
   "facebook",
-  "linkedin",
   "x",
   "bluesky",
   "mastodon",
