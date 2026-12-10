@@ -53,7 +53,7 @@ type InviteMembersModalProps = {
   workspaceId?: string;
   members?: WorkspaceMember[];
   inviteLink?: string;
-  onInvite?: (emails: string[], role: InviteRole) => void | Promise<void>;
+  onInvite?: (emails: string[], role: InviteRole, access: LinkAccess) => void | Promise<void>;
   onWorkspaceNameChange?: (name: string) => void | Promise<void>;
 };
 
@@ -700,7 +700,7 @@ export default function InviteMembersModal({
     setNotice("");
     try {
       const emails = validChips.map((chip) => chip.email);
-      await onInvite(emails, role);
+      await onInvite(emails, role, access);
       setInvited((current) => [
         ...emails.map((email) => ({
           id: `invite-${email}`,
