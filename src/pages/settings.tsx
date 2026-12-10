@@ -4960,7 +4960,18 @@ function ChannelAvatar({
           src={connection.avatarUrl}
           alt=""
           referrerPolicy="no-referrer"
-          onError={() => setImageFailed(true)}
+          onError={() => {
+            setImageFailed(true);
+            if (channel.key === "linkedin") {
+              let host = "unknown";
+              try {
+                host = new URL(connection.avatarUrl || "").hostname || "unknown";
+              } catch {
+                // Do not log the full profile image URL.
+              }
+              console.warn("[Stone] LinkedIn profile image could not be loaded:", { host });
+            }
+          }}
           className="h-11 w-11 rounded-[14px] object-cover select-none"
         />
         <span
@@ -5410,6 +5421,9 @@ function ChannelsSection({
             writeReturned(readReturned().filter((p) => p !== provider));
           }
           const connection = toConnection(status);
+          if (provider === "linkedin" && connection.connected && !connection.avatarUrl) {
+            console.warn("[Stone] LinkedIn is connected but the API returned no avatar_url.");
+          }
           // LinkedIn is always checked against the backend. Do not persist its
           // profile in browser storage, where an old account label/avatar could
           // be mistaken for the currently connected member.
