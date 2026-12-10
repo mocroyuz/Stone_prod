@@ -68,8 +68,8 @@ const MODAL_WIDTH = 540;
 const MODAL_HEIGHT = 846;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const WORKSPACE_NAME_MAX = 120;
-const WORKSPACE_NAME_COUNTER_FROM = 100;
+const WORKSPACE_NAME_MAX = 80;
+const WORKSPACE_NAME_COUNTER_FROM = 70;
 
 type LinkAccess = "anyone" | "invited";
 
