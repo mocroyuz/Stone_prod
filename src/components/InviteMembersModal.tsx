@@ -599,11 +599,11 @@ export default function InviteMembersModal({
   // Restaure le nom enregistré dès que le Owner (donc la clé) est connu.
   // Ne dépend pas de `open` : rouvrir la modale ne réinitialise rien.
   useEffect(() => {
+    setCustomWorkspaceName(null);
     if (!workspaceNameStorageKey) return;
     try {
       const saved = window.localStorage.getItem(workspaceNameStorageKey);
-      // Si l'utilisateur a déjà saisi quelque chose avant l'arrivée du profil, sa saisie prime.
-      if (saved !== null) setCustomWorkspaceName((current) => current ?? saved);
+      if (saved !== null) setCustomWorkspaceName(saved);
     } catch {
       // Le nom reste modifiable pendant la session même sans stockage local.
     }
