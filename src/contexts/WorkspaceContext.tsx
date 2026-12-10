@@ -184,9 +184,20 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }, [workspaces]);
 
   const createShared = useCallback(async (name?: string) => {
+    // Re-check the server before creating. This keeps creation idempotent even
+    // when the caller's workspace list was stale or another tab just created it.
+    const current = await refreshWorkspaces();
+    const existing = current.find((workspace) => workspace.kind === "shared");
+    if (existing) {
+      setActiveWorkspaceId(existing.id);
+      return existing;
+    }
+
     const created = await createSharedWorkspace(name);
     const next = await refreshWorkspaces();
-    const resolved = next.find((workspace) => workspace.id === created.id) || created;
+    const resolved = next.find((workspace) => workspace.kind === "shared")
+      || next.find((workspace) => workspace.id === created.id)
+      || created;
     setActiveWorkspaceId(resolved.id);
     return resolved;
   }, [refreshWorkspaces]);
