@@ -658,9 +658,10 @@ export default function BottomBar({
         offsetLeft={offsetLeft}
         members={members}
         workspace={activeWorkspace?.name}
+        workspaceId={activeWorkspace?.id}
         inviteLink={inviteLink || undefined}
         onInvite={inviteMembers}
-        onWorkspaceNameChange={renameActiveWorkspace}
+        onWorkspaceNameChange={activeWorkspace?.role === "Owner" || activeWorkspace?.role === "Admin" ? renameActiveWorkspace : undefined}
       />
     </>
   );
