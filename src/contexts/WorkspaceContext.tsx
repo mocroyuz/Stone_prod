@@ -193,7 +193,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     acceptInvitation,
   }), [
     workspaces, activeWorkspace, loading, inviteLink, refreshWorkspaces,
-    switchWorkspace, createShared, renameActiveWorkspace, inviteMembers, acceptInvitation,
+    switchWorkspace, createShared, renameActiveWorkspace, inviteMembers, updateMemberRole, acceptInvitation,
   ]);
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
