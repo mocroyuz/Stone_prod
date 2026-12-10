@@ -43,6 +43,7 @@ import type { PointerEvent as RPointerEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTheme } from "../hooks/useTheme";
 import { useUser } from "../contexts/UserContext";
+import { useWorkspace } from "../contexts/WorkspaceContext";
 import { navigate } from "../hooks/useHashRoute";
 import DashboardSidebar, {
   useSidebarOffset,
@@ -439,15 +440,18 @@ function fileToDataUrl(file: File): Promise<string> {
 function useBoard() {
   const { groups, tags, status } = useBoardMeta();
   const { user } = useUser();
+  const { activeWorkspace } = useWorkspace();
   const userId = user?.id ?? null;
-  const storageKey = userId ? CREATE_IDEAS_STORAGE_KEY + userId : null;
+  const workspaceId = activeWorkspace?.id ?? null;
+  const scopeKey = userId && workspaceId ? userId + ":" + workspaceId : null;
+  const storageKey = scopeKey ? CREATE_IDEAS_STORAGE_KEY + scopeKey : null;
   const [ideas, setIdeas] = useState<Idea[]>([]);
-  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
+  const [loadedScopeKey, setLoadedScopeKey] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!userId) {
+    if (!scopeKey || !storageKey) {
       setIdeas([]);
-      setLoadedUserId(null);
+      setLoadedScopeKey(null);
       return;
     }
     try {
@@ -463,17 +467,17 @@ function useBoard() {
     } catch {
       setIdeas([]);
     }
-    setLoadedUserId(userId);
-  }, [userId, storageKey]);
+    setLoadedScopeKey(scopeKey);
+  }, [scopeKey, storageKey]);
 
   useEffect(() => {
-    if (!storageKey || loadedUserId !== userId) return;
+    if (!storageKey || loadedScopeKey !== scopeKey) return;
     try {
       localStorage.setItem(storageKey, JSON.stringify(ideas));
     } catch {
       // shortcut: browser storage quota can reject embedded images; use backend storage when needed.
     }
-  }, [ideas, loadedUserId, storageKey, userId]);
+  }, [ideas, loadedScopeKey, storageKey, scopeKey]);
 
   /* ── Groupes ── */
 
@@ -545,7 +549,7 @@ function useBoard() {
     groups,
     tags,
     status,
-    ideas: loadedUserId === userId ? ideas : [],
+    ideas: loadedScopeKey === scopeKey ? ideas : [],
     addGroup,
     renameGroup,
     deleteGroup,
