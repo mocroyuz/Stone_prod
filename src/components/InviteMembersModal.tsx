@@ -53,6 +53,7 @@ type InviteMembersModalProps = {
   members?: WorkspaceMember[];
   inviteLink?: string;
   onInvite?: (emails: string[], role: InviteRole) => void | Promise<void>;
+  onWorkspaceNameChange?: (name: string) => void | Promise<void>;
 };
 
 const ROLES: { value: InviteRole; description: Record<Lang, string> }[] = [
@@ -512,9 +513,11 @@ export default function InviteMembersModal({
   isDark = false,
   lang = "en",
   offsetLeft = 0,
+  workspace,
   members: initialMembers = [],
   inviteLink,
   onInvite,
+  onWorkspaceNameChange,
 }: InviteMembersModalProps) {
   const copy = COPY[lang];
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -543,9 +546,10 @@ export default function InviteMembersModal({
   const ownerName = owner?.name.trim() ?? "";
   const workspaceNameStorageKey = owner?.id ? `stone:workspace-name:${owner.id}` : null;
   const [customWorkspaceName, setCustomWorkspaceName] = useState<string | null>(null);
-  const workspaceName = customWorkspaceName ?? ownerName;
+  const defaultWorkspaceName = workspace?.trim() || ownerName;
+  const workspaceName = customWorkspaceName ?? defaultWorkspaceName;
   const canResetWorkspaceName =
-    ownerName !== "" && customWorkspaceName !== null && customWorkspaceName !== ownerName;
+    defaultWorkspaceName !== "" && customWorkspaceName !== null && customWorkspaceName !== defaultWorkspaceName;
   const [nameSaved, setNameSaved] = useState(false);
   const nameSavedTimerRef = useRef<number | undefined>(undefined);
 
@@ -609,6 +613,7 @@ export default function InviteMembersModal({
 
   const handleWorkspaceNameChange = (value: string) => {
     setCustomWorkspaceName(value);
+    void onWorkspaceNameChange?.(value);
     if (!workspaceNameStorageKey) return;
     try {
       window.localStorage.setItem(workspaceNameStorageKey, value);
@@ -620,6 +625,7 @@ export default function InviteMembersModal({
 
   const resetWorkspaceName = () => {
     setCustomWorkspaceName(null);
+    if (defaultWorkspaceName) void onWorkspaceNameChange?.(defaultWorkspaceName);
     if (!workspaceNameStorageKey) return;
     try {
       window.localStorage.removeItem(workspaceNameStorageKey);
