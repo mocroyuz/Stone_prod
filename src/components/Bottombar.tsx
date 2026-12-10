@@ -229,6 +229,7 @@ export default function BottomBar({
     switchWorkspace,
     createShared,
     inviteMembers,
+    updateMemberRole,
     inviteLink,
     renameActiveWorkspace,
   } = useWorkspace();
@@ -241,6 +242,8 @@ export default function BottomBar({
         email: member.email || "",
         avatar: member.avatar_url || undefined,
         role: member.role,
+        pending: member.pending,
+        invitation_id: member.invitation_id,
         you: member.id === user?.id,
       }));
     }
@@ -667,6 +670,9 @@ export default function BottomBar({
         inviteLink={inviteLink || undefined}
         onInvite={inviteMembers}
         onWorkspaceNameChange={activeWorkspace?.role === "Owner" || activeWorkspace?.role === "Admin" ? renameActiveWorkspace : undefined}
+        canManageMembers={activeWorkspace?.role === "Owner" || activeWorkspace?.role === "Admin"}
+        canAssignAdmin={activeWorkspace?.role === "Owner"}
+        onMemberRoleChange={updateMemberRole}
       />
     </>
   );
