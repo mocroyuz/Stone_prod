@@ -121,19 +121,30 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     };
   }, [user?.id, refreshWorkspaces]);
 
-  // Les liens d'invitation restent disponibles pendant la connexion.
+  // Capture le token avant toute redirection. useHashRoute() convertit
+  // les anciennes URL #/invite?token=... en /invite?token=..., donc le
+  // token peut se trouver dans location.search plutôt que dans location.hash.
   useEffect(() => {
     let token: string | null = null;
     try {
-      const hash = window.location.hash;
-      if (hash.startsWith("#/invite")) {
+      const { pathname, search, hash } = window.location;
+      const isPathInvite = pathname.replace(/\\/+$/, "").toLowerCase() === "/invite";
+      const isHashInvite = /^#\\/invite(?:[/?]|$)/i.test(hash);
+
+      if (isPathInvite) {
+        token = new URLSearchParams(search).get("token");
+      } else if (isHashInvite) {
         const query = hash.includes("?") ? hash.slice(hash.indexOf("?") + 1) : "";
         token = new URLSearchParams(query).get("token");
-        if (token) window.sessionStorage.setItem("stone:pending-workspace-invite", token);
+      }
+
+      if (token) {
+        window.sessionStorage.setItem("stone:pending-workspace-invite", token);
       }
     } catch {
       // Le lien pourra être rouvert si le stockage de session est indisponible.
     }
+
     if (token && !user?.id) navigate("signin", { replace: true });
   }, [user?.id]);
 
