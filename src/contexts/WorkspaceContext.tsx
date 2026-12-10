@@ -28,7 +28,7 @@ type WorkspaceContextValue = {
   switchWorkspace: (workspaceId: string) => void;
   createShared: (name?: string) => Promise<Workspace>;
   renameActiveWorkspace: (name: string) => Promise<void>;
-  inviteMembers: (emails: string[], role: Exclude<WorkspaceRole, "Owner">) => Promise<void>;
+  inviteMembers: (emails: string[], role: Exclude<WorkspaceRole, "Owner">, access: "anyone" | "invited") => Promise<void>;
   acceptInvitation: (token: string) => Promise<void>;
 };
 
@@ -139,10 +139,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const inviteMembers = useCallback(async (
     emails: string[],
-    role: Exclude<WorkspaceRole, "Owner">
+    role: Exclude<WorkspaceRole, "Owner">,
+    access: "anyone" | "invited"
   ) => {
     if (!activeWorkspaceId) throw new Error("No active workspace.");
-    const result = await createWorkspaceInvitations(activeWorkspaceId, emails, role);
+    const result = await createWorkspaceInvitations(activeWorkspaceId, emails, role, access);
     setInviteLink(result.inviteUrl);
     await refreshWorkspaces();
   }, [activeWorkspaceId, refreshWorkspaces]);
