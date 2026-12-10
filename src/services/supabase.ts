@@ -554,6 +554,15 @@ export async function apiRequest<T>(
   const token = getAccessToken();
   const headers = new Headers(options.headers || {});
 
+  // Le workspace actif accompagne les requêtes dashboard ; le backend
+  // vérifie systématiquement l’appartenance avant d’utiliser cet identifiant.
+  try {
+    const activeWorkspaceId = window.localStorage.getItem("stone:active-workspace");
+    if (activeWorkspaceId) headers.set("X-Stone-Workspace-Id", activeWorkspaceId);
+  } catch {
+    // Le workspace personnel reste la valeur de repli côté serveur.
+  }
+
   if (!(options.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
   }
