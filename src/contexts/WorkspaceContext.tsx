@@ -17,6 +17,9 @@ import {
   renameWorkspace,
   type Workspace,
   type WorkspaceRole,
+  type WorkspaceMember,
+  updateWorkspaceMemberRole,
+  updateWorkspaceInvitationRole,
 } from "../services/workspaces";
 
 type WorkspaceContextValue = {
@@ -29,6 +32,7 @@ type WorkspaceContextValue = {
   createShared: (name?: string) => Promise<Workspace>;
   renameActiveWorkspace: (name: string) => Promise<void>;
   inviteMembers: (emails: string[], role: Exclude<WorkspaceRole, "Owner">, access: "anyone" | "invited") => Promise<void>;
+  updateMemberRole: (member: WorkspaceMember, role: Exclude<WorkspaceRole, "Owner">) => Promise<void>;
   acceptInvitation: (token: string) => Promise<void>;
 };
 
@@ -68,6 +72,19 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     }
   }, [user?.id]);
+
+  const updateMemberRole = useCallback(async (
+    member: WorkspaceMember,
+    role: Exclude<WorkspaceRole, "Owner">
+  ) => {
+    if (!activeWorkspaceId) throw new Error("No active workspace.");
+    if (member.pending && member.invitation_id) {
+      await updateWorkspaceInvitationRole(activeWorkspaceId, member.invitation_id, role);
+    } else {
+      await updateWorkspaceMemberRole(activeWorkspaceId, member.id, role);
+    }
+    await refreshWorkspaces();
+  }, [activeWorkspaceId, refreshWorkspaces]);
 
   const acceptInvitation = useCallback(async (token: string) => {
     const workspaceId = await acceptWorkspaceInvitation(token);
@@ -172,6 +189,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     createShared,
     renameActiveWorkspace,
     inviteMembers,
+    updateMemberRole,
     acceptInvitation,
   }), [
     workspaces, activeWorkspace, loading, inviteLink, refreshWorkspaces,
