@@ -1,0 +1,69 @@
+import { apiRequest } from "./supabase";
+
+export type WorkspaceRole = "Owner" | "Admin" | "Editor" | "Viewer";
+
+export type WorkspaceMember = {
+  id: string;
+  name: string;
+  email: string | null;
+  avatar_url: string | null;
+  role: WorkspaceRole;
+  joined_at?: string;
+};
+
+export type Workspace = {
+  id: string;
+  name: string;
+  kind: "personal" | "shared";
+  owner_id: string;
+  role: WorkspaceRole;
+  members: WorkspaceMember[];
+  created_at?: string;
+  updated_at?: string;
+};
+
+type WorkspaceResponse = { success: boolean; workspaces: Workspace[] };
+
+export async function fetchWorkspaces(): Promise<Workspace[]> {
+  const result = await apiRequest<WorkspaceResponse>("/api/workspaces");
+  return Array.isArray(result.workspaces) ? result.workspaces : [];
+}
+
+export async function createSharedWorkspace(name?: string): Promise<Workspace> {
+  const result = await apiRequest<{ success: boolean; workspace: Workspace }>(
+    "/api/workspaces/shared",
+    { method: "POST", body: JSON.stringify({ name }) }
+  );
+  return result.workspace;
+}
+
+export async function renameWorkspace(workspaceId: string, name: string): Promise<Workspace> {
+  const result = await apiRequest<{ success: boolean; workspace: Workspace }>(
+    "/api/workspaces/rename",
+    { method: "PATCH", body: JSON.stringify({ workspace_id: workspaceId, name }) }
+  );
+  return result.workspace;
+}
+
+export async function createWorkspaceInvitations(
+  workspaceId: string,
+  emails: string[],
+  role: Exclude<WorkspaceRole, "Owner">
+): Promise<{ inviteUrl: string | null }> {
+  const result = await apiRequest<{
+    success: boolean;
+    invitations: Array<{ invite_url?: string }>;
+  }>("/api/workspaces/invitations", {
+    method: "POST",
+    body: JSON.stringify({ workspace_id: workspaceId, emails, role }),
+  });
+  return { inviteUrl: result.invitations?.[0]?.invite_url ?? null };
+}
+
+export async function acceptWorkspaceInvitation(token: string): Promise<string> {
+  const result = await apiRequest<{ success: boolean; workspace_id: string }>(
+    "/api/workspaces/invitations/accept",
+    { method: "POST", body: JSON.stringify({ token }) }
+  );
+  return result.workspace_id;
+}
