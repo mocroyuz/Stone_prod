@@ -9,6 +9,8 @@ export type WorkspaceMember = {
   avatar_url: string | null;
   role: WorkspaceRole;
   joined_at?: string;
+  pending?: boolean;
+  invitation_id?: string;
 };
 
 export type Workspace = {
@@ -67,4 +69,26 @@ export async function acceptWorkspaceInvitation(token: string): Promise<string> 
     { method: "POST", body: JSON.stringify({ token }) }
   );
   return result.workspace_id;
+}
+
+export async function updateWorkspaceMemberRole(
+  workspaceId: string,
+  memberId: string,
+  role: Exclude<WorkspaceRole, "Owner">
+): Promise<void> {
+  await apiRequest("/api/workspaces/members/role", {
+    method: "PATCH",
+    body: JSON.stringify({ workspace_id: workspaceId, member_id: memberId, role }),
+  });
+}
+
+export async function updateWorkspaceInvitationRole(
+  workspaceId: string,
+  invitationId: string,
+  role: Exclude<WorkspaceRole, "Owner">
+): Promise<void> {
+  await apiRequest("/api/workspaces/invitations/role", {
+    method: "PATCH",
+    body: JSON.stringify({ workspace_id: workspaceId, invitation_id: invitationId, role }),
+  });
 }
