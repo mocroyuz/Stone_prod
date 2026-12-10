@@ -127,6 +127,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const switchWorkspace = useCallback((workspaceId: string) => {
     if (workspaces.some((workspace) => workspace.id === workspaceId)) {
+      setInviteLink(null);
       setActiveWorkspaceId(workspaceId);
     }
   }, [workspaces]);
