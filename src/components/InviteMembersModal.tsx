@@ -513,7 +513,6 @@ export default function InviteMembersModal({
   onClose,
   isDark = false,
   lang = "en",
-  offsetLeft = 0,
   workspace,
   workspaceId,
   members: initialMembers = [],
