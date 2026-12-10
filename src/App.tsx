@@ -693,11 +693,7 @@ function AppContent(props: AppContentProps) {
    ────────────────────────────────────────────────────────────── */
 
 
-function AppContentInner({
-  theme,
-  toggle,
-  route: rawRoute,
-}: AppContentProps) {
+function AppContentInner({ route: rawRoute }: AppContentProps) {
   const { user, loading, authError, refreshUser } = useUser();
   const route = normalizeRoute(rawRoute);
 
