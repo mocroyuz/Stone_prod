@@ -61,7 +61,7 @@ const ROLES: { value: InviteRole; description: Record<Lang, string> }[] = [
   { value: "Admin", description: { en: "Can manage members and workspace settings", fr: "Peut gérer les membres et les paramètres" } },
 ];
 
-/** Dimensions exactes de la modale (maquette : 611 × 846 px). */
+/** Dimensions de la modale (maquette : 611 × 846 px) : largeur exacte, hauteur maximale. */
 const MODAL_WIDTH = 611;
 const MODAL_HEIGHT = 846;
 
@@ -792,7 +792,11 @@ export default function InviteMembersModal({
         <div
           className={`rounded-[26px] p-4 ${card} ${calendarOpen ? "flex flex-col overflow-hidden" : "overflow-y-auto"}`}
           style={{
-            height: `min(${MODAL_HEIGHT}px, calc(100dvh - 2rem))`,
+            // Hauteur = contenu, plafonnée à la hauteur de la maquette (846 px).
+            maxHeight: `min(${MODAL_HEIGHT}px, calc(100dvh - 2rem))`,
+            height: calendarOpen
+              ? "min(560px, calc(100dvh - 2rem))"
+              : undefined,
           }}
         >
           {calendarOpen ? (
