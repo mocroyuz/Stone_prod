@@ -701,16 +701,7 @@ export default function InviteMembersModal({
     try {
       const emails = validChips.map((chip) => chip.email);
       await onInvite(emails, role, access);
-      setInvited((current) => [
-        ...emails.map((email) => ({
-          id: `invite-${email}`,
-          name: email.split("@")[0].replace(/[._-]+/g, " "),
-          email,
-          role,
-          pending: true,
-        })),
-        ...current,
-      ]);
+      setInvited([]);
       setChips([]);
       setNotice(copy.inviteSuccess);
     } catch (error) {
