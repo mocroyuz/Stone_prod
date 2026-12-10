@@ -259,6 +259,16 @@ export default function BottomBar({
     }];
   }, [activeWorkspace, user]);
 
+  // Le sélecteur n'apparaît qu'une fois qu'un autre utilisateur a réellement
+  // rejoint un workspace partagé. Les invitations en attente ne suffisent pas.
+  const hasPopulatedSharedWorkspace = useMemo(
+    () => workspaces.some((workspace) =>
+      workspace.kind === "shared" &&
+      workspace.members?.some((member) => !member.pending && member.id !== user?.id)
+    ),
+    [workspaces, user?.id]
+  );
+
   const resolvedAddLabel = addLabel ?? c.defaultAddLabel;
 
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
@@ -471,8 +481,8 @@ export default function BottomBar({
               barTone,
             ].join(" ")}
           >
-            {/* Sélecteur de workspace : avatars des membres + retour à l'espace personnel. */}
-            <li className="relative">
+            {/* Sélecteur masqué tant qu’aucun workspace partagé n’a de véritable membre invité. */}
+            {hasPopulatedSharedWorkspace && <li className="relative">
               <button
                 type="button"
                 aria-label={activeWorkspace?.name || "Switch workspace"}
@@ -555,7 +565,7 @@ export default function BottomBar({
                   ))}
                 </div>
               )}
-            </li>
+            </li>}
 
             {/* Collaborateurs */}
             <li>
