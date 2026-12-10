@@ -150,6 +150,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     }).catch((error) => {
       console.error("[Stone] Could not accept workspace invitation:", error);
       try { window.sessionStorage.removeItem("stone:pending-workspace-invite"); } catch { /* ignore */ }
+      const message = error instanceof Error ? error.message : "Unknown invitation error.";
+      window.alert(`Stone n'a pas pu accepter cette invitation. ${message}`);
       navigate("home", { replace: true });
     });
     return () => { active = false; };
