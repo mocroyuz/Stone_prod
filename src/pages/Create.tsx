@@ -381,7 +381,6 @@ function writeTabToHash(tab: Tab) {
 
 const CREATE_VIEW_STORAGE_KEY = "create.view";
 const CREATE_HIDDEN_GROUPS_STORAGE_KEY = "create.hiddenGroups";
-const CREATE_IDEAS_STORAGE_KEY = "create.ideas:";
 
 function readStoredView(): View {
   if (typeof window === "undefined") return "board";
