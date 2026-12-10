@@ -227,6 +227,7 @@ export default function BottomBar({
     workspaces,
     activeWorkspace,
     switchWorkspace,
+    refreshWorkspaces,
     createShared,
     inviteMembers,
     updateMemberRole,
@@ -293,13 +294,23 @@ export default function BottomBar({
     if (restoreFocus) addButtonRef.current?.focus();
   }, []);
 
+  const collaboratorsOpeningRef = useRef(false);
+
   const handleCollaboratorsClick = useCallback(async () => {
+    if (collaboratorsOpeningRef.current) return;
+    collaboratorsOpeningRef.current = true;
     setIsAddMenuOpen(false);
     setIsWorkspaceMenuOpen(false);
-    if (!activeWorkspace) return;
+    if (!activeWorkspace) {
+      collaboratorsOpeningRef.current = false;
+      return;
+    }
     try {
       if (activeWorkspace.kind === "personal") {
-        const existingShared = workspaces.find((workspace) => workspace.kind === "shared");
+        // Always refresh before deciding to create: the shared workspace may
+        // already exist but not yet be present in the local React state.
+        const latestWorkspaces = await refreshWorkspaces();
+        const existingShared = latestWorkspaces.find((workspace) => workspace.kind === "shared");
         if (existingShared) {
           switchWorkspace(existingShared.id);
         } else {
@@ -309,8 +320,10 @@ export default function BottomBar({
       setIsCollaboratorsOpen((open) => !open);
     } catch (error) {
       console.error("[Stone] Could not open shared workspace:", error);
+    } finally {
+      collaboratorsOpeningRef.current = false;
     }
-  }, [activeWorkspace, workspaces, switchWorkspace, createShared]);
+  }, [activeWorkspace, refreshWorkspaces, switchWorkspace, createShared]);
 
   const closeCollaborators = useCallback(() => {
     setIsCollaboratorsOpen(false);
