@@ -44,6 +44,12 @@ import { createPortal } from "react-dom";
 import { useTheme } from "../hooks/useTheme";
 import { useUser } from "../contexts/UserContext";
 import { useWorkspace } from "../contexts/WorkspaceContext";
+import {
+  listWorkspaceIdeas,
+  createWorkspaceIdea,
+  updateWorkspaceIdea,
+  deleteWorkspaceIdea,
+} from "../services/workspaceIdeas";
 import { navigate } from "../hooks/useHashRoute";
 import DashboardSidebar, {
   useSidebarOffset,
@@ -444,77 +450,103 @@ function useBoard() {
   const userId = user?.id ?? null;
   const workspaceId = activeWorkspace?.id ?? null;
   const scopeKey = userId && workspaceId ? userId + ":" + workspaceId : null;
-  const storageKey = scopeKey ? CREATE_IDEAS_STORAGE_KEY + scopeKey : null;
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [loadedScopeKey, setLoadedScopeKey] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!scopeKey || !storageKey) {
+    if (!scopeKey) {
       setIdeas([]);
       setLoadedScopeKey(null);
       return;
     }
-    try {
-      const parsed: unknown = JSON.parse(localStorage.getItem(storageKey!) ?? "[]");
-      setIdeas(Array.isArray(parsed) ? parsed.filter((item: unknown): item is Idea => {
-        if (!item || typeof item !== "object") return false;
-        const value = item as Record<string, unknown>;
-        return typeof value.id === "string" && typeof value.title === "string" &&
-          typeof value.description === "string" && typeof value.groupId === "string" &&
-          Array.isArray(value.tagIds) && value.tagIds.every((tag) => typeof tag === "string") &&
-          (value.imageUrl === undefined || typeof value.imageUrl === "string");
-      }) : []);
-    } catch {
+    let cancelled = false;
+    setIdeas([]);
+    setLoadedScopeKey(null);
+    void listWorkspaceIdeas().then((items) => {
+      if (cancelled) return;
+      setIdeas(items);
+      setLoadedScopeKey(scopeKey);
+    }).catch((error) => {
+      console.error("[Stone] Could not load workspace ideas:", error);
+      if (cancelled) return;
       setIdeas([]);
-    }
-    setLoadedScopeKey(scopeKey);
-  }, [scopeKey, storageKey]);
+      setLoadedScopeKey(scopeKey);
+    });
+    return () => { cancelled = true; };
+  }, [scopeKey]);
 
-  useEffect(() => {
-    if (!storageKey || loadedScopeKey !== scopeKey) return;
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(ideas));
-    } catch {
-      // shortcut: browser storage quota can reject embedded images; use backend storage when needed.
-    }
-  }, [ideas, loadedScopeKey, storageKey, scopeKey]);
+  const persistIdea = (idea: Idea) => {
+    void updateWorkspaceIdea(idea).catch((error) => {
+      console.error("[Stone] Could not save workspace idea:", error);
+    });
+  };
 
   /* ── Groupes ── */
 
   const deleteGroup = async (id: string) => {
     if (id === UNASSIGNED) return;
     const prevIdeas = ideas;
-    setIdeas((prev) =>
-      prev.map((i) => (i.groupId === id ? { ...i, groupId: UNASSIGNED } : i))
+    const affected = ideas.filter((idea) => idea.groupId === id);
+    const nextIdeas = ideas.map((idea) =>
+      idea.groupId === id ? { ...idea, groupId: UNASSIGNED } : idea
     );
+    setIdeas(nextIdeas);
     const ok = await removeGroup(id);
-    if (!ok) setIdeas(prevIdeas);
+    if (!ok) {
+      setIdeas(prevIdeas);
+      return;
+    }
+    await Promise.all(affected.map((idea) =>
+      updateWorkspaceIdea({ ...idea, groupId: UNASSIGNED }).catch((error) => {
+        console.error("[Stone] Could not move idea after group deletion:", error);
+      })
+    ));
   };
 
-  /* ── Tags (vides par défaut, créés par l'utilisateur) ── */
+  /* ── Tags ── */
 
   const deleteTag = async (id: string) => {
     const prevIdeas = ideas;
-    setIdeas((prev) =>
-      prev.map((i) => ({ ...i, tagIds: i.tagIds.filter((t) => t !== id) }))
-    );
+    const affected = ideas.filter((idea) => idea.tagIds.includes(id));
+    const nextIdeas = ideas.map((idea) => ({
+      ...idea,
+      tagIds: idea.tagIds.filter((tagId) => tagId !== id),
+    }));
+    setIdeas(nextIdeas);
     const ok = await removeTagApi(id);
-    if (!ok) setIdeas(prevIdeas);
+    if (!ok) {
+      setIdeas(prevIdeas);
+      return;
+    }
+    await Promise.all(affected.map((idea) =>
+      updateWorkspaceIdea({
+        ...idea,
+        tagIds: idea.tagIds.filter((tagId) => tagId !== id),
+      }).catch((error) => {
+        console.error("[Stone] Could not update idea after tag deletion:", error);
+      })
+    ));
   };
 
-  /* ── Idées ── */
+  /* ── Idées partagées ── */
 
-  const addIdea = (idea: Omit<Idea, "id">) =>
-    setIdeas((prev) => [{ ...idea, id: crypto.randomUUID() }, ...prev]);
+  const addIdea = (idea: Omit<Idea, "id">) => {
+    const created = { ...idea, id: crypto.randomUUID() };
+    setIdeas((prev) => [created, ...prev]);
+    void createWorkspaceIdea(created).catch((error) => {
+      console.error("[Stone] Could not create workspace idea:", error);
+      setIdeas((prev) => prev.filter((item) => item.id !== created.id));
+    });
+  };
 
-  const moveIdea = (id: string, groupId: string, beforeId?: string) =>
+  const moveIdea = (id: string, groupId: string, beforeId?: string) => {
+    const idea = ideas.find((item) => item.id === id);
+    if (!idea) return;
+    const moved = { ...idea, groupId };
     setIdeas((prev) => {
-      const idea = prev.find((i) => i.id === id);
-      if (!idea) return prev;
-      const rest = prev.filter((i) => i.id !== id);
-      const moved = { ...idea, groupId };
+      const rest = prev.filter((item) => item.id !== id);
       if (beforeId && beforeId !== id) {
-        const at = rest.findIndex((i) => i.id === beforeId);
+        const at = rest.findIndex((item) => item.id === beforeId);
         if (at >= 0) {
           rest.splice(at, 0, moved);
           return rest;
@@ -522,28 +554,38 @@ function useBoard() {
       }
       return [...rest, moved];
     });
+    persistIdea(moved);
+  };
 
-  const deleteIdea = (id: string) =>
-    setIdeas((prev) => prev.filter((i) => i.id !== id));
+  const deleteIdea = (id: string) => {
+    const removed = ideas.find((item) => item.id === id);
+    setIdeas((prev) => prev.filter((item) => item.id !== id));
+    void deleteWorkspaceIdea(id).catch((error) => {
+      console.error("[Stone] Could not delete workspace idea:", error);
+      if (removed) setIdeas((prev) => [removed, ...prev]);
+    });
+  };
 
-  const moveAll = (from: string, to: string) =>
-    setIdeas((prev) =>
-      prev.map((i) => (i.groupId === from ? { ...i, groupId: to } : i))
-    );
+  const moveAll = (from: string, to: string) => {
+    const affected = ideas.filter((idea) => idea.groupId === from);
+    setIdeas((prev) => prev.map((idea) =>
+      idea.groupId === from ? { ...idea, groupId: to } : idea
+    ));
+    affected.forEach((idea) => persistIdea({ ...idea, groupId: to }));
+  };
 
-  const toggleIdeaTag = (ideaId: string, tagId: string) =>
-    setIdeas((prev) =>
-      prev.map((i) =>
-        i.id !== ideaId
-          ? i
-          : {
-              ...i,
-              tagIds: i.tagIds.includes(tagId)
-                ? i.tagIds.filter((t) => t !== tagId)
-                : [...i.tagIds, tagId],
-            }
-      )
-    );
+  const toggleIdeaTag = (ideaId: string, tagId: string) => {
+    const idea = ideas.find((item) => item.id === ideaId);
+    if (!idea) return;
+    const updated = {
+      ...idea,
+      tagIds: idea.tagIds.includes(tagId)
+        ? idea.tagIds.filter((id) => id !== tagId)
+        : [...idea.tagIds, tagId],
+    };
+    setIdeas((prev) => prev.map((item) => item.id === ideaId ? updated : item));
+    persistIdea(updated);
+  };
 
   return {
     groups,
