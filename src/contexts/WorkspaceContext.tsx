@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { useUser } from "./UserContext";
+import { navigate } from "../hooks/useHashRoute";
 import {
   acceptWorkspaceInvitation,
   createSharedWorkspace,
@@ -73,6 +74,40 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       console.error("[Stone] Could not load workspaces:", error);
     });
   }, [refreshWorkspaces]);
+
+  // Les liens d'invitation restent disponibles pendant la connexion.
+  useEffect(() => {
+    let token: string | null = null;
+    try {
+      const hash = window.location.hash;
+      if (hash.startsWith("#/invite")) {
+        const query = hash.includes("?") ? hash.slice(hash.indexOf("?") + 1) : "";
+        token = new URLSearchParams(query).get("token");
+        if (token) window.sessionStorage.setItem("stone:pending-workspace-invite", token);
+      }
+    } catch {
+      // Le lien pourra être rouvert si le stockage de session est indisponible.
+    }
+    if (token && !user?.id) navigate("signin", { replace: true });
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    let token: string | null = null;
+    try { token = window.sessionStorage.getItem("stone:pending-workspace-invite"); } catch { /* ignore */ }
+    if (!token) return;
+    let active = true;
+    void acceptInvitation(token).then(() => {
+      if (!active) return;
+      try { window.sessionStorage.removeItem("stone:pending-workspace-invite"); } catch { /* ignore */ }
+      navigate("create", { replace: true });
+    }).catch((error) => {
+      console.error("[Stone] Could not accept workspace invitation:", error);
+      try { window.sessionStorage.removeItem("stone:pending-workspace-invite"); } catch { /* ignore */ }
+      navigate("home", { replace: true });
+    });
+    return () => { active = false; };
+  }, [user?.id, acceptInvitation]);
 
   useEffect(() => {
     if (!user?.id || !activeWorkspaceId) return;
