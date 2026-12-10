@@ -38,6 +38,7 @@ export interface WorkspaceMember {
   avatar?: string;
   role: InviteRole | "Owner";
   pending?: boolean;
+  invitation_id?: string;
   /** Le membre est l'utilisateur connecté. */
   you?: boolean;
 }
@@ -55,6 +56,9 @@ type InviteMembersModalProps = {
   inviteLink?: string;
   onInvite?: (emails: string[], role: InviteRole, access: LinkAccess) => void | Promise<void>;
   onWorkspaceNameChange?: (name: string) => void | Promise<void>;
+  canManageMembers?: boolean;
+  canAssignAdmin?: boolean;
+  onMemberRoleChange?: (member: WorkspaceMember, role: InviteRole) => void | Promise<void>;
 };
 
 const ROLES: { value: InviteRole; description: Record<Lang, string> }[] = [
@@ -519,6 +523,9 @@ export default function InviteMembersModal({
   inviteLink,
   onInvite,
   onWorkspaceNameChange,
+  canManageMembers = false,
+  canAssignAdmin = false,
+  onMemberRoleChange,
 }: InviteMembersModalProps) {
   const copy = COPY[lang];
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -727,8 +734,18 @@ export default function InviteMembersModal({
     }
   };
 
-  const updateMemberRole = (id: string, next: InviteRole) =>
-    setRoleOverrides((current) => ({ ...current, [id]: next }));
+  const updateMemberRole = async (id: string, next: InviteRole) => {
+    if (!canManageMembers) return;
+    const member = members.find((item) => item.id === id);
+    if (!member) return;
+    try {
+      await onMemberRoleChange?.(member, next);
+      setRoleOverrides((current) => ({ ...current, [id]: next }));
+    } catch (error) {
+      console.error("[Stone] Could not update workspace member role:", error);
+      setNotice(copy.inviteError);
+    }
+  };
 
   // Options des sélecteurs.
   const accessOptions: DropdownOption<LinkAccess>[] = [
@@ -737,12 +754,12 @@ export default function InviteMembersModal({
   ];
   const roleOptions = useMemo<DropdownOption<InviteRole>[]>(
     () =>
-      ROLES.map((item) => ({
+      ROLES.filter((item) => canAssignAdmin || item.value !== "Admin").map((item) => ({
         value: item.value,
         label: item.value,
         description: item.description[lang],
       })),
-    [lang]
+    [lang, canAssignAdmin]
   );
 
   const displayName = workspaceName.trim();
@@ -1105,8 +1122,8 @@ export default function InviteMembersModal({
                   </span>
                   <span className={`mt-0.5 block truncate text-[12px] leading-tight ${muted}`}>{member.email}</span>
                 </span>
-                {member.role === "Owner" ? (
-                  <span className="shrink-0 py-1 pl-2 pr-6 text-[13px]">{copy.owner}</span>
+                {member.role === "Owner" || !canManageMembers || member.you || (member.role === "Admin" && !canAssignAdmin) ? (
+                  <span className="shrink-0 py-1 pl-2 pr-6 text-[13px]">{member.role === "Owner" ? copy.owner : member.role}</span>
                 ) : (
                   <div className="shrink-0">
                     <label htmlFor={`stone-invite-member-${member.id}`} className="sr-only">{copy.memberRole(member.name)}</label>
