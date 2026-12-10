@@ -100,6 +100,27 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     });
   }, [refreshWorkspaces]);
 
+  // Keep the member list in sync across accounts: when an invitee accepts from
+  // another browser, the owner's BottomBar must update without a manual reload.
+  useEffect(() => {
+    if (!user?.id) return;
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") {
+        void refreshWorkspaces().catch((error) => {
+          console.error("[Stone] Could not refresh workspaces:", error);
+        });
+      }
+    };
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    const interval = window.setInterval(refreshWhenVisible, 30000);
+    return () => {
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+      window.clearInterval(interval);
+    };
+  }, [user?.id, refreshWorkspaces]);
+
   // Les liens d'invitation restent disponibles pendant la connexion.
   useEffect(() => {
     let token: string | null = null;
@@ -125,7 +146,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     void acceptInvitation(token).then(() => {
       if (!active) return;
       try { window.sessionStorage.removeItem("stone:pending-workspace-invite"); } catch { /* ignore */ }
-      navigate("create", { replace: true });
+      navigate("home", { replace: true });
     }).catch((error) => {
       console.error("[Stone] Could not accept workspace invitation:", error);
       try { window.sessionStorage.removeItem("stone:pending-workspace-invite"); } catch { /* ignore */ }
