@@ -61,8 +61,8 @@ const ROLES: { value: InviteRole; description: Record<Lang, string> }[] = [
   { value: "Admin", description: { en: "Can manage members and workspace settings", fr: "Peut gérer les membres et les paramètres" } },
 ];
 
-/** Dimensions de la modale (maquette : 611 × 846 px) : largeur exacte, hauteur maximale. */
-const MODAL_WIDTH = 611;
+/** Dimensions de la modale (maquette : 611 × 846 px) : largeur réduite à 540 px, hauteur maximale 846 px. */
+const MODAL_WIDTH = 540;
 const MODAL_HEIGHT = 846;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
