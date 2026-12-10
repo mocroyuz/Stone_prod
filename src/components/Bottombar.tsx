@@ -11,6 +11,7 @@ import { Users } from "lucide-react";
 import NewIdeaModal, { type NewIdeaValues } from "./Newideamodal";
 import InviteMembersModal, { type WorkspaceMember } from "./InviteMembersModal";
 import { useUser } from "../contexts/UserContext";
+import { useWorkspace } from "../contexts/WorkspaceContext";
 
 /* ─────────────────────────────────────────────────────────
  * Language / i18n
@@ -222,28 +223,45 @@ export default function BottomBar({
   const lang = useLanguage();
   const c = COPY[lang];
   const { user } = useUser();
+  const {
+    workspaces,
+    activeWorkspace,
+    switchWorkspace,
+    createShared,
+    inviteMembers,
+    inviteLink,
+    renameActiveWorkspace,
+  } = useWorkspace();
 
-  // Le compte connecté est le propriétaire du workspace.
   const members = useMemo<WorkspaceMember[]>(() => {
+    if (activeWorkspace?.members?.length) {
+      return activeWorkspace.members.map((member) => ({
+        id: member.id,
+        name: member.name,
+        email: member.email || "",
+        avatar: member.avatar_url || undefined,
+        role: member.role,
+        you: member.id === user?.id,
+      }));
+    }
     if (!user) return [];
     const fullName = `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim();
-    return [
-      {
-        id: user.id,
-        name: fullName || user.email.split("@")[0],
-        email: user.email,
-        avatar: user.avatar_url,
-        role: "Owner",
-        you: true,
-      },
-    ];
-  }, [user]);
+    return [{
+      id: user.id,
+      name: fullName || user.email.split("@")[0],
+      email: user.email,
+      avatar: user.avatar_url,
+      role: "Owner",
+      you: true,
+    }];
+  }, [activeWorkspace, user]);
 
   const resolvedAddLabel = addLabel ?? c.defaultAddLabel;
 
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
   const [isIdeaOpen, setIsIdeaOpen] = useState(false);
   const [isCollaboratorsOpen, setIsCollaboratorsOpen] = useState(false);
+  const [isWorkspaceMenuOpen, setIsWorkspaceMenuOpen] = useState(false);
   // La barre reste au-dessus du voile de la modale (donc nette) pendant
   // l'ouverture et jusqu'à la fin du fondu de fermeture.
   const [isBarRaised, setIsBarRaised] = useState(false);
@@ -262,10 +280,19 @@ export default function BottomBar({
     if (restoreFocus) addButtonRef.current?.focus();
   }, []);
 
-  const handleCollaboratorsClick = useCallback(() => {
+  const handleCollaboratorsClick = useCallback(async () => {
     setIsAddMenuOpen(false);
-    setIsCollaboratorsOpen((open) => !open);
-  }, []);
+    setIsWorkspaceMenuOpen(false);
+    if (!activeWorkspace) return;
+    try {
+      if (activeWorkspace.kind === "personal") {
+        await createShared(activeWorkspace.name + " team");
+      }
+      setIsCollaboratorsOpen((open) => !open);
+    } catch (error) {
+      console.error("[Stone] Could not open shared workspace:", error);
+    }
+  }, [activeWorkspace, createShared]);
 
   const closeCollaborators = useCallback(() => {
     setIsCollaboratorsOpen(false);
@@ -436,6 +463,92 @@ export default function BottomBar({
               barTone,
             ].join(" ")}
           >
+            {/* Sélecteur de workspace : avatars des membres + retour à l'espace personnel. */}
+            <li className="relative">
+              <button
+                type="button"
+                aria-label={activeWorkspace?.name || "Switch workspace"}
+                title={activeWorkspace?.name || "Switch workspace"}
+                aria-haspopup="menu"
+                aria-expanded={isWorkspaceMenuOpen}
+                onClick={() => {
+                  setIsCollaboratorsOpen(false);
+                  setIsWorkspaceMenuOpen((open) => !open);
+                }}
+                className={[
+                  "bb-motion flex h-12 items-center justify-center rounded-full border px-2.5",
+                  focusRing,
+                  isDark
+                    ? "border-white/10 bg-[#141416] text-neutral-200 hover:bg-white/[0.06]"
+                    : "border-black/10 bg-white text-neutral-700 hover:bg-black/[0.03]",
+                ].join(" ")}
+              >
+                <span className="flex -space-x-2">
+                  {(activeWorkspace?.members || []).slice(0, 3).map((member) => (
+                    <span
+                      key={member.id}
+                      className="grid h-7 w-7 overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-zinc-300 to-zinc-500 text-[10px] font-semibold text-white dark:border-[#1c1c1e]"
+                    >
+                      {member.avatar_url ? (
+                        <img src={member.avatar_url} alt="" className="h-full w-full object-cover" />
+                      ) : (
+                        <span className="grid h-full w-full place-items-center">
+                          {(member.name || "S").trim().charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                    </span>
+                  ))}
+                  {(!activeWorkspace?.members || activeWorkspace.members.length === 0) && (
+                    <span className="grid h-7 w-7 place-items-center rounded-full border-2 border-white bg-gradient-to-br from-zinc-300 to-zinc-500 text-[10px] font-semibold text-white dark:border-[#1c1c1e]">
+                      {(user?.first_name || user?.email || "S").charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                </span>
+                <span className="ml-2 max-w-[86px] truncate text-[11px] font-medium">
+                  {activeWorkspace?.kind === "shared" ? "Team" : "Personal"}
+                </span>
+              </button>
+              {isWorkspaceMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Workspaces"
+                  className={[
+                    "bb-anim pointer-events-auto absolute bottom-full left-0 mb-4 w-[min(260px,calc(100vw-32px))] rounded-[18px] border p-1.5 backdrop-blur-xl",
+                    menuTone,
+                  ].join(" ")}
+                >
+                  {workspaces.map((workspace) => (
+                    <button
+                      key={workspace.id}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        switchWorkspace(workspace.id);
+                        setIsWorkspaceMenuOpen(false);
+                      }}
+                      className={[
+                        "flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left transition-colors",
+                        activeWorkspace?.id === workspace.id
+                          ? isDark ? "bg-white/[0.1]" : "bg-black/[0.05]"
+                          : isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.035]",
+                      ].join(" ")}
+                    >
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-zinc-300 to-zinc-500 text-[11px] font-semibold text-white">
+                        {workspace.kind === "personal" ? "P" : "T"}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[12px] font-semibold">{workspace.name}</span>
+                        <span className={["block text-[10px]", isDark ? "text-zinc-400" : "text-zinc-500"].join(" ")}>
+                          {workspace.kind === "personal" ? "Personal workspace" : "Shared workspace"}
+                        </span>
+                      </span>
+                      {activeWorkspace?.id === workspace.id && <span aria-hidden className="text-[12px]">✓</span>}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </li>
+
             {/* Collaborateurs */}
             <li>
               <button
@@ -544,6 +657,10 @@ export default function BottomBar({
         lang={lang}
         offsetLeft={offsetLeft}
         members={members}
+        workspace={activeWorkspace?.name}
+        inviteLink={inviteLink || undefined}
+        onInvite={inviteMembers}
+        onWorkspaceNameChange={renameActiveWorkspace}
       />
     </>
   );
