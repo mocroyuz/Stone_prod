@@ -5410,8 +5410,16 @@ function ChannelsSection({
             writeReturned(readReturned().filter((p) => p !== provider));
           }
           const connection = toConnection(status);
-          if (connection.connected) writeCache(userId, connection, provider);
-          else clearCache(userId, provider);
+          // LinkedIn is always checked against the backend. Do not persist its
+          // profile in browser storage, where an old account label/avatar could
+          // be mistaken for the currently connected member.
+          if (provider === "linkedin") {
+            clearCache(userId, "linkedin");
+          } else if (connection.connected) {
+            writeCache(userId, connection, provider);
+          } else {
+            clearCache(userId, provider);
+          }
           setConnections((current) => ({
             ...current,
             [provider]: connection,
@@ -5723,6 +5731,12 @@ function ChannelsSection({
     setPendingKey(provider);
     let redirecting = false;
     try {
+      // Remove any legacy LinkedIn profile cache before starting a new OAuth
+      // attempt. The authoritative connected account remains on the backend
+      // until LinkedIn successfully returns a replacement account.
+      if (provider === "linkedin" && userId) {
+        clearCache(userId, "linkedin");
+      }
       markReturning(provider);
       await startSocialLogin(provider, options);
       redirecting = true;
