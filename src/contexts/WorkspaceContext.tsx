@@ -128,8 +128,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     let token: string | null = null;
     try {
       const { pathname, search, hash } = window.location;
-      const isPathInvite = pathname.replace(/\\/+$/, "").toLowerCase() === "/invite";
-      const isHashInvite = /^#\\/invite(?:[/?]|$)/i.test(hash);
+      const isPathInvite = pathname.replace(/\/+$/, "").toLowerCase() === "/invite";
+      const isHashInvite = /^#\/invite(?:[/?]|$)/i.test(hash);
 
       if (isPathInvite) {
         token = new URLSearchParams(search).get("token");
