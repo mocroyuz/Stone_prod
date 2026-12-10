@@ -69,6 +69,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     }
   }, [user?.id]);
 
+  const acceptInvitation = useCallback(async (token: string) => {
+    const workspaceId = await acceptWorkspaceInvitation(token);
+    const next = await refreshWorkspaces();
+    if (next.some((workspace) => workspace.id === workspaceId)) {
+      setActiveWorkspaceId(workspaceId);
+    }
+  }, [refreshWorkspaces]);
+
   useEffect(() => {
     void refreshWorkspaces().catch((error) => {
       console.error("[Stone] Could not load workspaces:", error);
@@ -147,14 +155,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setInviteLink(result.inviteUrl);
     await refreshWorkspaces();
   }, [activeWorkspaceId, refreshWorkspaces]);
-
-  const acceptInvitation = useCallback(async (token: string) => {
-    const workspaceId = await acceptWorkspaceInvitation(token);
-    const next = await refreshWorkspaces();
-    if (next.some((workspace) => workspace.id === workspaceId)) {
-      setActiveWorkspaceId(workspaceId);
-    }
-  }, [refreshWorkspaces]);
 
   const activeWorkspace = useMemo(
     () => workspaces.find((workspace) => workspace.id === activeWorkspaceId) || null,
