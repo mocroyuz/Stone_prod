@@ -5,6 +5,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { useUser } from "../contexts/UserContext";
+import { useWorkspace } from "../contexts/WorkspaceContext";
 import {
   ensureDefaultGroups,
   listGroups,
@@ -60,7 +61,7 @@ const emptyState: BoardMetaState = {
   status: "idle",
 };
 
-let activeUserId: string | null = null;
+let activeScopeKey: string | null = null;
 let state: BoardMetaState = emptyState;
 const statesByUser = new Map<string, BoardMetaState>();
 const listeners = new Set<() => void>();
@@ -69,16 +70,16 @@ function notify() {
   listeners.forEach((listener) => listener());
 }
 
-function setState(patch: Partial<BoardMetaState>, userId = activeUserId) {
-  if (!userId || userId !== activeUserId) return;
+function setState(patch: Partial<BoardMetaState>, userId = activeScopeKey) {
+  if (!userId || userId !== activeScopeKey) return;
   state = { ...state, ...patch };
   statesByUser.set(userId, state);
   notify();
 }
 
-function activateUser(userId: string | null) {
-  if (activeUserId === userId) return;
-  activeUserId = userId;
+function activateScope(userId: string | null) {
+  if (activeScopeKey === userId) return;
+  activeScopeKey = userId;
   state = userId ? statesByUser.get(userId) ?? emptyState : emptyState;
   notify();
 }
@@ -96,9 +97,9 @@ const getSnapshot = () => state;
 
 const loadPromises = new Map<string, Promise<void>>();
 
-export function loadBoardMeta(userId = activeUserId): Promise<void> {
+export function loadBoardMeta(userId = activeScopeKey): Promise<void> {
   if (!userId) return Promise.resolve();
-  activateUser(userId);
+  activateScope(userId);
   if (state.status === "ready") return Promise.resolve();
 
   const inflight = loadPromises.get(userId);
@@ -110,7 +111,7 @@ export function loadBoardMeta(userId = activeUserId): Promise<void> {
     try {
       await ensureDefaultGroups();
       const [server, tags] = await Promise.all([listGroups(), listTags()]);
-      if (activeUserId !== userId) return;
+      if (activeScopeKey !== userId) return;
       const rank = (g: Group) => {
         const i = DEFAULT_GROUP_ORDER.indexOf(g.label.trim().toLowerCase());
         return i === -1 ? DEFAULT_GROUP_ORDER.length : i;
@@ -138,7 +139,7 @@ export function loadBoardMeta(userId = activeUserId): Promise<void> {
 /* ───────── Groupes ───────── */
 
 export async function addGroup(label: string): Promise<string | null> {
-  const userId = activeUserId;
+  const userId = activeScopeKey;
   const l = label.trim();
   if (!userId || !l) return null;
   const existing = state.groups.find(
@@ -157,7 +158,7 @@ export async function addGroup(label: string): Promise<string | null> {
 }
 
 export async function renameGroup(id: string, label: string) {
-  const userId = activeUserId;
+  const userId = activeScopeKey;
   const l = label.trim();
   const group = state.groups.find((g) => g.id === id);
   if (!userId || !l || !group || id === UNASSIGNED || l === group.label) return;
@@ -177,7 +178,7 @@ export async function renameGroup(id: string, label: string) {
 
 /** Retourne false si l'API échoue (l'appelant peut rollback ses idées). */
 export async function removeGroup(id: string): Promise<boolean> {
-  const userId = activeUserId;
+  const userId = activeScopeKey;
   if (!userId || id === UNASSIGNED) return false;
   const prev = state.groups;
   setState({ groups: prev.filter((g) => g.id !== id) }, userId);
@@ -193,7 +194,7 @@ export async function removeGroup(id: string): Promise<boolean> {
 
 /** Réordonne en mémoire (l'ordre est perdu au refresh complet). */
 export function moveGroup(id: string, toId: string) {
-  if (!activeUserId) return;
+  if (!activeScopeKey) return;
   const cur = state.groups;
   const from = cur.findIndex((g) => g.id === id);
   const to = cur.findIndex((g) => g.id === toId);
@@ -207,7 +208,7 @@ export function moveGroup(id: string, toId: string) {
 /* ───────── Tags ───────── */
 
 export async function addTag(label: string): Promise<string | null> {
-  const userId = activeUserId;
+  const userId = activeScopeKey;
   const l = label.trim();
   if (!userId || !l) return null;
   const existing = state.tags.find(
@@ -227,7 +228,7 @@ export async function addTag(label: string): Promise<string | null> {
 
 /** Retourne false si l'API échoue (l'appelant peut rollback ses idées). */
 export async function removeTag(id: string): Promise<boolean> {
-  const userId = activeUserId;
+  const userId = activeScopeKey;
   if (!userId) return false;
   const prev = state.tags;
   setState({ tags: prev.filter((t) => t.id !== id) }, userId);
@@ -245,17 +246,20 @@ export async function removeTag(id: string): Promise<boolean> {
 
 export function useBoardMeta(): BoardMetaState {
   const { user } = useUser();
-  const userId = user?.id ?? null;
-  const getUserSnapshot = () =>
-    activeUserId === userId ? getSnapshot() : emptyState;
-  const s = useSyncExternalStore(subscribe, getUserSnapshot, () => emptyState);
+  const { activeWorkspace } = useWorkspace();
+  const scopeKey = user?.id && activeWorkspace?.id
+    ? user.id + ":" + activeWorkspace.id
+    : null;
+  const getScopeSnapshot = () =>
+    activeScopeKey === scopeKey ? getSnapshot() : emptyState;
+  const snapshot = useSyncExternalStore(subscribe, getScopeSnapshot, () => emptyState);
 
   useEffect(() => {
-    activateUser(userId);
-    if (userId) void loadBoardMeta(userId);
-  }, [userId]);
+    activateScope(scopeKey);
+    if (scopeKey) void loadBoardMeta(scopeKey);
+  }, [scopeKey]);
 
-  return s;
+  return snapshot;
 }
 
 /* ───────── Utils ───────── */
