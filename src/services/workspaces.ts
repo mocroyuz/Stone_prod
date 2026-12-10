@@ -48,14 +48,15 @@ export async function renameWorkspace(workspaceId: string, name: string): Promis
 export async function createWorkspaceInvitations(
   workspaceId: string,
   emails: string[],
-  role: Exclude<WorkspaceRole, "Owner">
+  role: Exclude<WorkspaceRole, "Owner">,
+  access: "anyone" | "invited"
 ): Promise<{ inviteUrl: string | null }> {
   const result = await apiRequest<{
     success: boolean;
     invitations: Array<{ invite_url?: string }>;
   }>("/api/workspaces/invitations", {
     method: "POST",
-    body: JSON.stringify({ workspace_id: workspaceId, emails, role }),
+    body: JSON.stringify({ workspace_id: workspaceId, emails, role, access }),
   });
   return { inviteUrl: result.invitations?.[0]?.invite_url ?? null };
 }
