@@ -415,6 +415,7 @@ const AUTH_ROUTES = new Set([
 
 const PUBLIC_ROUTES = new Set([
   "",
+  "invite",
   "pricing",
   "faq",
   "how-we-works",
