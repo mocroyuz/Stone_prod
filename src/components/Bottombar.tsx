@@ -286,13 +286,18 @@ export default function BottomBar({
     if (!activeWorkspace) return;
     try {
       if (activeWorkspace.kind === "personal") {
-        await createShared(activeWorkspace.name + " team");
+        const existingShared = workspaces.find((workspace) => workspace.kind === "shared");
+        if (existingShared) {
+          switchWorkspace(existingShared.id);
+        } else {
+          await createShared(activeWorkspace.name + " team");
+        }
       }
       setIsCollaboratorsOpen((open) => !open);
     } catch (error) {
       console.error("[Stone] Could not open shared workspace:", error);
     }
-  }, [activeWorkspace, createShared]);
+  }, [activeWorkspace, workspaces, switchWorkspace, createShared]);
 
   const closeCollaborators = useCallback(() => {
     setIsCollaboratorsOpen(false);
