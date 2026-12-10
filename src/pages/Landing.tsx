@@ -13,11 +13,8 @@ import IntegrationsShowcase from "../components/landing/IntegrationsShowcase";
 import { CanvaIcon, ClaudeIcon, NotionIcon, ZapierIcon } from "../components/IntegrationIcons";
 import {
   Cloud,
-  ChevronDown,
-  Handshake,
   Sparkles,
   TrendingUp,
-  Coins,
 } from "lucide-react";
 
 /* ============================================================
@@ -161,108 +158,7 @@ function FeatureText({ title, reveal = "right" }: { title: ReactNode; reveal?: "
 ============================================================ */
 
 type MenuLink = { label: string; href: string; hint?: string };
-type MenuKey = "Product" | "Made for";
-
-const TOOLS: { name: string; icon: (p: { className?: string }) => ReactNode }[] = [
-  { name: "Canva", icon: CanvaIcon },
-  { name: "Notion", icon: NotionIcon },
-  { name: "Zapier", icon: ZapierIcon },
-  { name: "Claude", icon: ClaudeIcon },
-];
-
-const MADE_FOR: MenuLink[] = [
-  { label: "Créateur·rices", href: "#features", hint: "Développez votre communauté avec confiance, sans complexité" },
-  { label: "Petites entreprises", href: "#features", hint: "Une façon plus simple de gérer les réseaux sociaux de votre petite entreprise" },
-  { label: "Agences", href: "#features", hint: "Gérez les réseaux sociaux de chaque client·e en toute clarté" },
-  { label: "Associations", href: "#features", hint: "Conçu pour les petites équipes qui font de grandes choses" },
-  { label: "Enseignement supérieur", href: "#features", hint: "Une gestion des réseaux sociaux pensée pour les écoles et les universités" },
-  { label: "Développeur·ses", href: "#features", hint: "Ajoutez une couche sociale à tout ce que vous construisez" },
-  { label: "Médias", href: "#features", hint: "Un seul endroit pour gérer les réseaux sociaux de tous vos titres" },
-];
-
-function NavTrigger({ label, open }: { label: string; open: boolean }) {
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-medium text-[#1c2233] transition-colors ${
-        open ? "bg-black/[0.06]" : "hover:text-black"
-      }`}
-    >
-      {label}
-      <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
-    </span>
-  );
-}
-
-function MegaPanel({ menu }: { menu: MenuKey }) {
-  if (menu === "Product") {
-    return (
-      <div className="grid grid-cols-[1fr_auto_minmax(0,320px)] gap-10">
-        <div>
-          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8a8f9c]">Channels</p>
-          <ul className="grid grid-cols-3 gap-x-6 gap-y-0.5">
-            {CHANNELS.map(({ key, name, subtitle, icon: ChannelIcon }) => (
-              <li key={key}>
-                <a
-                  href="#features"
-                  className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-[#111] transition-colors hover:bg-black/[0.04]"
-                >
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center">
-                    <ChannelIcon className="h-[18px] w-[18px]" size={18} mono="black" />
-                  </span>
-                  <span className="leading-tight">{name}</span>
-                  {subtitle.includes("Bientôt") && (
-                    <span className="shrink-0 rounded-full bg-black/[0.06] px-2 py-0.5 text-[10px] font-medium text-[#5d6170]">
-                      Soon
-                    </span>
-                  )}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div aria-hidden className="w-px bg-black/10" />
-        <div>
-          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8a8f9c]">Tools</p>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-0.5">
-            {TOOLS.map(({ name, icon: ToolIcon }) => (
-              <li key={name}>
-                <a
-                  href="#features"
-                  className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-[#111] transition-colors hover:bg-black/[0.04]"
-                >
-                  <ToolIcon className="h-[18px] w-[18px] shrink-0" />
-                  {name}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <a
-            href="#features"
-            className="mt-4 inline-flex items-center gap-1.5 px-2 text-[13px] font-medium text-[#5d6170] underline underline-offset-4 hover:text-black"
-          >
-            See all integrations →
-          </a>
-        </div>
-      </div>
-    );
-  }
-
-  const items = MADE_FOR;
-  return (
-    <ul className="grid grid-cols-2 gap-x-2 gap-y-1">
-      {items.map(({ label, href, hint }) => (
-        <li key={label} className="w-[300px]">
-          <a href={href} className="block h-full rounded-xl px-4 py-3.5 transition-colors hover:bg-black/[0.04]">
-            <span className="block text-[14.5px] font-semibold text-[#111]">{label}</span>
-            <span className="mt-1 block text-[13.5px] leading-snug text-[#5d6170]">{hint}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export function Nav() {
+function Nav() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-black/[0.04] bg-transparent backdrop-blur-xl backdrop-saturate-150">
       <Container className="flex h-[76px] items-center justify-between">
