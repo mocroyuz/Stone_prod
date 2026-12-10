@@ -41,6 +41,7 @@ const CanvaReturnConfirmation = lazy(() =>
 import { useHashRoute, navigate } from "./hooks/useHashRoute";
 import { useTheme, ThemeProvider, type Theme } from "./hooks/useTheme";
 import { UserProvider, useUser } from "./contexts/UserContext";
+import { WorkspaceProvider } from "./contexts/WorkspaceContext";
 import { isRecoveryUrl } from "./services/supabase";
 import { readCheckoutReturn } from "./services/stripe";
 import {
@@ -455,7 +456,9 @@ export default function App() {
   return (
     <ThemeProvider>
       <UserProvider>
-        <AppBoot />
+        <WorkspaceProvider>
+          <AppBoot />
+        </WorkspaceProvider>
       </UserProvider>
     </ThemeProvider>
   );
