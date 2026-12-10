@@ -10,7 +10,6 @@ import { ink as insightInk } from "../components/insights/theme";
 import { CHANNELS } from "../data/channelConfig";
 import PublishingCalendar from "../components/landing/PublishingCalendar";
 import IntegrationsShowcase from "../components/landing/IntegrationsShowcase";
-import { CanvaIcon, ClaudeIcon, NotionIcon, ZapierIcon } from "../components/IntegrationIcons";
 import {
   Cloud,
   Sparkles,
@@ -157,8 +156,7 @@ function FeatureText({ title, reveal = "right" }: { title: ReactNode; reveal?: "
    SECTIONS
 ============================================================ */
 
-type MenuLink = { label: string; href: string; hint?: string };
-function Nav() {
+export function Nav() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-black/[0.04] bg-transparent backdrop-blur-xl backdrop-saturate-150">
       <Container className="flex h-[76px] items-center justify-between">
