@@ -50,6 +50,7 @@ type InviteMembersModalProps = {
   /** Décalage à gauche (ex : sidebar) : centre la modale sur la même zone que la bottom bar. */
   offsetLeft?: number;
   workspace?: string;
+  workspaceId?: string;
   members?: WorkspaceMember[];
   inviteLink?: string;
   onInvite?: (emails: string[], role: InviteRole) => void | Promise<void>;
@@ -514,6 +515,7 @@ export default function InviteMembersModal({
   lang = "en",
   offsetLeft = 0,
   workspace,
+  workspaceId,
   members: initialMembers = [],
   inviteLink,
   onInvite,
@@ -544,7 +546,9 @@ export default function InviteMembersModal({
   // - Indépendant de la liste des collaborateurs, et sans effet sur le profil du Owner.
   const owner = members.find((member) => member.role === "Owner");
   const ownerName = owner?.name.trim() ?? "";
-  const workspaceNameStorageKey = owner?.id ? `stone:workspace-name:${owner.id}` : null;
+  const workspaceNameStorageKey = workspaceId
+    ? `stone:workspace-name:${workspaceId}`
+    : owner?.id ? `stone:workspace-name:${owner.id}` : null;
   const [customWorkspaceName, setCustomWorkspaceName] = useState<string | null>(null);
   const defaultWorkspaceName = workspace?.trim() || ownerName;
   const workspaceName = customWorkspaceName ?? defaultWorkspaceName;
@@ -613,7 +617,6 @@ export default function InviteMembersModal({
 
   const handleWorkspaceNameChange = (value: string) => {
     setCustomWorkspaceName(value);
-    void onWorkspaceNameChange?.(value);
     if (!workspaceNameStorageKey) return;
     try {
       window.localStorage.setItem(workspaceNameStorageKey, value);
@@ -952,6 +955,7 @@ export default function InviteMembersModal({
                 type="text"
                 value={workspaceName}
                 onChange={(event) => handleWorkspaceNameChange(event.target.value)}
+                  onBlur={() => { if (workspaceName.trim()) void onWorkspaceNameChange?.(workspaceName.trim()); }}
                 onFocus={(event) => {
                   // Sélectionne tout le nom : taper remplace directement le pseudo par défaut.
                   const input = event.currentTarget;
