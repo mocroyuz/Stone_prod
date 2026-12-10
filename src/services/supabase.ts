@@ -557,7 +557,12 @@ export async function apiRequest<T>(
   // Le workspace actif accompagne les requêtes dashboard ; le backend
   // vérifie systématiquement l’appartenance avant d’utiliser cet identifiant.
   try {
-    const activeWorkspaceId = window.localStorage.getItem("stone:active-workspace");
+    const isWorkspaceBootstrap = endpoint.startsWith("/api/workspaces") ||
+      endpoint.startsWith("/api/user") || endpoint.startsWith("/api/auth/") ||
+      endpoint.startsWith("/api/mfa/");
+    const activeWorkspaceId = isWorkspaceBootstrap
+      ? null
+      : window.localStorage.getItem("stone:active-workspace");
     if (activeWorkspaceId) headers.set("X-Stone-Workspace-Id", activeWorkspaceId);
   } catch {
     // Le workspace personnel reste la valeur de repli côté serveur.
