@@ -2026,10 +2026,20 @@ type HomeMetricTab = (typeof HOME_METRIC_TAB_KEYS)[number];
 const HOME_METRIC_TAB_STORAGE_KEY = "home.insights.metricTab";
 const HOME_CHANNEL_STORAGE_KEY = "home.insights.channelKey";
 
+/** Les préférences de la Home sont propres à chaque workspace. */
+function homeStorageKey(base: string): string {
+  try {
+    const id = window.localStorage.getItem("stone:active-workspace");
+    return id ? `${base}:${id}` : base;
+  } catch {
+    return base;
+  }
+}
+
 function readStoredMetricTab(): HomeMetricTab {
   if (typeof window === "undefined") return "visibility";
   try {
-    const raw = window.localStorage.getItem(HOME_METRIC_TAB_STORAGE_KEY);
+    const raw = window.localStorage.getItem(homeStorageKey(HOME_METRIC_TAB_STORAGE_KEY));
     if (raw && (HOME_METRIC_TAB_KEYS as readonly string[]).includes(raw)) {
       return raw as HomeMetricTab;
     }
@@ -2042,7 +2052,7 @@ function readStoredMetricTab(): HomeMetricTab {
 function readStoredChannelKey(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    return window.localStorage.getItem(HOME_CHANNEL_STORAGE_KEY);
+    return window.localStorage.getItem(homeStorageKey(HOME_CHANNEL_STORAGE_KEY));
   } catch {
     return null;
   }
@@ -2072,7 +2082,7 @@ function InsightsPanel({
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(HOME_METRIC_TAB_STORAGE_KEY, metricTab);
+      window.localStorage.setItem(homeStorageKey(HOME_METRIC_TAB_STORAGE_KEY), metricTab);
     } catch {
       /* ignore */
     }
@@ -2081,9 +2091,9 @@ function InsightsPanel({
   useEffect(() => {
     try {
       if (selectedKey) {
-        window.localStorage.setItem(HOME_CHANNEL_STORAGE_KEY, selectedKey);
+        window.localStorage.setItem(homeStorageKey(HOME_CHANNEL_STORAGE_KEY), selectedKey);
       } else {
-        window.localStorage.removeItem(HOME_CHANNEL_STORAGE_KEY);
+        window.localStorage.removeItem(homeStorageKey(HOME_CHANNEL_STORAGE_KEY));
       }
     } catch {
       /* ignore */
