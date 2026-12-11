@@ -7,7 +7,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
-import { Users } from "lucide-react";
+import { UserRound, Users } from "lucide-react";
 import NewIdeaModal, { type NewIdeaValues } from "./Newideamodal";
 import InviteMembersModal, { type WorkspaceMember } from "./InviteMembersModal";
 import { getWorkspaceAvatarColors } from "./workspaceAvatarColors";
@@ -235,6 +235,7 @@ export default function BottomBar({
     inviteLink,
     renameActiveWorkspace,
     updateWorkspaceAvatar,
+    onlineMemberIds,
   } = useWorkspace();
 
   const members = useMemo<WorkspaceMember[]>(() => {
@@ -272,6 +273,22 @@ export default function BottomBar({
     [workspaces, user?.id]
   );
 
+  const presenceMembers = useMemo(() => {
+    if (activeWorkspace?.kind !== "shared") return [];
+    const accepted = (activeWorkspace.members || []).filter((member) => !member.pending);
+    const online = accepted.filter((member) => onlineMemberIds.includes(member.id));
+    const offline = accepted.filter((member) => !onlineMemberIds.includes(member.id));
+    return [...online, ...offline].slice(0, 3);
+  }, [activeWorkspace, onlineMemberIds]);
+  const acceptedMemberCount = activeWorkspace?.kind === "shared"
+    ? (activeWorkspace.members || []).filter((member) => !member.pending).length
+    : 0;
+  const onlineMemberCount = activeWorkspace?.kind === "shared"
+    ? (activeWorkspace.members || []).filter((member) => !member.pending && onlineMemberIds.includes(member.id)).length
+    : 0;
+  const presenceLabel = lang === "fr"
+    ? `${onlineMemberCount} sur ${acceptedMemberCount} en ligne`
+    : `${onlineMemberCount} of ${acceptedMemberCount} online`;
   const resolvedAddLabel = addLabel ?? c.defaultAddLabel;
 
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
@@ -631,8 +648,8 @@ export default function BottomBar({
             <li>
               <button
                 type="button"
-                aria-label={c.collaboratorsLabel}
-                title={c.collaboratorsTitle}
+                aria-label={activeWorkspace?.kind === "shared" ? `${c.collaboratorsLabel} · ${presenceLabel}` : c.collaboratorsLabel}
+                title={activeWorkspace?.kind === "shared" ? `${c.collaboratorsTitle} · ${presenceLabel}` : c.collaboratorsTitle}
                 aria-haspopup="dialog"
                 aria-expanded={isCollaboratorsOpen}
                 aria-controls="stone-invite-members-dialog"
@@ -643,8 +660,38 @@ export default function BottomBar({
                   collaboratorsTone,
                 ].join(" ")}
               >
-                {CollaboratorsIcon}
-
+                {activeWorkspace?.kind === "shared" ? (
+                  <span className="flex items-center justify-center pl-1" aria-hidden="true">
+                    {presenceMembers.map((member, index) => {
+                      const online = onlineMemberIds.includes(member.id);
+                      return (
+                        <span
+                          key={member.id}
+                          className={[
+                            "relative -ml-1.5 grid h-[25px] w-[25px] shrink-0 place-items-center overflow-hidden rounded-full border-2 shadow-sm",
+                            isDark ? "border-[#141416] bg-[#242427]" : "border-white bg-[#ecebe8]",
+                            online ? "" : "grayscale opacity-50",
+                          ].join(" ")}
+                          style={{ zIndex: presenceMembers.length - index }}
+                        >
+                          {member.avatar ? (
+                            <img src={member.avatar} alt="" className="h-full w-full object-cover" />
+                          ) : (
+                            <UserRound className="h-3.5 w-3.5 text-neutral-500" strokeWidth={1.6} />
+                          )}
+                        </span>
+                      );
+                    })}
+                    {acceptedMemberCount > 3 && (
+                      <span className={[
+                        "ml-1 text-[9px] font-semibold tabular-nums",
+                        isDark ? "text-neutral-300" : "text-neutral-600",
+                      ].join(" ")}>
+                        +{acceptedMemberCount - 3}
+                      </span>
+                    )}
+                  </span>
+                ) : CollaboratorsIcon}
               </button>
             </li>
 
