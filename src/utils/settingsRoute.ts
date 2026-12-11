@@ -9,6 +9,7 @@ export type SectionKey =
   | "integrations"
   | "tags"
   | "savedReplies"
+  | "invites"
   | "danger";
 
 const SECTION_SLUGS: Record<SectionKey, string> = {
@@ -22,6 +23,7 @@ const SECTION_SLUGS: Record<SectionKey, string> = {
   integrations: "integrations",
   tags: "tags",
   savedReplies: "saved-replies",
+  invites: "invites",
   danger: "danger-zone",
 };
 
