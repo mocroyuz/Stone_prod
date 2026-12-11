@@ -737,7 +737,29 @@ export default function InviteMembersModal({
   const invalidCount = chips.length - validChips.length;
 
   const send = async () => {
-    if (sending || chips.length === 0 || invalidCount > 0) return;
+    if (sending) return;
+
+    // Include aussi le texte encore présent dans le champ : l'utilisateur
+    // n'est pas obligé de presser Entrée avant de cliquer sur « Inviter ».
+    const knownEmails = new Set([
+      ...chips.map((chip) => chip.email.trim().toLowerCase()),
+      ...members.map((member) => member.email.trim().toLowerCase()),
+    ].filter(Boolean));
+    const draftChips: EmailChip[] = [];
+    draft.split(/[\\s,;]+/).map((value) => value.trim().toLowerCase()).filter(Boolean).forEach((email) => {
+      if (knownEmails.has(email)) return;
+      knownEmails.add(email);
+      draftChips.push({ id: nextId.current++, email, valid: EMAIL_RE.test(email), role });
+    });
+    const allChips = [...chips, ...draftChips];
+    if (allChips.length === 0) return;
+    const invalidEmails = allChips.filter((chip) => !chip.valid);
+    if (invalidEmails.length > 0) {
+      setChips(allChips);
+      setDraft("");
+      setNotice(copy.invalid);
+      return;
+    }
     if (!onInvite) {
       setNotice(copy.sendingUnavailable);
       return;
@@ -745,7 +767,7 @@ export default function InviteMembersModal({
     setSending(true);
     setNotice("");
     try {
-      const sentChips = [...validChips];
+      const sentChips = [...allChips];
       const groups = new Map<InviteRole, string[]>();
       sentChips.forEach((chip) => groups.set(chip.role, [...(groups.get(chip.role) || []), chip.email]));
       const links: string[] = [];
@@ -1077,14 +1099,27 @@ export default function InviteMembersModal({
                 >
                   <span className="max-w-[130px] truncate">{chip.email}</span>
                   {chip.valid && (
-                    <Dropdown
-                      id={`stone-invite-role-${chip.id}`}
-                      size="sm"
-                      isDark={isDark}
-                      value={chip.role}
-                      options={roleOptions}
-                      onChange={(nextRole) => setChips((current) => current.map((item) => item.id === chip.id ? { ...item, role: nextRole } : item))}
-                    />
+                    <span className="relative inline-flex items-center">
+                      <select
+                        aria-label={`${copy.roleLabel}: ${chip.email}`}
+                        title={copy.roleLabel}
+                        value={chip.role}
+                        onChange={(event) => {
+                          const nextRole = event.target.value as InviteRole;
+                          setChips((current) => current.map((item) =>
+                            item.id === chip.id ? { ...item, role: nextRole } : item
+                          ));
+                        }}
+                        className={`h-6 cursor-pointer appearance-none rounded-md border-0 py-0 pl-2 pr-5 text-[10px] font-semibold outline-none focus-visible:ring-2 ${isDark
+                          ? "bg-white/10 text-zinc-100 focus-visible:ring-white/25"
+                          : "bg-white/80 text-zinc-700 focus-visible:ring-zinc-400/40"}`}
+                      >
+                        {roleOptions.map((option) => (
+                          <option key={option.value} value={option.value}>{option.label}</option>
+                        ))}
+                      </select>
+                      <ChevronDown aria-hidden className="pointer-events-none absolute right-1 h-3 w-3 opacity-60" />
+                    </span>
                   )}
                   <button
                     type="button"
@@ -1122,7 +1157,7 @@ export default function InviteMembersModal({
             <button
               type="button"
               onClick={() => void send()}
-              disabled={sending || chips.length === 0 || invalidCount > 0}
+              disabled={sending || (chips.length === 0 && !draft.trim()) || invalidCount > 0}
               className={`flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-[12px] px-4 text-[13px] font-semibold shadow-[0_1px_2px_rgba(16,24,40,.25),0_6px_14px_-6px_rgba(16,24,40,.45)] transition duration-200 motion-reduce:transition-none active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40 ${isDark
                 ? "bg-white text-zinc-900 hover:bg-zinc-200"
                 : "bg-[#111c26] text-white hover:bg-[#0a131b]"}`}
