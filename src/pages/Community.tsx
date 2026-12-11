@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useTheme } from "../hooks/useTheme";
 import { useUser } from "../contexts/UserContext";
+import { useWorkspace } from "../contexts/WorkspaceContext";
 import { navigate, useHashRoute } from "../hooks/useHashRoute";
 import { navigateToSettingsSection } from "../utils/settingsNavigation";
 import DashboardSidebar, {
@@ -434,12 +435,13 @@ const VIDEOS_FRESH_MS = 2 * 60_000;
 const COMMENTS_FRESH_MS = 30_000;
 
 const commentsCacheKey = (
+  workspaceId: string,
   userId: string,
   channelKey: string,
   tab: Tab,
   filter: Filter,
   postId: string | null
-) => `${userId}|${channelKey}|${tab}|${filter}|${postId ?? "all"}`;
+) => `${workspaceId}|${userId}|${channelKey}|${tab}|${filter}|${postId ?? "all"}`;
 
 const pendingCommentRequests = new Map<
   string,
@@ -473,14 +475,16 @@ function useCommunity(
   reloadKey: number
 ) {
   const { user } = useUser();
+  const { activeWorkspace } = useWorkspace();
+  const workspaceId = activeWorkspace?.id ?? "personal";
   const userId = user?.id ?? null;
   const isYouTube = Boolean(channelKey?.toLowerCase().startsWith("youtube"));
   const isCommentsTab =
     Boolean(userId) && tab === "comments" && isYouTube && Boolean(channelKey);
-  const videoCacheKey = userId && channelKey ? `${userId}|${channelKey}` : "";
+  const videoCacheKey = userId && channelKey ? `${workspaceId}|${userId}|${channelKey}` : "";
   const activeCommentsKey =
     userId && channelKey && isCommentsTab
-      ? commentsCacheKey(userId, channelKey, tab, filter, postId)
+      ? commentsCacheKey(workspaceId, userId, channelKey, tab, filter, postId)
       : null;
   const activeCommentsKeyRef = useRef(activeCommentsKey);
   activeCommentsKeyRef.current = activeCommentsKey;
@@ -490,7 +494,7 @@ function useCommunity(
   const [comments, setComments] = useState<YouTubeComment[]>(() => {
     if (!isCommentsTab) return [];
     return (
-      commentsCache.get(commentsCacheKey(userId ?? "", channelKey!, tab, filter, postId))
+      commentsCache.get(commentsCacheKey(workspaceId, userId ?? "", channelKey!, tab, filter, postId))
         ?.comments ?? []
     );
   });
@@ -568,7 +572,7 @@ function useCommunity(
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [isYouTube, channelKey, videoCacheKey, userId, reloadKey]);
+  }, [isYouTube, channelKey, videoCacheKey, userId, workspaceId, reloadKey]);
 
   useEffect(() => {
     const forceReload = reloadKey !== lastCommentsReloadRef.current;
@@ -582,7 +586,7 @@ function useCommunity(
       return;
     }
 
-    const key = commentsCacheKey(userId ?? "", channelKey, tab, filter, postId);
+    const key = commentsCacheKey(workspaceId, userId ?? "", channelKey, tab, filter, postId);
     const cached = commentsCache.get(key);
     const stale = !cached || Date.now() - cached.at >= COMMENTS_FRESH_MS;
     const shouldFetch = forceReload || stale;
@@ -631,7 +635,7 @@ function useCommunity(
     return () => {
       cancelled = true;
     };
-  }, [userId, isYouTube, channelKey, tab, filter, postId, reloadKey]);
+  }, [userId, isYouTube, channelKey, tab, filter, postId, workspaceId, reloadKey]);
 
   useEffect(() => {
     if (!userId || !isYouTube || tab !== "comments" || !channelKey) return;
@@ -687,7 +691,7 @@ function useCommunity(
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [userId, isYouTube, channelKey, tab, filter, postId]);
+  }, [userId, isYouTube, channelKey, tab, filter, postId, workspaceId]);
 
   const loadMore = async () => {
     const requestKey = activeCommentsKey;
@@ -758,7 +762,7 @@ function useCommunity(
         throw e;
       }
     },
-    [userId, channelKey, tab, filter, postId]
+    [userId, channelKey, tab, filter, postId, workspaceId]
   );
 
   const addReply = useCallback(
