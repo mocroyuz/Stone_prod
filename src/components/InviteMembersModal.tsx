@@ -1,5 +1,4 @@
 import {
-import { getWorkspaceAvatarColors } from "./workspaceAvatarColors";
   useEffect,
   useId,
   useLayoutEffect,
@@ -11,6 +10,7 @@ import { getWorkspaceAvatarColors } from "./workspaceAvatarColors";
   type ReactNode,
   type RefObject,
 } from "react";
+import { getWorkspaceAvatarColors } from "./workspaceAvatarColors";
 import { createPortal } from "react-dom";
 import {
   Camera,
