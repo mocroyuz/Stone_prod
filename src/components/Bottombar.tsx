@@ -7,9 +7,10 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
-import { UserRound, Users } from "lucide-react";
+import { Settings2, UserRound, Users } from "lucide-react";
 import NewIdeaModal, { type NewIdeaValues } from "./Newideamodal";
-import InviteMembersModal, { type WorkspaceMember } from "./InviteMembersModal";
+import InviteMembersModal, { type WorkspaceMember, type InviteRole } from "./InviteMembersModal";
+import WorkspaceSettingsModal from "./WorkspaceSettingsModal";
 import { getWorkspaceAvatarColors } from "./workspaceAvatarColors";
 import { useUser } from "../contexts/UserContext";
 import { useWorkspace } from "../contexts/WorkspaceContext";
@@ -235,8 +236,7 @@ export default function BottomBar({
     inviteLink,
     renameActiveWorkspace,
     updateWorkspaceAvatar,
-    onlineMemberIds,
-  } = useWorkspace();
+    } = useWorkspace();
 
   const members = useMemo<WorkspaceMember[]>(() => {
     if (activeWorkspace?.members?.length) {
@@ -273,28 +273,20 @@ export default function BottomBar({
     [workspaces, user?.id]
   );
 
-  const presenceMembers = useMemo(() => {
-    if (activeWorkspace?.kind !== "shared") return [];
-    const accepted = (activeWorkspace.members || []).filter((member) => !member.pending);
-    const online = accepted.filter((member) => onlineMemberIds.includes(member.id));
-    const offline = accepted.filter((member) => !onlineMemberIds.includes(member.id));
-    return [...online, ...offline].slice(0, 3);
-  }, [activeWorkspace, onlineMemberIds]);
-  const acceptedMemberCount = activeWorkspace?.kind === "shared"
-    ? (activeWorkspace.members || []).filter((member) => !member.pending).length
-    : 0;
-  const onlineMemberCount = activeWorkspace?.kind === "shared"
-    ? (activeWorkspace.members || []).filter((member) => !member.pending && onlineMemberIds.includes(member.id)).length
-    : 0;
-  const presenceLabel = lang === "fr"
-    ? `${onlineMemberCount} sur ${acceptedMemberCount} en ligne`
-    : `${onlineMemberCount} of ${acceptedMemberCount} online`;
+  const workspacePreviewMembers = useMemo(() =>
+    activeWorkspace?.kind === "shared"
+      ? (activeWorkspace.members || []).filter((member) => !member.pending && member.id !== user?.id).slice(0, 3)
+      : [],
+    [activeWorkspace, user?.id]
+  );
   const canCreateContent = activeWorkspace?.kind !== "shared" || activeWorkspace.role !== "Viewer";
   const resolvedAddLabel = addLabel ?? c.defaultAddLabel;
 
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
   const [isIdeaOpen, setIsIdeaOpen] = useState(false);
   const [isCollaboratorsOpen, setIsCollaboratorsOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isWorkspaceSetup, setIsWorkspaceSetup] = useState(false);
   const [isWorkspaceMenuOpen, setIsWorkspaceMenuOpen] = useState(false);
   // La barre reste au-dessus du voile de la modale (donc nette) pendant
   // l'ouverture et jusqu'à la fin du fondu de fermeture.
@@ -321,6 +313,8 @@ export default function BottomBar({
     collaboratorsOpeningRef.current = true;
     setIsAddMenuOpen(false);
     setIsWorkspaceMenuOpen(false);
+    setIsSettingsOpen(false);
+    setIsWorkspaceSetup(false);
     if (!activeWorkspace) {
       collaboratorsOpeningRef.current = false;
       return;
@@ -351,15 +345,18 @@ export default function BottomBar({
 
       // Only create the first shared workspace when the server confirms the
       // current selection is the personal workspace.
+      let createdWorkspace = false;
       if (selectedWorkspace.kind === "personal") {
         const existingShared = latestWorkspaces.find((workspace) => workspace.kind === "shared");
         if (existingShared) {
           switchWorkspace(existingShared.id);
         } else {
           await createShared(selectedWorkspace.name + " team");
+          createdWorkspace = true;
         }
       }
-      setIsCollaboratorsOpen((open) => !open);
+      setIsWorkspaceSetup(createdWorkspace);
+      setIsCollaboratorsOpen(true);
     } catch (error) {
       console.error("[Stone] Could not open shared workspace:", error);
     } finally {
@@ -369,6 +366,14 @@ export default function BottomBar({
 
   const closeCollaborators = useCallback(() => {
     setIsCollaboratorsOpen(false);
+    setIsWorkspaceSetup(false);
+  }, []);
+
+  const handleSettingsClick = useCallback(() => {
+    setIsAddMenuOpen(false);
+    setIsWorkspaceMenuOpen(false);
+    setIsCollaboratorsOpen(false);
+    setIsSettingsOpen(true);
   }, []);
 
   const handleAddClick = useCallback(() => {
@@ -463,13 +468,13 @@ export default function BottomBar({
   }, [isAddMenuOpen, closeMenu]);
 
   useEffect(() => {
-    if (isCollaboratorsOpen) {
+    if (isCollaboratorsOpen || isSettingsOpen) {
       setIsBarRaised(true);
       return;
     }
     const timer = window.setTimeout(() => setIsBarRaised(false), 320);
     return () => window.clearTimeout(timer);
-  }, [isCollaboratorsOpen]);
+  }, [isCollaboratorsOpen, isSettingsOpen]);
 
   /* ── Styles dérivés ────────────────────────────────────── */
 
@@ -557,33 +562,46 @@ export default function BottomBar({
                     : "border-black/10 bg-white text-neutral-700 hover:bg-black/[0.03]",
                 ].join(" ")}
               >
-                <span
-                  className={[
-                    "grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-white text-[10px] font-semibold dark:border-[#1c1c1e]",
-                    activeWorkspace?.kind === "shared" && !activeWorkspace.avatar_url
-                      ? ""
-                      : "bg-gradient-to-br from-zinc-300 to-zinc-500 text-white",
-                  ].join(" ")}
-                  style={activeWorkspace?.kind === "shared" && !activeWorkspace.avatar_url
-                    ? getWorkspaceAvatarColors(activeWorkspace.id)
-                    : undefined}
-                  aria-hidden="true"
-                >
-                  {activeWorkspace?.kind === "shared" ? (
-                    activeWorkspace.avatar_url ? (
-                      <img src={activeWorkspace.avatar_url} alt="" className="h-full w-full object-cover" />
+                <span className="flex shrink-0 items-center pl-1" aria-hidden="true">
+                  <span className="grid h-7 w-7 place-items-center overflow-hidden rounded-full border-2 border-white bg-zinc-200 text-zinc-600 dark:border-[#1c1c1e] dark:bg-zinc-700 dark:text-zinc-200">
+                    {user?.avatar_url ? (
+                      <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
                     ) : (
-                      <Users className="h-4 w-4" strokeWidth={2} />
-                    )
-                  ) : user?.avatar_url ? (
-                    <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
-                  ) : (
-                    (user?.first_name || user?.email || "S").charAt(0).toUpperCase()
+                      <UserRound className="h-4 w-4" strokeWidth={1.7} />
+                    )}
+                  </span>
+                  {activeWorkspace?.kind === "shared" && (
+                    <span
+                      className="relative -ml-2 grid h-7 w-7 place-items-center overflow-hidden rounded-full border-2 border-white text-white dark:border-[#1c1c1e]"
+                      style={!activeWorkspace.avatar_url ? getWorkspaceAvatarColors(activeWorkspace.id) : undefined}
+                    >
+                      {activeWorkspace.avatar_url ? (
+                        <img src={activeWorkspace.avatar_url} alt="" className="h-full w-full object-cover" />
+                      ) : (
+                        <Users className="h-3.5 w-3.5" strokeWidth={2} />
+                      )}
+                    </span>
                   )}
                 </span>
-                <span className="ml-2 max-w-[132px] truncate text-[11px] font-medium">
+                <span className="ml-2 max-w-[118px] truncate text-[11px] font-medium">
                   {activeWorkspace?.name || (lang === "fr" ? "Espace personnel" : "Personal workspace")}
                 </span>
+                {workspacePreviewMembers.length > 0 && (
+                  <span className="ml-1 flex shrink-0 items-center pl-1" aria-hidden="true">
+                    {workspacePreviewMembers.map((member, index) => (
+                      <span key={member.id} className={[
+                        "relative -ml-1.5 grid h-6 w-6 shrink-0 place-items-center overflow-hidden rounded-full border-2 text-[9px] font-semibold",
+                        isDark ? "border-[#141416] bg-[#2b2b30] text-neutral-300" : "border-white bg-[#ecebe8] text-neutral-600",
+                      ].join(" ")} style={{ zIndex: workspacePreviewMembers.length - index }}>
+                        {member.avatar_url ? (
+                          <img src={member.avatar_url} alt="" className="h-full w-full object-cover" />
+                        ) : (
+                          <UserRound className="h-3.5 w-3.5" strokeWidth={1.6} />
+                        )}
+                      </span>
+                    ))}
+                  </span>
+                )}
               </button>
               {isWorkspaceMenuOpen && (
                 <div
@@ -650,8 +668,8 @@ export default function BottomBar({
             <li>
               <button
                 type="button"
-                aria-label={activeWorkspace?.kind === "shared" ? `${c.collaboratorsLabel} · ${presenceLabel}` : c.collaboratorsLabel}
-                title={activeWorkspace?.kind === "shared" ? `${c.collaboratorsTitle} · ${presenceLabel}` : c.collaboratorsTitle}
+                aria-label={c.collaboratorsLabel}
+                title={c.collaboratorsTitle}
                 aria-haspopup="dialog"
                 aria-expanded={isCollaboratorsOpen}
                 aria-controls="stone-invite-members-dialog"
@@ -662,40 +680,29 @@ export default function BottomBar({
                   collaboratorsTone,
                 ].join(" ")}
               >
-                {activeWorkspace?.kind === "shared" && presenceMembers.length > 0 ? (
-                  <span className="flex items-center justify-center pl-1" aria-hidden="true">
-                    {presenceMembers.map((member, index) => {
-                      const online = onlineMemberIds.includes(member.id);
-                      return (
-                        <span
-                          key={member.id}
-                          className={[
-                            "relative -ml-1.5 grid h-[25px] w-[25px] shrink-0 place-items-center overflow-hidden rounded-full border-2 shadow-sm",
-                            isDark ? "border-[#141416] bg-[#242427]" : "border-white bg-[#ecebe8]",
-                            online ? "" : "grayscale opacity-50",
-                          ].join(" ")}
-                          style={{ zIndex: presenceMembers.length - index }}
-                        >
-                          {member.avatar_url ? (
-                            <img src={member.avatar_url} alt="" className="h-full w-full object-cover" />
-                          ) : (
-                            <UserRound className="h-3.5 w-3.5 text-neutral-500" strokeWidth={1.6} />
-                          )}
-                        </span>
-                      );
-                    })}
-                    {acceptedMemberCount > 3 && (
-                      <span className={[
-                        "ml-1 text-[9px] font-semibold tabular-nums",
-                        isDark ? "text-neutral-300" : "text-neutral-600",
-                      ].join(" ")}>
-                        +{acceptedMemberCount - 3}
-                      </span>
-                    )}
-                  </span>
-                ) : CollaboratorsIcon}
+                {CollaboratorsIcon}
               </button>
             </li>
+
+            {activeWorkspace?.kind === "shared" && (
+              <li>
+                <button
+                  type="button"
+                  aria-label={lang === "fr" ? "Paramètres de collaboration" : "Collaboration settings"}
+                  title={lang === "fr" ? "Paramètres" : "Settings"}
+                  aria-haspopup="dialog"
+                  aria-expanded={isSettingsOpen}
+                  onClick={handleSettingsClick}
+                  className={[
+                    "bb-motion flex h-12 w-12 items-center justify-center rounded-full border",
+                    focusRing,
+                    collaboratorsTone,
+                  ].join(" ")}
+                >
+                  <Settings2 className="h-4 w-4" strokeWidth={1.8} />
+                </button>
+              </li>
+            )}
 
             {/* « + » */}
             <li>
@@ -788,13 +795,37 @@ export default function BottomBar({
         workspace={activeWorkspace?.name}
         workspaceId={activeWorkspace?.id}
         workspaceKind={activeWorkspace?.kind}
-        workspaceAvatarUrl={activeWorkspace?.avatar_url || undefined}
-        onWorkspaceAvatarChange={activeWorkspace?.kind === "shared" && (activeWorkspace.role === "Owner" || activeWorkspace.role === "Admin") ? updateWorkspaceAvatar : undefined}
+        showWorkspaceSetup={isWorkspaceSetup}
+        workspaceAvatarUrl={isWorkspaceSetup ? activeWorkspace?.avatar_url || undefined : undefined}
+        onWorkspaceAvatarChange={isWorkspaceSetup && activeWorkspace?.kind === "shared" && (activeWorkspace.role === "Owner" || activeWorkspace.role === "Admin") ? updateWorkspaceAvatar : undefined}
         inviteLink={inviteLink || undefined}
         onInvite={inviteMembers}
-        onWorkspaceNameChange={activeWorkspace?.role === "Owner" || activeWorkspace?.role === "Admin" ? renameActiveWorkspace : undefined}
+        onWorkspaceNameChange={isWorkspaceSetup && (activeWorkspace?.role === "Owner" || activeWorkspace?.role === "Admin") ? renameActiveWorkspace : undefined}
         canManageMembers={activeWorkspace?.role === "Owner" || activeWorkspace?.role === "Admin"}
         canAssignAdmin={activeWorkspace?.role === "Owner"}
+        onMemberRoleChange={(member, role) => updateMemberRole({
+          id: member.id,
+          name: member.name,
+          email: member.email || null,
+          avatar_url: member.avatar || null,
+          role: member.role,
+          pending: member.pending,
+          invitation_id: member.invitation_id,
+        }, role)}
+      />
+      <WorkspaceSettingsModal
+        open={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        isDark={isDark}
+        lang={lang}
+        workspaceId={activeWorkspace?.id || ""}
+        workspaceName={activeWorkspace?.name || ""}
+        workspaceAvatarUrl={activeWorkspace?.avatar_url}
+        members={members}
+        canManage={activeWorkspace?.role === "Owner" || activeWorkspace?.role === "Admin"}
+        canAssignAdmin={activeWorkspace?.role === "Owner"}
+        onRename={renameActiveWorkspace}
+        onAvatarChange={activeWorkspace?.role === "Owner" || activeWorkspace?.role === "Admin" ? updateWorkspaceAvatar : undefined}
         onMemberRoleChange={(member, role) => updateMemberRole({
           id: member.id,
           name: member.name,
