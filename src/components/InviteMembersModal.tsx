@@ -976,7 +976,7 @@ export default function InviteMembersModal({
 
           {/* Nom de l'espace de travail : même gabarit que le champ e-mail.
               Cliquer sur le cadre place le curseur dans le champ et sélectionne le nom. */}
-          {showWorkspaceSetup && <div data-invite-reveal="workspace-name" className="mt-6">
+          <div data-invite-reveal="workspace-name" className="mt-6">
             <label htmlFor="stone-workspace-name" className="block text-[14px] font-semibold">
               {copy.workspaceNameLabel}
             </label>
@@ -1026,7 +1026,7 @@ export default function InviteMembersModal({
               </div>
               <span role="status" className="sr-only">{nameSaved ? copy.nameSaved : ""}</span>
             </div>
-          </div>}
+          </div>
 
           {/* E-mail */}
           <label data-invite-reveal="email-label" htmlFor="stone-invite-email" className="mt-6 block text-[14px] font-semibold">
