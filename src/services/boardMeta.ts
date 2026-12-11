@@ -97,15 +97,15 @@ const getSnapshot = () => state;
 
 const loadPromises = new Map<string, Promise<void>>();
 
-export function loadBoardMeta(userId = activeScopeKey): Promise<void> {
+export function loadBoardMeta(userId = activeScopeKey, force = false): Promise<void> {
   if (!userId) return Promise.resolve();
   activateScope(userId);
-  if (state.status === "ready") return Promise.resolve();
+  if (!force && state.status === "ready") return Promise.resolve();
 
   const inflight = loadPromises.get(userId);
   if (inflight) return inflight;
 
-  setState({ status: "loading" }, userId);
+  if (state.status !== "ready") setState({ status: "loading" }, userId);
 
   const promise = (async () => {
     try {
@@ -134,6 +134,11 @@ export function loadBoardMeta(userId = activeScopeKey): Promise<void> {
   })();
   loadPromises.set(userId, promise);
   return promise;
+}
+
+/** Recharge les tags et groupes partagés sans réinitialiser la page. */
+export function refreshBoardMeta(userId = activeScopeKey): Promise<void> {
+  return loadBoardMeta(userId, true);
 }
 
 /* ───────── Groupes ───────── */
