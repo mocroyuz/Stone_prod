@@ -55,6 +55,35 @@ describe("installChunkLoadRecovery", () => {
     expect(reload).toHaveBeenCalledTimes(1);
   });
 
+  it("does not let a legacy reload marker block recovery", () => {
+    const assetUrl = "https://stone.test/assets/Create-abc123.js";
+    sessionStorage.setItem(`stone:chunk-reload:${assetUrl}`, "1");
+
+    dispatchPreloadError(
+      new Error(`Failed to fetch dynamically imported module: ${assetUrl}`)
+    );
+
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows recovery again when the Vite entrypoint changes", () => {
+    const entrypoint = document.createElement("script");
+    entrypoint.type = "module";
+    entrypoint.src = "/assets/index-old.js";
+    document.head.appendChild(entrypoint);
+
+    const error = new Error(
+      "Failed to fetch dynamically imported module: https://stone.test/assets/Create-abc123.js"
+    );
+
+    dispatchPreloadError(error);
+    entrypoint.src = "/assets/index-new.js";
+    dispatchPreloadError(error);
+
+    expect(reload).toHaveBeenCalledTimes(2);
+    entrypoint.remove();
+  });
+
   it("reloads when a stale stylesheet cannot be preloaded", () => {
     dispatchPreloadError(
       new Error("Unable to preload CSS for /assets/index-abc123.css")
