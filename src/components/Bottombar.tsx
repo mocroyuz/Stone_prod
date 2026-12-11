@@ -248,6 +248,7 @@ export default function BottomBar({
         role: member.role,
         pending: member.pending,
         invitation_id: member.invitation_id,
+        invited_at: member.invited_at,
         you: member.id === user?.id,
       }));
     }
