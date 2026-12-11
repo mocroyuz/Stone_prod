@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { createPortal } from "react-dom";
-import { Camera, Check, ChevronDown, Settings2, UserRound, Users, X } from "lucide-react";
+import { Camera, Check, ChevronDown, Settings2, Users, X } from "lucide-react";
 import { useDialog } from "../hooks/useDialog";
 import Avatar from "./Avatar";
 import { getWorkspaceAvatarColors } from "./workspaceAvatarColors";
