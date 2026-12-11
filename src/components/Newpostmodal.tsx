@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useDialog } from "../hooks/useDialog";
 import type { ReactNode } from "react";
 import { useUser } from "../contexts/UserContext";
+import { useWorkspace } from "../contexts/WorkspaceContext";
 import { EmojiPicker as FrimousseEmojiPicker } from "frimousse";
 import {
   Maximize2, Minimize2, X, Tag, FileText, Smile, Hash,
@@ -2409,6 +2410,8 @@ export default function NewPostModal({
   onViewInCalendar,
 }: NewPostModalProps) {
   const { user } = useUser();
+  const { activeWorkspace } = useWorkspace();
+  const isWorkspaceViewer = activeWorkspace?.kind === "shared" && activeWorkspace.role === "Viewer";
   const userId = user?.id ?? null;
   const lang = useLanguage();
   const c = COPY[lang];
@@ -3547,10 +3550,14 @@ export default function NewPostModal({
       : overLimitNetworks.length > 0
       ? c.blocking.tooLongFor(overLimitNetworks.map(labelOf).join(", "))
       : tiktokBlockingReason || youtubeBlockingReason || threadsBlockingReason || null;
-  const canSubmit = !blockingReason && !isSubmitting;
+  const canSubmit = !blockingReason && !isSubmitting && !isWorkspaceViewer;
   const showTikTokDeclaration = tiktokSelected && scheduleAction === "now";
 
   const handleSubmit = async () => {
+    if (isWorkspaceViewer) {
+      setSubmitError(lang === "fr" ? "Votre rôle permet de consulter et commenter, mais pas de créer une publication." : "Your role allows viewing and commenting, but not creating posts.");
+      return;
+    }
     if (!canSubmit) return;
 
     const resolved: Record<string, string> = {};
@@ -4968,7 +4975,7 @@ export default function NewPostModal({
                 type="button"
                 onClick={handleSubmit}
                 disabled={!canSubmit}
-                title={canSubmit ? "Ctrl/⌘ + Enter" : blockingReason ?? undefined}
+                title={isWorkspaceViewer ? (lang === "fr" ? "Votre rôle ne permet pas de publier" : "Your role cannot publish") : canSubmit ? "Ctrl/⌘ + Enter" : blockingReason ?? undefined}
                 className={[
                   "flex items-center gap-2 px-5 py-2.5 text-[14px] font-semibold transition",
                   canSubmit
