@@ -2317,6 +2317,9 @@ function MobileSettingsMenu({
                           className="h-2 w-2 shrink-0 rounded-full bg-amber-400"
                         />
                       )}
+                      {item.key === "invites" && incomingInvitationCount > 0 && (
+                        <span aria-label="Pending invitations" className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-400" />
+                      )}
                       <ChevronRightIcon className="h-4 w-4 shrink-0 text-neutral-400" />
                     </button>
                   </li>
