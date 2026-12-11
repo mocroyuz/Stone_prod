@@ -1231,8 +1231,9 @@ function HomeOverview({
   weekStreak,
   postingGoal,
   commentScore,
-}: HomeOverviewProps) {
-  const c = COPY[lang];
+  team = false,
+}: HomeOverviewProps & { team?: boolean }) {
+  const c = team ? teamCopy(COPY[lang], lang) : COPY[lang];
   const goalRatio =
     postingGoal.target > 0 ? postingGoal.done / postingGoal.target : 0;
   const goalReached =
@@ -2632,16 +2633,267 @@ function BlogSection({ isDark, lang }: { isDark: boolean; lang: Lang }) {
 }
 
 /* ============================================================
+TEAM (workspace partagé)
+============================================================ */
+type TeamMember = {
+  id: string;
+  name: string;
+  email: string | null;
+  avatar_url: string | null;
+  pending: boolean;
+};
+
+/** Membres du workspace actif : les connectés d'abord, puis les invitations en attente. */
+function useTeamMembers(): TeamMember[] {
+  const { user } = useUser();
+  const { activeWorkspace } = useWorkspace();
+  return useMemo(() => {
+    const list = activeWorkspace?.members ?? [];
+    if (list.length > 0) {
+      return list
+        .map((m) => ({
+          id: m.id,
+          name: m.name,
+          email: m.email,
+          avatar_url: m.avatar_url,
+          pending: !!m.pending,
+        }))
+        .sort((a, b) => Number(a.pending) - Number(b.pending));
+    }
+    return user
+      ? [{
+          id: user.id,
+          name: `${user.first_name || ""} ${user.last_name || ""}`.trim() || "You",
+          email: null,
+          avatar_url: user.avatar_url ?? null,
+          pending: false,
+        }]
+      : [];
+  }, [activeWorkspace, user]);
+}
+
+const TEAM_COPY = {
+  fr: {
+    title: "Équipe",
+    subtitle: "Les membres de cet espace",
+    connected: (n: number) => `${n} connecté${n > 1 ? "s" : ""}`,
+    pending: (n: number) => `${n} en attente`,
+    notConnected: "Pas encore connecté",
+    overviewTitle: "Aperçu de l'équipe",
+    goals: {
+      weekStreak: "Série d'équipe",
+      postingGoals: "Objectifs de l'équipe",
+      commentScore: "Score de commentaires de l'équipe",
+    },
+    hints: {
+      weekStreak:
+        "Nombre de semaines consécutives où l'équipe a atteint son objectif de publication.",
+      postingGoals:
+        "Publications de l'équipe cette semaine comparées à son objectif hebdomadaire.",
+      commentScore:
+        "Le score d'engagement de l'équipe basé sur les commentaires auxquels elle répond.",
+      followers:
+        "Total d'abonnés sur tous les canaux connectés de l'équipe, comparé à la période précédente.",
+      likes:
+        "Total de mentions J'aime reçues sur les publications de l'équipe, comparé à la période précédente.",
+      comments:
+        "Total de commentaires reçus sur les publications de l'équipe, comparé à la période précédente.",
+    },
+    streakEmpty: "Atteignez l'objectif de l'équipe pour lancer une série.",
+  },
+  en: {
+    title: "Team",
+    subtitle: "The members of this workspace",
+    connected: (n: number) => `${n} connected`,
+    pending: (n: number) => `${n} pending`,
+    notConnected: "Not connected yet",
+    overviewTitle: "Team overview",
+    goals: {
+      weekStreak: "Team Streak",
+      postingGoals: "Team Goals",
+      commentScore: "Team Comment Score",
+    },
+    hints: {
+      weekStreak:
+        "Consecutive weeks in which your team reached its posting goal.",
+      postingGoals:
+        "Posts published by your team this week compared to its weekly goal.",
+      commentScore:
+        "Your team's engagement score based on the comments it answers.",
+      followers:
+        "Total followers across all of your team's connected channels, compared to the previous period.",
+      likes:
+        "Total likes received on your team's posts across all channels, compared to the previous period.",
+      comments:
+        "Total comments received on your team's posts across all channels, compared to the previous period.",
+    },
+    streakEmpty: "Hit your team's goal to start a streak.",
+  },
+} as const;
+
+/** Textes de la Home adaptés à un espace de plusieurs personnes. */
+function teamCopy(base: Copy, lang: Lang): Copy {
+  const t = TEAM_COPY[lang];
+  return {
+    ...base,
+    goals: { ...t.goals },
+    hints: { ...t.hints },
+    subtitle: { ...base.subtitle, streakEmpty: t.streakEmpty },
+    overview: { ...base.overview, title: t.overviewTitle },
+  };
+}
+
+/** Membre = photo de profil seule. Gris tant que la personne n'a pas rejoint l'équipe. */
+function MemberPhoto({
+  member,
+  isDark,
+  sizeClass,
+  textClass,
+  lang,
+}: {
+  member: TeamMember;
+  isDark: boolean;
+  sizeClass: string;
+  textClass: string;
+  lang: Lang;
+}) {
+  const t = TEAM_COPY[lang];
+  const label = member.name || member.email || "";
+  return (
+    <span
+      className={[
+        "inline-flex rounded-full transition duration-300",
+        member.pending ? "opacity-45 grayscale" : "",
+      ].join(" ")}
+    >
+      <Avatar
+        name={label || "?"}
+        photoUrl={member.avatar_url}
+        isDark={isDark}
+        sizeClass={sizeClass}
+        textClass={textClass}
+        title={member.pending ? `${label} · ${t.notConnected}` : label}
+      />
+    </span>
+  );
+}
+
+/** Pile compacte de photos pour l'en-tête. */
+function MemberStack({
+  members,
+  isDark,
+  lang,
+}: {
+  members: TeamMember[];
+  isDark: boolean;
+  lang: Lang;
+}) {
+  const visible = members.slice(0, 5);
+  const extra = members.length - visible.length;
+  return (
+    <ul className="flex items-center -space-x-2" aria-label={TEAM_COPY[lang].title}>
+      {visible.map((member) => (
+        <li
+          key={member.id}
+          className={["rounded-full ring-2", panelRingClass(isDark)].join(" ")}
+        >
+          <MemberPhoto
+            member={member}
+            isDark={isDark}
+            sizeClass="h-8 w-8"
+            textClass="text-[11px]"
+            lang={lang}
+          />
+        </li>
+      ))}
+      {extra > 0 && (
+        <li
+          className={[
+            "flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-semibold ring-2",
+            panelRingClass(isDark),
+            isDark ? "bg-white/10 text-white" : "bg-black/[0.06] text-neutral-700",
+          ].join(" ")}
+        >
+          +{extra}
+        </li>
+      )}
+    </ul>
+  );
+}
+
+/** Section « Équipe » : les photos de tous les membres, en gris ceux qui ne sont pas connectés. */
+function TeamSection({
+  members,
+  isDark,
+  lang,
+}: {
+  members: TeamMember[];
+  isDark: boolean;
+  lang: Lang;
+}) {
+  const t = TEAM_COPY[lang];
+  const connected = members.filter((m) => !m.pending).length;
+  const pending = members.length - connected;
+  return (
+    <section className="mt-7 min-w-0 shrink-0 sm:mt-5" aria-label={t.title}>
+      <div className="mb-3">
+        <p
+          className={[
+            "text-[14px] font-semibold sm:text-[11px]",
+            isDark
+              ? "text-neutral-300 sm:text-neutral-500"
+              : "text-neutral-700 sm:text-neutral-500",
+          ].join(" ")}
+        >
+          {t.title}
+        </p>
+        <p
+          className={[
+            "mt-0.5 text-[12px] sm:text-[10px]",
+            isDark ? "text-neutral-500 sm:text-neutral-700" : "text-neutral-500",
+          ].join(" ")}
+        >
+          {t.connected(connected)}
+          {pending > 0 && ` · ${t.pending(pending)}`}
+        </p>
+      </div>
+      <ul
+        className={[
+          "flex flex-wrap items-center gap-4 rounded-2xl border p-4",
+          panelSurfaceClass(isDark),
+        ].join(" ")}
+      >
+        {members.map((member) => (
+          <li key={member.id}>
+            <MemberPhoto
+              member={member}
+              isDark={isDark}
+              sizeClass="h-12 w-12"
+              textClass="text-[15px]"
+              lang={lang}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ============================================================
 HOME
 ============================================================ */
 const WEEK_STREAK = 1;
 
-function PersonalHome() {
+export default function Home() {
   const { theme } = useTheme();
   const isDark = theme === "dark";
   const sidebarOffset = useSidebarOffset();
   const lang = useLanguage();
-  const c = COPY[lang];
+  const { activeWorkspace } = useWorkspace();
+  // Un workspace partagé a sa propre Home : même mise en page, pensée pour plusieurs personnes.
+  const isTeam = activeWorkspace?.kind === "shared";
+  const c = isTeam ? teamCopy(COPY[lang], lang) : COPY[lang];
+  const teamMembers = useTeamMembers();
   const isMobile = useIsMobile();
 
   const [isNewPostOpen, setIsNewPostOpen] = useState(false);
@@ -2736,12 +2988,22 @@ function PersonalHome() {
           >
             <header className="flex min-w-0 shrink-0 items-center justify-between gap-3 sm:items-start">
               <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-                <GreetingAvatar
-                  avatarUrl={user?.avatar_url}
-                  initials={initials}
-                  isDark={isDark}
-                  loading={!userLoaded}
-                />
+                {isTeam && activeWorkspace ? (
+                  <Avatar
+                    name={activeWorkspace.name}
+                    photoUrl={activeWorkspace.avatar_url}
+                    isDark={isDark}
+                    sizeClass="h-11 w-11"
+                    textClass="text-[14px]"
+                  />
+                ) : (
+                  <GreetingAvatar
+                    avatarUrl={user?.avatar_url}
+                    initials={initials}
+                    isDark={isDark}
+                    loading={!userLoaded}
+                  />
+                )}
                 <div className="flex min-w-0 flex-col">
                   <h1
                     className={[
@@ -2749,7 +3011,7 @@ function PersonalHome() {
                       strongClass(isDark),
                     ].join(" ")}
                   >
-                    {greeting}, {displayName}!
+                    {greeting}, {isTeam && activeWorkspace ? activeWorkspace.name : displayName}!
                   </h1>
                   <p
                     className={[
@@ -2761,7 +3023,10 @@ function PersonalHome() {
                   </p>
                 </div>
               </div>
-              <div className="ml-auto hidden shrink-0 sm:block">
+              <div className="ml-auto hidden shrink-0 items-center gap-5 sm:flex">
+                {isTeam && (
+                  <MemberStack members={teamMembers} isDark={isDark} lang={lang} />
+                )}
                 <ClockDisplay isDark={isDark} now={now} lang={lang} />
               </div>
             </header>
@@ -2772,7 +3037,12 @@ function PersonalHome() {
               weekStreak={WEEK_STREAK}
               postingGoal={{ done: 1, target: 2 }}
               commentScore={{ value: 13, changePct: 100 }}
+              team={isTeam}
             />
+
+            {isTeam && (
+              <TeamSection members={teamMembers} isDark={isDark} lang={lang} />
+            )}
 
             <section className="mt-8 min-w-0 shrink-0 sm:mt-7">
               <div className="mb-3 flex items-end justify-between gap-3">
@@ -2937,198 +3207,4 @@ function PersonalHome() {
       <HelpChatButton isDark={isDark} />
     </main>
   );
-}
-
-/* ============================================================
-TEAM HOME (workspace partagé)
-============================================================ */
-const TEAM_COPY = {
-  fr: {
-    connected: (n: number) => `${n} connecté${n > 1 ? "s" : ""}`,
-    pending: (n: number) => `${n} en attente`,
-    teamLabel: "Équipe",
-    notConnected: "Pas encore connecté",
-  },
-  en: {
-    connected: (n: number) => `${n} connected`,
-    pending: (n: number) => `${n} pending`,
-    teamLabel: "Team",
-    notConnected: "Not connected yet",
-  },
-} as const;
-
-/**
- * Home d'un workspace partagé : uniquement les membres, représentés par leur
- * photo de profil. Les membres connectés (qui ont rejoint l'équipe) sont en
- * couleur, ceux qui n'ont pas encore rejoint (invitation en attente) en gris.
- */
-function TeamHome() {
-  const { theme } = useTheme();
-  const isDark = theme === "dark";
-  const sidebarOffset = useSidebarOffset();
-  const lang = useLanguage();
-  const t = TEAM_COPY[lang];
-  const isMobile = useIsMobile();
-  const { user } = useUser();
-  const { activeWorkspace } = useWorkspace();
-  const [now, setNow] = useState(() => new Date());
-  const [isNewPostOpen, setIsNewPostOpen] = useState(false);
-
-  useEffect(() => {
-    const interval = setInterval(() => setNow(new Date()), 15000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const members = useMemo(() => {
-    const list = activeWorkspace?.members ?? [];
-    if (list.length > 0) {
-      // Les connectés d'abord, puis les invitations en attente.
-      return [...list].sort((a, b) => Number(!!a.pending) - Number(!!b.pending));
-    }
-    return user
-      ? [{
-          id: user.id,
-          name: `${user.first_name || ""} ${user.last_name || ""}`.trim() || "You",
-          email: null,
-          avatar_url: user.avatar_url ?? null,
-          role: "Owner" as const,
-          pending: false,
-        }]
-      : [];
-  }, [activeWorkspace, user]);
-
-  const connectedCount = members.filter((m) => !m.pending).length;
-  const pendingCount = members.length - connectedCount;
-
-  const formattedDate = now.toLocaleDateString(intlLocale(lang), {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-
-  const handleBottomBarChange = (id: BottomBarTab) => {
-    if (id === "add") setIsNewPostOpen(true);
-  };
-
-  return (
-    <main
-      className={[
-        "relative h-dvh min-h-dvh w-full overflow-hidden overscroll-none",
-        "compact-window transition-colors duration-300",
-        pageBgClass(isDark),
-      ].join(" ")}
-    >
-      <DashboardSidebar theme={theme} />
-      <div
-        className={[
-          "h-full min-h-0 px-2 py-2 md:py-3 md:pl-0 md:pr-3",
-          "max-md:pt-[calc(3.5rem+env(safe-area-inset-top))]",
-          "transition-[padding-left] duration-[380ms]",
-          "ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
-        ].join(" ")}
-        style={isMobile ? undefined : { paddingLeft: sidebarOffset }}
-      >
-        <div
-          className={[
-            "h-full min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain",
-            "rounded-2xl border md:rounded-[28px]",
-            "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-            "transition-colors duration-300",
-            mainPanelClass(isDark),
-          ].join(" ")}
-        >
-          <div
-            className={[
-              "mx-auto flex min-h-full w-full min-w-0 max-w-[1100px] flex-col",
-              "px-[clamp(14px,3vw,48px)]",
-              "pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-[clamp(16px,3vw,30px)]",
-            ].join(" ")}
-          >
-            <header className="flex min-w-0 shrink-0 items-center justify-between gap-3">
-              <div className="flex min-w-0 flex-col">
-                <h1
-                  className={[
-                    "truncate text-[clamp(18px,5vw,24px)] font-semibold leading-[1.15] tracking-[-0.035em]",
-                    strongClass(isDark),
-                  ].join(" ")}
-                >
-                  {activeWorkspace?.name ?? t.teamLabel}
-                </h1>
-                <p className={["mt-0.5 text-[13px] font-medium", mutedClass(isDark)].join(" ")}>
-                  {formattedDate}
-                </p>
-              </div>
-              <div className="hidden shrink-0 sm:block">
-                <ClockDisplay isDark={isDark} now={now} lang={lang} />
-              </div>
-            </header>
-
-            <section
-              aria-label={t.teamLabel}
-              className="flex flex-1 flex-col items-center justify-center gap-8 py-12"
-            >
-              <ul className="flex max-w-3xl flex-wrap items-center justify-center gap-5 sm:gap-7">
-                {members.map((member) => {
-                  const connected = !member.pending;
-                  return (
-                    <li key={member.id}>
-                      <span
-                        className={[
-                          "inline-flex rounded-full transition duration-300",
-                          connected
-                            ? isDark
-                              ? "ring-2 ring-white/20 ring-offset-2 ring-offset-[#0a0a0c]"
-                              : "ring-2 ring-black/10 ring-offset-2 ring-offset-white"
-                            : "opacity-45 grayscale",
-                        ].join(" ")}
-                      >
-                        <Avatar
-                          name={member.name || member.email || "?"}
-                          photoUrl={member.avatar_url}
-                          isDark={isDark}
-                          sizeClass="h-16 w-16 sm:h-20 sm:w-20"
-                          textClass="text-[20px] sm:text-[24px]"
-                          title={
-                            connected
-                              ? member.name
-                              : `${member.name || member.email || ""} · ${t.notConnected}`
-                          }
-                        />
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className={["text-[12px] font-medium", mutedClass(isDark)].join(" ")}>
-                {t.connected(connectedCount)}
-                {pendingCount > 0 && ` · ${t.pending(pendingCount)}`}
-              </p>
-            </section>
-          </div>
-        </div>
-      </div>
-
-      <BottomBar
-        isDark={isDark}
-        offsetLeft={sidebarOffset}
-        onChange={handleBottomBarChange}
-        onCreatePost={() => handleBottomBarChange("add")}
-      />
-      <NewPostModal
-        isOpen={isNewPostOpen}
-        onClose={() => setIsNewPostOpen(false)}
-        isDark={isDark}
-        onSubmit={(payload: NewPostPayload) => submitNewPost(payload)}
-        onRequestOpen={() => setIsNewPostOpen(true)}
-      />
-      <HelpChatButton isDark={isDark} />
-    </main>
-  );
-}
-
-/** Home perso pour l'espace personnel, home d'équipe pour un workspace partagé. */
-export default function Home() {
-  const { activeWorkspace } = useWorkspace();
-  return activeWorkspace?.kind === "shared" ? <TeamHome /> : <PersonalHome />;
 }
