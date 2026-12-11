@@ -54,6 +54,7 @@ type InviteMembersModalProps = {
   workspace?: string;
   workspaceId?: string;
   workspaceKind?: "personal" | "shared";
+  showWorkspaceSetup?: boolean;
   workspaceAvatarUrl?: string;
   onWorkspaceAvatarChange?: (file: File) => void | Promise<void>;
   members?: WorkspaceMember[];
@@ -536,6 +537,7 @@ export default function InviteMembersModal({
   workspace,
   workspaceId,
   workspaceKind,
+  showWorkspaceSetup = false,
   workspaceAvatarUrl,
   onWorkspaceAvatarChange,
   members: initialMembers = [],
@@ -920,7 +922,7 @@ export default function InviteMembersModal({
             </div>
           </div>
 
-          {workspaceKind === "shared" && (
+          {showWorkspaceSetup && workspaceKind === "shared" && (
             <div data-invite-reveal="workspace-avatar" className="mt-6 flex items-center gap-3">
               <button
                 type="button"
@@ -974,7 +976,7 @@ export default function InviteMembersModal({
 
           {/* Nom de l'espace de travail : même gabarit que le champ e-mail.
               Cliquer sur le cadre place le curseur dans le champ et sélectionne le nom. */}
-          <div data-invite-reveal="workspace-name" className="mt-6">
+          {showWorkspaceSetup && <div data-invite-reveal="workspace-name" className="mt-6">
             <label htmlFor="stone-workspace-name" className="block text-[14px] font-semibold">
               {copy.workspaceNameLabel}
             </label>
@@ -1024,7 +1026,7 @@ export default function InviteMembersModal({
               </div>
               <span role="status" className="sr-only">{nameSaved ? copy.nameSaved : ""}</span>
             </div>
-          </div>
+          </div>}
 
           {/* E-mail */}
           <label data-invite-reveal="email-label" htmlFor="stone-invite-email" className="mt-6 block text-[14px] font-semibold">
@@ -1116,6 +1118,7 @@ export default function InviteMembersModal({
             </p>
           )}
 
+          {showWorkspaceSetup && <>
           {/* Membres */}
           <h3 data-invite-reveal="members-heading" className="mt-6 flex items-baseline gap-2 text-[14px] font-semibold">
             {copy.members}
@@ -1166,6 +1169,7 @@ export default function InviteMembersModal({
               </li>
             ))}
           </ul>
+          </>}
           </>
         </div>
       </div>
