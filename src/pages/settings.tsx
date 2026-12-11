@@ -985,7 +985,7 @@ const COPY: Record<Lang, Copy> = {
         integrations: "Connecteur",
         tags: "Tags",
         savedReplies: "Réponses enregistrées",
-        invites: "Invitations",
+        invites: "Invite",
         danger: "Zone de danger",
       },
       newBadge: "Nouveau",
@@ -1001,7 +1001,7 @@ const COPY: Record<Lang, Copy> = {
       integrations: "Connecteur",
       tags: "Tags",
       savedReplies: "Réponses enregistrées",
-      invites: "Invitations",
+      invites: "Invite",
       danger: "Zone de danger",
     },
     common: {
@@ -2732,7 +2732,7 @@ function IncomingInvitationsSection({ tokens, lang, notify }: { tokens: Tokens; 
             </div>
             <p className={cx("mt-1.5 max-w-[620px] text-[13px] leading-5", tokens.muted)}>
               {french
-                ? "Retrouve ici les équipes qui t’invitent à collaborer. Accepte une invitation pour accéder à son espace partagé."
+                ? "Retrouvez ici les équipes qui vous invitent à collaborer. Acceptez une invitation pour accéder à leur espace partagé."
                 : "All the teams inviting you to collaborate appear here. Accept an invite to access its shared workspace."}
             </p>
           </div>
@@ -2768,7 +2768,7 @@ function IncomingInvitationsSection({ tokens, lang, notify }: { tokens: Tokens; 
           </h3>
           <p className={cx("mx-auto mt-1.5 max-w-[360px] text-[13px] leading-5", tokens.muted)}>
             {french
-              ? "Aucune invitation pour le moment. Quand une équipe t’invitera, elle apparaîtra ici."
+              ? "Aucune invitation pour le moment. Lorsqu’une équipe vous invitera, elle apparaîtra ici."
               : "No invitations yet. When a team invites you, it will show up here."}
           </p>
         </div>
