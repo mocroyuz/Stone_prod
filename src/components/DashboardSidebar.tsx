@@ -1162,16 +1162,6 @@ function NavItemViewImpl({
               )}
             </>
           )}
-          {compact && item.badge && (
-            <span
-              aria-hidden="true"
-              className={[
-                "absolute right-1 top-1 h-2 w-2 rounded-full ring-2",
-                t.accent,
-                t.dotRing,
-              ].join(" ")}
-            />
-          )}
           {compact && !isDiscovered && (
             <span
               aria-hidden="true"
@@ -3083,27 +3073,33 @@ export default function DashboardSidebar({
     () => readStoredDiscoveredNavRoutes(userId)
   );
 
+  const markNavRouteDiscovered = useCallback((route: string) => {
+    const discoveredRoute = route
+      .split(/[?#]/, 1)[0]
+      .replace(/^\/+/, "")
+      .toLowerCase();
+    if (!DISCOVERABLE_NAV_ROUTES.has(discoveredRoute)) return;
+
+    const stored = readStoredDiscoveredNavRoutes(userId);
+    if (!stored.includes(discoveredRoute)) {
+      writeStoredDiscoveredNavRoutes(userId, [...stored, discoveredRoute]);
+    }
+
+    setDiscoveredNavRoutes((previous) =>
+      previous.includes(discoveredRoute)
+        ? previous
+        : [...previous, discoveredRoute]
+    );
+  }, [userId]);
+
   useEffect(() => {
     setDiscoveredNavRoutes(readStoredDiscoveredNavRoutes(userId));
   }, [userId]);
 
-  // Also mark a destination as discovered when it becomes the active route.
-  // This covers navigation through favorites, shortcuts, and direct links.
+  // Mark the current page as discovered, including direct links and shortcuts.
   useEffect(() => {
-    const activeRoute = currentRoute
-      .split("?")[0]
-      .replace(/^\/+/, "")
-      .toLowerCase();
-    if (!DISCOVERABLE_NAV_ROUTES.has(activeRoute)) return;
-
-    setDiscoveredNavRoutes(() => {
-      const stored = readStoredDiscoveredNavRoutes(userId);
-      if (stored.includes(activeRoute)) return stored;
-      const next = [...stored, activeRoute];
-      writeStoredDiscoveredNavRoutes(userId, next);
-      return next;
-    });
-  }, [currentRoute, userId]);
+    markNavRouteDiscovered(currentRoute);
+  }, [currentRoute, markNavRouteDiscovered]);
 
   const {
     routes: favoriteRoutes,
@@ -3423,15 +3419,7 @@ export default function DashboardSidebar({
   }, [toggleCollapsed]);
 
   const handleNavigate = useCallback((route: string) => {
-    const discoveredRoute = route.split("?")[0].replace(/^\/+/, "").toLowerCase();
-    if (DISCOVERABLE_NAV_ROUTES.has(discoveredRoute)) {
-      setDiscoveredNavRoutes((previous) => {
-        if (previous.includes(discoveredRoute)) return previous;
-        const next = [...previous, discoveredRoute];
-        writeStoredDiscoveredNavRoutes(userId, next);
-        return next;
-      });
-    }
+    markNavRouteDiscovered(route);
     setMenuOpen(false);
     setMobileOpen(false);
     if (route === "channels" || route === "integrations") {
@@ -3439,7 +3427,7 @@ export default function DashboardSidebar({
       return;
     }
     navigate(route);
-  }, [userId]);
+  }, [markNavRouteDiscovered]);
 
   const handleNewPost = useCallback((channelKey: string) => {
     (document.activeElement as HTMLElement | null)?.blur();
