@@ -938,23 +938,33 @@ async function requestOAuthUrl(
     throw new Error("Session storage is required to start OAuth securely.");
   }
 
+  const label = provider === "google" ? "Google" : "GitHub";
   try {
-    const response = await fetch(`${API_BASE_URL}/api/auth/${provider}/url`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ redirectTo: callback.toString() }),
-      credentials: "include",
-    });
-
-    const data = await response.json().catch(() => null);
+    const { response, data } = await withRequestTimeout(
+      async (signal) => {
+        const response = await fetch(`${API_BASE_URL}/api/auth/${provider}/url`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ redirectTo: callback.toString() }),
+          credentials: "include",
+          signal,
+        });
+        const data = await response.json().catch(() => null);
+        return { response, data };
+      },
+      undefined,
+      30_000
+    );
     if (!response.ok || !data?.success || !data?.url) {
-      throw new Error(
-        data?.error ||
-          `Could not start ${provider === "google" ? "Google" : "GitHub"} sign-in`
-      );
+      throw new Error(data?.error || `Could not start ${label} sign-in`);
     }
     return data.url as string;
   } catch (error) {
+    if (error instanceof Error && /abort|timeout|timed out/i.test(`${error.name} ${error.message}`)) {
+      throw new Error(
+        `${label} sign-in took too long to start. The server may be waking up; please try again in a few seconds.`
+      );
+    }
     try {
       if (sessionStorage.getItem(OAUTH_STATE_STORAGE_KEY) === state) {
         sessionStorage.removeItem(OAUTH_STATE_STORAGE_KEY);
@@ -1007,6 +1017,20 @@ export async function saveOAuthSession(
 // Mémoïsé : survit au double-montage de React StrictMode (dev) et évite
 // que deux appels se disputent le même hash.
 let oauthRedirectPromise: Promise<OAuthRedirectResult> | null = null;
+
+// Message lisible quand le retour OAuth échoue. Sans lui, l'utilisateur
+// retombait silencieusement sur la page d'accueil (« rien ne se passe »).
+let lastOAuthError: string | null = null;
+
+export function getOAuthRedirectError(): string | null {
+  return lastOAuthError;
+}
+
+function failOAuth(userMessage: string, details?: unknown): OAuthRedirectResult {
+  lastOAuthError = userMessage;
+  console.error("[oauth] sign-in failed:", userMessage, details ?? "");
+  return "error";
+}
 
 /**
  * À appeler UNE FOIS au démarrage de l'app, AVANT getCurrentUser().
@@ -1071,12 +1095,36 @@ export function consumeOAuthRedirect(): Promise<OAuthRedirectResult> {
   }
 
   const stateIsValid = oauthStateMatches(expectedState, receivedState);
+  const providerError = readParam("error_description") || readParam("error");
+  const receivedCode = readParam("code");
   cleanUrl();
 
-  if (!stateIsValid || readParam("error") || readParam("code")) {
-    return Promise.resolve("error");
+  if (providerError) {
+    return Promise.resolve(
+      failOAuth(`Sign-in was refused by the provider: ${providerError}`)
+    );
   }
-  if (!accessToken || !refreshToken) return Promise.resolve("error");
+  if (!stateIsValid) {
+    return Promise.resolve(
+      failOAuth(
+        "We could not verify the sign-in response. Please try again from this page.",
+        { hadExpectedState: Boolean(expectedState), hadReceivedState: Boolean(receivedState) }
+      )
+    );
+  }
+  if (receivedCode) {
+    return Promise.resolve(
+      failOAuth(
+        "Sign-in returned an unexpected response. Please try again.",
+        "authorization code received instead of session tokens"
+      )
+    );
+  }
+  if (!accessToken || !refreshToken) {
+    return Promise.resolve(
+      failOAuth("Sign-in did not return a session. Please try again.")
+    );
+  }
 
   oauthRedirectPromise = (async (): Promise<OAuthRedirectResult> => {
     const previousAccess = getAccessToken();
@@ -1087,7 +1135,10 @@ export function consumeOAuthRedirect(): Promise<OAuthRedirectResult> {
       const pending = await saveOAuthSession(accessToken, refreshToken);
       return pending ? "mfa" : "ready";
     } catch (error) {
-      console.error("OAuth redirect handling failed:", error);
+      failOAuth(
+        "Your account was authenticated but the session could not be opened. Please try again.",
+        error
+      );
       try {
         accessTokenInMemory = previousAccess;
         accessTokenReceivedAt = previousAccessReceivedAt;

@@ -12,6 +12,7 @@ import { navigate } from "../hooks/useHashRoute";
 import {
   getCurrentUser,
   consumeOAuthRedirect,
+  getOAuthRedirectError,
   refreshMfaPending,
   keepSessionAlive,
   type UserProfile,
@@ -82,6 +83,16 @@ export function UserProvider({ children }: { children: ReactNode }) {
     const initializeAuth = async () => {
       try {
         const oauth = await consumeOAuthRedirect(); // ← AVANT getCurrentUser
+
+        // Retour Google/GitHub en échec : on l'affiche sur la page de connexion
+        // au lieu de retomber silencieusement sur l'accueil.
+        if (oauth === "error" && mounted) {
+          const message =
+            getOAuthRedirectError() ?? "Sign-in failed. Please try again.";
+          navigate(`signin?oauth_error=${encodeURIComponent(message)}`, {
+            replace: true,
+          });
+        }
         const userData = await getCurrentUser({ throwOnError: true });
         // La vérification côté serveur est indispensable : le flag MFA local
         // disparaît à la fermeture de l'onglet, mais la session AAL1 peut rester valide.
