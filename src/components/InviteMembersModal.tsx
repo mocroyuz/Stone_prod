@@ -883,6 +883,12 @@ export default function InviteMembersModal({
       }),
     [members]
   );
+  // Les invitations en attente sont présentées dans le journal dédié ;
+  // la liste des collaborateurs ne contient que les personnes ayant rejoint l'espace.
+  const visibleWorkspaceMembers = useMemo(
+    () => members.filter((member) => !member.pending),
+    [members]
+  );
 
   const card = isDark
     ? "bg-[#151519] text-white shadow-[0_2px_6px_rgba(0,0,0,.4),0_30px_80px_-24px_rgba(0,0,0,.85)]"
@@ -1130,27 +1136,23 @@ export default function InviteMembersModal({
                 >
                   <span className="max-w-[130px] truncate">{chip.email}</span>
                   {chip.valid && (
-                    <span className="relative inline-flex items-center">
-                      <select
-                        aria-label={`${copy.roleLabel}: ${chip.email}`}
-                        title={copy.roleLabel}
+                    <div className="relative inline-flex items-center">
+                      <label htmlFor={`stone-invite-chip-role-${chip.id}`} className="sr-only">
+                        {`${copy.roleLabel}: ${chip.email}`}
+                      </label>
+                      <Dropdown
+                        id={`stone-invite-chip-role-${chip.id}`}
+                        size="sm"
+                        isDark={isDark}
                         value={chip.role}
-                        onChange={(event) => {
-                          const nextRole = event.target.value as InviteRole;
+                        options={roleOptions}
+                        onChange={(nextRole) => {
                           setChips((current) => current.map((item) =>
                             item.id === chip.id ? { ...item, role: nextRole } : item
                           ));
                         }}
-                        className={`h-6 cursor-pointer appearance-none rounded-md border-0 py-0 pl-2 pr-5 text-[10px] font-semibold outline-none focus-visible:ring-2 ${isDark
-                          ? "bg-white/10 text-zinc-100 focus-visible:ring-white/25"
-                          : "bg-white/80 text-zinc-700 focus-visible:ring-zinc-400/40"}`}
-                      >
-                        {roleOptions.map((option) => (
-                          <option key={option.value} value={option.value}>{option.label}</option>
-                        ))}
-                      </select>
-                      <ChevronDown aria-hidden className="pointer-events-none absolute right-1 h-3 w-3 opacity-60" />
-                    </span>
+                      />
+                    </div>
                   )}
                   <button
                     type="button"
@@ -1217,14 +1219,14 @@ export default function InviteMembersModal({
             <>
               <h3 data-invite-reveal="members-heading" className="mt-6 flex items-baseline gap-2 text-[14px] font-semibold">
                 {copy.members}
-                <span className={`text-[12px] font-normal tabular-nums ${muted}`}>{members.length}</span>
+                <span className={`text-[12px] font-normal tabular-nums ${muted}`}>{visibleWorkspaceMembers.length}</span>
               </h3>
               <ul data-invite-reveal="members-list" className="mt-2 max-h-[240px] overflow-y-auto">
-                {members.length === 0 ? (
+                {visibleWorkspaceMembers.length === 0 ? (
                   <li className={`rounded-xl border border-dashed px-3 py-4 text-center text-[12px] ${isDark ? "border-white/10 text-zinc-500" : "border-zinc-200 text-zinc-400"}`}>
                     {copy.emptyMembers}
                   </li>
-                ) : members.map((member) => (
+                ) : visibleWorkspaceMembers.map((member) => (
                   <li key={member.id} className="flex items-center gap-3 py-2">
                     <Avatar
                       name={member.name}
@@ -1267,7 +1269,7 @@ export default function InviteMembersModal({
             </>
           )}
 
-          {!showWorkspaceSetup && sentInvitationLogs.length > 0 && (
+          {sentInvitationLogs.length > 0 && (
             <section data-invite-reveal="invitation-log" className="mt-6">
               <h3 className="flex items-baseline gap-2 text-[14px] font-semibold">
                 {copy.invitationLog}
@@ -1279,9 +1281,12 @@ export default function InviteMembersModal({
                     key={member.id}
                     className={`flex min-w-0 items-center gap-3 rounded-xl border px-3 py-3 ${isDark ? "border-white/[0.08] bg-white/[0.035]" : "border-zinc-200/80 bg-zinc-50/70"}`}
                   >
-                    <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${isDark ? "bg-emerald-400/10 text-emerald-400" : "bg-emerald-500/10 text-emerald-600"}`}>
-                      <Check className="h-4 w-4" strokeWidth={2.2} />
-                    </span>
+                    <Avatar
+                      name={member.name}
+                      photoUrl={member.avatar}
+                      isDark={isDark}
+                      sizeClass="h-9 w-9"
+                    />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[12px] font-semibold">
                         {copy.invitationSentTo} <span className="font-bold">{member.email}</span>
