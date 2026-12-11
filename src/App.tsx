@@ -12,7 +12,6 @@ const ForgotPassword = lazy(() => import("./pages/forgotpassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Landing = lazy(() => import("./pages/Landing"));
 const DashboardHome = lazy(() => import("./pages/home"));
-const WorkspaceHome = lazy(() => import("./pages/WorkspaceHome"));
 const Settings = lazy(() => import("./pages/settings"));
 const Schedule = lazy(() => import("./pages/schedule"));
 const Pricing = lazy(() => import("./pages/pricing"));
@@ -1041,11 +1040,7 @@ function AppContentInner({ route: rawRoute }: AppContentProps) {
   if (DASHBOARD_HOME_ROUTES.has(route)) {
     return (
       <div className="relative h-screen w-full overflow-hidden font-sans">
-        {route === "home" && activeWorkspace?.kind === "shared" ? (
-          <WorkspaceHome key={activeWorkspace.id} />
-        ) : (
-          <DashboardHome key={activeWorkspace?.id ?? "workspace-loading"} />
-        )}
+        <DashboardHome key={activeWorkspace?.id ?? "workspace-loading"} />
         {route === "home" && <CheckoutReturnModal />}
       </div>
     );

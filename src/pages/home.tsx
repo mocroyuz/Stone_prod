@@ -2640,36 +2640,39 @@ type TeamMember = {
   name: string;
   email: string | null;
   avatar_url: string | null;
+  /** Invitation envoyée, la personne n'a pas encore rejoint l'équipe. */
   pending: boolean;
+  /** Présence en direct : la personne a l'application ouverte en ce moment. */
+  online: boolean;
 };
 
-/** Membres du workspace actif : les connectés d'abord, puis les invitations en attente. */
+/** Membres du workspace actif : les connectés (en ligne) d'abord, puis les autres. */
 function useTeamMembers(): TeamMember[] {
   const { user } = useUser();
-  const { activeWorkspace } = useWorkspace();
+  const { activeWorkspace, onlineMemberIds } = useWorkspace();
   return useMemo(() => {
+    const onlineSet = new Set(onlineMemberIds);
     const list = activeWorkspace?.members ?? [];
-    if (list.length > 0) {
-      return list
-        .map((m) => ({
-          id: m.id,
-          name: m.name,
-          email: m.email,
-          avatar_url: m.avatar_url,
-          pending: !!m.pending,
-        }))
-        .sort((a, b) => Number(a.pending) - Number(b.pending));
+    const members: TeamMember[] = list.map((m) => ({
+      id: m.id,
+      name: m.name,
+      email: m.email,
+      avatar_url: m.id === user?.id ? m.avatar_url || user?.avatar_url || null : m.avatar_url,
+      pending: !!m.pending,
+      online: !m.pending && onlineSet.has(m.id),
+    }));
+    if (user && !members.some((m) => m.id === user.id)) {
+      members.unshift({
+        id: user.id,
+        name: `${user.first_name || ""} ${user.last_name || ""}`.trim() || "You",
+        email: null,
+        avatar_url: user.avatar_url ?? null,
+        pending: false,
+        online: true,
+      });
     }
-    return user
-      ? [{
-          id: user.id,
-          name: `${user.first_name || ""} ${user.last_name || ""}`.trim() || "You",
-          email: null,
-          avatar_url: user.avatar_url ?? null,
-          pending: false,
-        }]
-      : [];
-  }, [activeWorkspace, user]);
+    return members.sort((a, b) => Number(b.online) - Number(a.online));
+  }, [activeWorkspace, user, onlineMemberIds]);
 }
 
 const TEAM_COPY = {
@@ -2677,8 +2680,9 @@ const TEAM_COPY = {
     title: "Équipe",
     subtitle: "Les membres de cet espace",
     connected: (n: number) => `${n} connecté${n > 1 ? "s" : ""}`,
-    pending: (n: number) => `${n} en attente`,
-    notConnected: "Pas encore connecté",
+    offline: (n: number) => `${n} hors ligne`,
+    offlineTip: "Hors ligne",
+    pendingTip: "Invitation en attente",
     overviewTitle: "Aperçu de l'équipe",
     goals: {
       weekStreak: "Série d'équipe",
@@ -2705,8 +2709,9 @@ const TEAM_COPY = {
     title: "Team",
     subtitle: "The members of this workspace",
     connected: (n: number) => `${n} connected`,
-    pending: (n: number) => `${n} pending`,
-    notConnected: "Not connected yet",
+    offline: (n: number) => `${n} offline`,
+    offlineTip: "Offline",
+    pendingTip: "Invitation pending",
     overviewTitle: "Team overview",
     goals: {
       weekStreak: "Team Streak",
@@ -2743,7 +2748,7 @@ function teamCopy(base: Copy, lang: Lang): Copy {
   };
 }
 
-/** Membre = photo de profil seule. Gris tant que la personne n'a pas rejoint l'équipe. */
+/** Membre = photo de profil seule. En gris tant que la personne n'est pas connectée. */
 function MemberPhoto({
   member,
   isDark,
@@ -2763,7 +2768,7 @@ function MemberPhoto({
     <span
       className={[
         "inline-flex rounded-full transition duration-300",
-        member.pending ? "opacity-45 grayscale" : "",
+        member.online ? "" : "opacity-45 grayscale",
       ].join(" ")}
     >
       <Avatar
@@ -2772,7 +2777,11 @@ function MemberPhoto({
         isDark={isDark}
         sizeClass={sizeClass}
         textClass={textClass}
-        title={member.pending ? `${label} · ${t.notConnected}` : label}
+        title={
+          member.online
+            ? label
+            : `${label} · ${member.pending ? t.pendingTip : t.offlineTip}`
+        }
       />
     </span>
   );
@@ -2832,8 +2841,8 @@ function TeamSection({
   lang: Lang;
 }) {
   const t = TEAM_COPY[lang];
-  const connected = members.filter((m) => !m.pending).length;
-  const pending = members.length - connected;
+  const connected = members.filter((m) => m.online).length;
+  const offline = members.length - connected;
   return (
     <section className="mt-7 min-w-0 shrink-0 sm:mt-5" aria-label={t.title}>
       <div className="mb-3">
@@ -2854,7 +2863,7 @@ function TeamSection({
           ].join(" ")}
         >
           {t.connected(connected)}
-          {pending > 0 && ` · ${t.pending(pending)}`}
+          {offline > 0 && ` · ${t.offline(offline)}`}
         </p>
       </div>
       <ul
