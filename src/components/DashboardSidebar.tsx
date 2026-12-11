@@ -3092,7 +3092,7 @@ export default function DashboardSidebar({
   useEffect(() => {
     const activeRoute = currentRoute
       .split("?")[0]
-      .replace(/^\\/+/, "")
+      .replace(/^\/+/, "")
       .toLowerCase();
     if (!DISCOVERABLE_NAV_ROUTES.has(activeRoute)) return;
 
