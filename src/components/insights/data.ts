@@ -4,6 +4,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useHashRoute } from "../../hooks/useHashRoute";
+import { useWorkspace } from "../../contexts/WorkspaceContext";
 import type { ConnectedChannel } from "../../hooks/useConnectedChannels";
 import { fetchYouTubeVideos } from "../../services/youtube";
 import {
@@ -112,15 +113,17 @@ export function useScheduledVideoIds(
   enabled: boolean,
   reloadKey: number
 ): { ids: ReadonlySet<string>; ready: boolean } {
+  const { activeWorkspace } = useWorkspace();
+  const workspaceId = activeWorkspace?.id ?? "personal";
   const active = enabled && Boolean(channelKey);
 
   const [ids, setIds] = useState<ReadonlySet<string>>(() =>
     active && channelKey
-      ? scheduledCache.get(channelKey)?.ids ?? EMPTY_IDS
+      ? scheduledCache.get(`${workspaceId}|${channelKey}`)?.ids ?? EMPTY_IDS
       : EMPTY_IDS
   );
   const [ready, setReady] = useState<boolean>(
-    () => !active || (channelKey ? scheduledCache.has(channelKey) : true)
+    () => !active || (channelKey ? scheduledCache.has(`${workspaceId}|${channelKey}`) : true)
   );
   const lastReloadRef = useRef(reloadKey);
 
@@ -134,7 +137,7 @@ export function useScheduledVideoIds(
       return;
     }
 
-    const key = channelKey;
+    const key = `${workspaceId}|${channelKey}`;
     const cached = scheduledCache.get(key);
 
     if (cached) {
@@ -178,7 +181,7 @@ export function useScheduledVideoIds(
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [active, channelKey, reloadKey]);
+  }, [active, channelKey, reloadKey, workspaceId]);
 
   return { ids, ready };
 }
