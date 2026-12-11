@@ -2349,22 +2349,7 @@ function InsightsPanel({
                 })}
               </div>
             </>
-          ) : (
-            <button
-              type="button"
-              onClick={onConnect}
-              className={[
-                "flex min-h-10 items-center gap-1.5 rounded-lg px-3 py-1 text-[12px] font-semibold transition sm:min-h-0 sm:px-2 sm:text-[11px]",
-                focusRingClass(isDark),
-                isDark
-                  ? "bg-white text-black hover:bg-neutral-200"
-                  : "bg-neutral-900 text-white hover:bg-neutral-700",
-              ].join(" ")}
-            >
-              <Plus className="h-3 w-3" aria-hidden="true" />
-              {c.insights.connectChannel}
-            </button>
-          )}
+          ) : null}
         </div>
         <button
           type="button"
