@@ -891,6 +891,46 @@ function writeStoredFavorites(userId: string | null, routes: string[]) {
   } catch {}
 }
 
+const DISCOVERED_NAV_STORAGE_PREFIX = "stone.sidebar.discoveredNav.v1";
+const DISCOVERABLE_NAV_ROUTES = new Set([
+  "home",
+  "schedule",
+  "create",
+  "community",
+  "insights",
+  "channels",
+  "integrations",
+]);
+
+function discoveredNavStorageKey(userId: string | null): string {
+  return `${DISCOVERED_NAV_STORAGE_PREFIX}.${userId ?? "anon"}`;
+}
+
+function readStoredDiscoveredNavRoutes(userId: string | null): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(discoveredNavStorageKey(userId));
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter(
+          (route): route is string =>
+            typeof route === "string" && DISCOVERABLE_NAV_ROUTES.has(route)
+        )
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeStoredDiscoveredNavRoutes(userId: string | null, routes: string[]) {
+  try {
+    window.localStorage.setItem(
+      discoveredNavStorageKey(userId),
+      JSON.stringify(routes)
+    );
+  } catch {}
+}
+
 const FAVORITE_NAMES_STORAGE_PREFIX = "stone.sidebar.favorites.names";
 const FAVORITE_NAME_MAX = 30;
 
@@ -1049,6 +1089,7 @@ function NavItemViewImpl({
   item,
   currentRoute,
   compact,
+  isDiscovered,
   focus,
   t,
   onNavigate,
@@ -1056,6 +1097,7 @@ function NavItemViewImpl({
   item: NavItem;
   currentRoute: string;
   compact: boolean;
+  isDiscovered: boolean;
   focus: string;
   t: ThemeTokens;
   onNavigate: (route: string) => void;
@@ -1112,6 +1154,12 @@ function NavItemViewImpl({
                   {item.badge}
                 </span>
               )}
+              {!isDiscovered && (
+                <span
+                  aria-hidden="true"
+                  className={["h-1.5 w-1.5 shrink-0 rounded-full bg-white ring-2 shadow-[0_0_6px_rgba(255,255,255,0.45)]", t.dotRing].join(" ")}
+                />
+              )}
             </>
           )}
           {compact && item.badge && (
@@ -1122,6 +1170,12 @@ function NavItemViewImpl({
                 t.accent,
                 t.dotRing,
               ].join(" ")}
+            />
+          )}
+          {compact && !isDiscovered && (
+            <span
+              aria-hidden="true"
+              className={["absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full bg-white ring-2 shadow-[0_0_6px_rgba(255,255,255,0.45)]", t.dotRing].join(" ")}
             />
           )}
         </button>
@@ -1673,6 +1727,7 @@ function FavoriteRowImpl({
   onRename,
   onRemove,
   badge,
+  isDiscovered,
 }: {
   item: NavItem;
   label: string;
@@ -1684,6 +1739,7 @@ function FavoriteRowImpl({
   onRename: (route: string, name: string) => void;
   onRemove: (route: string) => void;
   badge?: string;
+  isDiscovered: boolean;
 }) {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -1838,6 +1894,12 @@ function FavoriteRowImpl({
                 {badge}
               </span>
             )}
+            {!isDiscovered && (
+              <span
+                aria-hidden="true"
+                className={["h-1.5 w-1.5 shrink-0 rounded-full bg-white ring-2 shadow-[0_0_6px_rgba(255,255,255,0.45)]", t.dotRing].join(" ")}
+              />
+            )}
           </button>
           <button
             ref={triggerRef}
@@ -1932,6 +1994,7 @@ function CompactFavoriteImpl({
   t,
   onNavigate,
   badge,
+  isDiscovered,
 }: {
   item: NavItem;
   label: string;
@@ -1940,6 +2003,7 @@ function CompactFavoriteImpl({
   t: ThemeTokens;
   onNavigate: (route: string) => void;
   badge?: string;
+  isDiscovered: boolean;
 }) {
   return (
     <Tip label={label} enabled menuClass={t.menu} countClass={t.count}>
@@ -1967,6 +2031,12 @@ function CompactFavoriteImpl({
             ].join(" ")}
           />
         )}
+        {!isDiscovered && (
+          <span
+            aria-hidden="true"
+            className={["absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full bg-white ring-2 shadow-[0_0_6px_rgba(255,255,255,0.45)]", t.dotRing].join(" ")}
+          />
+        )}
       </button>
     </Tip>
   );
@@ -1992,9 +2062,11 @@ function SidebarChannelsImpl({
   onExpand,
   onConnect,
   onNewPost,
+  discoveredRoutes,
 }: {
   channels: ConnectedChannel[];
   favorites: NavItem[];
+  discoveredRoutes: string[];
   favoriteNames: Record<string, string>;
   onRenameFavorite: (route: string, name: string) => void;
   onRemoveFavorite: (route: string) => void;
@@ -2364,6 +2436,7 @@ function SidebarChannelsImpl({
                   badge={
                     item.route === "community" ? favCommunityBadge : undefined
                   }
+                  isDiscovered={discoveredRoutes.includes(item.route)}
                 />
               ))}
             </>
@@ -2419,6 +2492,7 @@ function SidebarChannelsImpl({
                             ? favCommunityBadge
                             : undefined
                         }
+                        isDiscovered={discoveredRoutes.includes(item.route)}
                       />
                     ))}
                   </div>
@@ -2474,6 +2548,12 @@ function SidebarChannelsImpl({
                         {link.badge}
                       </span>
                     )}
+                    {!discoveredRoutes.includes(link.route) && (
+                      <span
+                        aria-hidden="true"
+                        className={["h-1.5 w-1.5 shrink-0 rounded-full bg-white ring-2 shadow-[0_0_6px_rgba(255,255,255,0.45)]", t.dotRing].join(" ")}
+                      />
+                    )}
                   </>
                 )}
                 {compact && link.badge && (
@@ -2484,6 +2564,12 @@ function SidebarChannelsImpl({
                       t.accent,
                       t.dotRing,
                     ].join(" ")}
+                  />
+                )}
+                {compact && !discoveredRoutes.includes(link.route) && (
+                  <span
+                    aria-hidden="true"
+                    className={["absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full bg-white ring-2 shadow-[0_0_6px_rgba(255,255,255,0.45)]", t.dotRing].join(" ")}
                   />
                 )}
               </button>
@@ -2796,6 +2882,12 @@ function SidebarChannelsImpl({
                               {link.badge}
                             </span>
                           )}
+                          {!discoveredRoutes.includes(link.route) && (
+                            <span
+                              aria-hidden="true"
+                              className={["h-1.5 w-1.5 shrink-0 rounded-full bg-white ring-2 shadow-[0_0_6px_rgba(255,255,255,0.45)]", t.dotRing].join(" ")}
+                            />
+                          )}
                         </button>
                       );
                     })}
@@ -2987,6 +3079,13 @@ export default function DashboardSidebar({
   const { user } = useUser();
   const { subscription, hasActive: hasActiveSubscription } = useSubscription();
   const userId = user?.id ?? null;
+  const [discoveredNavRoutes, setDiscoveredNavRoutes] = useState<string[]>(
+    () => readStoredDiscoveredNavRoutes(userId)
+  );
+
+  useEffect(() => {
+    setDiscoveredNavRoutes(readStoredDiscoveredNavRoutes(userId));
+  }, [userId]);
 
   const {
     routes: favoriteRoutes,
@@ -3306,6 +3405,15 @@ export default function DashboardSidebar({
   }, [toggleCollapsed]);
 
   const handleNavigate = useCallback((route: string) => {
+    const discoveredRoute = route.split("?")[0].replace(/^\/+/, "").toLowerCase();
+    if (DISCOVERABLE_NAV_ROUTES.has(discoveredRoute)) {
+      setDiscoveredNavRoutes((previous) => {
+        if (previous.includes(discoveredRoute)) return previous;
+        const next = [...previous, discoveredRoute];
+        writeStoredDiscoveredNavRoutes(userId, next);
+        return next;
+      });
+    }
     setMenuOpen(false);
     setMobileOpen(false);
     if (route === "channels" || route === "integrations") {
@@ -3313,7 +3421,7 @@ export default function DashboardSidebar({
       return;
     }
     navigate(route);
-  }, []);
+  }, [userId]);
 
   const handleNewPost = useCallback((channelKey: string) => {
     (document.activeElement as HTMLElement | null)?.blur();
@@ -3702,6 +3810,7 @@ export default function DashboardSidebar({
               item={item}
               currentRoute={currentRoute}
               compact={compact}
+              isDiscovered={discoveredNavRoutes.includes(item.route)}
               focus={focus}
               t={t}
               onNavigate={handleNavigate}
@@ -3711,6 +3820,7 @@ export default function DashboardSidebar({
             channels={connectedChannels}
             favorites={favoriteItems}
             favoriteNames={favoriteNames}
+            discoveredRoutes={discoveredNavRoutes}
             onRenameFavorite={renameFavorite}
             onRemoveFavorite={toggleFavoriteRoute}
             userId={userId}
