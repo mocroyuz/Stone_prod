@@ -63,6 +63,7 @@ import {
   UNASSIGNED,
   useBoardMeta,
   loadBoardMeta,
+  refreshBoardMeta,
   addGroup,
   renameGroup,
   removeGroup,
@@ -481,7 +482,10 @@ function useBoard() {
     if (!scopeKey) return;
     void refreshIdeas(true);
     const refreshWhenVisible = () => {
-      if (document.visibilityState === "visible") void refreshIdeas();
+      if (document.visibilityState === "visible") {
+        void refreshIdeas();
+        if (Date.now() - lastLocalMutationAtRef.current >= 8_000) void refreshBoardMeta(scopeKey);
+      }
     };
     const interval = window.setInterval(refreshWhenVisible, 30_000);
     window.addEventListener("focus", refreshWhenVisible);
