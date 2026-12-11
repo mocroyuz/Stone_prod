@@ -1215,8 +1215,7 @@ export default function InviteMembersModal({
             </p>
           )}
 
-          {true && (
-            <section data-invite-reveal="invitation-log" className="mt-6">
+          <section data-invite-reveal="invitation-log" className="mt-6">
               <h3 className="flex items-baseline gap-2 text-[14px] font-semibold">
                 {copy.invitationLog}
                 <span className={`text-[12px] font-normal tabular-nums ${muted}`}>{sentInvitationLogs.length}</span>
@@ -1251,8 +1250,7 @@ export default function InviteMembersModal({
                   </li>
                 ))}
               </ul>
-            </section>
-          )}
+          </section>
 
           {showWorkspaceSetup && (
             <>
