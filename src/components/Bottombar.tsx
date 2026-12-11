@@ -674,8 +674,8 @@ export default function BottomBar({
                           ].join(" ")}
                           style={{ zIndex: presenceMembers.length - index }}
                         >
-                          {member.avatar ? (
-                            <img src={member.avatar} alt="" className="h-full w-full object-cover" />
+                          {member.avatar_url ? (
+                            <img src={member.avatar_url} alt="" className="h-full w-full object-cover" />
                           ) : (
                             <UserRound className="h-3.5 w-3.5 text-neutral-500" strokeWidth={1.6} />
                           )}
