@@ -233,6 +233,7 @@ export default function BottomBar({
     updateMemberRole,
     inviteLink,
     renameActiveWorkspace,
+    updateWorkspaceAvatar,
   } = useWorkspace();
 
   const members = useMemo<WorkspaceMember[]>(() => {
@@ -519,15 +520,19 @@ export default function BottomBar({
                   aria-hidden="true"
                 >
                   {activeWorkspace?.kind === "shared" ? (
-                    <Users className="h-4 w-4" strokeWidth={2} />
+                    activeWorkspace.avatar_url ? (
+                      <img src={activeWorkspace.avatar_url} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <Users className="h-4 w-4" strokeWidth={2} />
+                    )
                   ) : user?.avatar_url ? (
                     <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
                   ) : (
                     (user?.first_name || user?.email || "S").charAt(0).toUpperCase()
                   )}
                 </span>
-                <span className="ml-2 max-w-[86px] truncate text-[11px] font-medium">
-                  {activeWorkspace?.kind === "shared" ? "Team" : "Personal"}
+                <span className="ml-2 max-w-[132px] truncate text-[11px] font-medium">
+                  {activeWorkspace?.name || (lang === "fr" ? "Espace personnel" : "Personal workspace")}
                 </span>
               </button>
               {isWorkspaceMenuOpen && (
@@ -555,8 +560,18 @@ export default function BottomBar({
                           : isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.035]",
                       ].join(" ")}
                     >
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-zinc-300 to-zinc-500 text-[11px] font-semibold text-white">
-                        {workspace.kind === "personal" ? "P" : "T"}
+                      <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-zinc-300 to-zinc-500 text-[11px] font-semibold text-white">
+                        {workspace.kind === "shared" ? (
+                          workspace.avatar_url ? (
+                            <img src={workspace.avatar_url} alt="" className="h-full w-full object-cover" />
+                          ) : (
+                            <Users className="h-4 w-4" strokeWidth={2} />
+                          )
+                        ) : user?.avatar_url ? (
+                          <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
+                        ) : (
+                          (user?.first_name || user?.email || "P").charAt(0).toUpperCase()
+                        )}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[12px] font-semibold">{workspace.name}</span>
@@ -681,6 +696,9 @@ export default function BottomBar({
         members={members}
         workspace={activeWorkspace?.name}
         workspaceId={activeWorkspace?.id}
+        workspaceKind={activeWorkspace?.kind}
+        workspaceAvatarUrl={activeWorkspace?.avatar_url || undefined}
+        onWorkspaceAvatarChange={activeWorkspace?.kind === "shared" && (activeWorkspace.role === "Owner" || activeWorkspace.role === "Admin") ? updateWorkspaceAvatar : undefined}
         inviteLink={inviteLink || undefined}
         onInvite={inviteMembers}
         onWorkspaceNameChange={activeWorkspace?.role === "Owner" || activeWorkspace?.role === "Admin" ? renameActiveWorkspace : undefined}
