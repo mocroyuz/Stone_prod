@@ -13,6 +13,7 @@ import { navigate } from "../hooks/useHashRoute";
 import { settingsPath, sectionFromSlug, type SectionKey } from "../utils/settingsRoute";
 import { useTheme, type Theme } from "../hooks/useTheme";
 import { useUser } from "../contexts/UserContext";
+import { fetchIncomingWorkspaceInvitations, acceptIncomingWorkspaceInvitation, type IncomingWorkspaceInvitation } from "../services/workspaces";
 import { notifyMfaStatusChanged, useMfaNudge } from "../hooks/useMfaNudge";
 import {
   CHANNELS,
@@ -178,6 +179,7 @@ type Copy = {
       | "integrations"
       | "tags"
       | "savedReplies"
+      | "invites"
       | "danger",
       string
     >;
@@ -194,6 +196,7 @@ type Copy = {
     | "integrations"
     | "tags"
     | "savedReplies"
+    | "invites"
     | "danger",
     string
   >;
@@ -549,6 +552,7 @@ const COPY: Record<Lang, Copy> = {
         integrations: "Integrations",
         tags: "Tags",
         savedReplies: "Saved replies",
+        invites: "Invitations",
         danger: "Danger zone",
       },
       newBadge: "New",
@@ -564,6 +568,7 @@ const COPY: Record<Lang, Copy> = {
       integrations: "Integrations",
       tags: "Tags",
       savedReplies: "Saved Replies",
+      invites: "Invitations",
       danger: "Danger zone",
     },
     common: {
@@ -978,6 +983,7 @@ const COPY: Record<Lang, Copy> = {
         integrations: "Connecteur",
         tags: "Tags",
         savedReplies: "Réponses enregistrées",
+        invites: "Invitations",
         danger: "Zone de danger",
       },
       newBadge: "Nouveau",
@@ -993,6 +999,7 @@ const COPY: Record<Lang, Copy> = {
       integrations: "Connecteur",
       tags: "Tags",
       savedReplies: "Réponses enregistrées",
+      invites: "Invitations",
       danger: "Zone de danger",
     },
     common: {
@@ -1945,6 +1952,33 @@ function SectionCard({
   );
 }
 
+function useIncomingInvitationCount() {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    let mounted = true;
+    const refresh = async () => {
+      try {
+        const invitations = await fetchIncomingWorkspaceInvitations();
+        if (mounted) setCount(invitations.length);
+      } catch (error) {
+        console.error("[Stone] Could not load incoming invitation count:", error);
+      }
+    };
+    void refresh();
+    const onFocus = () => { if (document.visibilityState === "visible") void refresh(); };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+    const interval = window.setInterval(onFocus, 30000);
+    return () => {
+      mounted = false;
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+      window.clearInterval(interval);
+    };
+  }, []);
+  return count;
+}
+
 /* ── Sidebar ── */
 
 function buildSidebarGroups(
@@ -1972,6 +2006,7 @@ function buildSidebarGroups(
       key: "organization",
       items: [
         { key: "billing", label: c.sidebar.sections.billing, icon: <CardIcon /> },
+        { key: "invites", label: c.sidebar.sections.invites, icon: <ClipboardIcon /> },
       ],
     },
     {
@@ -2020,6 +2055,7 @@ function SettingsSidebar({
 }) {
   const groups = buildSidebarGroups(c, isDark);
   const { show: showMfaNudge } = useMfaNudge();
+  const incomingInvitationCount = useIncomingInvitationCount();
   return (
     <aside
       className={cx(
@@ -2092,6 +2128,9 @@ function SettingsSidebar({
                           aria-hidden="true"
                           className="h-2 w-2 shrink-0 rounded-full bg-amber-400"
                         />
+                      )}
+                      {item.key === "invites" && incomingInvitationCount > 0 && (
+                        <span aria-label={lang === "fr" ? "Invitations en attente" : "Pending invitations"} className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-400" />
                       )}
                     </button>
                   </li>
@@ -2191,6 +2230,7 @@ function MobileSettingsMenu({
 }) {
   const groups = buildSidebarGroups(c, isDark);
   const { show: showMfaNudge } = useMfaNudge();
+  const incomingInvitationCount = useIncomingInvitationCount();
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
@@ -2631,6 +2671,7 @@ export default function Settings(_props: SettingsProps) {
                   c={c}
                 />
               )}
+              {active === "invites" && <IncomingInvitationsSection tokens={tokens} lang={lang} notify={notify} />}
               {active === "danger" && (
                 <DangerSection tokens={tokens} notify={notify} c={c} userId={user?.id ?? null} />
               )}
@@ -2641,6 +2682,77 @@ export default function Settings(_props: SettingsProps) {
 
       {toastNode}
     </main>
+  );
+}
+
+function IncomingInvitationsSection({ tokens, lang, notify }: { tokens: Tokens; lang: Lang; notify: Notify }) {
+  const [invitations, setInvitations] = useState<IncomingWorkspaceInvitation[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [accepting, setAccepting] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const french = lang === "fr";
+  const refresh = useCallback(async () => {
+    setLoadError(false);
+    try {
+      setInvitations(await fetchIncomingWorkspaceInvitations());
+    } catch (error) {
+      console.error("[Stone] Could not load invitations:", error);
+      setLoadError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  useEffect(() => { void refresh(); }, [refresh]);
+  const accept = async (invitation: IncomingWorkspaceInvitation) => {
+    if (accepting) return;
+    setAccepting(invitation.id);
+    try {
+      await acceptIncomingWorkspaceInvitation(invitation.id);
+      setInvitations((current) => current.filter((item) => item.id !== invitation.id));
+      window.dispatchEvent(new Event("focus"));
+      notify(french ? "Invitation acceptée. L’espace est maintenant disponible." : "Invitation accepted. The workspace is now available.");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : (french ? "Impossible d’accepter l’invitation." : "Could not accept the invitation."), "error");
+    } finally {
+      setAccepting(null);
+    }
+  };
+  return (
+    <div className="flex flex-col gap-4">
+      <p className={cx("text-[13px]", tokens.body)}>
+        {french ? "Retrouvez ici les espaces auxquels vous êtes invité." : "Find the workspaces you have been invited to here."}
+      </p>
+      {loading ? (
+        <div className={cx("rounded-2xl border p-6 text-[13px]", tokens.card, tokens.cardBorder, tokens.muted)}>{french ? "Chargement des invitations…" : "Loading invitations…"}</div>
+      ) : loadError ? (
+        <div className={cx("rounded-2xl border p-6 text-[13px]", tokens.card, tokens.cardBorder, tokens.body)}>
+          {french ? "Impossible de charger les invitations." : "Could not load invitations."}
+          <button type="button" onClick={() => { setLoading(true); void refresh(); }} className="ml-2 underline">{french ? "Réessayer" : "Retry"}</button>
+        </div>
+      ) : invitations.length === 0 ? (
+        <div className={cx("rounded-2xl border p-8 text-center", tokens.card, tokens.cardBorder)}>
+          <div className={cx("text-[15px] font-semibold", tokens.heading)}>{french ? "Aucune invitation en attente" : "No pending invitations"}</div>
+          <p className={cx("mt-1 text-[13px]", tokens.muted)}>{french ? "Lorsqu’une personne vous invitera dans son espace, elle apparaîtra ici." : "When someone invites you to a workspace, it will appear here."}</p>
+        </div>
+      ) : invitations.map((invitation) => (
+        <section key={invitation.id} className={cx("rounded-2xl border p-5", tokens.card, tokens.cardBorder)}>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h3 className={cx("text-[16px] font-semibold", tokens.heading)}>{invitation.workspace_name}</h3>
+              <p className={cx("mt-1 text-[13px]", tokens.body)}>
+                {french ? <>Invitation envoyée par <strong>{invitation.inviter_name}</strong></> : <>Invited by <strong>{invitation.inviter_name}</strong></>}
+              </p>
+              <p className={cx("mt-1 text-[12px]", tokens.muted)}>
+                {french ? "Rôle proposé" : "Proposed role"} : {invitation.role}
+              </p>
+            </div>
+            <button type="button" disabled={accepting !== null} onClick={() => void accept(invitation)} className="inline-flex h-10 items-center justify-center rounded-xl bg-black px-4 text-[13px] font-semibold text-white transition-opacity hover:opacity-85 disabled:opacity-50 dark:bg-white dark:text-black">
+              {accepting === invitation.id ? (french ? "Acceptation…" : "Accepting…") : (french ? "Accepter" : "Accept")}
+            </button>
+          </div>
+        </section>
+      ))}
+    </div>
   );
 }
 
