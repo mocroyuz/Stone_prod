@@ -10,6 +10,7 @@ import {
 import { Users } from "lucide-react";
 import NewIdeaModal, { type NewIdeaValues } from "./Newideamodal";
 import InviteMembersModal, { type WorkspaceMember } from "./InviteMembersModal";
+import { getWorkspaceAvatarColors } from "./workspaceAvatarColors";
 import { useUser } from "../contexts/UserContext";
 import { useWorkspace } from "../contexts/WorkspaceContext";
 
@@ -516,7 +517,15 @@ export default function BottomBar({
                 ].join(" ")}
               >
                 <span
-                  className="grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-zinc-300 to-zinc-500 text-[10px] font-semibold text-white dark:border-[#1c1c1e]"
+                  className={[
+                    "grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-white text-[10px] font-semibold dark:border-[#1c1c1e]",
+                    activeWorkspace?.kind === "shared" && !activeWorkspace.avatar_url
+                      ? ""
+                      : "bg-gradient-to-br from-zinc-300 to-zinc-500 text-white",
+                  ].join(" ")}
+                  style={activeWorkspace?.kind === "shared" && !activeWorkspace.avatar_url
+                    ? getWorkspaceAvatarColors(activeWorkspace.id)
+                    : undefined}
                   aria-hidden="true"
                 >
                   {activeWorkspace?.kind === "shared" ? (
@@ -560,7 +569,17 @@ export default function BottomBar({
                           : isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.035]",
                       ].join(" ")}
                     >
-                      <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-zinc-300 to-zinc-500 text-[11px] font-semibold text-white">
+                      <span
+                        className={[
+                          "grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full text-[11px] font-semibold",
+                          workspace.kind === "shared" && !workspace.avatar_url
+                            ? ""
+                            : "bg-gradient-to-br from-zinc-300 to-zinc-500 text-white",
+                        ].join(" ")}
+                        style={workspace.kind === "shared" && !workspace.avatar_url
+                          ? getWorkspaceAvatarColors(workspace.id)
+                          : undefined}
+                      >
                         {workspace.kind === "shared" ? (
                           workspace.avatar_url ? (
                             <img src={workspace.avatar_url} alt="" className="h-full w-full object-cover" />
