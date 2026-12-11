@@ -308,15 +308,29 @@ export default function BottomBar({
       return;
     }
     try {
-      if (activeWorkspace.kind === "personal") {
-        // Always refresh before deciding to create: the shared workspace may
-        // already exist but not yet be present in the local React state.
-        const latestWorkspaces = await refreshWorkspaces();
+      // Resolve the workspace from the latest list and the synchronously
+      // persisted selection, not only from a possibly stale render closure.
+      const latestWorkspaces = await refreshWorkspaces();
+      let selectedWorkspaceId: string | null = null;
+      try {
+        selectedWorkspaceId = window.localStorage.getItem("stone:active-workspace");
+      } catch {
+        selectedWorkspaceId = activeWorkspace?.id || null;
+      }
+      const selectedWorkspace = latestWorkspaces.find(
+        (workspace) => workspace.id === selectedWorkspaceId
+      ) || latestWorkspaces.find(
+        (workspace) => workspace.id === activeWorkspace?.id
+      ) || activeWorkspace;
+
+      // Only create the first shared workspace when the user is still on
+      // their personal space. Selecting an existing team must never create one.
+      if (selectedWorkspace?.kind === "personal") {
         const existingShared = latestWorkspaces.find((workspace) => workspace.kind === "shared");
         if (existingShared) {
           switchWorkspace(existingShared.id);
         } else {
-          await createShared(activeWorkspace.name + " team");
+          await createShared(selectedWorkspace.name + " team");
         }
       }
       setIsCollaboratorsOpen((open) => !open);
