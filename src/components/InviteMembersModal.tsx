@@ -40,6 +40,7 @@ export interface WorkspaceMember {
   role: InviteRole | "Owner";
   pending?: boolean;
   invitation_id?: string;
+  invited_at?: string;
   /** Le membre est l'utilisateur connecté. */
   you?: boolean;
 }
@@ -80,6 +81,16 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const WORKSPACE_NAME_MAX = 80;
 const WORKSPACE_NAME_COUNTER_FROM = 70;
 
+function formatInvitationTimestamp(value: string | undefined, lang: Lang): string {
+  if (!value) return lang === "fr" ? "À l’instant" : "Just now";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return lang === "fr" ? "À l’instant" : "Just now";
+  return new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
+}
+
 type LinkAccess = "anyone" | "invited";
 
 type EmailChip = { id: number; email: string; valid: boolean; role: InviteRole };
@@ -107,6 +118,9 @@ const COPY: Record<Lang, {
   sending: string;
   members: string;
   sentInvitations: string;
+  invitationLog: string;
+  invitationSentTo: string;
+  awaitingAcceptance: string;
   memberCount: (count: number) => string;
   emptyMembers: string;
   close: string;
@@ -154,6 +168,9 @@ const COPY: Record<Lang, {
     sending: "Sending…",
     members: "Collaborators",
     sentInvitations: "Invitations sent",
+    invitationLog: "Invitation activity",
+    invitationSentTo: "Invitation sent to",
+    awaitingAcceptance: "Awaiting acceptance",
     memberCount: (count) => String(count),
     emptyMembers: "No collaborators have been added yet.",
     close: "Close",
@@ -161,7 +178,7 @@ const COPY: Record<Lang, {
     duplicate: "This email is already in the list.",
     sendingUnavailable: "Invitation sending is not connected yet.",
     inviteError: "The invitation link could not be created. Please try again.",
-    inviteSuccess: "Invitation link created. Copy and share it with invitees.",
+    inviteSuccess: "Invitations sent successfully.",
     owner: "Owner",
     invited: "Invited",
     you: "You",
@@ -204,6 +221,9 @@ const COPY: Record<Lang, {
     sending: "Envoi…",
     members: "Collaborateurs",
     sentInvitations: "Invitations envoyées",
+    invitationLog: "Journal des invitations",
+    invitationSentTo: "Invitation envoyée à",
+    awaitingAcceptance: "En attente",
     memberCount: (count) => String(count),
     emptyMembers: "Aucun collaborateur n’a encore été ajouté.",
     close: "Fermer",
@@ -211,7 +231,7 @@ const COPY: Record<Lang, {
     duplicate: "Cette adresse est déjà dans la liste.",
     sendingUnavailable: "L’envoi des invitations n’est pas encore connecté.",
     inviteError: "Impossible de créer le lien d’invitation. Réessayez.",
-    inviteSuccess: "Lien d’invitation créé. Copiez-le et partagez-le avec les invités.",
+    inviteSuccess: "Les invitations ont bien été envoyées.",
     owner: "Propriétaire",
     invited: "Invité",
     you: "Vous",
@@ -791,6 +811,7 @@ export default function InviteMembersModal({
               avatar: undefined,
               role: chip.role,
               pending: true,
+              invited_at: new Date().toISOString(),
             });
           }
         });
@@ -852,6 +873,16 @@ export default function InviteMembersModal({
   );
 
   const displayName = workspaceName.trim();
+  const sentInvitationLogs = useMemo(
+    () => members
+      .filter((member) => member.pending && Boolean(member.email))
+      .sort((a, b) => {
+        const aTime = a.invited_at ? Date.parse(a.invited_at) : 0;
+        const bTime = b.invited_at ? Date.parse(b.invited_at) : 0;
+        return bTime - aTime;
+      }),
+    [members]
+  );
 
   const card = isDark
     ? "bg-[#151519] text-white shadow-[0_2px_6px_rgba(0,0,0,.4),0_30px_80px_-24px_rgba(0,0,0,.85)]"
@@ -1182,63 +1213,91 @@ export default function InviteMembersModal({
             </p>
           )}
 
-          {(() => {
-            const visibleMembers = showWorkspaceSetup ? members : members.filter((member) => member.pending);
-            if (!showWorkspaceSetup && visibleMembers.length === 0) return null;
-            return (
-              <>
-                <h3 data-invite-reveal="members-heading" className="mt-6 flex items-baseline gap-2 text-[14px] font-semibold">
-                  {showWorkspaceSetup ? copy.members : copy.sentInvitations}
-                  <span className={`text-[12px] font-normal tabular-nums ${muted}`}>{visibleMembers.length}</span>
-                </h3>
-                <ul data-invite-reveal="members-list" className="mt-2 max-h-[240px] overflow-y-auto">
-                  {visibleMembers.length === 0 ? (
-                    <li className={`rounded-xl border border-dashed px-3 py-4 text-center text-[12px] ${isDark ? "border-white/10 text-zinc-500" : "border-zinc-200 text-zinc-400"}`}>
-                      {copy.emptyMembers}
-                    </li>
-                  ) : visibleMembers.map((member) => (
-                    <li key={member.id} className="flex items-center gap-3 py-2">
-                      <Avatar
-                        name={member.name}
-                        photoUrl={member.avatar}
-                        isDark={isDark}
-                        sizeClass="h-10 w-10"
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-1.5">
-                          <span className="truncate text-[14px] font-medium leading-tight">{member.name}</span>
-                          {member.you && (
-                            <span className={`shrink-0 text-[12px] font-normal ${muted}`}>{copy.you}</span>
-                          )}
-                          {member.pending && (
-                            <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium ${isDark ? "bg-white/10 text-zinc-300" : "bg-zinc-100 text-zinc-500"}`}>
-                              {copy.invited}
-                            </span>
-                          )}
-                        </span>
-                        <span className={`mt-0.5 block truncate text-[12px] leading-tight ${muted}`}>{member.email}</span>
+          {showWorkspaceSetup && (
+            <>
+              <h3 data-invite-reveal="members-heading" className="mt-6 flex items-baseline gap-2 text-[14px] font-semibold">
+                {copy.members}
+                <span className={`text-[12px] font-normal tabular-nums ${muted}`}>{members.length}</span>
+              </h3>
+              <ul data-invite-reveal="members-list" className="mt-2 max-h-[240px] overflow-y-auto">
+                {members.length === 0 ? (
+                  <li className={`rounded-xl border border-dashed px-3 py-4 text-center text-[12px] ${isDark ? "border-white/10 text-zinc-500" : "border-zinc-200 text-zinc-400"}`}>
+                    {copy.emptyMembers}
+                  </li>
+                ) : members.map((member) => (
+                  <li key={member.id} className="flex items-center gap-3 py-2">
+                    <Avatar
+                      name={member.name}
+                      photoUrl={member.avatar}
+                      isDark={isDark}
+                      sizeClass="h-10 w-10"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-1.5">
+                        <span className="truncate text-[14px] font-medium leading-tight">{member.name}</span>
+                        {member.you && (
+                          <span className={`shrink-0 text-[12px] font-normal ${muted}`}>{copy.you}</span>
+                        )}
+                        {member.pending && (
+                          <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium ${isDark ? "bg-white/10 text-zinc-300" : "bg-zinc-100 text-zinc-500"}`}>
+                            {copy.invited}
+                          </span>
+                        )}
                       </span>
-                      {member.role === "Owner" || !canManageMembers || member.you || (member.role === "Admin" && !canAssignAdmin) ? (
-                        <span className="shrink-0 py-1 pl-2 pr-6 text-[13px]">{member.role === "Owner" ? copy.owner : member.role}</span>
-                      ) : (
-                        <div className="shrink-0">
-                          <label htmlFor={`stone-invite-member-${member.id}`} className="sr-only">{copy.memberRole(member.name)}</label>
-                          <Dropdown
-                            id={`stone-invite-member-${member.id}`}
-                            size="md"
-                            isDark={isDark}
-                            value={member.role}
-                            options={roleOptions}
-                            onChange={(next) => updateMemberRole(member.id, next)}
-                          />
-                        </div>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            );
-          })()}
+                      <span className={`mt-0.5 block truncate text-[12px] leading-tight ${muted}`}>{member.email}</span>
+                    </span>
+                    {member.role === "Owner" || !canManageMembers || member.you || (member.role === "Admin" && !canAssignAdmin) ? (
+                      <span className="shrink-0 py-1 pl-2 pr-6 text-[13px]">{member.role === "Owner" ? copy.owner : member.role}</span>
+                    ) : (
+                      <div className="shrink-0">
+                        <label htmlFor={`stone-invite-member-${member.id}`} className="sr-only">{copy.memberRole(member.name)}</label>
+                        <Dropdown
+                          id={`stone-invite-member-${member.id}`}
+                          size="md"
+                          isDark={isDark}
+                          value={member.role}
+                          options={roleOptions}
+                          onChange={(next) => updateMemberRole(member.id, next)}
+                        />
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {!showWorkspaceSetup && sentInvitationLogs.length > 0 && (
+            <section data-invite-reveal="invitation-log" className="mt-6">
+              <h3 className="flex items-baseline gap-2 text-[14px] font-semibold">
+                {copy.invitationLog}
+                <span className={`text-[12px] font-normal tabular-nums ${muted}`}>{sentInvitationLogs.length}</span>
+              </h3>
+              <ul className="mt-2 max-h-[240px] space-y-2 overflow-y-auto">
+                {sentInvitationLogs.map((member) => (
+                  <li
+                    key={member.id}
+                    className={`flex min-w-0 items-center gap-3 rounded-xl border px-3 py-3 ${isDark ? "border-white/[0.08] bg-white/[0.035]" : "border-zinc-200/80 bg-zinc-50/70"}`}
+                  >
+                    <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${isDark ? "bg-emerald-400/10 text-emerald-400" : "bg-emerald-500/10 text-emerald-600"}`}>
+                      <Check className="h-4 w-4" strokeWidth={2.2} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[12px] font-semibold">
+                        {copy.invitationSentTo} <span className="font-bold">{member.email}</span>
+                      </span>
+                      <span className={`mt-1 block text-[11px] ${muted}`}>
+                        {member.role} · {formatInvitationTimestamp(member.invited_at, lang)}
+                      </span>
+                    </span>
+                    <span className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-medium ${isDark ? "bg-white/[0.07] text-zinc-300" : "bg-white text-zinc-500"}`}>
+                      {copy.awaitingAcceptance}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           </>
         </div>
       </div>
