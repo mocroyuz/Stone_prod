@@ -25,6 +25,8 @@ import NewPostModal, {
 import HelpChatButton from "../components/Helpchatbutton";
 import BottomBar, { type BottomBarTab } from "../components/Bottombar";
 import { useUser } from "../contexts/UserContext";
+import { useWorkspace } from "../contexts/WorkspaceContext";
+import Avatar from "../components/Avatar";
 import { useYouTubeInsights } from "../services/youtube";
 import { navigateToSettingsSection } from "../utils/settingsNavigation";
 // Demande à Settings de s'ouvrir directement sur la section Channels.
@@ -2634,7 +2636,7 @@ HOME
 ============================================================ */
 const WEEK_STREAK = 1;
 
-export default function Home() {
+function PersonalHome() {
   const { theme } = useTheme();
   const isDark = theme === "dark";
   const sidebarOffset = useSidebarOffset();
@@ -2935,4 +2937,198 @@ export default function Home() {
       <HelpChatButton isDark={isDark} />
     </main>
   );
+}
+
+/* ============================================================
+TEAM HOME (workspace partagé)
+============================================================ */
+const TEAM_COPY = {
+  fr: {
+    connected: (n: number) => `${n} connecté${n > 1 ? "s" : ""}`,
+    pending: (n: number) => `${n} en attente`,
+    teamLabel: "Équipe",
+    notConnected: "Pas encore connecté",
+  },
+  en: {
+    connected: (n: number) => `${n} connected`,
+    pending: (n: number) => `${n} pending`,
+    teamLabel: "Team",
+    notConnected: "Not connected yet",
+  },
+} as const;
+
+/**
+ * Home d'un workspace partagé : uniquement les membres, représentés par leur
+ * photo de profil. Les membres connectés (qui ont rejoint l'équipe) sont en
+ * couleur, ceux qui n'ont pas encore rejoint (invitation en attente) en gris.
+ */
+function TeamHome() {
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
+  const sidebarOffset = useSidebarOffset();
+  const lang = useLanguage();
+  const t = TEAM_COPY[lang];
+  const isMobile = useIsMobile();
+  const { user } = useUser();
+  const { activeWorkspace } = useWorkspace();
+  const [now, setNow] = useState(() => new Date());
+  const [isNewPostOpen, setIsNewPostOpen] = useState(false);
+
+  useEffect(() => {
+    const interval = setInterval(() => setNow(new Date()), 15000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const members = useMemo(() => {
+    const list = activeWorkspace?.members ?? [];
+    if (list.length > 0) {
+      // Les connectés d'abord, puis les invitations en attente.
+      return [...list].sort((a, b) => Number(!!a.pending) - Number(!!b.pending));
+    }
+    return user
+      ? [{
+          id: user.id,
+          name: `${user.first_name || ""} ${user.last_name || ""}`.trim() || "You",
+          email: null,
+          avatar_url: user.avatar_url ?? null,
+          role: "Owner" as const,
+          pending: false,
+        }]
+      : [];
+  }, [activeWorkspace, user]);
+
+  const connectedCount = members.filter((m) => !m.pending).length;
+  const pendingCount = members.length - connectedCount;
+
+  const formattedDate = now.toLocaleDateString(intlLocale(lang), {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+
+  const handleBottomBarChange = (id: BottomBarTab) => {
+    if (id === "add") setIsNewPostOpen(true);
+  };
+
+  return (
+    <main
+      className={[
+        "relative h-dvh min-h-dvh w-full overflow-hidden overscroll-none",
+        "compact-window transition-colors duration-300",
+        pageBgClass(isDark),
+      ].join(" ")}
+    >
+      <DashboardSidebar theme={theme} />
+      <div
+        className={[
+          "h-full min-h-0 px-2 py-2 md:py-3 md:pl-0 md:pr-3",
+          "max-md:pt-[calc(3.5rem+env(safe-area-inset-top))]",
+          "transition-[padding-left] duration-[380ms]",
+          "ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
+        ].join(" ")}
+        style={isMobile ? undefined : { paddingLeft: sidebarOffset }}
+      >
+        <div
+          className={[
+            "h-full min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain",
+            "rounded-2xl border md:rounded-[28px]",
+            "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+            "transition-colors duration-300",
+            mainPanelClass(isDark),
+          ].join(" ")}
+        >
+          <div
+            className={[
+              "mx-auto flex min-h-full w-full min-w-0 max-w-[1100px] flex-col",
+              "px-[clamp(14px,3vw,48px)]",
+              "pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-[clamp(16px,3vw,30px)]",
+            ].join(" ")}
+          >
+            <header className="flex min-w-0 shrink-0 items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-col">
+                <h1
+                  className={[
+                    "truncate text-[clamp(18px,5vw,24px)] font-semibold leading-[1.15] tracking-[-0.035em]",
+                    strongClass(isDark),
+                  ].join(" ")}
+                >
+                  {activeWorkspace?.name ?? t.teamLabel}
+                </h1>
+                <p className={["mt-0.5 text-[13px] font-medium", mutedClass(isDark)].join(" ")}>
+                  {formattedDate}
+                </p>
+              </div>
+              <div className="hidden shrink-0 sm:block">
+                <ClockDisplay isDark={isDark} now={now} lang={lang} />
+              </div>
+            </header>
+
+            <section
+              aria-label={t.teamLabel}
+              className="flex flex-1 flex-col items-center justify-center gap-8 py-12"
+            >
+              <ul className="flex max-w-3xl flex-wrap items-center justify-center gap-5 sm:gap-7">
+                {members.map((member) => {
+                  const connected = !member.pending;
+                  return (
+                    <li key={member.id}>
+                      <span
+                        className={[
+                          "inline-flex rounded-full transition duration-300",
+                          connected
+                            ? isDark
+                              ? "ring-2 ring-white/20 ring-offset-2 ring-offset-[#0a0a0c]"
+                              : "ring-2 ring-black/10 ring-offset-2 ring-offset-white"
+                            : "opacity-45 grayscale",
+                        ].join(" ")}
+                      >
+                        <Avatar
+                          name={member.name || member.email || "?"}
+                          photoUrl={member.avatar_url}
+                          isDark={isDark}
+                          sizeClass="h-16 w-16 sm:h-20 sm:w-20"
+                          textClass="text-[20px] sm:text-[24px]"
+                          title={
+                            connected
+                              ? member.name
+                              : `${member.name || member.email || ""} · ${t.notConnected}`
+                          }
+                        />
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className={["text-[12px] font-medium", mutedClass(isDark)].join(" ")}>
+                {t.connected(connectedCount)}
+                {pendingCount > 0 && ` · ${t.pending(pendingCount)}`}
+              </p>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <BottomBar
+        isDark={isDark}
+        offsetLeft={sidebarOffset}
+        onChange={handleBottomBarChange}
+        onCreatePost={() => handleBottomBarChange("add")}
+      />
+      <NewPostModal
+        isOpen={isNewPostOpen}
+        onClose={() => setIsNewPostOpen(false)}
+        isDark={isDark}
+        onSubmit={(payload: NewPostPayload) => submitNewPost(payload)}
+        onRequestOpen={() => setIsNewPostOpen(true)}
+      />
+      <HelpChatButton isDark={isDark} />
+    </main>
+  );
+}
+
+/** Home perso pour l'espace personnel, home d'équipe pour un workspace partagé. */
+export default function Home() {
+  const { activeWorkspace } = useWorkspace();
+  return activeWorkspace?.kind === "shared" ? <TeamHome /> : <PersonalHome />;
 }

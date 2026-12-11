@@ -518,8 +518,8 @@ export default function BottomBar({
               barTone,
             ].join(" ")}
           >
-            {/* Sélecteur masqué tant qu’aucun workspace partagé n’a de véritable membre invité. */}
-            {hasPopulatedSharedWorkspace && <li className="relative">
+            {/* Sélecteur masqué tant qu’aucun workspace partagé n’a de véritable membre invité, sauf si on est déjà dans un workspace partagé (pour pouvoir en sortir). */}
+            {(hasPopulatedSharedWorkspace || activeWorkspace?.kind === "shared") && <li className="relative">
               <button
                 type="button"
                 aria-label={activeWorkspace?.name || "Switch workspace"}
