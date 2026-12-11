@@ -289,6 +289,7 @@ export default function BottomBar({
   const presenceLabel = lang === "fr"
     ? `${onlineMemberCount} sur ${acceptedMemberCount} en ligne`
     : `${onlineMemberCount} of ${acceptedMemberCount} online`;
+  const canCreateContent = activeWorkspace?.kind !== "shared" || activeWorkspace.role !== "Viewer";
   const resolvedAddLabel = addLabel ?? c.defaultAddLabel;
 
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
@@ -303,8 +304,8 @@ export default function BottomBar({
   const menuRef = useRef<HTMLDivElement>(null);
 
   /** La modale « idée » est toujours disponible via le menu. */
-  const hasIdea = true;
-  const hasMenu = hasIdea || Boolean(onCreatePost);
+  const hasIdea = canCreateContent;
+  const hasMenu = canCreateContent && (hasIdea || Boolean(onCreatePost));
 
   /* ── Handlers internes ─────────────────────────────────── */
 
@@ -371,12 +372,13 @@ export default function BottomBar({
   }, []);
 
   const handleAddClick = useCallback(() => {
+    if (!canCreateContent) return;
     if (!hasMenu) {
       onChange?.("add");
       return;
     }
     setIsAddMenuOpen((open) => !open);
-  }, [hasMenu, onChange]);
+  }, [canCreateContent, hasMenu, onChange]);
 
   const handleCreateIdea = useCallback(() => {
     setIsAddMenuOpen(false);
@@ -748,6 +750,8 @@ export default function BottomBar({
                 aria-expanded={hasMenu ? isAddMenuOpen : undefined}
                 aria-controls={hasMenu ? "bottombar-add-menu" : undefined}
                 onClick={handleAddClick}
+                disabled={!canCreateContent}
+                title={!canCreateContent ? "View only" : resolvedAddLabel}
                 className={[
                   "bb-motion flex h-12 w-12 items-center justify-center rounded-full",
                   focusRing,
