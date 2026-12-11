@@ -77,7 +77,7 @@ const WORKSPACE_NAME_COUNTER_FROM = 70;
 
 type LinkAccess = "anyone" | "invited";
 
-type EmailChip = { id: number; email: string; valid: boolean };
+type EmailChip = { id: number; email: string; valid: boolean; role: InviteRole };
 
 const COPY: Record<Lang, {
   title: string;
@@ -675,7 +675,7 @@ export default function InviteMembersModal({
       values.forEach((email) => {
         if (known.has(email)) return;
         known.add(email);
-        next.push({ id: nextId.current++, email, valid: EMAIL_RE.test(email) });
+        next.push({ id: nextId.current++, email, valid: EMAIL_RE.test(email), role });
       });
       return next;
     });
@@ -705,8 +705,9 @@ export default function InviteMembersModal({
     setSending(true);
     setNotice("");
     try {
-      const emails = validChips.map((chip) => chip.email);
-      await onInvite(emails, role, access);
+      const groups = new Map<InviteRole, string[]>();
+      validChips.forEach((chip) => groups.set(chip.role, [...(groups.get(chip.role) || []), chip.email]));
+      for (const [inviteRole, emails] of groups) await onInvite(emails, inviteRole, access);
       setInvited([]);
       setChips([]);
       setNotice(copy.inviteSuccess);
@@ -1019,6 +1020,16 @@ export default function InviteMembersModal({
                   }`}
                 >
                   <span className="max-w-[130px] truncate">{chip.email}</span>
+                  {chip.valid && (
+                    <Dropdown
+                      id={`stone-invite-role-${chip.id}`}
+                      size="sm"
+                      isDark={isDark}
+                      value={chip.role}
+                      options={roleOptions}
+                      onChange={(nextRole) => setChips((current) => current.map((item) => item.id === chip.id ? { ...item, role: nextRole } : item))}
+                    />
+                  )}
                   <button
                     type="button"
                     aria-label={`${copy.removeEmail} ${chip.email}`}
@@ -1050,17 +1061,7 @@ export default function InviteMembersModal({
                 placeholder={chips.length ? copy.addAnother : copy.placeholder}
                 className="h-7 min-w-[110px] flex-1 bg-transparent px-1.5 text-[13px] outline-none placeholder:text-zinc-400"
               />
-              <div className="ml-auto shrink-0">
-                <label htmlFor="stone-invite-role" className="sr-only">{copy.roleLabel}</label>
-                <Dropdown
-                  id="stone-invite-role"
-                  size="sm"
-                  isDark={isDark}
-                  value={role}
-                  options={roleOptions}
-                  onChange={setRole}
-                />
-              </div>
+
             </div>
             <button
               type="button"
