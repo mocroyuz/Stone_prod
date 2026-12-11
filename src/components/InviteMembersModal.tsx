@@ -747,7 +747,6 @@ export default function InviteMembersModal({
   const raised = isDark
     ? "bg-white/[0.07] text-white shadow-[0_1px_2px_rgba(0,0,0,.35)]"
     : "bg-white text-zinc-800 shadow-[0_1px_2px_rgba(16,24,40,.07),0_0_0_1px_rgba(16,24,40,.04)]";
-  const raisedHover = isDark ? "hover:bg-white/[0.11]" : "hover:bg-zinc-50";
   // Style commun à tous les champs de saisie (e-mail, nom de l'espace), focus compris.
   const field = isDark
     ? "border-white/10 bg-white/[0.04] focus-within:border-white/25 focus-within:ring-2 focus-within:ring-white/10"
