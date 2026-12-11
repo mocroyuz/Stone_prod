@@ -14,7 +14,7 @@ import { settingsPath, sectionFromSlug, type SectionKey } from "../utils/setting
 import { useTheme, type Theme } from "../hooks/useTheme";
 import { useUser } from "../contexts/UserContext";
 import { fetchIncomingWorkspaceInvitations, acceptIncomingWorkspaceInvitation, type IncomingWorkspaceInvitation } from "../services/workspaces";
-import { useIncomingInvitationCount } from "../hooks/useIncomingInvitationCount";
+import { INCOMING_INVITATIONS_CHANGED_EVENT, useIncomingInvitationCount } from "../hooks/useIncomingInvitationCount";
 import { notifyMfaStatusChanged, useMfaNudge } from "../hooks/useMfaNudge";
 import { CalendarClock, CheckCircle2, Users as UsersLucide } from "lucide-react";
 import {
@@ -2692,6 +2692,7 @@ function IncomingInvitationsSection({ tokens, lang, notify }: { tokens: Tokens; 
     try {
       await acceptIncomingWorkspaceInvitation(invitation.id);
       setInvitations((current) => current.filter((item) => item.id !== invitation.id));
+      window.dispatchEvent(new Event(INCOMING_INVITATIONS_CHANGED_EVENT));
       window.dispatchEvent(new Event("focus"));
       notify(french ? "Invitation acceptée. L’espace est maintenant disponible." : "Invitation accepted. The workspace is now available.");
     } catch (error) {
