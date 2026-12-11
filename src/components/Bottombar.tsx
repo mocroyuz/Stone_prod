@@ -745,7 +745,6 @@ export default function BottomBar({
                 aria-label={
                   isAddMenuOpen ? c.closeMenu : resolvedAddLabel
                 }
-                title={resolvedAddLabel}
                 aria-haspopup={hasMenu ? "menu" : undefined}
                 aria-expanded={hasMenu ? isAddMenuOpen : undefined}
                 aria-controls={hasMenu ? "bottombar-add-menu" : undefined}
