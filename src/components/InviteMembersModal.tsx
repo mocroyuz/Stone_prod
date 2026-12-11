@@ -54,7 +54,7 @@ type InviteMembersModalProps = {
   workspaceId?: string;
   members?: WorkspaceMember[];
   inviteLink?: string;
-  onInvite?: (emails: string[], role: InviteRole, access: LinkAccess) => void | Promise<void>;
+  onInvite?: (emails: string[], role: InviteRole, access: LinkAccess) => void | string | null | Promise<void | string | null>;
   onWorkspaceNameChange?: (name: string) => void | Promise<void>;
   canManageMembers?: boolean;
   canAssignAdmin?: boolean;
@@ -566,6 +566,7 @@ export default function InviteMembersModal({
   const [chips, setChips] = useState<EmailChip[]>([]);
   const [draft, setDraft] = useState("");
   const [role] = useState<InviteRole>("Editor");
+  const [createdInviteLinks, setCreatedInviteLinks] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
   const [copied, setCopied] = useState(false);
   const copiedTimerRef = useRef<number | undefined>(undefined);
@@ -707,7 +708,12 @@ export default function InviteMembersModal({
     try {
       const groups = new Map<InviteRole, string[]>();
       validChips.forEach((chip) => groups.set(chip.role, [...(groups.get(chip.role) || []), chip.email]));
-      for (const [inviteRole, emails] of groups) await onInvite(emails, inviteRole, access);
+      const links: string[] = [];
+      for (const [inviteRole, emails] of groups) {
+        const link = await onInvite(emails, inviteRole, access);
+        if (typeof link === "string" && link) links.push(link);
+      }
+      setCreatedInviteLinks(links);
       setInvited([]);
       setChips([]);
       setNotice(copy.inviteSuccess);
@@ -720,12 +726,13 @@ export default function InviteMembersModal({
   };
 
   const copyInviteLink = async () => {
-    if (!inviteLink) {
+    const linksToCopy = createdInviteLinks.length ? createdInviteLinks.join("\\n") : inviteLink;
+    if (!linksToCopy) {
       setNotice(copy.linkUnavailable);
       return;
     }
     try {
-      await navigator.clipboard.writeText(inviteLink);
+      await navigator.clipboard.writeText(linksToCopy);
       setNotice("");
       setCopied(true);
       window.clearTimeout(copiedTimerRef.current);
@@ -920,8 +927,10 @@ export default function InviteMembersModal({
               <div className="flex items-center gap-2">
                 <div className={`flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[10px] pl-3 pr-1.5 ${raised}`}>
                   <Link2 aria-hidden className={`h-3.5 w-3.5 shrink-0 ${muted}`} />
-                  <span className={`min-w-0 flex-1 truncate text-[12px] ${inviteLink ? "" : muted}`}>
-                    {inviteLink ?? copy.linkUnavailable}
+                  <span className={`min-w-0 flex-1 truncate text-[12px] ${(createdInviteLinks.length || inviteLink) ? "" : muted}`} title={createdInviteLinks.length ? createdInviteLinks.join("\n") : inviteLink || undefined}>
+                    {createdInviteLinks.length > 1
+                      ? (lang === "fr" ? `${createdInviteLinks.length} liens d’invitation prêts` : `${createdInviteLinks.length} invitation links ready`)
+                      : createdInviteLinks[0] ?? inviteLink ?? copy.linkUnavailable}
                   </span>
                   <button
                     type="button"
