@@ -17,6 +17,14 @@ type TeamMember = {
   pending?: boolean;
 };
 
+function isFrenchLanguage(): boolean {
+  try {
+    return window.localStorage.getItem("stone:language") === "fr";
+  } catch {
+    return false;
+  }
+}
+
 function MemberAvatar({
   member,
   online,
@@ -65,6 +73,7 @@ export default function WorkspaceHome() {
   const sidebarOffset = useSidebarOffset();
   const { user } = useUser();
   const { activeWorkspace, onlineMemberIds } = useWorkspace();
+  const isFrench = isFrenchLanguage();
 
   const onlineSet = useMemo(() => new Set(onlineMemberIds), [onlineMemberIds]);
   const members = useMemo<TeamMember[]>(() => {
@@ -139,7 +148,7 @@ export default function WorkspaceHome() {
                   "text-[10px] font-semibold uppercase tracking-[0.24em]",
                   isDark ? "text-neutral-500" : "text-neutral-400",
                 ].join(" ")}>
-                  {localStorage.getItem("stone:language") === "fr" ? "Espace d’équipe" : "Team workspace"}
+                  {isFrench ? "Espace d’équipe" : "Team workspace"}
                 </p>
                 <h1 className={[
                   "mt-2 break-words text-[clamp(28px,4vw,48px)] font-semibold leading-[1.05] tracking-[-0.045em]",
@@ -162,7 +171,7 @@ export default function WorkspaceHome() {
                       "text-[12px] font-medium tracking-wide",
                       isDark ? "text-neutral-300" : "text-neutral-600",
                     ].join(" ")}>
-                      {localStorage.getItem("stone:language") === "fr" ? "En ligne" : "Online"}
+                      {isFrench ? "En ligne" : "Online"}
                     </h2>
                   </div>
                   <div className="flex flex-wrap items-center gap-5">
@@ -184,7 +193,7 @@ export default function WorkspaceHome() {
                     "mb-6 text-[12px] font-medium tracking-wide",
                     isDark ? "text-neutral-500" : "text-neutral-400",
                   ].join(" ")}>
-                    {localStorage.getItem("stone:language") === "fr" ? "Hors ligne" : "Offline"}
+                    {isFrench ? "Hors ligne" : "Offline"}
                   </h2>
                   <div className="flex flex-wrap items-center gap-5">
                     {offlineMembers.map((member) => (
@@ -199,7 +208,7 @@ export default function WorkspaceHome() {
                   "text-sm",
                   isDark ? "text-neutral-500" : "text-neutral-400",
                 ].join(" ")}>
-                  {localStorage.getItem("stone:language") === "fr"
+                  {isFrench
                     ? "Aucun membre dans cet espace pour le moment."
                     : "No members in this workspace yet."}
                 </p>
