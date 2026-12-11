@@ -3087,6 +3087,24 @@ export default function DashboardSidebar({
     setDiscoveredNavRoutes(readStoredDiscoveredNavRoutes(userId));
   }, [userId]);
 
+  // Also mark a destination as discovered when it becomes the active route.
+  // This covers navigation through favorites, shortcuts, and direct links.
+  useEffect(() => {
+    const activeRoute = currentRoute
+      .split("?")[0]
+      .replace(/^\\/+/, "")
+      .toLowerCase();
+    if (!DISCOVERABLE_NAV_ROUTES.has(activeRoute)) return;
+
+    setDiscoveredNavRoutes(() => {
+      const stored = readStoredDiscoveredNavRoutes(userId);
+      if (stored.includes(activeRoute)) return stored;
+      const next = [...stored, activeRoute];
+      writeStoredDiscoveredNavRoutes(userId, next);
+      return next;
+    });
+  }, [currentRoute, userId]);
+
   const {
     routes: favoriteRoutes,
     names: favoriteNames,
