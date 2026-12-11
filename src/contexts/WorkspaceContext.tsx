@@ -16,6 +16,7 @@ import {
   createWorkspaceInvitations,
   fetchWorkspaces,
   renameWorkspace,
+  uploadWorkspaceAvatar,
   type Workspace,
   type WorkspaceRole,
   type WorkspaceMember,
@@ -32,6 +33,7 @@ type WorkspaceContextValue = {
   switchWorkspace: (workspaceId: string) => void;
   createShared: (name?: string) => Promise<Workspace>;
   renameActiveWorkspace: (name: string) => Promise<void>;
+  updateWorkspaceAvatar: (file: File) => Promise<void>;
   inviteMembers: (emails: string[], role: Exclude<WorkspaceRole, "Owner">, access: "anyone" | "invited") => Promise<string | null>;
   updateMemberRole: (member: WorkspaceMember, role: Exclude<WorkspaceRole, "Owner">) => Promise<void>;
   acceptInvitation: (token: string) => Promise<void>;
@@ -210,6 +212,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     await refreshWorkspaces();
   }, [activeWorkspaceId, refreshWorkspaces]);
 
+  const updateWorkspaceAvatar = useCallback(async (file: File) => {
+    if (!activeWorkspaceId) throw new Error("No active workspace.");
+    const avatarUrl = await uploadWorkspaceAvatar(activeWorkspaceId, file);
+    setWorkspaces((current) => current.map((workspace) =>
+      workspace.id === activeWorkspaceId ? { ...workspace, avatar_url: avatarUrl } : workspace
+    ));
+  }, [activeWorkspaceId]);
+
   const inviteMembers = useCallback(async (
     emails: string[],
     role: Exclude<WorkspaceRole, "Owner">,
@@ -236,12 +246,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     switchWorkspace,
     createShared,
     renameActiveWorkspace,
+    updateWorkspaceAvatar,
     inviteMembers,
     updateMemberRole,
     acceptInvitation,
   }), [
     workspaces, activeWorkspace, loading, inviteLink, refreshWorkspaces,
-    switchWorkspace, createShared, renameActiveWorkspace, inviteMembers, updateMemberRole, acceptInvitation,
+    switchWorkspace, createShared, renameActiveWorkspace, updateWorkspaceAvatar, inviteMembers, updateMemberRole, acceptInvitation,
   ]);
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
