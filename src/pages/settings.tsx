@@ -14,7 +14,9 @@ import { settingsPath, sectionFromSlug, type SectionKey } from "../utils/setting
 import { useTheme, type Theme } from "../hooks/useTheme";
 import { useUser } from "../contexts/UserContext";
 import { fetchIncomingWorkspaceInvitations, acceptIncomingWorkspaceInvitation, type IncomingWorkspaceInvitation } from "../services/workspaces";
+import { useIncomingInvitationCount } from "../hooks/useIncomingInvitationCount";
 import { notifyMfaStatusChanged, useMfaNudge } from "../hooks/useMfaNudge";
+import { CalendarClock, CheckCircle2, Users as UsersLucide } from "lucide-react";
 import {
   CHANNELS,
   type Channel,
@@ -552,7 +554,7 @@ const COPY: Record<Lang, Copy> = {
         integrations: "Integrations",
         tags: "Tags",
         savedReplies: "Saved replies",
-        invites: "Invitations",
+        invites: "Invite",
         danger: "Danger zone",
       },
       newBadge: "New",
@@ -568,7 +570,7 @@ const COPY: Record<Lang, Copy> = {
       integrations: "Integrations",
       tags: "Tags",
       savedReplies: "Saved Replies",
-      invites: "Invitations",
+      invites: "Invite",
       danger: "Danger zone",
     },
     common: {
@@ -1952,33 +1954,6 @@ function SectionCard({
   );
 }
 
-function useIncomingInvitationCount() {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    let mounted = true;
-    const refresh = async () => {
-      try {
-        const invitations = await fetchIncomingWorkspaceInvitations();
-        if (mounted) setCount(invitations.length);
-      } catch (error) {
-        console.error("[Stone] Could not load incoming invitation count:", error);
-      }
-    };
-    void refresh();
-    const onFocus = () => { if (document.visibilityState === "visible") void refresh(); };
-    window.addEventListener("focus", onFocus);
-    document.addEventListener("visibilitychange", onFocus);
-    const interval = window.setInterval(onFocus, 30000);
-    return () => {
-      mounted = false;
-      window.removeEventListener("focus", onFocus);
-      document.removeEventListener("visibilitychange", onFocus);
-      window.clearInterval(interval);
-    };
-  }, []);
-  return count;
-}
-
 /* ── Sidebar ── */
 
 function buildSidebarGroups(
@@ -2694,6 +2669,7 @@ function IncomingInvitationsSection({ tokens, lang, notify }: { tokens: Tokens; 
   const [accepting, setAccepting] = useState<string | null>(null);
   const [loadError, setLoadError] = useState(false);
   const french = lang === "fr";
+
   const refresh = useCallback(async () => {
     setLoadError(false);
     try {
@@ -2705,7 +2681,11 @@ function IncomingInvitationsSection({ tokens, lang, notify }: { tokens: Tokens; 
       setLoading(false);
     }
   }, []);
-  useEffect(() => { void refresh(); }, [refresh]);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
   const accept = async (invitation: IncomingWorkspaceInvitation) => {
     if (accepting) return;
     setAccepting(invitation.id);
@@ -2720,41 +2700,128 @@ function IncomingInvitationsSection({ tokens, lang, notify }: { tokens: Tokens; 
       setAccepting(null);
     }
   };
+
+  const formatExpiry = (value: string) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return null;
+    return date.toLocaleDateString(french ? "fr-FR" : "en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
   return (
-    <div className="flex flex-col gap-4">
-      <p className={cx("text-[13px]", tokens.body)}>
-        {french ? "Retrouvez ici les espaces auxquels vous êtes invité." : "Find the workspaces you have been invited to here."}
-      </p>
+    <div className="flex flex-col gap-5">
+      <section className={cx("relative overflow-hidden rounded-[22px] border p-5 sm:p-6", tokens.card, tokens.cardBorder)}>
+        <div className="pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full bg-zinc-400/10 blur-3xl" />
+        <div className="relative flex items-start gap-4">
+          <div className={cx("grid h-12 w-12 shrink-0 place-items-center rounded-2xl border", tokens.cardBorder, tokens.item)}>
+            <UsersLucide className="h-5 w-5" strokeWidth={1.8} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className={cx("text-[16px] font-semibold tracking-[-0.02em]", tokens.heading)}>
+                {french ? "Invitations reçues" : "Incoming invites"}
+              </h2>
+              {!loading && !loadError && (
+                <span className={cx("rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums", tokens.item)}>
+                  {invitations.length} {french ? (invitations.length > 1 ? "en attente" : "en attente") : (invitations.length === 1 ? "pending" : "pending")}
+                </span>
+              )}
+            </div>
+            <p className={cx("mt-1.5 max-w-[620px] text-[13px] leading-5", tokens.muted)}>
+              {french
+                ? "Retrouve ici les équipes qui t’invitent à collaborer. Accepte une invitation pour accéder à son espace partagé."
+                : "All the teams inviting you to collaborate appear here. Accept an invite to access its shared workspace."}
+            </p>
+          </div>
+        </div>
+      </section>
+
       {loading ? (
-        <div className={cx("rounded-2xl border p-6 text-[13px]", tokens.card, tokens.cardBorder, tokens.muted)}>{french ? "Chargement des invitations…" : "Loading invitations…"}</div>
+        <div className="flex flex-col gap-3" aria-live="polite">
+          {[0, 1].map((item) => (
+            <div key={item} className={cx("h-[112px] animate-pulse rounded-2xl border", tokens.card, tokens.cardBorder)} />
+          ))}
+        </div>
       ) : loadError ? (
-        <div className={cx("rounded-2xl border p-6 text-[13px]", tokens.card, tokens.cardBorder, tokens.body)}>
-          {french ? "Impossible de charger les invitations." : "Could not load invitations."}
-          <button type="button" onClick={() => { setLoading(true); void refresh(); }} className="ml-2 underline">{french ? "Réessayer" : "Retry"}</button>
+        <div className={cx("rounded-2xl border p-6", tokens.card, tokens.cardBorder)}>
+          <p className={cx("text-[13px]", tokens.body)}>
+            {french ? "Impossible de charger les invitations." : "We couldn't load your invites."}
+          </p>
+          <button
+            type="button"
+            onClick={() => { setLoading(true); void refresh(); }}
+            className={cx("mt-3 rounded-lg px-3 py-2 text-[12px] font-semibold underline underline-offset-4", tokens.heading)}
+          >
+            {french ? "Réessayer" : "Try again"}
+          </button>
         </div>
       ) : invitations.length === 0 ? (
-        <div className={cx("rounded-2xl border p-8 text-center", tokens.card, tokens.cardBorder)}>
-          <div className={cx("text-[15px] font-semibold", tokens.heading)}>{french ? "Aucune invitation en attente" : "No pending invitations"}</div>
-          <p className={cx("mt-1 text-[13px]", tokens.muted)}>{french ? "Lorsqu’une personne vous invitera dans son espace, elle apparaîtra ici." : "When someone invites you to a workspace, it will appear here."}</p>
-        </div>
-      ) : invitations.map((invitation) => (
-        <section key={invitation.id} className={cx("rounded-2xl border p-5", tokens.card, tokens.cardBorder)}>
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="min-w-0">
-              <h3 className={cx("text-[16px] font-semibold", tokens.heading)}>{invitation.workspace_name}</h3>
-              <p className={cx("mt-1 text-[13px]", tokens.body)}>
-                {french ? <>Invitation envoyée par <strong>{invitation.inviter_name}</strong></> : <>Invited by <strong>{invitation.inviter_name}</strong></>}
-              </p>
-              <p className={cx("mt-1 text-[12px]", tokens.muted)}>
-                {french ? "Rôle proposé" : "Proposed role"} : {invitation.role}
-              </p>
-            </div>
-            <button type="button" disabled={accepting !== null} onClick={() => void accept(invitation)} className="inline-flex h-10 items-center justify-center rounded-xl bg-black px-4 text-[13px] font-semibold text-white transition-opacity hover:opacity-85 disabled:opacity-50 dark:bg-white dark:text-black">
-              {accepting === invitation.id ? (french ? "Acceptation…" : "Accepting…") : (french ? "Accepter" : "Accept")}
-            </button>
+        <div className={cx("rounded-[22px] border px-6 py-12 text-center", tokens.card, tokens.cardBorder)}>
+          <div className={cx("mx-auto grid h-14 w-14 place-items-center rounded-2xl", tokens.item)}>
+            <UsersLucide className={cx("h-6 w-6", tokens.muted)} strokeWidth={1.7} />
           </div>
-        </section>
-      ))}
+          <h3 className={cx("mt-4 text-[15px] font-semibold", tokens.heading)}>
+            {french ? "Tout est à jour" : "You're all caught up"}
+          </h3>
+          <p className={cx("mx-auto mt-1.5 max-w-[360px] text-[13px] leading-5", tokens.muted)}>
+            {french
+              ? "Aucune invitation pour le moment. Quand une équipe t’invitera, elle apparaîtra ici."
+              : "No invitations yet. When a team invites you, it will show up here."}
+          </p>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3">
+          {invitations.map((invitation) => {
+            const expiry = formatExpiry(invitation.expires_at);
+            return (
+              <section key={invitation.id} className={cx("rounded-[20px] border p-4 sm:p-5 transition-colors", tokens.card, tokens.cardBorder)}>
+                <div className="flex flex-wrap items-start gap-3">
+                  <div className={cx("grid h-11 w-11 shrink-0 place-items-center rounded-xl border", tokens.cardBorder, tokens.item)}>
+                    <UsersLucide className="h-[18px] w-[18px]" strokeWidth={1.8} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className={cx("truncate text-[15px] font-semibold", tokens.heading)}>{invitation.workspace_name}</h3>
+                    <p className={cx("mt-1 text-[12px]", tokens.muted)}>
+                      {french ? "Invité par " : "Invited by "}
+                      <span className={cx("font-semibold", tokens.body)}>{invitation.inviter_name}</span>
+                    </p>
+                  </div>
+                  <span className={cx("rounded-full border px-2.5 py-1 text-[11px] font-semibold", tokens.cardBorder, tokens.item)}>
+                    {invitation.role}
+                  </span>
+                </div>
+
+                <div className={cx("mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-3", tokens.cardBorder)}>
+                  <p className={cx("flex items-center gap-1.5 text-[11px]", tokens.muted)}>
+                    <CalendarClock className="h-3.5 w-3.5 shrink-0" />
+                    {expiry
+                      ? (french ? `Expire le ${expiry}` : `Expires ${expiry}`)
+                      : (french ? "Invitation temporaire" : "Time-limited invitation")}
+                  </p>
+                  <button
+                    type="button"
+                    disabled={accepting !== null}
+                    onClick={() => void accept(invitation)}
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#17191d] px-4 text-[12px] font-semibold text-white shadow-sm transition-[transform,opacity] hover:opacity-85 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-[#17191d]"
+                  >
+                    {accepting === invitation.id ? (
+                      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-r-transparent" />
+                    ) : (
+                      <CheckCircle2 className="h-4 w-4" />
+                    )}
+                    {accepting === invitation.id
+                      ? (french ? "Acceptation…" : "Accepting…")
+                      : (french ? "Accepter l’invitation" : "Accept invite")}
+                  </button>
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
