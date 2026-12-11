@@ -452,6 +452,13 @@ export default function BottomBar({
     return () => window.clearTimeout(timer);
   }, [isCollaboratorsOpen]);
 
+  // La Home d'équipe peut demander l'ouverture de la fenêtre d'invitation.
+  useEffect(() => {
+    const open = () => { void handleCollaboratorsClick(); };
+    window.addEventListener("stone:open-collaborators", open);
+    return () => window.removeEventListener("stone:open-collaborators", open);
+  }, [handleCollaboratorsClick]);
+
   /* ── Styles dérivés ────────────────────────────────────── */
 
   const focusRing = [

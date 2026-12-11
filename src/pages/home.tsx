@@ -2675,14 +2675,21 @@ function useTeamMembers(): TeamMember[] {
   }, [activeWorkspace, user, onlineMemberIds]);
 }
 
+/** Demande à la bottom bar d'ouvrir la fenêtre d'invitation des membres. */
+const OPEN_COLLABORATORS_EVENT = "stone:open-collaborators";
+
 const TEAM_COPY = {
   fr: {
     title: "Équipe",
     subtitle: "Les membres de cet espace",
     connected: (n: number) => `${n} connecté${n > 1 ? "s" : ""}`,
     offline: (n: number) => `${n} hors ligne`,
+    onlineTip: "En ligne",
     offlineTip: "Hors ligne",
     pendingTip: "Invitation en attente",
+    invite: "Inviter un membre",
+    channelsTitle: "Canaux de l'équipe",
+    channelsSubtitle: "Les comptes connectés de l'équipe",
     overviewTitle: "Aperçu de l'équipe",
     goals: {
       weekStreak: "Série d'équipe",
@@ -2710,8 +2717,12 @@ const TEAM_COPY = {
     subtitle: "The members of this workspace",
     connected: (n: number) => `${n} connected`,
     offline: (n: number) => `${n} offline`,
+    onlineTip: "Online",
     offlineTip: "Offline",
     pendingTip: "Invitation pending",
+    invite: "Invite a member",
+    channelsTitle: "Team channels",
+    channelsSubtitle: "Your team's connected accounts",
     overviewTitle: "Team overview",
     goals: {
       weekStreak: "Team Streak",
@@ -2745,44 +2756,91 @@ function teamCopy(base: Copy, lang: Lang): Copy {
     hints: { ...t.hints },
     subtitle: { ...base.subtitle, streakEmpty: t.streakEmpty },
     overview: { ...base.overview, title: t.overviewTitle },
+    channels: {
+      ...base.channels,
+      title: t.channelsTitle,
+      subtitle: t.channelsSubtitle,
+    },
   };
 }
 
-/** Membre = photo de profil seule. En gris tant que la personne n'est pas connectée. */
+/**
+ * Membre = photo de profil seule. En gris tant que la personne n'est pas
+ * connectée ; le nom et l'état n'apparaissent qu'au survol ou au focus.
+ */
 function MemberPhoto({
   member,
   isDark,
   sizeClass,
   textClass,
   lang,
+  detailed = false,
 }: {
   member: TeamMember;
   isDark: boolean;
   sizeClass: string;
   textClass: string;
   lang: Lang;
+  /** Pastille de présence et infobulle (nom + état). */
+  detailed?: boolean;
 }) {
   const t = TEAM_COPY[lang];
   const label = member.name || member.email || "";
+  const status = member.online
+    ? t.onlineTip
+    : member.pending
+      ? t.pendingTip
+      : t.offlineTip;
+
   return (
     <span
       className={[
-        "inline-flex rounded-full transition duration-300",
-        member.online ? "" : "opacity-45 grayscale",
+        "group relative inline-flex rounded-full",
+        detailed ? focusRingClass(isDark) : "",
       ].join(" ")}
+      tabIndex={detailed ? 0 : undefined}
+      role={detailed ? "img" : undefined}
+      aria-label={detailed ? `${label} · ${status}` : undefined}
     >
-      <Avatar
-        name={label || "?"}
-        photoUrl={member.avatar_url}
-        isDark={isDark}
-        sizeClass={sizeClass}
-        textClass={textClass}
-        title={
-          member.online
-            ? label
-            : `${label} · ${member.pending ? t.pendingTip : t.offlineTip}`
-        }
-      />
+      <span
+        className={[
+          "inline-flex rounded-full transition duration-300",
+          member.online ? "" : "opacity-45 grayscale",
+        ].join(" ")}
+      >
+        <Avatar
+          name={label || "?"}
+          photoUrl={member.avatar_url}
+          isDark={isDark}
+          sizeClass={sizeClass}
+          textClass={textClass}
+          title={detailed ? undefined : `${label} · ${status}`}
+        />
+      </span>
+      {detailed && member.online && (
+        <span
+          aria-hidden="true"
+          className={[
+            "absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full bg-emerald-500 ring-2",
+            panelRingClass(isDark),
+          ].join(" ")}
+        />
+      )}
+      {detailed && (
+        <span
+          aria-hidden="true"
+          className={[
+            "pointer-events-none absolute left-1/2 top-full z-20 mt-2 -translate-x-1/2",
+            "whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[11px] font-medium shadow-lg",
+            "opacity-0 transition-opacity duration-150",
+            "group-hover:opacity-100 group-focus-visible:opacity-100",
+            isDark ? "bg-white text-neutral-900" : "bg-neutral-900 text-white",
+          ].join(" ")}
+        >
+          {label}
+          <span className="opacity-60"> · {status}</span>
+        </span>
+      )}
     </span>
   );
 }
@@ -2835,10 +2893,12 @@ function TeamSection({
   members,
   isDark,
   lang,
+  canInvite,
 }: {
   members: TeamMember[];
   isDark: boolean;
   lang: Lang;
+  canInvite: boolean;
 }) {
   const t = TEAM_COPY[lang];
   const connected = members.filter((m) => m.online).length;
@@ -2877,12 +2937,32 @@ function TeamSection({
             <MemberPhoto
               member={member}
               isDark={isDark}
-              sizeClass="h-12 w-12"
-              textClass="text-[15px]"
+              sizeClass="h-14 w-14"
+              textClass="text-[17px]"
               lang={lang}
+              detailed
             />
           </li>
         ))}
+        {canInvite && (
+          <li>
+            <button
+              type="button"
+              aria-label={t.invite}
+              title={t.invite}
+              onClick={() => window.dispatchEvent(new Event(OPEN_COLLABORATORS_EVENT))}
+              className={[
+                "flex h-14 w-14 items-center justify-center rounded-full border border-dashed transition",
+                focusRingClass(isDark),
+                isDark
+                  ? "border-white/25 text-neutral-400 hover:border-white/50 hover:text-white"
+                  : "border-black/20 text-neutral-500 hover:border-black/40 hover:text-neutral-900",
+              ].join(" ")}
+            >
+              <Plus className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </li>
+        )}
       </ul>
     </section>
   );
@@ -3050,7 +3130,14 @@ export default function Home() {
             />
 
             {isTeam && (
-              <TeamSection members={teamMembers} isDark={isDark} lang={lang} />
+              <TeamSection
+                members={teamMembers}
+                isDark={isDark}
+                lang={lang}
+                canInvite={
+                  activeWorkspace?.role === "Owner" || activeWorkspace?.role === "Admin"
+                }
+              />
             )}
 
             <section className="mt-8 min-w-0 shrink-0 sm:mt-7">
