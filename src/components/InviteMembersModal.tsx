@@ -11,7 +11,6 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import {
-  CalendarDays,
   Check,
   ChevronDown,
   Copy,
@@ -25,7 +24,6 @@ import {
 } from "lucide-react";
 import { useDialog } from "../hooks/useDialog";
 import Avatar from "./Avatar";
-import { CalendarPicker } from "./CalendarPicker";
 
 export type InviteRole = "Viewer" | "Editor" | "Admin";
 type Lang = "en" | "fr";
@@ -111,10 +109,6 @@ const COPY: Record<Lang, {
   copyLink: string;
   copied: string;
   copyFailed: string;
-  schedule: string;
-  calendarTitle: string;
-  calendarDescription: string;
-  closeCalendar: string;
   embed: string;
   embedUnavailable: string;
   removeEmail: string;
@@ -156,10 +150,6 @@ const COPY: Record<Lang, {
     copyLink: "Copy link",
     copied: "Copied",
     copyFailed: "Could not copy the invite link.",
-    schedule: "Open calendar",
-    calendarTitle: "Choose a date",
-    calendarDescription: "Select a date from the calendar.",
-    closeCalendar: "Close calendar",
     embed: "Get embed code",
     embedUnavailable: "Embed code is not available yet.",
     removeEmail: "Remove",
@@ -201,10 +191,6 @@ const COPY: Record<Lang, {
     copyLink: "Copier le lien",
     copied: "Copié",
     copyFailed: "Impossible de copier le lien.",
-    schedule: "Ouvrir le calendrier",
-    calendarTitle: "Choisir une date",
-    calendarDescription: "Sélectionnez une date dans le calendrier.",
-    closeCalendar: "Fermer le calendrier",
     embed: "Code d’intégration",
     embedUnavailable: "Le code d’intégration n’est pas encore disponible.",
     removeEmail: "Retirer",
@@ -411,7 +397,7 @@ function Dropdown<T extends string>({
         : "border-black/[0.08] bg-white text-zinc-800 shadow-[0_1px_2px_rgba(16,24,40,.04)] hover:bg-zinc-50";
 
   return (
-    <div className={size === "lg" ? "relative w-full" : "relative"}>
+    <div onClick={(event) => event.stopPropagation()} className={size === "lg" ? "relative w-full" : "relative"}>
       <button
         ref={triggerRef}
         id={id}
@@ -572,11 +558,6 @@ export default function InviteMembersModal({
   const copiedTimerRef = useRef<number | undefined>(undefined);
   const [notice, setNotice] = useState("");
   const [access, setAccess] = useState<LinkAccess>("anyone");
-  const [calendarOpen, setCalendarOpen] = useState(false);
-  const [calendarDate, setCalendarDate] = useState<Date>(() => new Date());
-  const calendarTriggerRef = useRef<HTMLButtonElement>(null);
-  const calendarCloseRef = useRef<HTMLButtonElement>(null);
-  const calendarWasOpenRef = useRef(false);
   const nextId = useRef(0);
 
   useDialog({
@@ -589,7 +570,6 @@ export default function InviteMembersModal({
     if (!open) return;
     setNotice("");
     setCopied(false);
-    setCalendarOpen(false);
     const timer = window.setTimeout(() => inputRef.current?.focus(), 180);
     return () => window.clearTimeout(timer);
   }, [open]);
@@ -644,21 +624,6 @@ export default function InviteMembersModal({
       // Sans stockage local, le nom par défaut est tout de même rétabli pour la session.
     }
   };
-
-  useEffect(() => {
-    if (calendarOpen) {
-      calendarWasOpenRef.current = true;
-      const timer = window.setTimeout(() => calendarCloseRef.current?.focus(), 0);
-      return () => window.clearTimeout(timer);
-    }
-    if (calendarWasOpenRef.current) {
-      calendarWasOpenRef.current = false;
-      const timer = window.setTimeout(() => calendarTriggerRef.current?.focus(), 0);
-      return () => window.clearTimeout(timer);
-    }
-  }, [calendarOpen]);
-
-  const closeCalendar = () => setCalendarOpen(false);
 
   const addEmails = (raw: string) => {
     const values = raw
@@ -806,72 +771,19 @@ export default function InviteMembersModal({
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={calendarOpen ? "stone-invite-calendar-title" : "stone-invite-title"}
-        tabIndex={-1}
+          tabIndex={-1}
         data-motion="refined"
         data-open={open}
         className="stone-invite-panel relative w-full outline-none"
         style={{ maxWidth: MODAL_WIDTH }}
       >
         <div
-          className={`rounded-[26px] p-4 ${card} ${calendarOpen ? "flex flex-col overflow-hidden" : "overflow-y-auto"}`}
+          className={`rounded-[26px] p-4 ${card} overflow-y-auto`}
           style={{
             // Hauteur = contenu, plafonnée à la hauteur de la maquette (846 px).
             maxHeight: `min(${MODAL_HEIGHT}px, calc(100dvh - 2rem))`,
-            height: calendarOpen
-              ? "min(560px, calc(100dvh - 2rem))"
-              : undefined,
           }}
         >
-          {calendarOpen ? (
-            <section className="flex min-h-0 flex-1 flex-col" aria-labelledby="stone-invite-calendar-title">
-              <header className={`mb-4 flex items-center gap-3 border-b pb-3 ${divider}`}>
-                <div className="min-w-0 flex-1">
-                  <h2 id="stone-invite-calendar-title" className="text-[17px] font-semibold tracking-[-0.02em]">
-                    {copy.calendarTitle}
-                  </h2>
-                  <p className={`mt-1 text-[12px] ${muted}`}>
-                    {copy.calendarDescription}
-                  </p>
-                  <p className={`mt-1 text-[13px] font-medium ${muted}`}>
-                    {calendarDate.toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })}
-                  </p>
-                </div>
-                <button
-                  ref={calendarCloseRef}
-                  type="button"
-                  onClick={closeCalendar}
-                  aria-label={copy.closeCalendar}
-                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-full transition motion-reduce:transition-none ${muted} ${isDark ? "hover:bg-white/[0.08]" : "hover:bg-black/[0.05]"}`}
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </header>
-
-              <div className="min-h-0 flex-1 overflow-y-auto">
-                <CalendarPicker
-                  value={calendarDate}
-                  onChange={setCalendarDate}
-                  isDark={isDark}
-                  variant="expanded"
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={closeCalendar}
-                className={`mt-4 flex h-10 w-full items-center justify-center rounded-xl border text-[13px] font-semibold transition motion-reduce:transition-none ${isDark
-                  ? "border-white/10 bg-white/[0.05] text-zinc-200 hover:bg-white/[0.09]"
-                  : "border-black/[0.08] bg-white text-zinc-700 hover:bg-zinc-50"}`}
-              >
-                {copy.closeCalendar}
-              </button>
-            </section>
-          ) : (
           <>
           {/* En-tête : icône fixe et neutre (jamais modifiée par le nom de l'espace) */}
           <div data-invite-reveal="header" className="flex items-center gap-3">
@@ -942,16 +854,6 @@ export default function InviteMembersModal({
                     {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   </button>
                 </div>
-                <button
-                  type="button"
-                  ref={calendarTriggerRef}
-                  onClick={() => setCalendarOpen(true)}
-                  aria-label={copy.schedule}
-                  title={copy.schedule}
-                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-[10px] transition motion-reduce:transition-none active:scale-[.96] ${raised} ${raisedHover}`}
-                >
-                  <CalendarDays className={`h-4 w-4 ${muted}`} />
-                </button>
               </div>
             </div>
           </div>
@@ -1151,7 +1053,6 @@ export default function InviteMembersModal({
             ))}
           </ul>
           </>
-          )}
         </div>
       </div>
     </div>
