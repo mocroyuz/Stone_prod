@@ -5,11 +5,18 @@ import {
   useEffect,
   useMemo,
   useState,
+  useRef,
   type ReactNode,
 } from "react";
 import { useUser } from "./UserContext";
 import { navigate } from "../hooks/useHashRoute";
 import { INCOMING_INVITATIONS_CHANGED_EVENT } from "../hooks/useIncomingInvitationCount";
+import {
+  isWorkspaceHomeRoot,
+  readWorkspaceSlugFromPath,
+  slugifyWorkspaceName,
+  workspaceHomePath,
+} from "../utils/workspaceRouting";
 import {
   acceptWorkspaceInvitation,
   createSharedWorkspace,
@@ -49,6 +56,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [inviteLink, setInviteLink] = useState<string | null>(null);
+  const lastRouteRefreshRef = useRef<string | null>(null);
 
   const refreshWorkspaces = useCallback(async () => {
     if (!user?.id) {
@@ -66,9 +74,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           catch { return null; }
         })();
 
-        // Prefer the persisted selection when it still exists. This prevents
-        // a stale in-memory ID from forcing a fallback to the personal space.
-        const selected = next.find((item) => item.id === stored)
+        // A named home URL is authoritative: /home/brand-studio opens that
+        // workspace even when localStorage still points to another one.
+        const routeSlug = readWorkspaceSlugFromPath();
+        const fromRoute = routeSlug
+          ? next.find((item) => slugifyWorkspaceName(item.name) === routeSlug)
+          : undefined;
+
+        // Otherwise preserve the persisted/current selection before falling
+        // back to the personal workspace.
+        const selected = fromRoute
+          || next.find((item) => item.id === stored)
           || next.find((item) => item.id === current);
         const personal = next.find((item) => item.kind === "personal");
         const resolvedId = selected?.id || personal?.id || next[0]?.id || null;
@@ -88,6 +104,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     }
   }, [user?.id]);
 
+  const activateWorkspace = useCallback((workspace: Workspace, replace = false) => {
+    try { window.localStorage.setItem(ACTIVE_WORKSPACE_KEY, workspace.id); }
+    catch { /* storage unavailable */ }
+    setInviteLink(null);
+    setActiveWorkspaceId(workspace.id);
+    navigate(workspaceHomePath(workspace), { replace });
+  }, []);
+
   const updateMemberRole = useCallback(async (
     member: WorkspaceMember,
     role: Exclude<WorkspaceRole, "Owner">
@@ -105,16 +129,68 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     const workspaceId = await acceptWorkspaceInvitation(token);
     window.dispatchEvent(new Event(INCOMING_INVITATIONS_CHANGED_EVENT));
     const next = await refreshWorkspaces();
-    if (next.some((workspace) => workspace.id === workspaceId)) {
-      setActiveWorkspaceId(workspaceId);
-    }
-  }, [refreshWorkspaces]);
+    const joinedWorkspace = next.find((workspace) => workspace.id === workspaceId);
+    if (joinedWorkspace) activateWorkspace(joinedWorkspace, true);
+  }, [refreshWorkspaces, activateWorkspace]);
 
   useEffect(() => {
     void refreshWorkspaces().catch((error) => {
       console.error("[Stone] Could not load workspaces:", error);
     });
   }, [refreshWorkspaces]);
+
+  // Keep a workspace-specific Home URL in sync with browser navigation.
+  // This also makes a direct /home/<workspace-name> link select the right data
+  // scope, and restores the named URL when the user returns to Home.
+  useEffect(() => {
+    const syncWorkspaceHomeRoute = () => {
+      const routeSlug = readWorkspaceSlugFromPath();
+
+      if (routeSlug) {
+        const routeWorkspace = workspaces.find(
+          (workspace) => slugifyWorkspaceName(workspace.name) === routeSlug
+        );
+        if (routeWorkspace) {
+          lastRouteRefreshRef.current = null;
+          try {
+            window.localStorage.setItem(ACTIVE_WORKSPACE_KEY, routeWorkspace.id);
+          } catch { /* storage unavailable */ }
+          if (routeWorkspace.id !== activeWorkspaceId) {
+            setInviteLink(null);
+            setActiveWorkspaceId(routeWorkspace.id);
+          }
+        } else if (lastRouteRefreshRef.current !== routeSlug) {
+          lastRouteRefreshRef.current = routeSlug;
+          void refreshWorkspaces().catch((error) => {
+            console.error("[Stone] Could not resolve workspace from Home URL:", error);
+          });
+        }
+        return;
+      }
+
+      if (isWorkspaceHomeRoot()) {
+        lastRouteRefreshRef.current = null;
+        let storedId: string | null = null;
+        try { storedId = window.localStorage.getItem(ACTIVE_WORKSPACE_KEY); }
+        catch { /* storage unavailable */ }
+        const selected = workspaces.find((workspace) => workspace.id === storedId);
+        if (selected?.kind === "shared") {
+          navigate(workspaceHomePath(selected), { replace: true });
+        }
+        return;
+      }
+
+      lastRouteRefreshRef.current = null;
+    };
+
+    syncWorkspaceHomeRoute();
+    window.addEventListener("popstate", syncWorkspaceHomeRoute);
+    window.addEventListener("hashchange", syncWorkspaceHomeRoute);
+    return () => {
+      window.removeEventListener("popstate", syncWorkspaceHomeRoute);
+      window.removeEventListener("hashchange", syncWorkspaceHomeRoute);
+    };
+  }, [workspaces, activeWorkspaceId, refreshWorkspaces]);
 
   // Keep the member list in sync across accounts: when an invitee accepts from
   // another browser, the owner's BottomBar must update without a manual reload.
@@ -173,7 +249,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     void acceptInvitation(token).then(() => {
       if (!active) return;
       try { window.sessionStorage.removeItem("stone:pending-workspace-invite"); } catch { /* ignore */ }
-      navigate("home", { replace: true });
     }).catch((error) => {
       console.error("[Stone] Could not accept workspace invitation:", error);
       try { window.sessionStorage.removeItem("stone:pending-workspace-invite"); } catch { /* ignore */ }
@@ -193,14 +268,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }, [activeWorkspaceId, user?.id]);
 
   const switchWorkspace = useCallback((workspaceId: string) => {
-    if (!workspaces.some((workspace) => workspace.id === workspaceId)) return;
-
-    // Persist synchronously so the next action sees the newly selected ID.
-    try { window.localStorage.setItem(ACTIVE_WORKSPACE_KEY, workspaceId); }
-    catch { /* storage unavailable */ }
-    setInviteLink(null);
-    setActiveWorkspaceId(workspaceId);
-  }, [workspaces]);
+    const workspace = workspaces.find((item) => item.id === workspaceId);
+    if (!workspace) return;
+    activateWorkspace(workspace);
+  }, [workspaces, activateWorkspace]);
 
   const createShared = useCallback(async (name?: string) => {
     // Re-check the server before creating. This keeps creation idempotent even
@@ -208,24 +279,26 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     const current = await refreshWorkspaces();
     const existing = current.find((workspace) => workspace.kind === "shared");
     if (existing) {
-      setActiveWorkspaceId(existing.id);
+      activateWorkspace(existing);
       return existing;
     }
 
     const created = await createSharedWorkspace(name);
     const next = await refreshWorkspaces();
-    const resolved = next.find((workspace) => workspace.kind === "shared")
-      || next.find((workspace) => workspace.id === created.id)
+    const resolved = next.find((workspace) => workspace.id === created.id)
+      || next.find((workspace) => workspace.kind === "shared")
       || created;
-    setActiveWorkspaceId(resolved.id);
+    activateWorkspace(resolved);
     return resolved;
-  }, [refreshWorkspaces]);
+  }, [refreshWorkspaces, activateWorkspace]);
 
   const renameActiveWorkspace = useCallback(async (name: string) => {
     if (!activeWorkspaceId) throw new Error("No active workspace.");
     await renameWorkspace(activeWorkspaceId, name);
-    await refreshWorkspaces();
-  }, [activeWorkspaceId, refreshWorkspaces]);
+    const next = await refreshWorkspaces();
+    const renamed = next.find((workspace) => workspace.id === activeWorkspaceId);
+    if (renamed) activateWorkspace(renamed, true);
+  }, [activeWorkspaceId, refreshWorkspaces, activateWorkspace]);
 
   const updateWorkspaceAvatar = useCallback(async (file: File) => {
     if (!activeWorkspaceId) throw new Error("No active workspace.");
