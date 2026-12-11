@@ -449,6 +449,7 @@ function useBoard() {
   const { activeWorkspace } = useWorkspace();
   const userId = user?.id ?? null;
   const workspaceId = activeWorkspace?.id ?? null;
+  const canEditWorkspace = activeWorkspace?.kind !== "shared" || activeWorkspace.role !== "Viewer";
   const scopeKey = userId && workspaceId ? userId + ":" + workspaceId : null;
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [loadedScopeKey, setLoadedScopeKey] = useState<string | null>(null);
@@ -502,6 +503,7 @@ function useBoard() {
   };
 
   const persistIdea = (idea: Idea) => {
+    if (!canEditWorkspace) return;
     markLocalMutation();
     void updateWorkspaceIdea(idea).catch((error) => {
       console.error("[Stone] Could not save workspace idea:", error);
@@ -511,7 +513,7 @@ function useBoard() {
   /* ── Groupes ── */
 
   const deleteGroup = async (id: string) => {
-    if (id === UNASSIGNED) return;
+    if (!canEditWorkspace || id === UNASSIGNED) return;
     markLocalMutation();
     const prevIdeas = ideas;
     const affected = ideas.filter((idea) => idea.groupId === id);
@@ -534,6 +536,7 @@ function useBoard() {
   /* ── Tags ── */
 
   const deleteTag = async (id: string) => {
+    if (!canEditWorkspace) return;
     markLocalMutation();
     const prevIdeas = ideas;
     const affected = ideas.filter((idea) => idea.tagIds.includes(id));
@@ -560,6 +563,7 @@ function useBoard() {
   /* ── Idées partagées ── */
 
   const addIdea = (idea: Omit<Idea, "id">) => {
+    if (!canEditWorkspace) return;
     markLocalMutation();
     const created = { ...idea, id: crypto.randomUUID() };
     setIdeas((prev) => [created, ...prev]);
@@ -570,6 +574,7 @@ function useBoard() {
   };
 
   const moveIdea = (id: string, groupId: string, beforeId?: string) => {
+    if (!canEditWorkspace) return;
     markLocalMutation();
     const idea = ideas.find((item) => item.id === id);
     if (!idea) return;
@@ -589,6 +594,7 @@ function useBoard() {
   };
 
   const deleteIdea = (id: string) => {
+    if (!canEditWorkspace) return;
     markLocalMutation();
     const removed = ideas.find((item) => item.id === id);
     setIdeas((prev) => prev.filter((item) => item.id !== id));
@@ -599,6 +605,7 @@ function useBoard() {
   };
 
   const moveAll = (from: string, to: string) => {
+    if (!canEditWorkspace) return;
     const affected = ideas.filter((idea) => idea.groupId === from);
     setIdeas((prev) => prev.map((idea) =>
       idea.groupId === from ? { ...idea, groupId: to } : idea
@@ -607,6 +614,7 @@ function useBoard() {
   };
 
   const toggleIdeaTag = (ideaId: string, tagId: string) => {
+    if (!canEditWorkspace) return;
     markLocalMutation();
     const idea = ideas.find((item) => item.id === ideaId);
     if (!idea) return;
@@ -620,16 +628,38 @@ function useBoard() {
     persistIdea(updated);
   };
 
+  const guardedAddGroup = async (label: string) => {
+    if (!canEditWorkspace) return null;
+    markLocalMutation();
+    return addGroup(label);
+  };
+  const guardedRenameGroup = async (id: string, label: string) => {
+    if (!canEditWorkspace) return;
+    markLocalMutation();
+    return renameGroup(id, label);
+  };
+  const guardedMoveGroup = (id: string, toId: string) => {
+    if (!canEditWorkspace) return;
+    markLocalMutation();
+    moveGroup(id, toId);
+  };
+  const guardedAddTag = async (label: string) => {
+    if (!canEditWorkspace) return null;
+    markLocalMutation();
+    return addTag(label);
+  };
+
   return {
     groups,
     tags,
     status,
     ideas: loadedScopeKey === scopeKey ? ideas : [],
-    addGroup,
-    renameGroup,
+    canEditWorkspace,
+    addGroup: guardedAddGroup,
+    renameGroup: guardedRenameGroup,
     deleteGroup,
-    moveGroup,
-    addTag,
+    moveGroup: guardedMoveGroup,
+    addTag: guardedAddTag,
     deleteTag,
     addIdea,
     deleteIdea,
