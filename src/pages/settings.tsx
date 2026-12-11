@@ -2130,7 +2130,7 @@ function SettingsSidebar({
                         />
                       )}
                       {item.key === "invites" && incomingInvitationCount > 0 && (
-                        <span aria-label={lang === "fr" ? "Invitations en attente" : "Pending invitations"} className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-400" />
+                        <span aria-label="Pending invitations" className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-400" />
                       )}
                     </button>
                   </li>
