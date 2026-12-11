@@ -500,7 +500,6 @@ type AppContentProps = {
 
 function AppContent(props: AppContentProps) {
   const { user } = useUser();
-  const { activeWorkspace } = useWorkspace();
   const [bootShown, setBootShown] = useState(props.skipInitialBoot);
   const route = normalizeRoute(props.route);
 
@@ -697,6 +696,7 @@ function AppContent(props: AppContentProps) {
 
 function AppContentInner({ route: rawRoute }: AppContentProps) {
   const { user, loading, authError, refreshUser } = useUser();
+  const { activeWorkspace } = useWorkspace();
   const route = normalizeRoute(rawRoute);
 
   // Précharge Create pendant que le dashboard Home est affiché :
