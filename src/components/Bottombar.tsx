@@ -514,25 +514,16 @@ export default function BottomBar({
                     : "border-black/10 bg-white text-neutral-700 hover:bg-black/[0.03]",
                 ].join(" ")}
               >
-                <span className="flex -space-x-2">
-                  {(activeWorkspace?.members || []).slice(0, 3).map((member) => (
-                    <span
-                      key={member.id}
-                      className="grid h-7 w-7 overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-zinc-300 to-zinc-500 text-[10px] font-semibold text-white dark:border-[#1c1c1e]"
-                    >
-                      {member.avatar_url ? (
-                        <img src={member.avatar_url} alt="" className="h-full w-full object-cover" />
-                      ) : (
-                        <span className="grid h-full w-full place-items-center">
-                          {(member.name || "S").trim().charAt(0).toUpperCase()}
-                        </span>
-                      )}
-                    </span>
-                  ))}
-                  {(!activeWorkspace?.members || activeWorkspace.members.length === 0) && (
-                    <span className="grid h-7 w-7 place-items-center rounded-full border-2 border-white bg-gradient-to-br from-zinc-300 to-zinc-500 text-[10px] font-semibold text-white dark:border-[#1c1c1e]">
-                      {(user?.first_name || user?.email || "S").charAt(0).toUpperCase()}
-                    </span>
+                <span
+                  className="grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-zinc-300 to-zinc-500 text-[10px] font-semibold text-white dark:border-[#1c1c1e]"
+                  aria-hidden="true"
+                >
+                  {activeWorkspace?.kind === "shared" ? (
+                    <Users className="h-4 w-4" strokeWidth={2} />
+                  ) : user?.avatar_url ? (
+                    <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    (user?.first_name || user?.email || "S").charAt(0).toUpperCase()
                   )}
                 </span>
                 <span className="ml-2 max-w-[86px] truncate text-[11px] font-medium">
