@@ -2579,7 +2579,7 @@ export default function Schedule() {
     return () => {
       cancelled = true;
     };
-  }, [workspaceId]);
+  }, [workspaceId, postsTick]);
 
   useEffect(() => {
     const refresh = () => {
