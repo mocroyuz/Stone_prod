@@ -3621,7 +3621,7 @@ export default function DashboardSidebar({
                       )}
                       {item.route === "settings" && showAccountNotification && (
                         <span
-                          aria-label="2FA"
+                          aria-label="Account notification"
                           className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-400"
                         />
                       )}
@@ -3922,9 +3922,9 @@ export default function DashboardSidebar({
                             {item.badge}
                           </span>
                         )}
-                        {item.route === "settings" && showMfaNudge && (
+                        {item.route === "settings" && showAccountNotification && (
                           <span
-                            aria-label="2FA"
+                            aria-label="Account notification"
                             className="h-2 w-2 shrink-0 rounded-full bg-amber-400"
                           />
                         )}
