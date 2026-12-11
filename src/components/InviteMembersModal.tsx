@@ -438,7 +438,7 @@ function Dropdown<T extends string>({
   const sizeClass = {
     lg: "h-11 w-full gap-2.5 rounded-[12px] border px-3.5 text-[14px] font-medium",
     md: "h-9 gap-1.5 rounded-xl border pl-3 pr-2 text-[13px] font-medium",
-    sm: "h-8 gap-1 rounded-lg pl-2.5 pr-1.5 text-[12px] font-semibold",
+    sm: "h-6 gap-1 rounded-md pl-2 pr-1 text-[10px] font-semibold",
   }[size];
 
   const surface =
