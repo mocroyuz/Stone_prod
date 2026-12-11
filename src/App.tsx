@@ -41,7 +41,7 @@ const CanvaReturnConfirmation = lazy(() =>
 import { useHashRoute, navigate } from "./hooks/useHashRoute";
 import { useTheme, ThemeProvider, type Theme } from "./hooks/useTheme";
 import { UserProvider, useUser } from "./contexts/UserContext";
-import { WorkspaceProvider } from "./contexts/WorkspaceContext";
+import { WorkspaceProvider, useWorkspace } from "./contexts/WorkspaceContext";
 import { isRecoveryUrl } from "./services/supabase";
 import { readCheckoutReturn } from "./services/stripe";
 import {
@@ -500,6 +500,7 @@ type AppContentProps = {
 
 function AppContent(props: AppContentProps) {
   const { user } = useUser();
+  const { activeWorkspace } = useWorkspace();
   const [bootShown, setBootShown] = useState(props.skipInitialBoot);
   const route = normalizeRoute(props.route);
 
@@ -1035,7 +1036,7 @@ function AppContentInner({ route: rawRoute }: AppContentProps) {
   if (DASHBOARD_HOME_ROUTES.has(route)) {
     return (
       <div className="relative h-screen w-full overflow-hidden font-sans">
-        <DashboardHome />
+        <DashboardHome key={activeWorkspace?.id ?? "workspace-loading"} />
         {route === "home" && <CheckoutReturnModal />}
       </div>
     );
