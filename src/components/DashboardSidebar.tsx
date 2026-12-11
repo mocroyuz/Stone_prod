@@ -1157,7 +1157,7 @@ function NavItemViewImpl({
               {!isDiscovered && (
                 <span
                   aria-hidden="true"
-                  className={["h-1.5 w-1.5 shrink-0 rounded-full bg-white ring-2 shadow-[0_0_6px_rgba(255,255,255,0.45)]", t.dotRing].join(" ")}
+                  className={["absolute right-1 top-1 h-2 w-2 rounded-full ring-2", t.accent, t.dotRing].join(" ")}
                 />
               )}
             </>
@@ -1175,7 +1175,7 @@ function NavItemViewImpl({
           {compact && !isDiscovered && (
             <span
               aria-hidden="true"
-              className={["absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full bg-white ring-2 shadow-[0_0_6px_rgba(255,255,255,0.45)]", t.dotRing].join(" ")}
+              className={["absolute right-1 top-1 h-2 w-2 rounded-full ring-2", t.accent, t.dotRing].join(" ")}
             />
           )}
         </button>
@@ -1897,7 +1897,7 @@ function FavoriteRowImpl({
             {!isDiscovered && (
               <span
                 aria-hidden="true"
-                className={["h-1.5 w-1.5 shrink-0 rounded-full bg-white ring-2 shadow-[0_0_6px_rgba(255,255,255,0.45)]", t.dotRing].join(" ")}
+                className={["absolute right-1 top-1 h-2 w-2 rounded-full ring-2", t.accent, t.dotRing].join(" ")}
               />
             )}
           </button>
@@ -2034,7 +2034,7 @@ function CompactFavoriteImpl({
         {!isDiscovered && (
           <span
             aria-hidden="true"
-            className={["absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full bg-white ring-2 shadow-[0_0_6px_rgba(255,255,255,0.45)]", t.dotRing].join(" ")}
+            className={["absolute right-1 top-1 h-2 w-2 rounded-full ring-2", t.accent, t.dotRing].join(" ")}
           />
         )}
       </button>
@@ -2551,7 +2551,7 @@ function SidebarChannelsImpl({
                     {!discoveredRoutes.includes(link.route) && (
                       <span
                         aria-hidden="true"
-                        className={["h-1.5 w-1.5 shrink-0 rounded-full bg-white ring-2 shadow-[0_0_6px_rgba(255,255,255,0.45)]", t.dotRing].join(" ")}
+                        className={["absolute right-1 top-1 h-2 w-2 rounded-full ring-2", t.accent, t.dotRing].join(" ")}
                       />
                     )}
                   </>
@@ -2569,7 +2569,7 @@ function SidebarChannelsImpl({
                 {compact && !discoveredRoutes.includes(link.route) && (
                   <span
                     aria-hidden="true"
-                    className={["absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full bg-white ring-2 shadow-[0_0_6px_rgba(255,255,255,0.45)]", t.dotRing].join(" ")}
+                    className={["absolute right-1 top-1 h-2 w-2 rounded-full ring-2", t.accent, t.dotRing].join(" ")}
                   />
                 )}
               </button>
@@ -2864,7 +2864,7 @@ function SidebarChannelsImpl({
                           onClick={() => onNavigate(target)}
                           className={[
                             "group flex h-8 max-md:h-10 w-full items-center gap-2.5 max-md:gap-3 whitespace-nowrap",
-                            "rounded-lg px-2 max-md:px-2.5 text-left text-[12.5px] max-md:text-[14px] font-medium",
+                            "relative rounded-lg px-2 max-md:px-2.5 text-left text-[12.5px] max-md:text-[14px] font-medium",
                             "transition-colors duration-150 motion-reduce:transition-none",
                             focus,
                             active ? t.subActive : t.sub,
@@ -2885,7 +2885,7 @@ function SidebarChannelsImpl({
                           {!discoveredRoutes.includes(link.route) && (
                             <span
                               aria-hidden="true"
-                              className={["h-1.5 w-1.5 shrink-0 rounded-full bg-white ring-2 shadow-[0_0_6px_rgba(255,255,255,0.45)]", t.dotRing].join(" ")}
+                              className={["absolute right-1 top-1 h-2 w-2 rounded-full ring-2", t.accent, t.dotRing].join(" ")}
                             />
                           )}
                         </button>
