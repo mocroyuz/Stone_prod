@@ -1549,6 +1549,7 @@ function Panel({
   action?: {
     label: string;
     onClick: () => void;
+    variant?: "default" | "primary";
   };
 }) {
   return (
@@ -1615,12 +1616,15 @@ function Panel({
             type="button"
             onClick={action.onClick}
             className={[
-              "mt-2.5 flex min-h-11 items-center gap-1.5 rounded-full border px-5 py-1.5 sm:min-h-0 sm:px-3.5",
-              "text-[12px] font-semibold transition sm:text-[11px]",
+              "mt-2.5 inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-[12px] font-semibold transition sm:min-h-8 sm:px-3 sm:text-[11px]",
               focusRingClass(isDark),
-              isDark
-                ? "border-white/10 text-white hover:bg-white/[0.07]"
-                : "border-black/10 text-neutral-900 hover:bg-black/[0.04]",
+              action.variant === "primary"
+                ? isDark
+                  ? "bg-white text-black hover:bg-neutral-200"
+                  : "bg-neutral-900 text-white hover:bg-neutral-700"
+                : isDark
+                  ? "border border-white/10 text-white hover:bg-white/[0.07]"
+                  : "border border-black/10 text-neutral-900 hover:bg-black/[0.04]",
             ].join(" ")}
           >
             <Plus className="h-3.5 w-3.5" />
@@ -2883,10 +2887,18 @@ export default function Home() {
                 icon={<CalendarDays className="h-5 w-5" />}
                 line1={c.upNext.line1}
                 line2={c.upNext.line2}
-                action={{
-                  label: c.upNext.createPost,
-                  onClick: () => setIsNewPostOpen(true),
-                }}
+                action={
+                  connectedChannels.length === 0
+                    ? {
+                        label: c.insights.connectChannel,
+                        onClick: openChannelsSection,
+                        variant: "primary",
+                      }
+                    : {
+                        label: c.upNext.createPost,
+                        onClick: () => setIsNewPostOpen(true),
+                      }
+                }
               />
             </div>
 
