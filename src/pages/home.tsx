@@ -2779,7 +2779,7 @@ function MemberPhoto({
     <span
       className={[
         "inline-flex rounded-full transition duration-300",
-        member.online ? "" : "opacity-45 grayscale",
+        member.online ? "" : "opacity-40 grayscale",
       ].join(" ")}
     >
       <Avatar
@@ -2794,7 +2794,7 @@ function MemberPhoto({
   );
 }
 
-/** Pile compacte de photos pour l'en-tête. */
+/** Rangée de photos alignées pour l'en-tête : en gris, les membres déconnectés. */
 function MemberStack({
   members,
   isDark,
@@ -2804,20 +2804,17 @@ function MemberStack({
   isDark: boolean;
   lang: Lang;
 }) {
-  const visible = members.slice(0, 5);
+  const visible = members.slice(0, 6);
   const extra = members.length - visible.length;
   return (
-    <ul className="flex items-center -space-x-2" aria-label={TEAM_COPY[lang].title}>
+    <ul className="flex items-center gap-2" aria-label={TEAM_COPY[lang].title}>
       {visible.map((member) => (
-        <li
-          key={member.id}
-          className={["rounded-full ring-2", panelRingClass(isDark)].join(" ")}
-        >
+        <li key={member.id} className="flex">
           <MemberPhoto
             member={member}
             isDark={isDark}
-            sizeClass="h-8 w-8"
-            textClass="text-[11px]"
+            sizeClass="h-9 w-9"
+            textClass="text-[12px]"
             lang={lang}
           />
         </li>
@@ -2825,8 +2822,7 @@ function MemberStack({
       {extra > 0 && (
         <li
           className={[
-            "flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-semibold ring-2",
-            panelRingClass(isDark),
+            "flex h-9 w-9 items-center justify-center rounded-full text-[12px] font-semibold",
             isDark ? "bg-white/10 text-white" : "bg-black/[0.06] text-neutral-700",
           ].join(" ")}
         >
@@ -2981,7 +2977,7 @@ export default function Home() {
                   </p>
                 </div>
               </div>
-              <div className="ml-auto hidden shrink-0 items-center gap-5 sm:flex">
+              <div className="ml-auto hidden shrink-0 items-center gap-5 sm:flex sm:self-center">
                 {isTeam && (
                   <MemberStack members={teamMembers} isDark={isDark} lang={lang} />
                 )}
