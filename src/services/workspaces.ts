@@ -18,6 +18,7 @@ export type Workspace = {
   name: string;
   kind: "personal" | "shared";
   owner_id: string;
+  avatar_url?: string | null;
   role: WorkspaceRole;
   members: WorkspaceMember[];
   created_at?: string;
@@ -45,6 +46,19 @@ export async function renameWorkspace(workspaceId: string, name: string): Promis
     { method: "PATCH", body: JSON.stringify({ workspace_id: workspaceId, name }) }
   );
   return result.workspace;
+}
+
+export async function uploadWorkspaceAvatar(workspaceId: string, file: File): Promise<string> {
+  const formData = new FormData();
+  formData.append("workspace_id", workspaceId);
+  formData.append("avatar", file);
+
+  const result = await apiRequest<{ success: boolean; avatar_url?: string }>(
+    "/api/workspaces/avatar",
+    { method: "POST", body: formData }
+  );
+  if (!result.avatar_url) throw new Error("The server did not return the team photo URL.");
+  return result.avatar_url;
 }
 
 export async function createWorkspaceInvitations(
