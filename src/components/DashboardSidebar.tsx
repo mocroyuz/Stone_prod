@@ -40,6 +40,7 @@ import { PLAN } from "../data/channelConfig";
 import { requestNewPost } from "../services/NewPostBus";
 import { fetchYouTubeComments } from "../services/youtube";
 import { useMfaNudge } from "../hooks/useMfaNudge";
+import { useIncomingInvitationCount } from "../hooks/useIncomingInvitationCount";
 
 /* ============================================================================
 Language / i18n
@@ -2952,6 +2953,8 @@ export default function DashboardSidebar({
   const isMobile = useIsMobile();
   const isCompactDesktop = useIsCompactDesktop();
   const { show: showMfaNudge } = useMfaNudge();
+  const incomingInvitationCount = useIncomingInvitationCount();
+  const showAccountNotification = showMfaNudge || incomingInvitationCount > 0;
 
   const unreadCounts = useUnreadCounts();
   const totalUnread = Object.values(unreadCounts).reduce(
@@ -3616,7 +3619,7 @@ export default function DashboardSidebar({
                           {item.badge}
                         </span>
                       )}
-                      {item.route === "settings" && showMfaNudge && (
+                      {item.route === "settings" && showAccountNotification && (
                         <span
                           aria-label="2FA"
                           className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-400"
@@ -3988,7 +3991,7 @@ export default function DashboardSidebar({
                       {account.initials}
                     </span>
                   )}
-                  {showMfaNudge && (
+                  {showAccountNotification && (
                     <span
                       aria-hidden="true"
                       className={[
