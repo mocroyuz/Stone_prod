@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useUser } from "../contexts/UserContext";
 import { fetchIncomingWorkspaceInvitations } from "../services/workspaces";
 
+export const INCOMING_INVITATIONS_CHANGED_EVENT = "stone:workspace-invitations-changed";
+
 /** Keeps the pending-invitation badge in sync in the dashboard and settings. */
 export function useIncomingInvitationCount(): number {
   const { user } = useUser();
@@ -30,12 +32,14 @@ export function useIncomingInvitationCount(): number {
 
     void refresh();
     window.addEventListener("focus", refreshWhenVisible);
+    window.addEventListener(INCOMING_INVITATIONS_CHANGED_EVENT, refreshWhenVisible);
     document.addEventListener("visibilitychange", refreshWhenVisible);
     const interval = window.setInterval(refreshWhenVisible, 30000);
 
     return () => {
       mounted = false;
       window.removeEventListener("focus", refreshWhenVisible);
+      window.removeEventListener(INCOMING_INVITATIONS_CHANGED_EVENT, refreshWhenVisible);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
       window.clearInterval(interval);
     };
