@@ -560,15 +560,21 @@ export default function InviteMembersModal({
   // en props (qui peuvent arriver après coup, ex. profil chargé en différé).
   const [invited, setInvited] = useState<WorkspaceMember[]>([]);
   const [roleOverrides, setRoleOverrides] = useState<Record<string, InviteRole>>({});
-  const members = useMemo<WorkspaceMember[]>(
-    () =>
-      [...invited, ...initialMembers].map((member) =>
-        member.role !== "Owner" && roleOverrides[member.id]
-          ? { ...member, role: roleOverrides[member.id] }
-          : member
-      ),
-    [invited, initialMembers, roleOverrides]
-  );
+  const members = useMemo<WorkspaceMember[]>(() => {
+    // Serveur = source prioritaire : dès qu'il renvoie le vrai profil de la
+    // personne invitée, il remplace la ligne optimiste créée dans cette session.
+    const persistedEmails = new Set(
+      initialMembers.map((member) => member.email.trim().toLowerCase()).filter(Boolean)
+    );
+    const optimisticOnly = invited.filter(
+      (member) => !persistedEmails.has(member.email.trim().toLowerCase())
+    );
+    return [...initialMembers, ...optimisticOnly].map((member) =>
+      member.role !== "Owner" && roleOverrides[member.id]
+        ? { ...member, role: roleOverrides[member.id] }
+        : member
+    );
+  }, [invited, initialMembers, roleOverrides]);
 
   // Nom de l'espace de travail.
   // - Valeur par défaut : le nom du Owner, tel qu'affiché à gauche de « Vous » dans la liste.
@@ -739,15 +745,35 @@ export default function InviteMembersModal({
     setSending(true);
     setNotice("");
     try {
+      const sentChips = [...validChips];
       const groups = new Map<InviteRole, string[]>();
-      validChips.forEach((chip) => groups.set(chip.role, [...(groups.get(chip.role) || []), chip.email]));
+      sentChips.forEach((chip) => groups.set(chip.role, [...(groups.get(chip.role) || []), chip.email]));
       const links: string[] = [];
       for (const [inviteRole, emails] of groups) {
         const link = await onInvite(emails, inviteRole, access);
         if (typeof link === "string" && link) links.push(link);
       }
       setCreatedInviteLinks(links);
-      setInvited([]);
+      // Affiche immédiatement chaque personne invitée. Le rafraîchissement
+      // serveur remplacera ensuite le placeholder par son vrai profil Stone,
+      // lorsqu'un compte correspondant à cette adresse existe.
+      setInvited((current) => {
+        const byEmail = new Map(current.map((member) => [member.email.trim().toLowerCase(), member]));
+        sentChips.forEach((chip) => {
+          const email = chip.email.trim().toLowerCase();
+          if (!byEmail.has(email)) {
+            byEmail.set(email, {
+              id: `pending-local-${email}`,
+              name: email.split("@")[0].replace(/[._-]+/g, " "),
+              email,
+              avatar: undefined,
+              role: chip.role,
+              pending: true,
+            });
+          }
+        });
+        return [...byEmail.values()];
+      });
       setChips([]);
       setNotice(copy.inviteSuccess);
     } catch (error) {
