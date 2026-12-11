@@ -11,6 +11,7 @@ export type WorkspaceMember = {
   joined_at?: string;
   pending?: boolean;
   invitation_id?: string;
+  invited_at?: string;
 };
 
 export type Workspace = {
