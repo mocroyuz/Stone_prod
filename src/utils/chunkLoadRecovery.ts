@@ -12,6 +12,25 @@
 const CHUNK_ERROR_PATTERN =
   /failed to fetch dynamically imported module|loading chunk|failed to load module script|error loading dynamically imported module|unable to preload|cannot read properties of undefined.*default|reading ['"]default['"]/i;
 
+function getEntrypointSignature(): string {
+  const scripts = Array.from(
+    document.querySelectorAll<HTMLScriptElement>('script[type="module"][src]')
+  );
+  const signature = scripts
+    .map((script) => {
+      try {
+        const url = new URL(script.src, window.location.href);
+        return `${url.pathname}${url.search}`;
+      } catch {
+        return script.src;
+      }
+    })
+    .sort()
+    .join("|");
+
+  return signature || window.location.pathname;
+}
+
 export function installChunkLoadRecovery(
   reload: () => void = () => window.location.reload()
 ): () => void {
@@ -25,7 +44,10 @@ export function installChunkLoadRecovery(
     const assetUrl =
       message.match(/https?:\/\/[^\s"'<>]+|\/assets\/[^\s"'<>]+/)?.[0] ??
       window.location.pathname;
-    const key = `stone:chunk-reload:${assetUrl}`;
+    // Include the current Vite entrypoint so a deployment with a new
+    // main bundle can recover even when this tab already recorded an older
+    // failed chunk under the previous key format.
+    const key = `stone:chunk-reload:v2:${getEntrypointSignature()}:${assetUrl}`;
 
     try {
       if (sessionStorage.getItem(key) === "1") return;
