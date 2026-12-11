@@ -2547,8 +2547,11 @@ export default function Schedule() {
   /* ---- chargement ---- */
 
   useEffect(() => {
-    let cancelled = false;
     setPosts([]);
+  }, [workspaceId]);
+
+  useEffect(() => {
+    let cancelled = false;
     if (!workspaceId) return () => { cancelled = true; };
     listPosts(
       dateFromTimezoneWallTime(rangeStart, timezone),
@@ -2564,8 +2567,11 @@ export default function Schedule() {
   }, [rangeStart, rangeEnd, postsTick, timezone, workspaceId]);
 
   useEffect(() => {
-    let cancelled = false;
     setApiTags([]);
+  }, [workspaceId]);
+
+  useEffect(() => {
+    let cancelled = false;
     if (!workspaceId) return () => { cancelled = true; };
     (async () => {
       await ensureDefaultTags();
