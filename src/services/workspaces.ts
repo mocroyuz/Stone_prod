@@ -92,3 +92,30 @@ export async function updateWorkspaceInvitationRole(
     body: JSON.stringify({ workspace_id: workspaceId, invitation_id: invitationId, role }),
   });
 }
+
+
+export type IncomingWorkspaceInvitation = {
+  id: string;
+  workspace_id: string;
+  workspace_name: string;
+  inviter_name: string;
+  inviter_email: string | null;
+  role: Exclude<WorkspaceRole, "Owner">;
+  expires_at: string;
+};
+
+export async function fetchIncomingWorkspaceInvitations(): Promise<IncomingWorkspaceInvitation[]> {
+  const result = await apiRequest<{ success: boolean; invitations: IncomingWorkspaceInvitation[] }>(
+    "/api/workspaces/invitations/incoming",
+    { method: "GET" }
+  );
+  return Array.isArray(result.invitations) ? result.invitations : [];
+}
+
+export async function acceptIncomingWorkspaceInvitation(invitationId: string): Promise<string> {
+  const result = await apiRequest<{ success: boolean; workspace_id: string }>(
+    "/api/workspaces/invitations/accept-incoming",
+    { method: "POST", body: JSON.stringify({ invitation_id: invitationId }) }
+  );
+  return result.workspace_id;
+}
