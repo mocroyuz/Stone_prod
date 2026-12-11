@@ -746,7 +746,7 @@ export default function InviteMembersModal({
       ...members.map((member) => member.email.trim().toLowerCase()),
     ].filter(Boolean));
     const draftChips: EmailChip[] = [];
-    draft.split(/[\\s,;]+/).map((value) => value.trim().toLowerCase()).filter(Boolean).forEach((email) => {
+    draft.split(/[\s,;]+/).map((value) => value.trim().toLowerCase()).filter(Boolean).forEach((email) => {
       if (knownEmails.has(email)) return;
       knownEmails.add(email);
       draftChips.push({ id: nextId.current++, email, valid: EMAIL_RE.test(email), role });
