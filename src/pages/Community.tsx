@@ -508,7 +508,7 @@ function useCommunity(
   const [loading, setLoading] = useState<boolean>(() => {
     if (!isCommentsTab) return false;
     return !commentsCache.has(
-      commentsCacheKey(userId ?? "", channelKey!, tab, filter, postId)
+      commentsCacheKey(workspaceId, userId ?? "", channelKey!, tab, filter, postId)
     );
   });
   const [error, setError] = useState<string | null>(null);
@@ -782,13 +782,13 @@ function useCommunity(
 
       setComments(mutate);
       if (userId && channelKey) {
-        const key = commentsCacheKey(userId, channelKey, tab, filter, postId);
+        const key = commentsCacheKey(workspaceId, userId, channelKey, tab, filter, postId);
         const entry = commentsCache.get(key);
         if (entry)
           commentsCache.set(key, { ...entry, comments: mutate(entry.comments) });
       }
     },
-    [userId, channelKey, tab, filter, postId]
+    [userId, channelKey, tab, filter, postId, workspaceId]
   );
 
   const visiblePosts = videoCacheKey
