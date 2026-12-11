@@ -9,6 +9,7 @@ import {
 } from "react";
 import { useUser } from "./UserContext";
 import { navigate } from "../hooks/useHashRoute";
+import { INCOMING_INVITATIONS_CHANGED_EVENT } from "../hooks/useIncomingInvitationCount";
 import {
   acceptWorkspaceInvitation,
   createSharedWorkspace,
@@ -88,6 +89,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const acceptInvitation = useCallback(async (token: string) => {
     const workspaceId = await acceptWorkspaceInvitation(token);
+    window.dispatchEvent(new Event(INCOMING_INVITATIONS_CHANGED_EVENT));
     const next = await refreshWorkspaces();
     if (next.some((workspace) => workspace.id === workspaceId)) {
       setActiveWorkspaceId(workspaceId);
