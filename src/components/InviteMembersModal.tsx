@@ -5,12 +5,14 @@ import {
   useMemo,
   useRef,
   useState,
+  type ChangeEvent,
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
 import {
+  Camera,
   Check,
   ChevronDown,
   Copy,
@@ -50,6 +52,9 @@ type InviteMembersModalProps = {
   offsetLeft?: number;
   workspace?: string;
   workspaceId?: string;
+  workspaceKind?: "personal" | "shared";
+  workspaceAvatarUrl?: string;
+  onWorkspaceAvatarChange?: (file: File) => void | Promise<void>;
   members?: WorkspaceMember[];
   inviteLink?: string;
   onInvite?: (emails: string[], role: InviteRole, access: LinkAccess) => void | string | null | Promise<void | string | null>;
@@ -82,6 +87,14 @@ const COPY: Record<Lang, {
   subtitle: (workspace: string) => string;
   workspaceNameLabel: string;
   workspaceNamePlaceholder: string;
+  workspaceAvatarLabel: string;
+  workspaceAvatarDescription: string;
+  changeWorkspaceAvatar: string;
+  uploadingWorkspaceAvatar: string;
+  workspaceAvatarUpdated: string;
+  workspaceAvatarFailed: string;
+  workspaceAvatarTooLarge: string;
+  workspaceAvatarInvalid: string;
   resetName: string;
   nameSaved: string;
   emailLabel: string;
@@ -120,6 +133,14 @@ const COPY: Record<Lang, {
     subtitle: (workspace) => `Collaborate with your team on ${workspace}.`,
     workspaceNameLabel: "Workspace name",
     workspaceNamePlaceholder: "Name your workspace",
+    workspaceAvatarLabel: "Team profile photo",
+    workspaceAvatarDescription: "This photo is shared with everyone in the team.",
+    changeWorkspaceAvatar: "Change photo",
+    uploadingWorkspaceAvatar: "Uploading…",
+    workspaceAvatarUpdated: "Team photo updated.",
+    workspaceAvatarFailed: "Could not update the team photo. Please try again.",
+    workspaceAvatarTooLarge: "Choose an image smaller than 2 MB.",
+    workspaceAvatarInvalid: "Use a PNG, JPEG, WebP or GIF image.",
     resetName: "Reset to default name",
     nameSaved: "Name saved",
     emailLabel: "Email",
@@ -161,6 +182,14 @@ const COPY: Record<Lang, {
     subtitle: (workspace) => `Travaillez avec votre équipe sur ${workspace}.`,
     workspaceNameLabel: "Nom de l’espace de travail",
     workspaceNamePlaceholder: "Nommer votre espace de travail",
+    workspaceAvatarLabel: "Photo de profil de l’équipe",
+    workspaceAvatarDescription: "Cette photo est visible par tous les membres de l’équipe.",
+    changeWorkspaceAvatar: "Modifier la photo",
+    uploadingWorkspaceAvatar: "Envoi…",
+    workspaceAvatarUpdated: "Photo de l’équipe mise à jour.",
+    workspaceAvatarFailed: "Impossible de modifier la photo de l’équipe. Réessayez.",
+    workspaceAvatarTooLarge: "Choisissez une image de moins de 2 Mo.",
+    workspaceAvatarInvalid: "Utilisez une image PNG, JPEG, WebP ou GIF.",
     resetName: "Rétablir le nom par défaut",
     nameSaved: "Nom enregistré",
     emailLabel: "E-mail",
@@ -505,6 +534,9 @@ export default function InviteMembersModal({
   lang = "en",
   workspace,
   workspaceId,
+  workspaceKind,
+  workspaceAvatarUrl,
+  onWorkspaceAvatarChange,
   members: initialMembers = [],
   inviteLink,
   onInvite,
@@ -517,6 +549,7 @@ export default function InviteMembersModal({
   const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const workspaceNameInputRef = useRef<HTMLInputElement>(null);
+  const workspaceAvatarInputRef = useRef<HTMLInputElement>(null);
   // Les invitations envoyées pendant la session s'ajoutent aux membres reçus
   // en props (qui peuvent arriver après coup, ex. profil chargé en différé).
   const [invited, setInvited] = useState<WorkspaceMember[]>([]);
@@ -547,6 +580,7 @@ export default function InviteMembersModal({
   const canResetWorkspaceName =
     defaultWorkspaceName !== "" && customWorkspaceName !== null && customWorkspaceName !== defaultWorkspaceName;
   const [nameSaved, setNameSaved] = useState(false);
+  const [workspaceAvatarUploading, setWorkspaceAvatarUploading] = useState(false);
   const nameSavedTimerRef = useRef<number | undefined>(undefined);
 
   const [chips, setChips] = useState<EmailChip[]>([]);
@@ -610,6 +644,34 @@ export default function InviteMembersModal({
       flashNameSaved();
     } catch {
       // Le champ reste utilisable pendant la session (sans indicateur « enregistré »).
+    }
+  };
+
+  const handleWorkspaceAvatarSelection = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || !onWorkspaceAvatarChange) return;
+
+    const acceptedTypes = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+    if (!acceptedTypes.includes(file.type)) {
+      setNotice(copy.workspaceAvatarInvalid);
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setNotice(copy.workspaceAvatarTooLarge);
+      return;
+    }
+
+    setWorkspaceAvatarUploading(true);
+    setNotice("");
+    try {
+      await onWorkspaceAvatarChange(file);
+      setNotice(copy.workspaceAvatarUpdated);
+    } catch (error) {
+      console.error("[Stone] Could not update workspace photo:", error);
+      setNotice(copy.workspaceAvatarFailed);
+    } finally {
+      setWorkspaceAvatarUploading(false);
     }
   };
 
@@ -856,6 +918,57 @@ export default function InviteMembersModal({
               </div>
             </div>
           </div>
+
+          {workspaceKind === "shared" && (
+            <div data-invite-reveal="workspace-avatar" className="mt-6 flex items-center gap-3">
+              <button
+                type="button"
+                disabled={!onWorkspaceAvatarChange || workspaceAvatarUploading}
+                onClick={() => workspaceAvatarInputRef.current?.click()}
+                aria-label={copy.changeWorkspaceAvatar}
+                title={copy.changeWorkspaceAvatar}
+                className={`group relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl border transition-colors disabled:cursor-default ${divider} ${isDark ? "bg-white/[0.06]" : "bg-zinc-100"}`}
+              >
+                {workspaceAvatarUrl ? (
+                  <img src={workspaceAvatarUrl} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <Users className={`h-6 w-6 ${muted}`} strokeWidth={1.7} />
+                )}
+                {onWorkspaceAvatarChange && (
+                  <span className="absolute inset-0 grid place-items-center bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100">
+                    {workspaceAvatarUploading ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Camera className="h-4 w-4" />
+                    )}
+                  </span>
+                )}
+              </button>
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] font-semibold">{copy.workspaceAvatarLabel}</p>
+                <p className={`mt-0.5 text-[11px] leading-4 ${muted}`}>{copy.workspaceAvatarDescription}</p>
+                {onWorkspaceAvatarChange && (
+                  <button
+                    type="button"
+                    disabled={workspaceAvatarUploading}
+                    onClick={() => workspaceAvatarInputRef.current?.click()}
+                    className={`mt-1 text-[11px] font-semibold underline underline-offset-4 disabled:opacity-50 ${isDark ? "text-zinc-200" : "text-zinc-700"}`}
+                  >
+                    {workspaceAvatarUploading ? copy.uploadingWorkspaceAvatar : copy.changeWorkspaceAvatar}
+                  </button>
+                )}
+                <input
+                  ref={workspaceAvatarInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  className="sr-only"
+                  onChange={(event) => void handleWorkspaceAvatarSelection(event)}
+                  disabled={!onWorkspaceAvatarChange || workspaceAvatarUploading}
+                  tabIndex={-1}
+                />
+              </div>
+            </div>
+          )}
 
           {/* Nom de l'espace de travail : même gabarit que le champ e-mail.
               Cliquer sur le cadre place le curseur dans le champ et sélectionne le nom. */}
