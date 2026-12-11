@@ -65,10 +65,22 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           try { return window.localStorage.getItem(ACTIVE_WORKSPACE_KEY); }
           catch { return null; }
         })();
-        const preferred = current || stored;
-        const selected = next.find((item) => item.id === preferred);
+
+        // Prefer the persisted selection when it still exists. This prevents
+        // a stale in-memory ID from forcing a fallback to the personal space.
+        const selected = next.find((item) => item.id === stored)
+          || next.find((item) => item.id === current);
         const personal = next.find((item) => item.kind === "personal");
-        return selected?.id || personal?.id || next[0]?.id || null;
+        const resolvedId = selected?.id || personal?.id || next[0]?.id || null;
+
+        if (resolvedId) {
+          try { window.localStorage.setItem(ACTIVE_WORKSPACE_KEY, resolvedId); }
+          catch { /* storage unavailable */ }
+        } else {
+          try { window.localStorage.removeItem(ACTIVE_WORKSPACE_KEY); }
+          catch { /* storage unavailable */ }
+        }
+        return resolvedId;
       });
       return next;
     } finally {
@@ -181,10 +193,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }, [activeWorkspaceId, user?.id]);
 
   const switchWorkspace = useCallback((workspaceId: string) => {
-    if (workspaces.some((workspace) => workspace.id === workspaceId)) {
-      setInviteLink(null);
-      setActiveWorkspaceId(workspaceId);
-    }
+    if (!workspaces.some((workspace) => workspace.id === workspaceId)) return;
+
+    // Persist synchronously so the next action sees the newly selected ID.
+    try { window.localStorage.setItem(ACTIVE_WORKSPACE_KEY, workspaceId); }
+    catch { /* storage unavailable */ }
+    setInviteLink(null);
+    setActiveWorkspaceId(workspaceId);
   }, [workspaces]);
 
   const createShared = useCallback(async (name?: string) => {
