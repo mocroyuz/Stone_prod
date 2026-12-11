@@ -1,4 +1,4 @@
-﻿import React, {
+import React, {
   memo,
   useCallback,
   useEffect,
@@ -922,13 +922,61 @@ function readStoredDiscoveredNavRoutes(userId: string | null): string[] {
   }
 }
 
+const discoveredNavSnapshots = new Map<string, string[]>();
+const discoveredNavListeners = new Map<string, Set<() => void>>();
+
+function getDiscoveredNavSnapshot(userId: string | null): string[] {
+  const key = discoveredNavStorageKey(userId);
+  const cached = discoveredNavSnapshots.get(key);
+  if (cached) return cached;
+
+  const stored = readStoredDiscoveredNavRoutes(userId);
+  discoveredNavSnapshots.set(key, stored);
+  return stored;
+}
+
+function subscribeDiscoveredNav(userId: string | null, listener: () => void) {
+  const key = discoveredNavStorageKey(userId);
+  let listeners = discoveredNavListeners.get(key);
+  if (!listeners) {
+    listeners = new Set();
+    discoveredNavListeners.set(key, listeners);
+  }
+  listeners.add(listener);
+
+  return () => {
+    listeners?.delete(listener);
+    if (listeners?.size === 0) discoveredNavListeners.delete(key);
+  };
+}
+
 function writeStoredDiscoveredNavRoutes(userId: string | null, routes: string[]) {
+  const key = discoveredNavStorageKey(userId);
+  const normalized = [...new Set(
+    routes.filter((route) => DISCOVERABLE_NAV_ROUTES.has(route))
+  )];
+  discoveredNavSnapshots.set(key, normalized);
+
   try {
-    window.localStorage.setItem(
-      discoveredNavStorageKey(userId),
-      JSON.stringify(routes)
-    );
-  } catch {}
+    window.localStorage.setItem(key, JSON.stringify(normalized));
+  } catch {
+    // The in-memory snapshot still keeps SPA navigation consistent.
+  }
+
+  discoveredNavListeners.get(key)?.forEach((listener) => listener());
+}
+
+function useDiscoveredNavRoutes(userId: string | null): string[] {
+  const subscribe = useCallback(
+    (listener: () => void) => subscribeDiscoveredNav(userId, listener),
+    [userId]
+  );
+  const getSnapshot = useCallback(
+    () => getDiscoveredNavSnapshot(userId),
+    [userId]
+  );
+
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
 
 const FAVORITE_NAMES_STORAGE_PREFIX = "stone.sidebar.favorites.names";
@@ -2546,16 +2594,6 @@ function SidebarChannelsImpl({
                     )}
                   </>
                 )}
-                {compact && link.badge && (
-                  <span
-                    aria-hidden="true"
-                    className={[
-                      "absolute right-1 top-1 h-2 w-2 rounded-full ring-2",
-                      t.accent,
-                      t.dotRing,
-                    ].join(" ")}
-                  />
-                )}
                 {compact && !discoveredRoutes.includes(link.route) && (
                   <span
                     aria-hidden="true"
@@ -3069,9 +3107,7 @@ export default function DashboardSidebar({
   const { user } = useUser();
   const { subscription, hasActive: hasActiveSubscription } = useSubscription();
   const userId = user?.id ?? null;
-  const [discoveredNavRoutes, setDiscoveredNavRoutes] = useState<string[]>(
-    () => readStoredDiscoveredNavRoutes(userId)
-  );
+  const discoveredNavRoutes = useDiscoveredNavRoutes(userId);
 
   const markNavRouteDiscovered = useCallback((route: string) => {
     const discoveredRoute = route
@@ -3080,24 +3116,14 @@ export default function DashboardSidebar({
       .toLowerCase();
     if (!DISCOVERABLE_NAV_ROUTES.has(discoveredRoute)) return;
 
-    const stored = readStoredDiscoveredNavRoutes(userId);
+    const stored = getDiscoveredNavSnapshot(userId);
     if (!stored.includes(discoveredRoute)) {
       writeStoredDiscoveredNavRoutes(userId, [...stored, discoveredRoute]);
     }
-
-    setDiscoveredNavRoutes((previous) =>
-      previous.includes(discoveredRoute)
-        ? previous
-        : [...previous, discoveredRoute]
-    );
   }, [userId]);
 
-  useEffect(() => {
-    setDiscoveredNavRoutes(readStoredDiscoveredNavRoutes(userId));
-  }, [userId]);
-
-  // Mark the current page as discovered, including direct links and shortcuts.
-  useEffect(() => {
+  // Mark before paint so the point is already gone when the destination mounts.
+  useLayoutEffect(() => {
     markNavRouteDiscovered(currentRoute);
   }, [currentRoute, markNavRouteDiscovered]);
 
