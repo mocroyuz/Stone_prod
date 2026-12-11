@@ -565,7 +565,7 @@ export default function InviteMembersModal({
 
   const [chips, setChips] = useState<EmailChip[]>([]);
   const [draft, setDraft] = useState("");
-  const [role, setRole] = useState<InviteRole>("Editor");
+  const [role] = useState<InviteRole>("Editor");
   const [sending, setSending] = useState(false);
   const [copied, setCopied] = useState(false);
   const copiedTimerRef = useRef<number | undefined>(undefined);
