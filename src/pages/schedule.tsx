@@ -23,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { useTheme } from "../hooks/useTheme";
+import { useWorkspace } from "../contexts/WorkspaceContext";
 import { useHashRoute } from "../hooks/useHashRoute";
 import DashboardSidebar, {
   useIsCompactDesktop,
@@ -2341,6 +2342,8 @@ export default function Schedule() {
   const isCompactDesktop = useIsCompactDesktop();
 
   const sidebarOffset = useSidebarOffset();
+  const { activeWorkspace } = useWorkspace();
+  const workspaceId = activeWorkspace?.id ?? null;
   const channels = useConnectedChannels();
 
   const { isFavorite, toggle: toggleFavorite } = useFavorites();
@@ -2545,6 +2548,8 @@ export default function Schedule() {
 
   useEffect(() => {
     let cancelled = false;
+    setPosts([]);
+    if (!workspaceId) return () => { cancelled = true; };
     listPosts(
       dateFromTimezoneWallTime(rangeStart, timezone),
       dateFromTimezoneWallTime(rangeEnd, timezone)
@@ -2556,10 +2561,12 @@ export default function Schedule() {
     return () => {
       cancelled = true;
     };
-  }, [rangeStart, rangeEnd, postsTick, timezone]);
+  }, [rangeStart, rangeEnd, postsTick, timezone, workspaceId]);
 
   useEffect(() => {
     let cancelled = false;
+    setApiTags([]);
+    if (!workspaceId) return () => { cancelled = true; };
     (async () => {
       await ensureDefaultTags();
       const server = await listTags();
@@ -2572,12 +2579,18 @@ export default function Schedule() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [workspaceId]);
 
   useEffect(() => {
-    const onFocus = () => setPostsTick((n) => n + 1);
-    window.addEventListener("focus", onFocus);
-    return () => window.removeEventListener("focus", onFocus);
+    const refresh = () => {
+      if (document.visibilityState === "visible") setPostsTick((n) => n + 1);
+    };
+    window.addEventListener("focus", refresh);
+    const interval = window.setInterval(refresh, 30_000);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      window.clearInterval(interval);
+    };
   }, []);
 
   const gridViewFallback: View = isMobile ? "3days" : "week";
