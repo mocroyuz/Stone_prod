@@ -32,6 +32,18 @@ export async function fetchWorkspaces(): Promise<Workspace[]> {
   return Array.isArray(result.workspaces) ? result.workspaces : [];
 }
 
+/** Enregistre la présence du membre et récupère les IDs des membres en ligne. */
+export async function sendWorkspacePresence(workspaceId: string): Promise<string[]> {
+  const result = await apiRequest<{
+    success: boolean;
+    online_user_ids?: string[];
+  }>("/api/workspaces/presence", {
+    method: "POST",
+    body: JSON.stringify({ workspace_id: workspaceId }),
+  });
+  return Array.isArray(result.online_user_ids) ? result.online_user_ids : [];
+}
+
 export async function createSharedWorkspace(name?: string): Promise<Workspace> {
   const result = await apiRequest<{ success: boolean; workspace: Workspace }>(
     "/api/workspaces/shared",
