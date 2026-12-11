@@ -106,6 +106,7 @@ const COPY: Record<Lang, {
   send: string;
   sending: string;
   members: string;
+  sentInvitations: string;
   memberCount: (count: number) => string;
   emptyMembers: string;
   close: string;
@@ -152,6 +153,7 @@ const COPY: Record<Lang, {
     send: "Send invite",
     sending: "Sending…",
     members: "Collaborators",
+    sentInvitations: "Invitations sent",
     memberCount: (count) => String(count),
     emptyMembers: "No collaborators have been added yet.",
     close: "Close",
@@ -201,6 +203,7 @@ const COPY: Record<Lang, {
     send: "Inviter",
     sending: "Envoi…",
     members: "Collaborateurs",
+    sentInvitations: "Invitations envoyées",
     memberCount: (count) => String(count),
     emptyMembers: "Aucun collaborateur n’a encore été ajouté.",
     close: "Fermer",
@@ -1118,58 +1121,63 @@ export default function InviteMembersModal({
             </p>
           )}
 
-          {showWorkspaceSetup && <>
-          {/* Membres */}
-          <h3 data-invite-reveal="members-heading" className="mt-6 flex items-baseline gap-2 text-[14px] font-semibold">
-            {copy.members}
-            <span className={`text-[12px] font-normal tabular-nums ${muted}`}>{members.length}</span>
-          </h3>
-          <ul data-invite-reveal="members-list" className="mt-2 max-h-[240px] overflow-y-auto">
-            {members.length === 0 ? (
-              <li className={`rounded-xl border border-dashed px-3 py-4 text-center text-[12px] ${isDark ? "border-white/10 text-zinc-500" : "border-zinc-200 text-zinc-400"}`}>
-                {copy.emptyMembers}
-              </li>
-            ) : members.map((member) => (
-              <li key={member.id} className="flex items-center gap-3 py-2">
-                <Avatar
-                  name={member.name}
-                  photoUrl={member.avatar}
-                  isDark={isDark}
-                  sizeClass="h-10 w-10"
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1.5">
-                    <span className="truncate text-[14px] font-medium leading-tight">{member.name}</span>
-                    {member.you && (
-                      <span className={`shrink-0 text-[12px] font-normal ${muted}`}>{copy.you}</span>
-                    )}
-                    {member.pending && (
-                      <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium ${isDark ? "bg-white/10 text-zinc-300" : "bg-zinc-100 text-zinc-500"}`}>
-                        {copy.invited}
+          {(() => {
+            const visibleMembers = showWorkspaceSetup ? members : members.filter((member) => member.pending);
+            if (!showWorkspaceSetup && visibleMembers.length === 0) return null;
+            return (
+              <>
+                <h3 data-invite-reveal="members-heading" className="mt-6 flex items-baseline gap-2 text-[14px] font-semibold">
+                  {showWorkspaceSetup ? copy.members : copy.sentInvitations}
+                  <span className={`text-[12px] font-normal tabular-nums ${muted}`}>{visibleMembers.length}</span>
+                </h3>
+                <ul data-invite-reveal="members-list" className="mt-2 max-h-[240px] overflow-y-auto">
+                  {visibleMembers.length === 0 ? (
+                    <li className={`rounded-xl border border-dashed px-3 py-4 text-center text-[12px] ${isDark ? "border-white/10 text-zinc-500" : "border-zinc-200 text-zinc-400"}`}>
+                      {copy.emptyMembers}
+                    </li>
+                  ) : visibleMembers.map((member) => (
+                    <li key={member.id} className="flex items-center gap-3 py-2">
+                      <Avatar
+                        name={member.name}
+                        photoUrl={member.avatar}
+                        isDark={isDark}
+                        sizeClass="h-10 w-10"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-1.5">
+                          <span className="truncate text-[14px] font-medium leading-tight">{member.name}</span>
+                          {member.you && (
+                            <span className={`shrink-0 text-[12px] font-normal ${muted}`}>{copy.you}</span>
+                          )}
+                          {member.pending && (
+                            <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium ${isDark ? "bg-white/10 text-zinc-300" : "bg-zinc-100 text-zinc-500"}`}>
+                              {copy.invited}
+                            </span>
+                          )}
+                        </span>
+                        <span className={`mt-0.5 block truncate text-[12px] leading-tight ${muted}`}>{member.email}</span>
                       </span>
-                    )}
-                  </span>
-                  <span className={`mt-0.5 block truncate text-[12px] leading-tight ${muted}`}>{member.email}</span>
-                </span>
-                {member.role === "Owner" || !canManageMembers || member.you || (member.role === "Admin" && !canAssignAdmin) ? (
-                  <span className="shrink-0 py-1 pl-2 pr-6 text-[13px]">{member.role === "Owner" ? copy.owner : member.role}</span>
-                ) : (
-                  <div className="shrink-0">
-                    <label htmlFor={`stone-invite-member-${member.id}`} className="sr-only">{copy.memberRole(member.name)}</label>
-                    <Dropdown
-                      id={`stone-invite-member-${member.id}`}
-                      size="md"
-                      isDark={isDark}
-                      value={member.role}
-                      options={roleOptions}
-                      onChange={(next) => updateMemberRole(member.id, next)}
-                    />
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-          </>}
+                      {member.role === "Owner" || !canManageMembers || member.you || (member.role === "Admin" && !canAssignAdmin) ? (
+                        <span className="shrink-0 py-1 pl-2 pr-6 text-[13px]">{member.role === "Owner" ? copy.owner : member.role}</span>
+                      ) : (
+                        <div className="shrink-0">
+                          <label htmlFor={`stone-invite-member-${member.id}`} className="sr-only">{copy.memberRole(member.name)}</label>
+                          <Dropdown
+                            id={`stone-invite-member-${member.id}`}
+                            size="md"
+                            isDark={isDark}
+                            value={member.role}
+                            options={roleOptions}
+                            onChange={(next) => updateMemberRole(member.id, next)}
+                          />
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            );
+          })()}
           </>
         </div>
       </div>
