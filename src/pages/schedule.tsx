@@ -42,6 +42,7 @@ import {
   type ConnectedChannel,
 } from "../hooks/useConnectedChannels";
 import HelpChatButton from "../components/Helpchatbutton";
+import { navigateToSettingsSection } from "../utils/settingsNavigation";
 
 import {
   createPosts,
@@ -145,6 +146,11 @@ type View = "3days" | "week" | "month";
 
 type Copy = {
   pageTitle: string;
+  noChannels: {
+    title: string;
+    description: string;
+    connect: string;
+  };
   header: { addFavorite: string; removeFavorite: string; newPost: string };
   toolbar: {
     prev: string;
@@ -200,6 +206,11 @@ type Copy = {
 const COPY: Record<Lang, Copy> = {
   en: {
     pageTitle: "Publish",
+    noChannels: {
+      title: "Nothing connected",
+      description: "Connect a channel to start scheduling your posts here.",
+      connect: "Connect a channel",
+    },
     header: {
       addFavorite: "Add to favorites",
       removeFavorite: "Remove from favorites",
@@ -274,6 +285,11 @@ const COPY: Record<Lang, Copy> = {
   },
   fr: {
     pageTitle: "Publier",
+    noChannels: {
+      title: "Aucun canal connecté",
+      description: "Connectez un canal pour commencer à planifier vos publications ici.",
+      connect: "Connecter un canal",
+    },
     header: {
       addFavorite: "Ajouter aux favoris",
       removeFavorite: "Retirer des favoris",
@@ -3554,7 +3570,40 @@ export default function Schedule() {
                 isDark ? "bg-white/[0.02]" : "bg-white",
               ].join(" ")}
             >
-              {isGrid ? (
+              {channels.length === 0 ? (
+                <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 py-10 text-center">
+                  <div
+                    className={[
+                      "mb-2 flex h-10 w-10 items-center justify-center rounded-2xl",
+                      isDark
+                        ? "bg-white/[0.07] text-neutral-300"
+                        : "bg-white text-neutral-600 shadow-sm ring-1 ring-black/[0.04]",
+                    ].join(" ")}
+                  >
+                    <CalendarDays className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h2 className={["text-[13px] font-semibold", strongClass(isDark)].join(" ")}>
+                    {c.noChannels.title}
+                  </h2>
+                  <p className={["mt-1 max-w-[320px] text-[12px] leading-snug", mutedClass(isDark)].join(" ")}>
+                    {c.noChannels.description}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => navigateToSettingsSection("channels")}
+                    className={[
+                      "mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl px-4 text-[12px] font-semibold transition",
+                      focusRingClass(isDark),
+                      isDark
+                        ? "bg-white text-black hover:bg-neutral-200"
+                        : "bg-neutral-900 text-white hover:bg-neutral-700",
+                    ].join(" ")}
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    {c.noChannels.connect}
+                  </button>
+                </div>
+              ) : isGrid ? (
                 <>
                   {/* En-têtes des jours */}
                   <div
