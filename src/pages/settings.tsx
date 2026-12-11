@@ -2396,6 +2396,17 @@ export default function Settings(_props: SettingsProps) {
     ? "channels"
     : _props.initialSection ?? initialSection();
 
+  // Keep the integrations screen mounted after its first visit. Hiding it
+  // instead of unmounting it preserves its local state and avoids refetching
+  // connection statuses every time the user changes Settings sections.
+  const [integrationsMounted, setIntegrationsMounted] = useState(
+    () => active === "integrations"
+  );
+
+  useEffect(() => {
+    if (active === "integrations") setIntegrationsMounted(true);
+  }, [active]);
+
   /**
    * Navigation mobile : soit le menu (liste), soit le contenu d'une section.
    * Au mount, on affiche directement le contenu si l'URL pointe déjà sur
@@ -2633,16 +2644,18 @@ export default function Settings(_props: SettingsProps) {
                   c={c}
                 />
               )}
-              {active === "integrations" && (
-                <Suspense
-                  fallback={
-                    <div className={cx("py-8 text-[13px]", tokens.muted)}>
-                      {c.common.loading}
-                    </div>
-                  }
-                >
-                  <IntegrationsPage embedded />
-                </Suspense>
+              {integrationsMounted && (
+                <div hidden={active !== "integrations"}>
+                  <Suspense
+                    fallback={
+                      <div className={cx("py-8 text-[13px]", tokens.muted)}>
+                        {c.common.loading}
+                      </div>
+                    }
+                  >
+                    <IntegrationsPage embedded />
+                  </Suspense>
+                </div>
               )}
               {active === "tags" && (
                 <TagsSection
