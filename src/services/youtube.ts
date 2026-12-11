@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from "react";
 import { useUser } from "../contexts/UserContext";
+import { useWorkspace } from "../contexts/WorkspaceContext";
 import { apiRequest } from "./supabase";
 
 /**
@@ -520,10 +521,12 @@ export function useYouTubeInsights(
   reloadKey = 0
 ): { data: YouTubeInsightsData | null; loading: boolean; error: string | null } {
   const { user } = useUser();
+  const { activeWorkspace } = useWorkspace();
+  const workspaceId = activeWorkspace?.id ?? "personal";
   const userId = user?.id ?? null;
   const s = start.getTime();
   const e = end.getTime();
-  const key = `${userId ?? "anonymous"}|${s}|${e}`;
+  const key = `${workspaceId}|${userId ?? "anonymous"}|${s}|${e}`;
 
   const [data, setData] = useState<YouTubeInsightsData | null>(() =>
     enabled && userId ? insightsCache.get(key)?.data ?? null : null
