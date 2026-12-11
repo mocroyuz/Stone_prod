@@ -451,30 +451,54 @@ function useBoard() {
   const scopeKey = userId && workspaceId ? userId + ":" + workspaceId : null;
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [loadedScopeKey, setLoadedScopeKey] = useState<string | null>(null);
+  const activeScopeRef = useRef(scopeKey);
+  activeScopeRef.current = scopeKey;
+  const lastLocalMutationAtRef = useRef(0);
+  const refreshInFlightScopesRef = useRef(new Set<string>());
 
-  useEffect(() => {
-    if (!scopeKey) {
-      setIdeas([]);
-      setLoadedScopeKey(null);
-      return;
-    }
-    let cancelled = false;
-    setIdeas([]);
-    setLoadedScopeKey(null);
-    void listWorkspaceIdeas().then((items) => {
-      if (cancelled) return;
+  const refreshIdeas = useCallback(async (force = false) => {
+    const targetScope = scopeKey;
+    if (!targetScope || refreshInFlightScopesRef.current.has(targetScope)) return;
+    if (!force && Date.now() - lastLocalMutationAtRef.current < 8_000) return;
+    refreshInFlightScopesRef.current.add(targetScope);
+    try {
+      const items = await listWorkspaceIdeas();
+      if (activeScopeRef.current !== targetScope) return;
+      if (!force && Date.now() - lastLocalMutationAtRef.current < 8_000) return;
       setIdeas(items);
-      setLoadedScopeKey(scopeKey);
-    }).catch((error) => {
-      console.error("[Stone] Could not load workspace ideas:", error);
-      if (cancelled) return;
-      setIdeas([]);
-      setLoadedScopeKey(scopeKey);
-    });
-    return () => { cancelled = true; };
+      setLoadedScopeKey(targetScope);
+    } catch (error) {
+      console.error("[Stone] Could not refresh workspace ideas:", error);
+    } finally {
+      refreshInFlightScopesRef.current.delete(targetScope);
+    }
   }, [scopeKey]);
 
+  useEffect(() => {
+    setIdeas([]);
+    setLoadedScopeKey(null);
+    lastLocalMutationAtRef.current = 0;
+    if (!scopeKey) return;
+    void refreshIdeas(true);
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void refreshIdeas();
+    };
+    const interval = window.setInterval(refreshWhenVisible, 30_000);
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [scopeKey, refreshIdeas]);
+
+  const markLocalMutation = () => {
+    lastLocalMutationAtRef.current = Date.now();
+  };
+
   const persistIdea = (idea: Idea) => {
+    markLocalMutation();
     void updateWorkspaceIdea(idea).catch((error) => {
       console.error("[Stone] Could not save workspace idea:", error);
     });
@@ -484,6 +508,7 @@ function useBoard() {
 
   const deleteGroup = async (id: string) => {
     if (id === UNASSIGNED) return;
+    markLocalMutation();
     const prevIdeas = ideas;
     const affected = ideas.filter((idea) => idea.groupId === id);
     const nextIdeas = ideas.map((idea) =>
@@ -505,6 +530,7 @@ function useBoard() {
   /* ── Tags ── */
 
   const deleteTag = async (id: string) => {
+    markLocalMutation();
     const prevIdeas = ideas;
     const affected = ideas.filter((idea) => idea.tagIds.includes(id));
     const nextIdeas = ideas.map((idea) => ({
@@ -530,6 +556,7 @@ function useBoard() {
   /* ── Idées partagées ── */
 
   const addIdea = (idea: Omit<Idea, "id">) => {
+    markLocalMutation();
     const created = { ...idea, id: crypto.randomUUID() };
     setIdeas((prev) => [created, ...prev]);
     void createWorkspaceIdea(created).catch((error) => {
@@ -539,6 +566,7 @@ function useBoard() {
   };
 
   const moveIdea = (id: string, groupId: string, beforeId?: string) => {
+    markLocalMutation();
     const idea = ideas.find((item) => item.id === id);
     if (!idea) return;
     const moved = { ...idea, groupId };
@@ -557,6 +585,7 @@ function useBoard() {
   };
 
   const deleteIdea = (id: string) => {
+    markLocalMutation();
     const removed = ideas.find((item) => item.id === id);
     setIdeas((prev) => prev.filter((item) => item.id !== id));
     void deleteWorkspaceIdea(id).catch((error) => {
@@ -574,6 +603,7 @@ function useBoard() {
   };
 
   const toggleIdeaTag = (ideaId: string, tagId: string) => {
+    markLocalMutation();
     const idea = ideas.find((item) => item.id === ideaId);
     if (!idea) return;
     const updated = {
