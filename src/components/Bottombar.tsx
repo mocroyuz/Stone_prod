@@ -662,7 +662,7 @@ export default function BottomBar({
                   collaboratorsTone,
                 ].join(" ")}
               >
-                {activeWorkspace?.kind === "shared" ? (
+                {activeWorkspace?.kind === "shared" && presenceMembers.length > 0 ? (
                   <span className="flex items-center justify-center pl-1" aria-hidden="true">
                     {presenceMembers.map((member, index) => {
                       const online = onlineMemberIds.includes(member.id);
@@ -751,7 +751,7 @@ export default function BottomBar({
                 aria-controls={hasMenu ? "bottombar-add-menu" : undefined}
                 onClick={handleAddClick}
                 disabled={!canCreateContent}
-                title={!canCreateContent ? "View only" : resolvedAddLabel}
+                title={!canCreateContent ? (lang === "fr" ? "Consultation uniquement" : "View only") : resolvedAddLabel}
                 className={[
                   "bb-motion flex h-12 w-12 items-center justify-center rounded-full",
                   focusRing,
