@@ -321,11 +321,19 @@ export default function BottomBar({
         (workspace) => workspace.id === selectedWorkspaceId
       ) || latestWorkspaces.find(
         (workspace) => workspace.id === activeWorkspace?.id
-      ) || activeWorkspace;
+      );
 
-      // Only create the first shared workspace when the user is still on
-      // their personal space. Selecting an existing team must never create one.
-      if (selectedWorkspace?.kind === "personal") {
+      // Never use a stale render value as proof that the active space is
+      // personal. If the selection cannot be confirmed by the server, do not
+      // create anything; a team switch must remain a read-only operation.
+      if (!selectedWorkspace) {
+        console.warn("[Stone] Active workspace could not be confirmed; skipping team creation.");
+        return;
+      }
+
+      // Only create the first shared workspace when the server confirms the
+      // current selection is the personal workspace.
+      if (selectedWorkspace.kind === "personal") {
         const existingShared = latestWorkspaces.find((workspace) => workspace.kind === "shared");
         if (existingShared) {
           switchWorkspace(existingShared.id);
