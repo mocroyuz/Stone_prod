@@ -501,7 +501,7 @@ function useCommunity(
   const [nextPageToken, setNextPageToken] = useState<string | null>(() => {
     if (!isCommentsTab) return null;
     return (
-      commentsCache.get(commentsCacheKey(userId ?? "", channelKey!, tab, filter, postId))
+      commentsCache.get(commentsCacheKey(workspaceId, userId ?? "", channelKey!, tab, filter, postId))
         ?.nextPageToken ?? null
     );
   });
@@ -640,7 +640,7 @@ function useCommunity(
   useEffect(() => {
     if (!userId || !isYouTube || tab !== "comments" || !channelKey) return;
 
-    const key = commentsCacheKey(userId ?? "", channelKey, tab, filter, postId);
+    const key = commentsCacheKey(workspaceId, userId ?? "", channelKey, tab, filter, postId);
     let cancelled = false;
     let busy = false;
 
@@ -734,7 +734,7 @@ function useCommunity(
     async (ids: string[], read: boolean) => {
       if (ids.length === 0 || !userId || !channelKey) return;
       const targets = new Set(ids);
-      const key = commentsCacheKey(userId, channelKey, tab, filter, postId);
+      const key = commentsCacheKey(workspaceId, userId, channelKey, tab, filter, postId);
 
       const apply = (list: YouTubeComment[]) =>
         list.map((c) => (targets.has(c.id) ? { ...c, is_read: read } : c));
