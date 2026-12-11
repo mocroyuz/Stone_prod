@@ -501,6 +501,8 @@ type AppContentProps = {
 
 function AppContent(props: AppContentProps) {
   const { user } = useUser();
+  const { activeWorkspace } = useWorkspace();
+  const activeWorkspaceId = activeWorkspace?.id ?? null;
   const [bootShown, setBootShown] = useState(props.skipInitialBoot);
   const route = normalizeRoute(props.route);
 
@@ -664,7 +666,9 @@ function AppContent(props: AppContentProps) {
       }
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [user?.id]);
+    // Les profils sociaux dépendent du workspace : on relance la
+    // synchronisation à chaque changement de workspace.
+  }, [user?.id, activeWorkspaceId]);
 
   const showBoot =
     !!user &&

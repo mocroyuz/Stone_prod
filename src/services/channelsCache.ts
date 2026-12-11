@@ -50,8 +50,26 @@ const CACHE_PREFIXES: Record<CacheProvider, string> = {
 };
 
 const memoryCache = new Map<string, CachedProfile>();
-const memoryKey = (p: CacheProvider, u: string) => `${p}:${u}`;
-const storageKey = (p: CacheProvider, u: string) => CACHE_PREFIXES[p] + u;
+const ACTIVE_WORKSPACE_KEY = "stone:active-workspace";
+
+/**
+ * Les canaux connectés dépendent du workspace actif : le cache est donc
+ * indexé par utilisateur ET par workspace, sinon la Home d'un workspace
+ * afficherait les canaux de celui qu'on vient de quitter.
+ */
+function workspaceScope(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const id = window.localStorage.getItem(ACTIVE_WORKSPACE_KEY);
+    return id ? `:${id}` : "";
+  } catch {
+    return "";
+  }
+}
+
+const memoryKey = (p: CacheProvider, u: string) => `${p}:${u}${workspaceScope()}`;
+const storageKey = (p: CacheProvider, u: string) =>
+  CACHE_PREFIXES[p] + u + workspaceScope();
 
 function notifyChange(): void {
   if (typeof window === "undefined") return;

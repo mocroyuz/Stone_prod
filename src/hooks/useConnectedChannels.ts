@@ -67,10 +67,13 @@ export function useConnectedChannels(): ConnectedChannel[] {
     window.addEventListener(CHANNELS_CHANGED_EVENT, refresh);
     // ...ou quand un autre onglet le modifie.
     window.addEventListener("storage", refresh);
+    // ...ou quand on change de workspace : les canaux sont propres à chacun.
+    window.addEventListener("stone:workspace-changed", refresh);
 
     return () => {
       window.removeEventListener(CHANNELS_CHANGED_EVENT, refresh);
       window.removeEventListener("storage", refresh);
+      window.removeEventListener("stone:workspace-changed", refresh);
     };
   }, [userId]);
 
