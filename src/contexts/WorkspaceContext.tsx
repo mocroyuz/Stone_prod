@@ -29,6 +29,7 @@ import {
   type WorkspaceMember,
   updateWorkspaceMemberRole,
   updateWorkspaceInvitationRole,
+  sendWorkspacePresence,
 } from "../services/workspaces";
 
 type WorkspaceContextValue = {
@@ -36,6 +37,7 @@ type WorkspaceContextValue = {
   activeWorkspace: Workspace | null;
   loading: boolean;
   inviteLink: string | null;
+  onlineMemberIds: string[];
   refreshWorkspaces: () => Promise<Workspace[]>;
   switchWorkspace: (workspaceId: string) => void;
   createShared: (name?: string) => Promise<Workspace>;
@@ -56,6 +58,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [inviteLink, setInviteLink] = useState<string | null>(null);
+  const [onlineMemberIds, setOnlineMemberIds] = useState<string[]>([]);
   const lastRouteRefreshRef = useRef<string | null>(null);
 
   const refreshWorkspaces = useCallback(async () => {
@@ -325,11 +328,57 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     [workspaces, activeWorkspaceId]
   );
 
+  // A short heartbeat lets every tab report that its member is currently
+  // active in this shared workspace. The backend expires online status after
+  // a missed window, so a closed browser becomes offline without a leave call.
+  useEffect(() => {
+    const workspaceId = activeWorkspace?.kind === "shared" ? activeWorkspace.id : null;
+    if (!user?.id || !workspaceId) {
+      setOnlineMemberIds([]);
+      return;
+    }
+
+    let mounted = true;
+    let inFlight = false;
+    setOnlineMemberIds([user.id]);
+
+    const syncPresence = async () => {
+      if (document.visibilityState === "hidden" || inFlight) return;
+      inFlight = true;
+      try {
+        const ids = await sendWorkspacePresence(workspaceId);
+        if (mounted) setOnlineMemberIds(ids);
+      } catch (error) {
+        console.warn("[Stone] Could not sync workspace presence:", error);
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    void syncPresence();
+    const interval = window.setInterval(() => {
+      void syncPresence();
+    }, 20_000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void syncPresence();
+    };
+
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      mounted = false;
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
+  }, [user?.id, activeWorkspace?.id, activeWorkspace?.kind]);
+
   const value = useMemo<WorkspaceContextValue>(() => ({
     workspaces,
     activeWorkspace,
     loading,
     inviteLink,
+    onlineMemberIds,
     refreshWorkspaces,
     switchWorkspace,
     createShared,
@@ -339,7 +388,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     updateMemberRole,
     acceptInvitation,
   }), [
-    workspaces, activeWorkspace, loading, inviteLink, refreshWorkspaces,
+    workspaces, activeWorkspace, loading, inviteLink, onlineMemberIds, refreshWorkspaces,
     switchWorkspace, createShared, renameActiveWorkspace, updateWorkspaceAvatar, inviteMembers, updateMemberRole, acceptInvitation,
   ]);
 
