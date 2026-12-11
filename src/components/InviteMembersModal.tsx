@@ -1215,6 +1215,45 @@ export default function InviteMembersModal({
             </p>
           )}
 
+          {true && (
+            <section data-invite-reveal="invitation-log" className="mt-6">
+              <h3 className="flex items-baseline gap-2 text-[14px] font-semibold">
+                {copy.invitationLog}
+                <span className={`text-[12px] font-normal tabular-nums ${muted}`}>{sentInvitationLogs.length}</span>
+              </h3>
+              <ul className="mt-2 max-h-[240px] space-y-2 overflow-y-auto">
+                {sentInvitationLogs.length === 0 ? (
+                  <li className={`rounded-xl border border-dashed px-3 py-4 text-center text-[12px] ${isDark ? "border-white/10 text-zinc-500" : "border-zinc-200 text-zinc-400"}`}>
+                    {lang === "fr" ? "Les invitations envoyées apparaîtront ici." : "Invitations you send will appear here."}
+                  </li>
+                ) : sentInvitationLogs.map((member) => (
+                  <li
+                    key={member.id}
+                    className={`flex min-w-0 items-center gap-3 rounded-xl border px-3 py-3 ${isDark ? "border-white/[0.08] bg-white/[0.035]" : "border-zinc-200/80 bg-zinc-50/70"}`}
+                  >
+                    <Avatar
+                      name={member.name}
+                      photoUrl={member.avatar}
+                      isDark={isDark}
+                      sizeClass="h-9 w-9"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[12px] font-semibold">
+                        {copy.invitationSentTo} <span className="font-bold">{member.email}</span>
+                      </span>
+                      <span className={`mt-1 block text-[11px] ${muted}`}>
+                        {member.role} · {formatInvitationTimestamp(member.invited_at, lang)}
+                      </span>
+                    </span>
+                    <span className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-medium ${isDark ? "bg-white/[0.07] text-zinc-300" : "bg-white text-zinc-500"}`}>
+                      {copy.awaitingAcceptance}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {showWorkspaceSetup && (
             <>
               <h3 data-invite-reveal="members-heading" className="mt-6 flex items-baseline gap-2 text-[14px] font-semibold">
@@ -1269,40 +1308,7 @@ export default function InviteMembersModal({
             </>
           )}
 
-          {sentInvitationLogs.length > 0 && (
-            <section data-invite-reveal="invitation-log" className="mt-6">
-              <h3 className="flex items-baseline gap-2 text-[14px] font-semibold">
-                {copy.invitationLog}
-                <span className={`text-[12px] font-normal tabular-nums ${muted}`}>{sentInvitationLogs.length}</span>
-              </h3>
-              <ul className="mt-2 max-h-[240px] space-y-2 overflow-y-auto">
-                {sentInvitationLogs.map((member) => (
-                  <li
-                    key={member.id}
-                    className={`flex min-w-0 items-center gap-3 rounded-xl border px-3 py-3 ${isDark ? "border-white/[0.08] bg-white/[0.035]" : "border-zinc-200/80 bg-zinc-50/70"}`}
-                  >
-                    <Avatar
-                      name={member.name}
-                      photoUrl={member.avatar}
-                      isDark={isDark}
-                      sizeClass="h-9 w-9"
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[12px] font-semibold">
-                        {copy.invitationSentTo} <span className="font-bold">{member.email}</span>
-                      </span>
-                      <span className={`mt-1 block text-[11px] ${muted}`}>
-                        {member.role} · {formatInvitationTimestamp(member.invited_at, lang)}
-                      </span>
-                    </span>
-                    <span className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-medium ${isDark ? "bg-white/[0.07] text-zinc-300" : "bg-white text-zinc-500"}`}>
-                      {copy.awaitingAcceptance}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+
           </>
         </div>
       </div>
