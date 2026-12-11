@@ -1,4 +1,5 @@
 import {
+import { getWorkspaceAvatarColors } from "./workspaceAvatarColors";
   useEffect,
   useId,
   useLayoutEffect,
@@ -928,11 +929,12 @@ export default function InviteMembersModal({
                 aria-label={copy.changeWorkspaceAvatar}
                 title={copy.changeWorkspaceAvatar}
                 className={`group relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl border transition-colors disabled:cursor-default ${divider} ${isDark ? "bg-white/[0.06]" : "bg-zinc-100"}`}
+                style={!workspaceAvatarUrl ? getWorkspaceAvatarColors(workspaceId) : undefined}
               >
                 {workspaceAvatarUrl ? (
                   <img src={workspaceAvatarUrl} alt="" className="h-full w-full object-cover" />
                 ) : (
-                  <Users className={`h-6 w-6 ${muted}`} strokeWidth={1.7} />
+                  <Users className="h-6 w-6" strokeWidth={1.7} />
                 )}
                 {onWorkspaceAvatarChange && (
                   <span className="absolute inset-0 grid place-items-center bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100">
