@@ -9,7 +9,7 @@ import {
 } from "react";
 import { Settings2, UserRound, Users } from "lucide-react";
 import NewIdeaModal, { type NewIdeaValues } from "./Newideamodal";
-import InviteMembersModal, { type WorkspaceMember, type InviteRole } from "./InviteMembersModal";
+import InviteMembersModal, { type WorkspaceMember } from "./InviteMembersModal";
 import WorkspaceSettingsModal from "./WorkspaceSettingsModal";
 import { getWorkspaceAvatarColors } from "./workspaceAvatarColors";
 import { useUser } from "../contexts/UserContext";
