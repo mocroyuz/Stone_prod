@@ -587,22 +587,7 @@ export default function BottomBar({
                 <span className="ml-2 max-w-[118px] truncate text-[11px] font-medium">
                   {activeWorkspace?.name || (lang === "fr" ? "Espace personnel" : "Personal workspace")}
                 </span>
-                {workspacePreviewMembers.length > 0 && (
-                  <span className="ml-1 flex shrink-0 items-center pl-1" aria-hidden="true">
-                    {workspacePreviewMembers.map((member, index) => (
-                      <span key={member.id} className={[
-                        "relative -ml-1.5 grid h-6 w-6 shrink-0 place-items-center overflow-hidden rounded-full border-2 text-[9px] font-semibold",
-                        isDark ? "border-[#141416] bg-[#2b2b30] text-neutral-300" : "border-white bg-[#ecebe8] text-neutral-600",
-                      ].join(" ")} style={{ zIndex: workspacePreviewMembers.length - index }}>
-                        {member.avatar_url ? (
-                          <img src={member.avatar_url} alt="" className="h-full w-full object-cover" />
-                        ) : (
-                          <UserRound className="h-3.5 w-3.5" strokeWidth={1.6} />
-                        )}
-                      </span>
-                    ))}
-                  </span>
-                )}
+
               </button>
               {isWorkspaceMenuOpen && (
                 <div
