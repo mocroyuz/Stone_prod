@@ -2848,7 +2848,7 @@ function IncomingInvitationsSection({ tokens, lang, notify }: { tokens: Tokens; 
                       disabled={accepting !== null || declining !== null}
                       onClick={() => void decline(invitation)}
                       className={cx(
-                        "inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-3.5 text-[12px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+                        "inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3.5 text-[12px] font-semibold transition-colors disabled:cursor-pointer disabled:opacity-50",
                         tokens.cardBorder,
                         tokens.heading,
                         "hover:bg-black/[0.03] dark:hover:bg-white/[0.06]"
