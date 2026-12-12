@@ -198,10 +198,12 @@ const ANIMATION_KEYFRAMES = `
 }
 .bb-motion {
   transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
     rotate 450ms cubic-bezier(0.4, 0, 0.2, 1),
-    background-color 200ms ease-out,
-    border-color 200ms ease-out,
-    color 200ms ease-out;
+    background-color 220ms ease-out,
+    border-color 220ms ease-out,
+    color 220ms ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
   .bb-anim { animation: none !important; }
@@ -490,8 +492,8 @@ export default function BottomBar({
   // L'icône Collaborateurs garde exactement le même aspect, même lorsque
   // la modale est ouverte ou que le bouton reçoit le focus / survol.
   const collaboratorsTone = isDark
-    ? "border border-white/10 bg-[#141416] text-neutral-300 hover:border-white/10 hover:bg-[#141416] hover:text-neutral-300"
-    : "border border-black/10 bg-white text-black/70 hover:border-black/10 hover:bg-white hover:text-black/70";
+    ? "border border-white/10 bg-[#141416] text-neutral-300 hover:border-white/[0.14] hover:bg-white/[0.035] hover:text-neutral-200 hover:shadow-[0_3px_10px_rgba(0,0,0,0.16)]"
+    : "border border-black/10 bg-white text-black/70 hover:border-black/[0.12] hover:bg-black/[0.025] hover:text-black/80 hover:shadow-[0_3px_10px_rgba(0,0,0,0.06)]";
 
   const addTone = isDark
     ? "bg-white text-neutral-900 hover:bg-neutral-200"
@@ -556,7 +558,7 @@ export default function BottomBar({
                   setIsWorkspaceMenuOpen((open) => !open);
                 }}
                 className={[
-                  "bb-motion flex h-12 items-center justify-center rounded-full border px-2.5",
+                  "bb-motion flex h-12 items-center justify-center rounded-full border px-2.5 hover:-translate-y-0.5 active:translate-y-0 active:scale-[.985]",
                   focusRing,
                   isDark
                     ? "border-white/10 bg-[#141416] text-neutral-200 hover:bg-white/[0.06]"
@@ -608,7 +610,7 @@ export default function BottomBar({
                         setIsWorkspaceMenuOpen(false);
                       }}
                       className={[
-                        "flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left transition-colors",
+                        "flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left transition-[background-color,transform] duration-200 ease-out hover:translate-x-[1px]",
                         activeWorkspace?.id === workspace.id
                           ? isDark ? "bg-white/[0.1]" : "bg-black/[0.05]"
                           : isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.035]",
@@ -661,7 +663,7 @@ export default function BottomBar({
                 aria-controls="stone-invite-members-dialog"
                 onClick={handleCollaboratorsClick}
                 className={[
-                  "bb-motion relative flex h-12 w-12 items-center justify-center rounded-full",
+                  "bb-motion relative flex h-12 w-12 items-center justify-center rounded-full hover:-translate-y-0.5 active:translate-y-0 active:scale-[.985]",
                   focusRing,
                   collaboratorsTone,
                 ].join(" ")}
@@ -680,7 +682,7 @@ export default function BottomBar({
                   aria-expanded={isSettingsOpen}
                   onClick={handleSettingsClick}
                   className={[
-                    "bb-motion flex h-12 w-12 items-center justify-center rounded-full border",
+                    "bb-motion flex h-12 w-12 items-center justify-center rounded-full border hover:-translate-y-0.5 active:translate-y-0 active:scale-[.985]",
                     focusRing,
                     collaboratorsTone,
                   ].join(" ")}
@@ -745,7 +747,7 @@ export default function BottomBar({
                 disabled={!canCreateContent}
                 title={!canCreateContent ? (lang === "fr" ? "Consultation uniquement" : "View only") : resolvedAddLabel}
                 className={[
-                  "bb-motion flex h-12 w-12 items-center justify-center rounded-full",
+                  "bb-motion flex h-12 w-12 items-center justify-center rounded-full hover:-translate-y-0.5 active:translate-y-0 active:scale-[.985]",
                   focusRing,
                   addTone,
                 ].join(" ")}
