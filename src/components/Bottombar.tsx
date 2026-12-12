@@ -241,7 +241,6 @@ export default function BottomBar({
     switchWorkspace,
     leaveWorkspace,
     deleteWorkspace,
-    refreshWorkspaces,
     createShared,
     inviteMembers,
     updateMemberRole,
@@ -829,8 +828,6 @@ export default function BottomBar({
         onWorkspaceNameChange={isWorkspaceSetup && (activeWorkspace?.role === "Owner" || activeWorkspace?.role === "Admin") ? renameActiveWorkspace : undefined}
         canManageMembers={activeWorkspace?.role === "Owner" || activeWorkspace?.role === "Admin"}
         canAssignAdmin={activeWorkspace?.role === "Owner"}
-        canDelete={activeWorkspace?.kind === "shared" && activeWorkspace?.role === "Owner" && activeWorkspace?.owner_id === user?.id}
-        onDelete={() => activeWorkspace ? deleteWorkspace(activeWorkspace.id) : Promise.reject(new Error("No active workspace."))}
         onMemberRoleChange={(member, role) => updateMemberRole({
           id: member.id,
           name: member.name,
@@ -858,7 +855,7 @@ export default function BottomBar({
         }}
         onRename={renameActiveWorkspace}
         onAvatarChange={activeWorkspace?.role === "Owner" || activeWorkspace?.role === "Admin" ? updateWorkspaceAvatar : undefined}
-        canDelete={activeWorkspace?.kind === "shared" && activeWorkspace?.role === "Owner"}
+        canDelete={activeWorkspace?.kind === "shared" && activeWorkspace?.role === "Owner" && activeWorkspace?.owner_id === user?.id}
         onDelete={() => activeWorkspace ? deleteWorkspace(activeWorkspace.id) : Promise.reject(new Error("No active workspace."))}
         onMemberRoleChange={(member, role) => updateMemberRole({
           id: member.id,
