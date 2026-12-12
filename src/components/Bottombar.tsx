@@ -511,7 +511,7 @@ export default function BottomBar({
           aria-hidden
           onClick={() => closeMenu()}
           className={[
-            "bb-anim fixed inset-0 z-20 backdrop-blur-[3px]",
+            "bb-anim fixed inset-0 z-20 cursor-pointer backdrop-blur-[3px]",
             "animate-[scrimIn_280ms_ease-out_both]",
             isDark ? "bg-black/55" : "bg-black/25",
           ].join(" ")}
@@ -550,7 +550,7 @@ export default function BottomBar({
                   setIsWorkspaceMenuOpen((open) => !open);
                 }}
                 className={[
-                  "bb-motion flex h-12 items-center justify-center rounded-full border px-2.5 ",
+                  "bb-motion flex h-12 cursor-pointer items-center justify-center rounded-full border px-2.5 ",
                   focusRing,
                   isDark
                     ? "border-white/10 bg-[#141416] text-neutral-200 hover:bg-white/[0.06]"
@@ -602,7 +602,7 @@ export default function BottomBar({
                         setIsWorkspaceMenuOpen(false);
                       }}
                       className={[
-                        "flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left transition-colors duration-200 ease-out ",
+                        "flex w-full cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2.5 text-left transition-colors duration-200 ease-out ",
                         activeWorkspace?.id === workspace.id
                           ? isDark ? "bg-white/[0.1]" : "bg-black/[0.05]"
                           : isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.035]",
@@ -655,7 +655,7 @@ export default function BottomBar({
                 aria-controls="stone-invite-members-dialog"
                 onClick={handleCollaboratorsClick}
                 className={[
-                  "bb-motion relative flex h-12 w-12 items-center justify-center rounded-full ",
+                  "bb-motion relative flex h-12 w-12 cursor-pointer items-center justify-center rounded-full ",
                   focusRing,
                   collaboratorsTone,
                 ].join(" ")}
@@ -674,7 +674,7 @@ export default function BottomBar({
                   aria-expanded={isSettingsOpen}
                   onClick={handleSettingsClick}
                   className={[
-                    "bb-motion flex h-12 w-12 items-center justify-center rounded-full border ",
+                    "bb-motion flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border ",
                     focusRing,
                     collaboratorsTone,
                   ].join(" ")}
@@ -739,7 +739,7 @@ export default function BottomBar({
                 disabled={!canCreateContent}
                 title={!canCreateContent ? (lang === "fr" ? "Consultation uniquement" : "View only") : resolvedAddLabel}
                 className={[
-                  "bb-motion flex h-12 w-12 items-center justify-center rounded-full ",
+                  "bb-motion flex h-12 w-12 cursor-pointer items-center justify-center rounded-full ",
                   focusRing,
                   addTone,
                 ].join(" ")}
@@ -850,7 +850,7 @@ function MenuItem({
       onClick={onClick}
       style={{ animationDelay: `${delay}ms` }}
       className={[
-        "bb-anim bb-motion group flex w-full items-center gap-3 rounded-[16px] p-2 text-left",
+        "bb-anim bb-motion group flex w-full cursor-pointer items-center gap-3 rounded-[16px] p-2 text-left",
         "outline-none",
         "animate-[addItemIn_320ms_cubic-bezier(0.4,0,0.2,1)_both]",
         isDark
