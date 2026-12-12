@@ -12,7 +12,7 @@
 import { navigate } from "../hooks/useHashRoute";
 import { settingsPath, sectionFromSlug, type SectionKey } from "../utils/settingsRoute";
 import { useTheme, type Theme } from "../hooks/useTheme";
-import { useUser } from "../contexts/UserContext";
+import { useUser, USER_PROFILE_UPDATED_EVENT } from "../contexts/UserContext";
 import { fetchIncomingWorkspaceInvitations, acceptIncomingWorkspaceInvitation, type IncomingWorkspaceInvitation } from "../services/workspaces";
 import { INCOMING_INVITATIONS_CHANGED_EVENT, useIncomingInvitationCount } from "../hooks/useIncomingInvitationCount";
 import { notifyMfaStatusChanged, useMfaNudge } from "../hooks/useMfaNudge";
@@ -2941,6 +2941,7 @@ function ProfileSection({
         }
       }
       setUser((cur) => (cur ? { ...cur, avatar_url: publicUrl } : cur));
+      window.dispatchEvent(new Event(USER_PROFILE_UPDATED_EVENT));
       notify(c.profile.pictureUpdated);
     } catch (error) {
       console.error("Error uploading avatar:", error);
@@ -2967,6 +2968,7 @@ function ProfileSection({
       setAvatarUrl(null);
       setAvatarLoadFailed(false);
       setUser((cur) => (cur ? { ...cur, avatar_url: undefined } : cur));
+      window.dispatchEvent(new Event(USER_PROFILE_UPDATED_EVENT));
       notify(c.profile.pictureRemoved);
       try {
         await deleteAvatar(previous);
@@ -3001,6 +3003,7 @@ function ProfileSection({
         return;
       }
       setUser({ ...user, ...next, avatar_url: avatarUrl || undefined });
+      window.dispatchEvent(new Event(USER_PROFILE_UPDATED_EVENT));
       notify(c.profile.saved);
     } catch (error) {
       console.error("Error saving profile:", error);
