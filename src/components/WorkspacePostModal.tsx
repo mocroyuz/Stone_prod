@@ -42,6 +42,7 @@ const COPY = {
     requestChanges: "Demander des modifications",
     comments: "Commentaires",
     placeholder: "Écrire un commentaire à l’équipe…",
+    mention: "Mentionner un membre…",
     send: "Envoyer",
     emptyComments: "Aucun commentaire pour le moment.",
     activity: "Historique",
@@ -71,6 +72,7 @@ const COPY = {
     requestChanges: "Request changes",
     comments: "Comments",
     placeholder: "Write a comment to the team…",
+    mention: "Mention a member…",
     send: "Send",
     emptyComments: "No comments yet.",
     activity: "Activity",
@@ -126,6 +128,7 @@ export default function WorkspacePostModal({
   const [comments, setComments] = useState<PostCollaborationComment[]>([]);
   const [activity, setActivity] = useState<PostCollaborationActivity[]>([]);
   const [commentText, setCommentText] = useState("");
+  const [commentMentionIds, setCommentMentionIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -155,6 +158,7 @@ export default function WorkspacePostModal({
       setComments([]);
       setActivity([]);
       setCommentText("");
+      setCommentMentionIds([]);
       setError("");
       return;
     }
@@ -218,9 +222,10 @@ export default function WorkspacePostModal({
     setBusy(true);
     setError("");
     try {
-      const added = await addPostComment(post.id, value);
+      const added = await addPostComment(post.id, value, commentMentionIds);
       setComments((current) => [...current, added]);
       setCommentText("");
+      setCommentMentionIds([]);
       await load();
       onChanged?.();
     } catch (e) {
@@ -229,6 +234,13 @@ export default function WorkspacePostModal({
     } finally {
       setBusy(false);
     }
+  };
+
+  const appendMention = (memberId: string) => {
+    const member = members.find((item) => item.id === memberId);
+    if (!member) return;
+    setCommentText((current) => `${current}${current && !/\s$/.test(current) ? " " : ""}@${member.name} `);
+    setCommentMentionIds((current) => current.includes(memberId) ? current : [...current, memberId]);
   };
 
   const statusText = approvalStatus === "pending"
@@ -350,7 +362,25 @@ export default function WorkspacePostModal({
                 ))}
               </div>
             )}
-            <div className="mt-3 flex items-end gap-2">
+            <div className="mt-3 flex flex-wrap items-end gap-2">
+              {members.some((member) => !member.pending && member.id !== details?.created_by) && (
+                <select
+                  aria-label={c.mention}
+                  value=""
+                  disabled={busy || loading}
+                  onChange={(event) => {
+                    if (event.target.value) appendMention(event.target.value);
+                  }}
+                  className={`h-8 max-w-full rounded-lg border px-2 text-[10px] outline-none disabled:opacity-50 ${field}`}
+                >
+                  <option value="">{c.mention}</option>
+                  {members.filter((member) => !member.pending && member.id !== details?.created_by).map((member) => (
+                    <option key={member.id} value={member.id}>@{member.name}</option>
+                  ))}
+                </select>
+              )}
+            </div>
+            <div className="flex items-end gap-2">
               <textarea
                 value={commentText}
                 onChange={(event) => setCommentText(event.target.value)}
