@@ -297,7 +297,7 @@ export default function BottomBar({
   const [isWorkspaceMenuOpen, setIsWorkspaceMenuOpen] = useState(false);
   const [leavingWorkspaceId, setLeavingWorkspaceId] = useState<string | null>(null);
   const [isCreatingWorkspace, setIsCreatingWorkspace] = useState(false);
-  const [pendingWorkspaceSetupId, setPendingWorkspaceSetupId] = useState<string | null>(null);
+  const WORKSPACE_SETUP_PENDING_KEY = "stone:pending-workspace-setup";
   // La barre reste au-dessus du voile de la modale (donc nette) pendant
   // l'ouverture et jusqu'à la fin du fondu de fermeture.
   const [isBarRaised, setIsBarRaised] = useState(false);
@@ -332,7 +332,8 @@ export default function BottomBar({
     setIsSettingsOpen(false);
     try {
       const createdWorkspace = await createShared(lang === "fr" ? "Nouvel espace de travail" : "New workspace");
-      setPendingWorkspaceSetupId(createdWorkspace.id);
+      try { window.sessionStorage.setItem(WORKSPACE_SETUP_PENDING_KEY, createdWorkspace.id); } catch { /* storage unavailable */ }
+      window.dispatchEvent(new Event("stone:workspace-setup-pending"));
     } catch (error) {
       console.error("[Stone] Could not create workspace:", error);
       window.alert(lang === "fr"
@@ -433,13 +434,22 @@ export default function BottomBar({
   );
 
   useEffect(() => {
-    if (!pendingWorkspaceSetupId || activeWorkspace?.id !== pendingWorkspaceSetupId) return;
-    setIsWorkspaceMenuOpen(false);
-    setIsSettingsOpen(false);
-    setIsWorkspaceSetup(true);
-    setIsCollaboratorsOpen(true);
-    setPendingWorkspaceSetupId(null);
-  }, [pendingWorkspaceSetupId, activeWorkspace?.id]);
+    const openPendingWorkspaceSetup = () => {
+      let pendingId: string | null = null;
+      try { pendingId = window.sessionStorage.getItem(WORKSPACE_SETUP_PENDING_KEY); } catch { /* storage unavailable */ }
+      if (!pendingId || activeWorkspace?.id !== pendingId) return;
+
+      try { window.sessionStorage.removeItem(WORKSPACE_SETUP_PENDING_KEY); } catch { /* storage unavailable */ }
+      setIsWorkspaceMenuOpen(false);
+      setIsSettingsOpen(false);
+      setIsWorkspaceSetup(true);
+      setIsCollaboratorsOpen(true);
+    };
+
+    openPendingWorkspaceSetup();
+    window.addEventListener("stone:workspace-setup-pending", openPendingWorkspaceSetup);
+    return () => window.removeEventListener("stone:workspace-setup-pending", openPendingWorkspaceSetup);
+  }, [activeWorkspace?.id]);
 
   /* ── Effets ────────────────────────────────────────────── */
 
