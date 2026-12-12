@@ -1408,14 +1408,29 @@ function Channels({
             aria-label={c.channels.connectAria}
             onClick={openChannelsSection}
             className={[
-              "min-w-0 text-left text-[13px] font-semibold transition sm:text-[11px]",
+              "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition sm:h-9 sm:w-9",
               focusRingClass(isDark),
-              isDark ? "text-white hover:text-neutral-300" : "text-neutral-900 hover:text-neutral-600",
+              isDark
+                ? "bg-white/[0.06] hover:bg-white/[0.12]"
+                : "bg-white shadow-sm ring-1 ring-black/[0.05] hover:bg-neutral-100",
             ].join(" ")}
           >
-            {c.channels.connectFirst}
+            <Plus
+              className={[
+                "h-4 w-4",
+                isDark ? "text-white" : "text-neutral-700",
+              ].join(" ")}
+            />
           </button>
           <div className="min-w-0">
+            <p
+              className={[
+                "text-[13px] font-semibold sm:text-[11px]",
+                strongClass(isDark),
+              ].join(" ")}
+            >
+              {c.channels.connectFirst}
+            </p>
             <p
               className={[
                 "mt-0.5 text-[11px] sm:text-[10px]",
