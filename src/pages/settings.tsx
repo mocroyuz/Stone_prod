@@ -2867,7 +2867,7 @@ function IncomingInvitationsSection({ tokens, lang, notify }: { tokens: Tokens; 
                       type="button"
                       disabled={accepting !== null || declining !== null}
                       onClick={() => void accept(invitation)}
-                      className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#17191d] px-4 text-[12px] font-semibold text-white shadow-sm transition-[transform,opacity] hover:opacity-85 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-[#17191d]"
+                      className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#17191d] px-4 text-[12px] font-semibold text-white shadow-sm transition-[transform,opacity] hover:opacity-85 active:scale-[.98] disabled:cursor-pointer disabled:opacity-50 dark:bg-white dark:text-[#17191d]"
                     >
                       {accepting === invitation.id ? (
                         <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-r-transparent" />
