@@ -552,7 +552,7 @@ export default function BottomBar({
                   setIsWorkspaceMenuOpen((open) => !open);
                 }}
                 className={[
-                  "bb-motion flex h-12 items-center justify-center rounded-full border px-2.5 hover:-translate-y-0.5 active:translate-y-0 active:scale-[.985]",
+                  "bb-motion flex h-12 items-center justify-center rounded-full border px-2.5 hover:-translate-y-0.5 active:translate-y-0",
                   focusRing,
                   isDark
                     ? "border-white/10 bg-[#141416] text-neutral-200 hover:bg-white/[0.06]"
@@ -657,7 +657,7 @@ export default function BottomBar({
                 aria-controls="stone-invite-members-dialog"
                 onClick={handleCollaboratorsClick}
                 className={[
-                  "bb-motion relative flex h-12 w-12 items-center justify-center rounded-full hover:-translate-y-0.5 active:translate-y-0 active:scale-[.985]",
+                  "bb-motion relative flex h-12 w-12 items-center justify-center rounded-full hover:-translate-y-0.5 active:translate-y-0",
                   focusRing,
                   collaboratorsTone,
                 ].join(" ")}
@@ -676,7 +676,7 @@ export default function BottomBar({
                   aria-expanded={isSettingsOpen}
                   onClick={handleSettingsClick}
                   className={[
-                    "bb-motion flex h-12 w-12 items-center justify-center rounded-full border hover:-translate-y-0.5 active:translate-y-0 active:scale-[.985]",
+                    "bb-motion flex h-12 w-12 items-center justify-center rounded-full border hover:-translate-y-0.5 active:translate-y-0",
                     focusRing,
                     collaboratorsTone,
                   ].join(" ")}
@@ -741,7 +741,7 @@ export default function BottomBar({
                 disabled={!canCreateContent}
                 title={!canCreateContent ? (lang === "fr" ? "Consultation uniquement" : "View only") : resolvedAddLabel}
                 className={[
-                  "bb-motion flex h-12 w-12 items-center justify-center rounded-full hover:-translate-y-0.5 active:translate-y-0 active:scale-[.985]",
+                  "bb-motion flex h-12 w-12 items-center justify-center rounded-full hover:-translate-y-0.5 active:translate-y-0",
                   focusRing,
                   addTone,
                 ].join(" ")}
