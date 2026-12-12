@@ -2960,7 +2960,7 @@ export default function Home() {
                   <p
                     className={[
                       "text-[13px] font-medium leading-tight",
-                      strongClass(isDark),
+                      mutedClass(isDark),
                     ].join(" ")}
                   >
                     You are in {workspaceDisplayName}
