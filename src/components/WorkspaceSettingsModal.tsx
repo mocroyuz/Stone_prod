@@ -53,6 +53,8 @@ const COPY = {
     editor: "Éditeur",
     admin: "Admin",
     deleteWorkspace: "Supprimer l’espace de travail",
+    deleteWorkspaceHint: "Pour confirmer, saisissez exactement le nom de cet espace de travail :",
+    deleteWorkspacePlaceholder: "Nom de l’espace de travail",
     deleting: "Suppression…",
     deleteConfirm: "Supprimer définitivement cet espace de travail ? Tous ses membres et contenus associés seront supprimés. Cette action est irréversible.",
     deleteFailed: "Impossible de supprimer cet espace de travail.",
@@ -82,6 +84,8 @@ const COPY = {
     editor: "Editor",
     admin: "Admin",
     deleteWorkspace: "Delete workspace",
+    deleteWorkspaceHint: "To confirm, type the exact name of this workspace:",
+    deleteWorkspacePlaceholder: "Workspace name",
     deleting: "Deleting…",
     deleteConfirm: "Permanently delete this workspace? All members and associated content will be removed. This cannot be undone.",
     deleteFailed: "Could not delete this workspace.",
@@ -115,6 +119,7 @@ export default function WorkspaceSettingsModal({
   const [uploading, setUploading] = useState(false);
   const [busyMemberId, setBusyMemberId] = useState<string | null>(null);
   const [deletingWorkspace, setDeletingWorkspace] = useState(false);
+  const [deleteNameConfirmation, setDeleteNameConfirmation] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
@@ -126,6 +131,7 @@ export default function WorkspaceSettingsModal({
       setNotice("");
       setError("");
       setSavedName(false);
+      setDeleteNameConfirmation("");
     }
   }, [open, workspaceName]);
 
@@ -163,7 +169,7 @@ export default function WorkspaceSettingsModal({
   };
 
   const handleDeleteWorkspace = async () => {
-    if (!canDelete || !onDelete || deletingWorkspace) return;
+    if (!canDelete || !onDelete || deletingWorkspace || deleteNameConfirmation.trim() !== workspaceName) return;
     if (!window.confirm(copy.deleteConfirm)) return;
     setDeletingWorkspace(true);
     setError("");
@@ -302,18 +308,6 @@ export default function WorkspaceSettingsModal({
                 <Check className="h-4 w-4" />
               </span>
             </div>
-            {canDelete && (
-              <div className={`mt-5 border-t pt-4 ${isDark ? "border-white/[0.08]" : "border-black/[0.06]"}`}>
-                <button
-                  type="button"
-                  onClick={() => void handleDeleteWorkspace()}
-                  disabled={deletingWorkspace}
-                  className="inline-flex h-9 items-center rounded-xl border border-rose-500/20 px-3 text-[12px] font-semibold text-rose-600 transition-colors hover:bg-rose-500/[0.07] disabled:cursor-wait disabled:opacity-60"
-                >
-                  {deletingWorkspace ? copy.deleting : copy.deleteWorkspace}
-                </button>
-              </div>
-            )}
           </section>
 
           <section>
@@ -372,6 +366,30 @@ export default function WorkspaceSettingsModal({
           </section>
           {!canManage && <p className={`rounded-xl px-3 py-2.5 text-[11px] ${isDark ? "bg-white/[0.05] text-neutral-400" : "bg-black/[0.035] text-neutral-500"}`}>{copy.readOnly}</p>}
           {(error || notice) && <p role="status" className={`rounded-xl px-3 py-2 text-[11px] ${error ? "bg-rose-500/10 text-rose-500" : "bg-emerald-500/10 text-emerald-600"}`}>{error || notice}</p>}
+          {canDelete && (
+            <section className={`border-t pt-5 ${isDark ? "border-white/[0.08]" : "border-black/[0.06]"}`}>
+              <h3 className="text-[13px] font-semibold text-rose-600">{copy.deleteWorkspace}</h3>
+              <p className={`mt-1.5 text-[11px] leading-5 ${muted}`}>{copy.deleteWorkspaceHint}</p>
+              <input
+                type="text"
+                value={deleteNameConfirmation}
+                onChange={(event) => setDeleteNameConfirmation(event.target.value)}
+                placeholder={copy.deleteWorkspacePlaceholder}
+                autoComplete="off"
+                spellCheck={false}
+                aria-label={copy.deleteWorkspaceHint}
+                className={`mt-3 h-10 w-full rounded-xl border px-3 text-[12px] outline-none focus-visible:ring-2 ${field} ${isDark ? "focus-visible:ring-rose-500/25" : "focus-visible:ring-rose-500/20"}`}
+              />
+              <button
+                type="button"
+                onClick={() => void handleDeleteWorkspace()}
+                disabled={deletingWorkspace || deleteNameConfirmation.trim() !== workspaceName}
+                className="mt-3 inline-flex h-9 items-center rounded-xl border border-rose-500/20 bg-rose-500/[0.04] px-3 text-[12px] font-semibold text-rose-600 transition-colors hover:bg-rose-500/[0.09] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {deletingWorkspace ? copy.deleting : copy.deleteWorkspace}
+              </button>
+            </section>
+          )}
         </div>
 
       </section>
