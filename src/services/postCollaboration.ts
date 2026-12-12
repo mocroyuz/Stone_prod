@@ -74,10 +74,10 @@ export async function updatePostCollaboration(
   return result.post;
 }
 
-export async function addPostComment(postId: string, content: string): Promise<PostCollaborationComment> {
+export async function addPostComment(postId: string, content: string, mentionIds: string[] = []): Promise<PostCollaborationComment> {
   const result = await apiRequest<{ success: boolean; comment: PostCollaborationComment }>("/api/posts/comments", {
     method: "POST",
-    body: JSON.stringify({ post_id: postId, content }),
+    body: JSON.stringify({ post_id: postId, content, mention_ids: mentionIds }),
   });
   return result.comment;
 }
