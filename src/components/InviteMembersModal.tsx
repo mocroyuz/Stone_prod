@@ -28,6 +28,7 @@ import {
 import { useDialog } from "../hooks/useDialog";
 import Avatar from "./Avatar";
 import { invitationIdentity } from "../utils/invitationIdentity";
+import type { WorkspaceInviteResult } from "../services/workspaces";
 
 export type InviteRole = "Viewer" | "Editor" | "Admin";
 type Lang = "en" | "fr";
@@ -61,7 +62,7 @@ type InviteMembersModalProps = {
   onWorkspaceAvatarChange?: (file: File) => void | Promise<void>;
   members?: WorkspaceMember[];
   inviteLink?: string;
-  onInvite?: (emails: string[], role: InviteRole, access: LinkAccess) => void | string | null | Promise<void | string | null>;
+  onInvite?: (emails: string[], role: InviteRole, access: LinkAccess) => void | string | null | WorkspaceInviteResult | Promise<void | string | null | WorkspaceInviteResult>;
   onWorkspaceNameChange?: (name: string) => void | Promise<void>;
   canManageMembers?: boolean;
   canAssignAdmin?: boolean;
@@ -129,6 +130,7 @@ const COPY: Record<Lang, {
   sendingUnavailable: string;
   inviteError: string;
   inviteSuccess: string;
+  inviteOutcome: (sent: string[], existingMembers: string[], alreadyInvited: string[]) => string;
   owner: string;
   invited: string;
   you: string;
@@ -178,6 +180,11 @@ const COPY: Record<Lang, {
     sendingUnavailable: "Invitation sending is not connected yet.",
     inviteError: "The invitation link could not be created. Please try again.",
     inviteSuccess: "Invitations sent successfully.",
+    inviteOutcome: (sent, existingMembers, alreadyInvited) => [
+      sent.length ? `Invitations sent to: ${sent.join(", ")}.` : "",
+      existingMembers.length ? `Already in this workspace: ${existingMembers.join(", ")}.` : "",
+      alreadyInvited.length ? `Already invited: ${alreadyInvited.join(", ")}.` : "",
+    ].filter(Boolean).join(" "),
     owner: "Owner",
     invited: "Invited",
     you: "You",
@@ -230,6 +237,11 @@ const COPY: Record<Lang, {
     sendingUnavailable: "L’envoi des invitations n’est pas encore connecté.",
     inviteError: "Impossible de créer le lien d’invitation. Réessayez.",
     inviteSuccess: "Les invitations ont bien été envoyées.",
+    inviteOutcome: (sent, existingMembers, alreadyInvited) => [
+      sent.length ? `Invitation envoyée à : ${sent.join(", ")}.` : "",
+      existingMembers.length ? `Déjà membre de cet espace : ${existingMembers.join(", ")}.` : "",
+      alreadyInvited.length ? `Déjà invité, en attente de réponse : ${alreadyInvited.join(", ")}.` : "",
+    ].filter(Boolean).join(" "),
     owner: "Propriétaire",
     invited: "Invité",
     you: "Vous",
@@ -718,27 +730,42 @@ export default function InviteMembersModal({
   };
 
   const addEmails = (raw: string) => {
-    const values = raw
-      .split(/[\s,;]+/)
+    const values = [...new Set(raw
+      .split(/[\\s,;]+/)
       .map((value) => value.trim().toLowerCase())
-      .filter(Boolean);
+      .filter(Boolean))];
     if (!values.length) return;
 
-    setChips((current) => {
-      const known = new Set([
-        ...current.map((chip) => chip.email),
-        ...members.map((member) => member.email.toLowerCase()),
-      ]);
-      const next = [...current];
-      values.forEach((email) => {
-        if (known.has(email)) return;
-        known.add(email);
-        next.push({ id: nextId.current++, email, valid: EMAIL_RE.test(email), role });
-      });
-      return next;
+    const currentChips = new Set(chips.map((chip) => chip.email));
+    const memberByEmail = new Map(
+      members
+        .filter((member) => member.email.trim())
+        .map((member) => [member.email.trim().toLowerCase(), member])
+    );
+    const alreadyMembers: string[] = [];
+    const alreadyInvited: string[] = [];
+    const alreadyInList: string[] = [];
+    const additions: EmailChip[] = [];
+
+    values.forEach((email) => {
+      const member = memberByEmail.get(email);
+      if (member) {
+        (member.pending ? alreadyInvited : alreadyMembers).push(email);
+      } else if (currentChips.has(email)) {
+        alreadyInList.push(email);
+      } else {
+        currentChips.add(email);
+        additions.push({ id: nextId.current++, email, valid: EMAIL_RE.test(email), role });
+      }
     });
+
+    if (additions.length) setChips((current) => [...current, ...additions]);
     setDraft("");
-    setNotice("");
+    const messages = [
+      copy.inviteOutcome([], alreadyMembers, alreadyInvited),
+      alreadyInList.length ? copy.duplicate : "",
+    ].filter(Boolean);
+    setNotice(messages.join(" "));
   };
 
   const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -759,18 +786,32 @@ export default function InviteMembersModal({
 
     // Include aussi le texte encore présent dans le champ : l'utilisateur
     // n'est pas obligé de presser Entrée avant de cliquer sur « Inviter ».
-    const knownEmails = new Set([
-      ...chips.map((chip) => chip.email.trim().toLowerCase()),
-      ...members.map((member) => member.email.trim().toLowerCase()),
-    ].filter(Boolean));
+    const chipEmails = new Set(chips.map((chip) => chip.email.trim().toLowerCase()));
+    const memberByEmail = new Map(
+      members
+        .filter((member) => member.email.trim())
+        .map((member) => [member.email.trim().toLowerCase(), member])
+    );
+    const draftAlreadyMembers: string[] = [];
+    const draftAlreadyInvited: string[] = [];
     const draftChips: EmailChip[] = [];
-    draft.split(/[\s,;]+/).map((value) => value.trim().toLowerCase()).filter(Boolean).forEach((email) => {
-      if (knownEmails.has(email)) return;
-      knownEmails.add(email);
+    draft.split(/[\\s,;]+/).map((value) => value.trim().toLowerCase()).filter(Boolean).forEach((email) => {
+      if (chipEmails.has(email)) return;
+      const member = memberByEmail.get(email);
+      if (member) {
+        (member.pending ? draftAlreadyInvited : draftAlreadyMembers).push(email);
+        return;
+      }
+      chipEmails.add(email);
       draftChips.push({ id: nextId.current++, email, valid: EMAIL_RE.test(email), role });
     });
+
     const allChips = [...chips, ...draftChips];
-    if (allChips.length === 0) return;
+    if (allChips.length === 0) {
+      setDraft("");
+      setNotice(copy.inviteOutcome([], draftAlreadyMembers, draftAlreadyInvited));
+      return;
+    }
     const invalidEmails = allChips.filter((chip) => !chip.valid);
     if (invalidEmails.length > 0) {
       setChips(allChips);
@@ -782,6 +823,7 @@ export default function InviteMembersModal({
       setNotice(copy.sendingUnavailable);
       return;
     }
+
     setSending(true);
     setNotice("");
     try {
@@ -789,34 +831,58 @@ export default function InviteMembersModal({
       const groups = new Map<InviteRole, string[]>();
       sentChips.forEach((chip) => groups.set(chip.role, [...(groups.get(chip.role) || []), chip.email]));
       const links: string[] = [];
+      const results: WorkspaceInviteResult["results"] = [];
+
       for (const [inviteRole, emails] of groups) {
-        const link = await onInvite(emails, inviteRole, access);
-        if (typeof link === "string" && link) links.push(link);
+        const response = await onInvite(emails, inviteRole, access);
+        if (typeof response === "string" && response) {
+          links.push(response);
+          emails.forEach((email) => results.push({ email, status: "invited" }));
+        } else if (response && typeof response === "object") {
+          if (response.inviteUrl) links.push(response.inviteUrl);
+          results.push(...response.results);
+        } else {
+          emails.forEach((email) => results.push({ email, status: "invited" }));
+        }
       }
+
+      const sentEmails = results.filter((item) => item.status === "invited").map((item) => item.email);
+      const existingMemberEmails = [
+        ...draftAlreadyMembers,
+        ...results.filter((item) => item.status === "already_member").map((item) => item.email),
+      ];
+      const alreadyInvitedEmails = [
+        ...draftAlreadyInvited,
+        ...results.filter((item) => item.status === "already_invited").map((item) => item.email),
+      ];
+
       setCreatedInviteLinks(links);
-      // Affiche immédiatement chaque personne invitée. Le rafraîchissement
-      // serveur remplacera ensuite le placeholder par son vrai profil Stone,
-      // lorsqu'un compte correspondant à cette adresse existe.
+      // Seuls les nouveaux destinataires sont ajoutés au journal local ;
+      // les membres et invitations déjà existants gardent leur entrée actuelle.
       setInvited((current) => {
         const byEmail = new Map(current.map((member) => [member.email.trim().toLowerCase(), member]));
-        sentChips.forEach((chip) => {
-          const email = chip.email.trim().toLowerCase();
-          if (!byEmail.has(email)) {
-            byEmail.set(email, {
-              id: `pending-local-${email}`,
-              name: email.split("@")[0].replace(/[._-]+/g, " "),
-              email,
-              avatar: undefined,
-              role: chip.role,
-              pending: true,
-              invited_at: new Date().toISOString(),
-            });
-          }
-        });
+        sentChips
+          .filter((chip) => sentEmails.includes(chip.email.trim().toLowerCase()))
+          .forEach((chip) => {
+            const email = chip.email.trim().toLowerCase();
+            if (!byEmail.has(email)) {
+              byEmail.set(email, {
+                id: `pending-local-${email}`,
+                name: email.split("@")[0].replace(/[._-]+/g, " "),
+                email,
+                avatar: undefined,
+                role: chip.role,
+                pending: true,
+                invited_at: new Date().toISOString(),
+              });
+            }
+          });
         return [...byEmail.values()];
       });
+
       setChips([]);
-      setNotice(copy.inviteSuccess);
+      setDraft("");
+      setNotice(copy.inviteOutcome(sentEmails, existingMemberEmails, alreadyInvitedEmails) || copy.inviteSuccess);
     } catch (error) {
       console.error("[Stone] Invite collaborators failed:", error);
       setNotice(copy.inviteError);
