@@ -498,6 +498,7 @@ export function MCPIcon({
 ========================================================= */
 export const ManusIcon = createIcon("logos:manus-icon", "Manus");
 export const GrokIcon = createIcon("simple-icons:x", "Grok", "#000000");
+export const PerplexityIcon = createIcon("simple-icons:perplexity", "Perplexity", "#20B8CD");
 export const CursorIcon = createIcon("simple-icons:cursor", "Cursor", "#000000");
 export const AntigravityIcon = createIcon("material-symbols:rocket-launch-rounded", "Antigravity");
 
