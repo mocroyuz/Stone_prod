@@ -2850,7 +2850,8 @@ function IncomingInvitationsSection({ tokens, lang, notify }: { tokens: Tokens; 
                       className={cx(
                         "inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-3.5 text-[12px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
                         tokens.cardBorder,
-                        "text-rose-600 hover:bg-rose-500/10 dark:text-rose-400"
+                        tokens.heading,
+                        "hover:bg-black/[0.03] dark:hover:bg-white/[0.06]"
                       )}
                     >
                       {declining === invitation.id ? (
