@@ -1,4 +1,5 @@
 export type SectionKey =
+  | "workspace"
   | "profile"
   | "account"
   | "mfa"
@@ -13,6 +14,7 @@ export type SectionKey =
   | "danger";
 
 const SECTION_SLUGS: Record<SectionKey, string> = {
+  workspace: "workspace",
   profile: "profile",
   account: "security",
   mfa: "two-factor",
