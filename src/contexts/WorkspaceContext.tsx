@@ -8,7 +8,7 @@ import {
   useRef,
   type ReactNode,
 } from "react";
-import { useUser } from "./UserContext";
+import { useUser, USER_PROFILE_UPDATED_EVENT } from "./UserContext";
 import { navigate } from "../hooks/useHashRoute";
 import { INCOMING_INVITATIONS_CHANGED_EVENT } from "../hooks/useIncomingInvitationCount";
 import {
@@ -141,6 +141,18 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       console.error("[Stone] Could not load workspaces:", error);
     });
   }, [refreshWorkspaces]);
+
+  // Reload member names and avatars immediately after a profile edit.
+  useEffect(() => {
+    if (!user?.id) return;
+    const handleProfileUpdated = () => {
+      void refreshWorkspaces().catch((error) => {
+        console.error("[Stone] Could not refresh workspace profiles:", error);
+      });
+    };
+    window.addEventListener(USER_PROFILE_UPDATED_EVENT, handleProfileUpdated);
+    return () => window.removeEventListener(USER_PROFILE_UPDATED_EVENT, handleProfileUpdated);
+  }, [user?.id, refreshWorkspaces]);
 
   // Keep a workspace-specific Home URL in sync with browser navigation.
   // This also makes a direct /home/<workspace-name> link select the right data
