@@ -35,6 +35,7 @@ import NewPostModal, {
   type NewPostPayload,
   type SocialNetworkId,
 } from "../components/Newpostmodal";
+import WorkspacePostModal from "../components/WorkspacePostModal";
 import { DateTimePicker } from "../components/DateTimePicker";
 import { CalendarPicker } from "../components/CalendarPicker";
 import ChannelMenu from "../components/ChannelMenu";
@@ -1099,6 +1100,7 @@ function PostChip({
   large = false,
   onDragStart,
   onDragEnd,
+  onClick,
 }: {
   post: CalendarPost;
   isDark: boolean;
@@ -1109,6 +1111,7 @@ function PostChip({
   large?: boolean;
   onDragStart: (e: React.DragEvent, postId: string) => void;
   onDragEnd: () => void;
+  onClick: () => void;
 }) {
   const time = formatPostTime(post.scheduledAt, lang, timezone);
   const title = postTitle(post);
@@ -1116,6 +1119,15 @@ function PostChip({
   return (
     <div
       draggable={!posted}
+      role="button"
+      tabIndex={0}
+      onClick={onClick}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onClick();
+        }
+      }}
       onDragStart={(e) => onDragStart(e, post.id)}
       onDragEnd={onDragEnd}
       title={title ? `${time} · ${title}` : time}
@@ -1123,7 +1135,7 @@ function PostChip({
         "flex shrink-0 items-center transition-colors",
         large ? "gap-1.5 rounded-lg px-1.5 md:gap-2 md:px-2" : "gap-1.5 rounded-md px-1.5",
         postChipBg(isDark, posted, dragging),
-        posted ? "cursor-not-allowed" : "cursor-grab active:cursor-grabbing",
+        posted ? "cursor-pointer" : "cursor-grab active:cursor-grabbing",
       ].join(" ")}
       style={{ height: large ? WEEK_CHIP_H : POST_CHIP_H }}
     >
@@ -2409,6 +2421,7 @@ export default function Schedule() {
 
   const [isNewPostOpen, setIsNewPostOpen] = useState(false);
   const [newPostDate, setNewPostDate] = useState<Date | null>(null);
+  const [collaborationPost, setCollaborationPost] = useState<CalendarPost | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
@@ -3096,6 +3109,7 @@ export default function Schedule() {
       dragging={draggedPostId === post.id}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
+      onClick={() => setCollaborationPost(post)}
     />
   );
 
@@ -4219,6 +4233,17 @@ export default function Schedule() {
           setPostsTick((n) => n + 1);
           setFocusNonce((n) => n + 1);
         }}
+      />
+
+      <WorkspacePostModal
+        open={Boolean(collaborationPost)}
+        post={collaborationPost}
+        isDark={isDark}
+        lang={lang}
+        members={activeWorkspace?.members || []}
+        currentRole={activeWorkspace?.role || "Viewer"}
+        onClose={() => setCollaborationPost(null)}
+        onChanged={() => setPostsTick((n) => n + 1)}
       />
 
       <HelpChatButton isDark={isDark} />
