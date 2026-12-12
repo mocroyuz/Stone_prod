@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Bookmark, Download, RefreshCw } from "lucide-react";
 import HeaderButton from "../components/insights/HeaderButton";
 import { useTheme } from "../hooks/useTheme";
+import { useWorkspace } from "../contexts/WorkspaceContext";
 import DashboardSidebar, {
   useFavorites,
   useSidebarOffset,
@@ -79,6 +80,7 @@ type Slot = { day: number; hour: number };
 
 export default function Insights() {
   const { theme } = useTheme();
+  const { activeWorkspace } = useWorkspace();
   const isDark = theme === "dark";
   const ink = useMemo(() => inkFor(isDark), [isDark]);
   const sidebarOffset = useSidebarOffset();
@@ -131,6 +133,12 @@ export default function Insights() {
   const [reloadKey, setReloadKey] = useState(0);
   const [isNewPostOpen, setIsNewPostOpen] = useState(false);
   const [scheduledAt, setScheduledAt] = useState<Date | null>(null);
+
+  // The selected channel and analytics cache must follow the active workspace.
+  useEffect(() => {
+    setSelectedKey(hashChannel);
+    setReloadKey((key) => key + 1);
+  }, [activeWorkspace?.id]);
 
   /* ── Composer ── */
 
@@ -255,7 +263,10 @@ export default function Insights() {
   const weekStart = addDays(startOfDay(new Date()), -6);
   const postsThisWeek = posts.filter((p) => p.date >= weekStart).length;
   const goalKey = channel?.key ?? channels[0]?.key ?? "youtube";
-  const goal = readPostingGoal(goalKey) ?? readPostingGoal("youtube") ?? 3;
+  const goal =
+    readPostingGoal(goalKey, activeWorkspace?.id) ??
+    readPostingGoal("youtube", activeWorkspace?.id) ??
+    3;
 
   /* ── Tendances ── */
 
@@ -393,6 +404,18 @@ export default function Insights() {
                 >
                   {c.header.title}
                 </h1>
+                {activeWorkspace?.kind === "shared" && (
+                  <span
+                    title={activeWorkspace.name}
+                    className={`max-w-[180px] truncate rounded-full border px-2.5 py-1 text-[11px] font-medium ${
+                      isDark
+                        ? "border-white/[0.10] bg-white/[0.04] text-neutral-300"
+                        : "border-black/[0.08] bg-black/[0.025] text-neutral-600"
+                    }`}
+                  >
+                    {activeWorkspace.name}
+                  </span>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-2 md:gap-2.5">
