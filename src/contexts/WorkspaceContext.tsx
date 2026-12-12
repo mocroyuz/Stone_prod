@@ -55,8 +55,8 @@ type WorkspaceContextValue = {
   updateWorkspaceAvatar: (file: File) => Promise<void>;
   inviteMembers: (emails: string[], role: Exclude<WorkspaceRole, "Owner">, access: "anyone" | "invited") => Promise<WorkspaceInviteResult>;
   updateMemberRole: (member: WorkspaceMember, role: Exclude<WorkspaceRole, "Owner">) => Promise<void>;
-  removeWorkspaceMember: (member: WorkspaceMember) => Promise<void>;
-  transferOwnership: (member: WorkspaceMember) => Promise<void>;
+  removeWorkspaceMember: (member: Pick<WorkspaceMember, "id" | "role" | "pending" | "invitation_id">) => Promise<void>;
+  transferOwnership: (member: Pick<WorkspaceMember, "id" | "role" | "pending" | "invitation_id">) => Promise<void>;
   acceptInvitation: (token: string) => Promise<void>;
 };
 
@@ -127,19 +127,19 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     navigate(workspaceHomePath(workspace), { replace });
   }, []);
 
-  const removeWorkspaceMemberFromTeam = useCallback(async (member: WorkspaceMember) => {
+  const removeWorkspaceMemberFromTeam = useCallback(async (member: Pick<WorkspaceMember, "id" | "role" | "pending" | "invitation_id">) => {
     if (!activeWorkspaceId) throw new Error("No active workspace.");
-    if (member.role === "Owner" || member.you) throw new Error("The workspace owner or current member cannot be removed here.");
+    if (member.role === "Owner" || member.id === user?.id) throw new Error("The workspace owner or current member cannot be removed here.");
     if (member.pending && member.invitation_id) {
       await revokeWorkspaceInvitation(activeWorkspaceId, member.invitation_id);
     } else {
       await removeWorkspaceMember(activeWorkspaceId, member.id);
     }
     await refreshWorkspaces();
-  }, [activeWorkspaceId, refreshWorkspaces]);
+  }, [activeWorkspaceId, refreshWorkspaces, user?.id]);
 
-  const transferOwnership = useCallback(async (member: WorkspaceMember) => {
-    if (!activeWorkspaceId || member.pending || member.role === "Owner" || member.you) {
+  const transferOwnership = useCallback(async (member: Pick<WorkspaceMember, "id" | "role" | "pending" | "invitation_id">) => {
+    if (!activeWorkspaceId || member.pending || member.role === "Owner" || member.id === user?.id) {
       throw new Error("Choose an existing workspace member.");
     }
     const current = workspaces.find((workspace) => workspace.id === activeWorkspaceId);
