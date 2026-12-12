@@ -374,7 +374,7 @@ export default function WorkspaceSettingsModal({
                 type="text"
                 value={deleteNameConfirmation}
                 onChange={(event) => setDeleteNameConfirmation(event.target.value)}
-                placeholder={copy.deleteWorkspacePlaceholder}
+                placeholder={workspaceName || copy.deleteWorkspacePlaceholder}
                 autoComplete="off"
                 spellCheck={false}
                 aria-label={copy.deleteWorkspaceHint}
