@@ -95,7 +95,7 @@ function activityText(action: string, c: (typeof COPY)[keyof typeof COPY]): stri
     case "post_approved": return c.approvedAction;
     case "post_changes_requested": return c.changesAction;
     case "post_comment_added": return c.commentAction;
-    default: return action.replaceAll("_", " ");
+    default: return action.replace(/_/g, " ");
   }
 }
 
