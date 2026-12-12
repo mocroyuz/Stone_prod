@@ -80,6 +80,13 @@ export async function createSharedWorkspace(name?: string): Promise<Workspace> {
   return result.workspace;
 }
 
+export async function deleteSharedWorkspace(workspaceId: string): Promise<void> {
+  await apiRequest<{ success: boolean; workspace_id: string }>("/api/workspaces", {
+    method: "DELETE",
+    body: JSON.stringify({ workspace_id: workspaceId }),
+  });
+}
+
 export async function leaveSharedWorkspace(workspaceId: string): Promise<void> {
   await apiRequest<{ success: boolean; workspace_id: string }>(
     "/api/workspaces/leave",
