@@ -48,6 +48,7 @@ const COPY = {
     activity: "Historique",
     noActivity: "Aucune activité pour cette publication.",
     postCreated: "a créé cette publication",
+    postPublished: "a publié cette publication",
     assigned: "a modifié l’attribution",
     requested: "a demandé une validation",
     approvedAction: "a approuvé la publication",
@@ -78,6 +79,7 @@ const COPY = {
     activity: "Activity",
     noActivity: "No activity for this post yet.",
     postCreated: "created this post",
+    postPublished: "published this post",
     assigned: "changed the assignment",
     requested: "requested approval",
     approvedAction: "approved the post",
@@ -92,6 +94,7 @@ const COPY = {
 function activityText(action: string, c: (typeof COPY)[keyof typeof COPY]): string {
   switch (action) {
     case "post_created": return c.postCreated;
+    case "post_published": return c.postPublished;
     case "post_assigned": return c.assigned;
     case "post_approval_requested": return c.requested;
     case "post_approved": return c.approvedAction;
