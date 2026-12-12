@@ -383,10 +383,17 @@ function writeTabToHash(tab: Tab) {
 const CREATE_VIEW_STORAGE_KEY = "create.view";
 const CREATE_HIDDEN_GROUPS_STORAGE_KEY = "create.hiddenGroups";
 
-function readStoredView(): View {
+function workspacePreferenceKey(base: string, workspaceId: string | null): string {
+  return `${base}:${workspaceId ?? "personal"}`;
+}
+
+function readStoredView(workspaceId: string | null): View {
   if (typeof window === "undefined") return "board";
   try {
-    const raw = window.localStorage.getItem(CREATE_VIEW_STORAGE_KEY);
+    const scoped = window.localStorage.getItem(
+      workspacePreferenceKey(CREATE_VIEW_STORAGE_KEY, workspaceId)
+    );
+    const raw = scoped ?? window.localStorage.getItem(CREATE_VIEW_STORAGE_KEY);
     if (raw === "board" || raw === "gallery") return raw;
   } catch {
     /* ignore */
@@ -420,8 +427,17 @@ function writeStoredIds(key: string, ids: string[]) {
   }
 }
 
-const readStoredHiddenGroups = () =>
-  readStoredIds(CREATE_HIDDEN_GROUPS_STORAGE_KEY);
+const readStoredHiddenGroups = (workspaceId: string | null) => {
+  const scopedKey = workspacePreferenceKey(CREATE_HIDDEN_GROUPS_STORAGE_KEY, workspaceId);
+  try {
+    if (window.localStorage.getItem(scopedKey) !== null) {
+      return readStoredIds(scopedKey);
+    }
+  } catch {
+    /* ignore */
+  }
+  return readStoredIds(CREATE_HIDDEN_GROUPS_STORAGE_KEY);
+};
 
 /* ───────── Données ───────── */
 
@@ -1921,6 +1937,8 @@ export default function Create() {
   const isDark = theme === "dark";
   const sidebarOffset = useSidebarOffset();
   const isMobile = useIsMobile();
+  const { activeWorkspace } = useWorkspace();
+  const preferenceScopeKey = activeWorkspace?.id ?? "personal";
 
   const lang = useLanguage();
   const c = COPY[lang];
@@ -1947,25 +1965,41 @@ export default function Create() {
   } = useBoard();
 
   const [tab, setTab] = useState<Tab>(tabFromHash);
-  const [view, setView] = useState<View>(readStoredView);
-  const [hiddenGroups, setHiddenGroups] = useState<string[]>(
-    readStoredHiddenGroups
+  const [view, setView] = useState<View>(() => readStoredView(activeWorkspace?.id ?? null));
+  const [hiddenGroups, setHiddenGroups] = useState<string[]>(() =>
+    readStoredHiddenGroups(activeWorkspace?.id ?? null)
   );
+  const [loadedPreferenceScope, setLoadedPreferenceScope] = useState(preferenceScopeKey);
   /** Filtre par tags (vide = pas de filtre). Non persisté. */
   const [activeTags, setActiveTags] = useState<string[]>([]);
   const [query] = useState("");
 
   useEffect(() => {
+    setView(readStoredView(activeWorkspace?.id ?? null));
+    setHiddenGroups(readStoredHiddenGroups(activeWorkspace?.id ?? null));
+    setActiveTags([]);
+    setLoadedPreferenceScope(preferenceScopeKey);
+  }, [preferenceScopeKey, activeWorkspace?.id]);
+
+  useEffect(() => {
+    if (loadedPreferenceScope !== preferenceScopeKey) return;
     try {
-      window.localStorage.setItem(CREATE_VIEW_STORAGE_KEY, view);
+      window.localStorage.setItem(
+        workspacePreferenceKey(CREATE_VIEW_STORAGE_KEY, activeWorkspace?.id ?? null),
+        view
+      );
     } catch {
       /* ignore */
     }
-  }, [view]);
+  }, [view, preferenceScopeKey, loadedPreferenceScope, activeWorkspace?.id]);
 
   useEffect(() => {
-    writeStoredIds(CREATE_HIDDEN_GROUPS_STORAGE_KEY, hiddenGroups);
-  }, [hiddenGroups]);
+    if (loadedPreferenceScope !== preferenceScopeKey) return;
+    writeStoredIds(
+      workspacePreferenceKey(CREATE_HIDDEN_GROUPS_STORAGE_KEY, activeWorkspace?.id ?? null),
+      hiddenGroups
+    );
+  }, [hiddenGroups, preferenceScopeKey, loadedPreferenceScope, activeWorkspace?.id]);
 
   /* ── Desktop : drag & drop ── */
   const [colDrag, setColDrag] = useState<string | null>(null);
@@ -2375,6 +2409,19 @@ export default function Create() {
                 >
                   {c.pageTitle}
                 </h1>
+                {activeWorkspace?.kind === "shared" && (
+                  <span
+                    title={activeWorkspace.name}
+                    className={[
+                      "max-w-[180px] truncate rounded-full border px-2.5 py-1 text-[11px] font-medium",
+                      isDark
+                        ? "border-white/[0.10] bg-white/[0.04] text-neutral-300"
+                        : "border-black/[0.08] bg-black/[0.025] text-neutral-600",
+                    ].join(" ")}
+                  >
+                    {activeWorkspace.name}
+                  </span>
+                )}
               </div>
               <div className="flex shrink-0 items-center gap-1 md:gap-2">
                 <IconButton
