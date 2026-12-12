@@ -2669,6 +2669,9 @@ export default function Settings(_props: SettingsProps) {
               {c.sectionTitles[active]}
             </h1>
             <div className="flex flex-col gap-5">
+              {active === "workspace" && (
+                <WorkspaceSection tokens={tokens} isDark={isDark} lang={lang} />
+              )}
               {active === "profile" && (
                 <ProfileSection tokens={tokens} notify={notify} c={c} />
               )}
@@ -2757,6 +2760,239 @@ export default function Settings(_props: SettingsProps) {
 
       {toastNode}
     </main>
+  );
+}
+
+function WorkspaceSection({
+  tokens,
+  isDark,
+  lang,
+}: {
+  tokens: Tokens;
+  isDark: boolean;
+  lang: Lang;
+}) {
+  const { user } = useUser();
+  const {
+    activeWorkspace,
+    inviteLink,
+    inviteMembers,
+    renameActiveWorkspace,
+    updateWorkspaceAvatar,
+    updateMemberRole,
+    removeWorkspaceMember,
+    transferOwnership,
+    updateRequirePostApproval,
+    deleteWorkspace,
+  } = useWorkspace();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const french = lang === "fr";
+
+  const members = useMemo<InviteWorkspaceMember[]>(
+    () => (activeWorkspace?.members || []).map((member) => ({
+      id: member.id,
+      name: member.name,
+      email: member.email || "",
+      avatar: member.avatar_url || undefined,
+      role: member.role,
+      pending: member.pending,
+      invitation_id: member.invitation_id,
+      invited_at: member.invited_at,
+      you: member.id === user?.id,
+    })),
+    [activeWorkspace?.members, user?.id]
+  );
+
+  if (!activeWorkspace || activeWorkspace.kind !== "shared") return null;
+
+  const canManage = activeWorkspace.role === "Owner" || activeWorkspace.role === "Admin";
+  const canAssignAdmin = activeWorkspace.role === "Owner";
+  const isOwner = activeWorkspace.role === "Owner" && activeWorkspace.owner_id === user?.id;
+  const joinedMembers = members.filter((member) => !member.pending);
+  const copy = french
+    ? {
+        description: "Gérez les paramètres et les accès de cet espace collaboratif.",
+        overview: "Espace de travail",
+        memberCount: "membres",
+        role: "Votre rôle",
+        manage: "Paramètres de l’espace",
+        invite: "Inviter des membres",
+        team: "Équipe et permissions",
+        teamDescription: "Les personnes qui partagent les publications, les canaux et le calendrier de cet espace.",
+        pending: "Invitation en attente",
+        approval: "Validation des publications",
+        approvalOn: "La validation est activée",
+        approvalOff: "La validation est désactivée",
+        approvalHint: "Les éditeurs peuvent envoyer leurs publications pour approbation par un Owner ou un Admin.",
+      }
+    : {
+        description: "Manage the settings and access for this collaborative workspace.",
+        overview: "Workspace",
+        memberCount: "members",
+        role: "Your role",
+        manage: "Workspace settings",
+        invite: "Invite members",
+        team: "Team and permissions",
+        teamDescription: "People who share this workspace’s posts, channels and calendar.",
+        pending: "Invitation pending",
+        approval: "Post approval",
+        approvalOn: "Approval is enabled",
+        approvalOff: "Approval is disabled",
+        approvalHint: "Editors can submit posts for review by an Owner or Admin.",
+      };
+
+  const toServiceMember = (member: InviteWorkspaceMember) => ({
+    id: member.id,
+    name: member.name,
+    email: member.email || null,
+    avatar_url: member.avatar || null,
+    role: member.role,
+    pending: member.pending,
+    invitation_id: member.invitation_id,
+  });
+
+  return (
+    <>
+      <SectionCard
+        title={copy.overview}
+        description={copy.description}
+        tokens={tokens}
+      >
+        <div className="flex flex-wrap items-center gap-4 py-1">
+          <div
+            className={cx(
+              "grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl border text-[18px] font-semibold",
+              tokens.cardBorder,
+              tokens.item
+            )}
+          >
+            {activeWorkspace.avatar_url ? (
+              <img src={activeWorkspace.avatar_url} alt="" className="h-full w-full object-cover" />
+            ) : (
+              activeWorkspace.name.slice(0, 1).toUpperCase()
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className={cx("truncate text-[15px] font-semibold", tokens.heading)}>
+              {activeWorkspace.name}
+            </p>
+            <p className={cx("mt-1 text-[12px]", tokens.body)}>
+              {copy.role}: {activeWorkspace.role}
+            </p>
+            <p className={cx("mt-0.5 text-[11px]", tokens.muted)}>
+              {joinedMembers.length} {copy.memberCount}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {canManage && (
+              <Button tokens={tokens} variant="secondary" onClick={() => setSettingsOpen(true)}>
+                {copy.manage}
+              </Button>
+            )}
+            {canManage && (
+              <Button tokens={tokens} onClick={() => setInviteOpen(true)}>
+                {copy.invite}
+              </Button>
+            )}
+          </div>
+        </div>
+      </SectionCard>
+
+      <SectionCard
+        title={copy.team}
+        description={copy.teamDescription}
+        tokens={tokens}
+      >
+        <div className="divide-y">
+          {members.map((member) => (
+            <div key={member.id} className="flex min-w-0 items-center gap-3 py-3">
+              <div className={cx("grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full border text-[11px] font-semibold", tokens.cardBorder, tokens.item)}>
+                {member.avatar ? (
+                  <img src={member.avatar} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  member.name.trim().slice(0, 1).toUpperCase() || "?"
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className={cx("truncate text-[12px] font-medium", tokens.heading)}>{member.name}</p>
+                <p className={cx("truncate text-[10px]", tokens.muted)}>
+                  {member.pending ? copy.pending : member.email}
+                </p>
+              </div>
+              <span className={cx("shrink-0 rounded-full px-2.5 py-1 text-[10px] font-medium", tokens.item)}>
+                {member.role}
+              </span>
+            </div>
+          ))}
+        </div>
+      </SectionCard>
+
+      <SectionCard
+        title={copy.approval}
+        description={copy.approvalHint}
+        tokens={tokens}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 py-1">
+          <div className="flex items-center gap-2">
+            <span className={cx("h-2 w-2 rounded-full", activeWorkspace.require_post_approval ? "bg-emerald-500" : "bg-neutral-400")} />
+            <span className={cx("text-[12px] font-medium", tokens.body)}>
+              {activeWorkspace.require_post_approval ? copy.approvalOn : copy.approvalOff}
+            </span>
+          </div>
+          {canManage && (
+            <Button tokens={tokens} variant="secondary" onClick={() => setSettingsOpen(true)}>
+              {copy.manage}
+            </Button>
+          )}
+        </div>
+      </SectionCard>
+
+      <WorkspaceSettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        isDark={isDark}
+        lang={lang}
+        workspaceId={activeWorkspace.id}
+        workspaceName={activeWorkspace.name}
+        workspaceAvatarUrl={activeWorkspace.avatar_url}
+        members={members}
+        canManage={canManage}
+        canAssignAdmin={canAssignAdmin}
+        onInviteMembers={() => {
+          setSettingsOpen(false);
+          setInviteOpen(true);
+        }}
+        onRename={renameActiveWorkspace}
+        onAvatarChange={canManage ? updateWorkspaceAvatar : undefined}
+        onRemoveMember={canManage ? removeWorkspaceMember : undefined}
+        onTransferOwnership={isOwner ? transferOwnership : undefined}
+        requirePostApproval={activeWorkspace.require_post_approval ?? false}
+        onRequirePostApprovalChange={canManage ? updateRequirePostApproval : undefined}
+        canDelete={isOwner}
+        onDelete={() => deleteWorkspace(activeWorkspace.id)}
+        onMemberRoleChange={(member, role) => updateMemberRole(toServiceMember(member), role)}
+      />
+
+      <InviteMembersModal
+        open={inviteOpen}
+        onClose={() => setInviteOpen(false)}
+        isDark={isDark}
+        lang={lang}
+        workspace={activeWorkspace.name}
+        workspaceId={activeWorkspace.id}
+        workspaceKind="shared"
+        workspaceAvatarUrl={activeWorkspace.avatar_url || undefined}
+        members={members}
+        inviteLink={inviteLink || undefined}
+        onInvite={inviteMembers}
+        onWorkspaceNameChange={renameActiveWorkspace}
+        onWorkspaceAvatarChange={updateWorkspaceAvatar}
+        canManageMembers={canManage}
+        canAssignAdmin={canAssignAdmin}
+        onMemberRoleChange={(member, role) => updateMemberRole(toServiceMember(member), role)}
+      />
+    </>
   );
 }
 
