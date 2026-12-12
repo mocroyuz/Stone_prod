@@ -26,11 +26,38 @@ export type Workspace = {
   updated_at?: string;
 };
 
-type WorkspaceResponse = { success: boolean; workspaces: Workspace[] };
+type WorkspaceMemberResponse = Omit<WorkspaceMember, "name" | "avatar_url"> & {
+  name?: string | null;
+  first_name?: string | null;
+  last_name?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  avatar_url?: string | null;
+  avatarUrl?: string | null;
+};
+
+type WorkspaceResponse = {
+  success: boolean;
+  workspaces: Array<Omit<Workspace, "members"> & { members: WorkspaceMemberResponse[] }>;
+};
 
 export async function fetchWorkspaces(): Promise<Workspace[]> {
   const result = await apiRequest<WorkspaceResponse>("/api/workspaces");
-  return Array.isArray(result.workspaces) ? result.workspaces : [];
+  return Array.isArray(result.workspaces)
+    ? result.workspaces.map((workspace) => ({
+        ...workspace,
+        members: workspace.members.map((member) => {
+          const firstName = member.first_name ?? member.firstName ?? "";
+          const lastName = member.last_name ?? member.lastName ?? "";
+          const profileName = `${firstName} ${lastName}`.trim();
+          return {
+            ...member,
+            name: profileName || member.name || member.email || "",
+            avatar_url: member.avatar_url ?? member.avatarUrl ?? null,
+          };
+        }),
+      }))
+    : [];
 }
 
 /** Enregistre la présence du membre et récupère les IDs des membres en ligne. */
