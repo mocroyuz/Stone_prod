@@ -849,6 +849,10 @@ export default function BottomBar({
         members={members}
         canManage={activeWorkspace?.role === "Owner" || activeWorkspace?.role === "Admin"}
         canAssignAdmin={activeWorkspace?.role === "Owner"}
+        onInviteMembers={() => {
+          setIsSettingsOpen(false);
+          setIsCollaboratorsOpen(true);
+        }}
         onRename={renameActiveWorkspace}
         onAvatarChange={activeWorkspace?.role === "Owner" || activeWorkspace?.role === "Admin" ? updateWorkspaceAvatar : undefined}
         onMemberRoleChange={(member, role) => updateMemberRole({
