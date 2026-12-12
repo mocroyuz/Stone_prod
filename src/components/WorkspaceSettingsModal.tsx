@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { createPortal } from "react-dom";
-import { Camera, Check, ChevronDown, Settings2, Users, X } from "lucide-react";
+import { Camera, Check, ChevronDown, Crown, Settings2, Trash2, Users, X } from "lucide-react";
 import { useDialog } from "../hooks/useDialog";
 import Avatar from "./Avatar";
 import { getWorkspaceAvatarColors } from "./workspaceAvatarColors";
@@ -23,6 +23,8 @@ type Props = {
   onRename: (name: string) => Promise<void>;
   onAvatarChange?: (file: File) => void | Promise<void>;
   onMemberRoleChange: (member: WorkspaceMember, role: InviteRole) => Promise<void>;
+  onRemoveMember?: (member: WorkspaceMember) => Promise<void>;
+  onTransferOwnership?: (member: WorkspaceMember) => Promise<void>;
   requirePostApproval?: boolean;
   onRequirePostApprovalChange?: (enabled: boolean) => Promise<void>;
   canDelete?: boolean;
@@ -44,6 +46,10 @@ const COPY = {
     invalidPhoto: "Utilisez une image PNG, JPEG, WebP ou GIF de moins de 2 Mo.",
     photoFailed: "Impossible de modifier la photo.",
     members: "Membres et permissions",
+    removeMember: "Retirer",
+    removeMemberConfirm: (name: string) => `Retirer ${name} de ce workspace ?`,
+    transferOwnership: "Transférer la propriété",
+    transferOwnershipConfirm: (name: string) => `Transférer la propriété de ce workspace à ${name} ? Tu deviendras Admin.`,
     inviteMembers: "Inviter des membres",
     memberCount: (count: number) => `${count} membre${count > 1 ? "s" : ""}`,
     owner: "Propriétaire",
@@ -79,6 +85,10 @@ const COPY = {
     invalidPhoto: "Use a PNG, JPEG, WebP or GIF image under 2 MB.",
     photoFailed: "Could not update the team photo.",
     members: "Members and permissions",
+    removeMember: "Remove",
+    removeMemberConfirm: (name: string) => `Remove ${name} from this workspace?`,
+    transferOwnership: "Transfer ownership",
+    transferOwnershipConfirm: (name: string) => `Transfer this workspace to ${name}? You will become an Admin.`,
     inviteMembers: "Invite members",
     memberCount: (count: number) => `${count} member${count === 1 ? "" : "s"}`,
     owner: "Owner",
@@ -117,6 +127,8 @@ export default function WorkspaceSettingsModal({
   onRename,
   onAvatarChange,
   onMemberRoleChange,
+  onRemoveMember,
+  onTransferOwnership,
   requirePostApproval = false,
   onRequirePostApprovalChange,
   canDelete = false,
@@ -178,6 +190,37 @@ export default function WorkspaceSettingsModal({
       setError(copy.saveFailed);
     } finally {
       setSavingName(false);
+    }
+  };
+
+  const handleRemoveMember = async (member: WorkspaceMember) => {
+    if (!onRemoveMember || busyMemberId || member.role === "Owner" || member.you) return;
+    if (!window.confirm(copy.removeMemberConfirm(member.name))) return;
+    setBusyMemberId(member.id);
+    setError("");
+    try {
+      await onRemoveMember(member);
+    } catch (e) {
+      console.error("[Stone] Could not remove workspace member:", e);
+      setError(lang === "fr" ? "Impossible de retirer ce membre ou cette invitation." : "Could not remove this member or invitation.");
+    } finally {
+      setBusyMemberId(null);
+    }
+  };
+
+  const handleTransferOwnership = async (member: WorkspaceMember) => {
+    if (!onTransferOwnership || busyMemberId || member.pending || member.role === "Owner" || member.you) return;
+    if (!window.confirm(copy.transferOwnershipConfirm(member.name))) return;
+    setBusyMemberId(member.id);
+    setError("");
+    try {
+      await onTransferOwnership(member);
+      setNotice("");
+    } catch (e) {
+      console.error("[Stone] Could not transfer workspace ownership:", e);
+      setError(lang === "fr" ? "Impossible de transférer la propriété." : "Could not transfer ownership.");
+    } finally {
+      setBusyMemberId(null);
     }
   };
 
@@ -389,18 +432,44 @@ export default function WorkspaceSettingsModal({
                     {member.role === "Owner" ? (
                       <span className={`text-[11px] font-medium ${muted}`}>{copy.owner}</span>
                     ) : (
-                      <div className="relative">
-                        <select
-                          aria-label={`Role of ${member.name}`}
-                          value={member.role}
-                          disabled={locked || busyMemberId === member.id}
-                          onChange={(event) => void changeRole(member, event.target.value as InviteRole)}
-                          className={`h-8 appearance-none rounded-lg border py-0 pl-2.5 pr-7 text-[11px] outline-none disabled:cursor-default disabled:opacity-60 ${field}`}
-                        >
-                          {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                          {!options.some((option) => option.value === member.role) && <option value={member.role}>{member.role}</option>}
-                        </select>
-                        <ChevronDown className={`pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 ${muted}`} />
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <div className="relative">
+                          <select
+                            aria-label={`Role of ${member.name}`}
+                            value={member.role}
+                            disabled={locked || busyMemberId === member.id}
+                            onChange={(event) => void changeRole(member, event.target.value as InviteRole)}
+                            className={`h-8 appearance-none rounded-lg border py-0 pl-2.5 pr-7 text-[11px] outline-none disabled:cursor-default disabled:opacity-60 ${field}`}
+                          >
+                            {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                            {!options.some((option) => option.value === member.role) && <option value={member.role}>{member.role}</option>}
+                          </select>
+                          <ChevronDown className={`pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 ${muted}`} />
+                        </div>
+                        {canAssignAdmin && onTransferOwnership && !member.pending && (
+                          <button
+                            type="button"
+                            title={copy.transferOwnership}
+                            aria-label={`${copy.transferOwnership}: ${member.name}`}
+                            disabled={busyMemberId === member.id || member.you}
+                            onClick={() => void handleTransferOwnership(member)}
+                            className={`grid h-8 w-8 cursor-pointer place-items-center rounded-lg transition-colors disabled:cursor-default disabled:opacity-30 ${isDark ? "text-neutral-400 hover:bg-white/[0.07] hover:text-amber-300" : "text-neutral-400 hover:bg-black/[0.04] hover:text-amber-600"}`}
+                          >
+                            <Crown className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                        {onRemoveMember && (
+                          <button
+                            type="button"
+                            title={copy.removeMember}
+                            aria-label={`${copy.removeMember}: ${member.name}`}
+                            disabled={!canManage || member.you || busyMemberId === member.id || (member.role === "Admin" && !canAssignAdmin)}
+                            onClick={() => void handleRemoveMember(member)}
+                            className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg text-rose-500/70 transition-colors hover:bg-rose-500/[0.07] hover:text-rose-600 disabled:cursor-default disabled:opacity-25"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
                       </div>
                     )}
                   </li>
