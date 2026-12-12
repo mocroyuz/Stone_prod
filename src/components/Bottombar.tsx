@@ -11,6 +11,7 @@ import { LogOut, Plus, Settings2, UserRound, Users } from "lucide-react";
 import NewIdeaModal, { type NewIdeaValues } from "./Newideamodal";
 import InviteMembersModal, { type WorkspaceMember } from "./InviteMembersModal";
 import WorkspaceSettingsModal from "./WorkspaceSettingsModal";
+import WorkspaceNotificationsButton from "./WorkspaceNotificationsButton";
 import { getWorkspaceAvatarColors } from "./workspaceAvatarColors";
 import { useUser } from "../contexts/UserContext";
 import { useWorkspace } from "../contexts/WorkspaceContext";
@@ -707,6 +708,16 @@ export default function BottomBar({
                 </div>
               )}
             </li>}
+
+            {activeWorkspace?.kind === "shared" && (
+              <li>
+                <WorkspaceNotificationsButton
+                  workspaceId={activeWorkspace.id}
+                  isDark={isDark}
+                  lang={lang}
+                />
+              </li>
+            )}
 
             {/* Le bouton Collaborateurs ne reste visible que tant qu'aucune team n'existe. */}
             {!hasSharedWorkspace && (
