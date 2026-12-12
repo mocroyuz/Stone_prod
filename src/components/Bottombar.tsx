@@ -577,7 +577,7 @@ export default function BottomBar({
                   role="menu"
                   aria-label="Workspaces"
                   className={[
-                    "bb-anim pointer-events-auto absolute bottom-full left-0 mb-4 w-[min(260px,calc(100vw-32px))] rounded-[18px] border p-1.5 backdrop-blur-xl",
+                    "bb-anim pointer-events-auto absolute bottom-full left-0 mb-4 w-[min(300px,calc(100vw-32px))] rounded-[18px] border p-1.5 backdrop-blur-xl",
                     menuTone,
                   ].join(" ")}
                 >
@@ -687,7 +687,7 @@ export default function BottomBar({
                     disabled={isCreatingWorkspace}
                     onClick={() => void handleCreateWorkspace()}
                     className={[
-                      "mt-1 flex w-full cursor-pointer items-center gap-3 rounded-[12px] border-t px-3 py-3 text-left transition-colors duration-200 ease-out",
+                      "mt-1 flex w-full cursor-pointer items-center gap-3 rounded-[12px] border-t px-4 py-2 text-left transition-colors duration-200 ease-out",
                       "disabled:cursor-wait disabled:opacity-60",
                       isDark
                         ? "border-white/10 text-neutral-300 hover:bg-white/[0.06]"
