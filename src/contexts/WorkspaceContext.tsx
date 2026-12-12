@@ -31,6 +31,7 @@ import {
   updateWorkspaceInvitationRole,
   sendWorkspacePresence,
   leaveSharedWorkspace,
+  deleteSharedWorkspace,
   type WorkspaceInviteResult,
 } from "../services/workspaces";
 
@@ -43,6 +44,7 @@ type WorkspaceContextValue = {
   refreshWorkspaces: () => Promise<Workspace[]>;
   switchWorkspace: (workspaceId: string) => void;
   leaveWorkspace: (workspaceId: string) => Promise<void>;
+  deleteWorkspace: (workspaceId: string) => Promise<void>;
   createShared: (name?: string) => Promise<Workspace>;
   renameActiveWorkspace: (name: string) => Promise<void>;
   updateWorkspaceAvatar: (file: File) => Promise<void>;
@@ -316,6 +318,29 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     }
   }, [workspaces, activeWorkspaceId, refreshWorkspaces, activateWorkspace]);
 
+  const deleteWorkspace = useCallback(async (workspaceId: string) => {
+    const target = workspaces.find((workspace) => workspace.id === workspaceId);
+    if (!target || target.kind !== "shared") {
+      throw new Error("Cet espace de travail partagé n’est plus disponible.");
+    }
+    if (target.owner_id !== user?.id || target.role !== "Owner") {
+      throw new Error("Seul le propriétaire peut supprimer cet espace.");
+    }
+
+    await deleteSharedWorkspace(workspaceId);
+    const wasActive = activeWorkspaceId === workspaceId;
+    const next = await refreshWorkspaces();
+
+    if (wasActive) {
+      const personal = next.find((workspace) => workspace.kind === "personal") || next[0];
+      if (personal) activateWorkspace(personal, true);
+      else {
+        try { window.localStorage.removeItem(ACTIVE_WORKSPACE_KEY); } catch { /* ignore */ }
+        navigate("home", { replace: true });
+      }
+    }
+  }, [workspaces, user?.id, activeWorkspaceId, refreshWorkspaces, activateWorkspace]);
+
   const createShared = useCallback(async (name?: string) => {
     // Re-check the server before creating. This keeps creation idempotent even
     // when the caller's workspace list was stale or another tab just created it.
@@ -422,6 +447,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     refreshWorkspaces,
     switchWorkspace,
     leaveWorkspace,
+    deleteWorkspace,
     createShared,
     renameActiveWorkspace,
     updateWorkspaceAvatar,
@@ -430,7 +456,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     acceptInvitation,
   }), [
     workspaces, activeWorkspace, loading, inviteLink, onlineMemberIds, refreshWorkspaces,
-    switchWorkspace, leaveWorkspace, createShared, renameActiveWorkspace, updateWorkspaceAvatar, inviteMembers, updateMemberRole, acceptInvitation,
+    switchWorkspace, leaveWorkspace, deleteWorkspace, createShared, renameActiveWorkspace, updateWorkspaceAvatar, inviteMembers, updateMemberRole, acceptInvitation,
   ]);
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
