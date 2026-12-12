@@ -858,6 +858,8 @@ export default function BottomBar({
         }}
         onRename={renameActiveWorkspace}
         onAvatarChange={activeWorkspace?.role === "Owner" || activeWorkspace?.role === "Admin" ? updateWorkspaceAvatar : undefined}
+        canDelete={activeWorkspace?.kind === "shared" && activeWorkspace?.role === "Owner"}
+        onDelete={() => activeWorkspace ? deleteWorkspace(activeWorkspace.id) : Promise.reject(new Error("No active workspace."))}
         onMemberRoleChange={(member, role) => updateMemberRole({
           id: member.id,
           name: member.name,
