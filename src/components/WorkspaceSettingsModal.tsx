@@ -23,6 +23,8 @@ type Props = {
   onRename: (name: string) => Promise<void>;
   onAvatarChange?: (file: File) => void | Promise<void>;
   onMemberRoleChange: (member: WorkspaceMember, role: InviteRole) => Promise<void>;
+  canDelete?: boolean;
+  onDelete?: () => Promise<void>;
 };
 
 const COPY = {
@@ -50,6 +52,10 @@ const COPY = {
     viewer: "Lecteur",
     editor: "Éditeur",
     admin: "Admin",
+    deleteWorkspace: "Supprimer l’espace de travail",
+    deleting: "Suppression…",
+    deleteConfirm: "Supprimer définitivement cet espace de travail ? Tous ses membres et contenus associés seront supprimés. Cette action est irréversible.",
+    deleteFailed: "Impossible de supprimer cet espace de travail.",
   },
   en: {
     title: "Collaboration settings",
@@ -75,6 +81,10 @@ const COPY = {
     viewer: "Viewer",
     editor: "Editor",
     admin: "Admin",
+    deleteWorkspace: "Delete workspace",
+    deleting: "Deleting…",
+    deleteConfirm: "Permanently delete this workspace? All members and associated content will be removed. This cannot be undone.",
+    deleteFailed: "Could not delete this workspace.",
   },
 } as const;
 
@@ -93,6 +103,8 @@ export default function WorkspaceSettingsModal({
   onRename,
   onAvatarChange,
   onMemberRoleChange,
+  canDelete = false,
+  onDelete,
 }: Props) {
   const copy = COPY[lang];
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -102,6 +114,7 @@ export default function WorkspaceSettingsModal({
   const [savedName, setSavedName] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [busyMemberId, setBusyMemberId] = useState<string | null>(null);
+  const [deletingWorkspace, setDeletingWorkspace] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
@@ -146,6 +159,22 @@ export default function WorkspaceSettingsModal({
       setError(copy.saveFailed);
     } finally {
       setSavingName(false);
+    }
+  };
+
+  const handleDeleteWorkspace = async () => {
+    if (!canDelete || !onDelete || deletingWorkspace) return;
+    if (!window.confirm(copy.deleteConfirm)) return;
+    setDeletingWorkspace(true);
+    setError("");
+    try {
+      await onDelete();
+      onClose();
+    } catch (e) {
+      console.error("[Stone] Could not delete shared workspace:", e);
+      setError(copy.deleteFailed);
+    } finally {
+      setDeletingWorkspace(false);
     }
   };
 
@@ -273,6 +302,18 @@ export default function WorkspaceSettingsModal({
                 <Check className="h-4 w-4" />
               </span>
             </div>
+            {canDelete && (
+              <div className={`mt-5 border-t pt-4 ${isDark ? "border-white/[0.08]" : "border-black/[0.06]"}`}>
+                <button
+                  type="button"
+                  onClick={() => void handleDeleteWorkspace()}
+                  disabled={deletingWorkspace}
+                  className="inline-flex h-9 items-center rounded-xl border border-rose-500/20 px-3 text-[12px] font-semibold text-rose-600 transition-colors hover:bg-rose-500/[0.07] disabled:cursor-wait disabled:opacity-60"
+                >
+                  {deletingWorkspace ? copy.deleting : copy.deleteWorkspace}
+                </button>
+              </div>
+            )}
           </section>
 
           <section>
