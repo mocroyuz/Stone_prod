@@ -551,22 +551,23 @@ export default function BottomBar({
                 ].join(" ")}
               >
                 <span className="flex shrink-0 items-center pl-1" aria-hidden="true">
-                  <span className="grid h-7 w-7 place-items-center overflow-hidden rounded-full border-2 border-white bg-zinc-200 text-zinc-600 dark:border-[#1c1c1e] dark:bg-zinc-700 dark:text-zinc-200">
-                    {user?.avatar_url ? (
-                      <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
-                    ) : (
-                      <UserRound className="h-4 w-4" strokeWidth={1.7} />
-                    )}
-                  </span>
-                  {activeWorkspace?.kind === "shared" && (
+                  {activeWorkspace?.kind === "shared" ? (
                     <span
-                      className="relative -ml-2 grid h-7 w-7 place-items-center overflow-hidden rounded-full border-2 border-white text-white dark:border-[#1c1c1e]"
+                      className="grid h-7 w-7 place-items-center overflow-hidden rounded-full border-2 border-white text-white dark:border-[#1c1c1e]"
                       style={!activeWorkspace.avatar_url ? getWorkspaceAvatarColors(activeWorkspace.id) : undefined}
                     >
                       {activeWorkspace.avatar_url ? (
                         <img src={activeWorkspace.avatar_url} alt="" className="h-full w-full object-cover" />
                       ) : (
                         <Users className="h-3.5 w-3.5" strokeWidth={2} />
+                      )}
+                    </span>
+                  ) : (
+                    <span className="grid h-7 w-7 place-items-center overflow-hidden rounded-full border-2 border-white bg-zinc-200 text-zinc-600 dark:border-[#1c1c1e] dark:bg-zinc-700 dark:text-zinc-200">
+                      {user?.avatar_url ? (
+                        <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
+                      ) : (
+                        <UserRound className="h-4 w-4" strokeWidth={1.7} />
                       )}
                     </span>
                   )}
