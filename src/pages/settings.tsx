@@ -13,10 +13,10 @@ import { navigate } from "../hooks/useHashRoute";
 import { settingsPath, sectionFromSlug, type SectionKey } from "../utils/settingsRoute";
 import { useTheme, type Theme } from "../hooks/useTheme";
 import { useUser, USER_PROFILE_UPDATED_EVENT } from "../contexts/UserContext";
-import { fetchIncomingWorkspaceInvitations, acceptIncomingWorkspaceInvitation, type IncomingWorkspaceInvitation } from "../services/workspaces";
+import { fetchIncomingWorkspaceInvitations, acceptIncomingWorkspaceInvitation, declineIncomingWorkspaceInvitation, type IncomingWorkspaceInvitation } from "../services/workspaces";
 import { INCOMING_INVITATIONS_CHANGED_EVENT, useIncomingInvitationCount } from "../hooks/useIncomingInvitationCount";
 import { notifyMfaStatusChanged, useMfaNudge } from "../hooks/useMfaNudge";
-import { CalendarClock, CheckCircle2, Users as UsersLucide } from "lucide-react";
+import { CalendarClock, CheckCircle2, X, Users as UsersLucide } from "lucide-react";
 import {
   CHANNELS,
   type Channel,
@@ -2691,6 +2691,7 @@ function IncomingInvitationsSection({ tokens, lang, notify }: { tokens: Tokens; 
   const [invitations, setInvitations] = useState<IncomingWorkspaceInvitation[]>([]);
   const [loading, setLoading] = useState(true);
   const [accepting, setAccepting] = useState<string | null>(null);
+  const [declining, setDeclining] = useState<string | null>(null);
   const [loadError, setLoadError] = useState(false);
   const french = lang === "fr";
 
@@ -2723,6 +2724,21 @@ function IncomingInvitationsSection({ tokens, lang, notify }: { tokens: Tokens; 
       notify(error instanceof Error ? error.message : (french ? "Impossible d’accepter l’invitation." : "Could not accept the invitation."), "error");
     } finally {
       setAccepting(null);
+    }
+  };
+
+  const decline = async (invitation: IncomingWorkspaceInvitation) => {
+    if (accepting || declining) return;
+    setDeclining(invitation.id);
+    try {
+      await declineIncomingWorkspaceInvitation(invitation.id);
+      setInvitations((current) => current.filter((item) => item.id !== invitation.id));
+      window.dispatchEvent(new Event(INCOMING_INVITATIONS_CHANGED_EVENT));
+      notify(french ? "Invitation refusée." : "Invitation declined.");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : (french ? "Impossible de refuser l’invitation." : "Could not decline the invitation."), "error");
+    } finally {
+      setDeclining(null);
     }
   };
 
@@ -2826,21 +2842,42 @@ function IncomingInvitationsSection({ tokens, lang, notify }: { tokens: Tokens; 
                       ? (french ? `Expire le ${expiry}` : `Expires ${expiry}`)
                       : (french ? "Invitation temporaire" : "Time-limited invitation")}
                   </p>
-                  <button
-                    type="button"
-                    disabled={accepting !== null}
-                    onClick={() => void accept(invitation)}
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#17191d] px-4 text-[12px] font-semibold text-white shadow-sm transition-[transform,opacity] hover:opacity-85 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-[#17191d]"
-                  >
-                    {accepting === invitation.id ? (
-                      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-r-transparent" />
-                    ) : (
-                      <CheckCircle2 className="h-4 w-4" />
-                    )}
-                    {accepting === invitation.id
-                      ? (french ? "Acceptation…" : "Accepting…")
-                      : (french ? "Accepter l’invitation" : "Accept invite")}
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={accepting !== null || declining !== null}
+                      onClick={() => void decline(invitation)}
+                      className={cx(
+                        "inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-3.5 text-[12px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+                        tokens.cardBorder,
+                        "text-rose-600 hover:bg-rose-500/10 dark:text-rose-400"
+                      )}
+                    >
+                      {declining === invitation.id ? (
+                        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-r-transparent" />
+                      ) : (
+                        <X className="h-4 w-4" />
+                      )}
+                      {declining === invitation.id
+                        ? (french ? "Refus…" : "Declining…")
+                        : (french ? "Refuser" : "Decline")}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={accepting !== null || declining !== null}
+                      onClick={() => void accept(invitation)}
+                      className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#17191d] px-4 text-[12px] font-semibold text-white shadow-sm transition-[transform,opacity] hover:opacity-85 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-[#17191d]"
+                    >
+                      {accepting === invitation.id ? (
+                        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-r-transparent" />
+                      ) : (
+                        <CheckCircle2 className="h-4 w-4" />
+                      )}
+                      {accepting === invitation.id
+                        ? (french ? "Acceptation…" : "Accepting…")
+                        : (french ? "Accepter l’invitation" : "Accept invite")}
+                    </button>
+                  </div>
                 </div>
               </section>
             );
