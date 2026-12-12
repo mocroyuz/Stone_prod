@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { useDialog } from "../hooks/useDialog";
 import Avatar from "./Avatar";
+import { invitationIdentity } from "../utils/invitationIdentity";
 
 export type InviteRole = "Viewer" | "Editor" | "Admin";
 type Lang = "en" | "fr";
@@ -119,7 +120,6 @@ const COPY: Record<Lang, {
   members: string;
   sentInvitations: string;
   invitationLog: string;
-  invitationSentTo: string;
   awaitingAcceptance: string;
   memberCount: (count: number) => string;
   emptyMembers: string;
@@ -169,7 +169,6 @@ const COPY: Record<Lang, {
     members: "Collaborators",
     sentInvitations: "Invitations sent",
     invitationLog: "Invitation activity",
-    invitationSentTo: "Invitation sent to",
     awaitingAcceptance: "Awaiting acceptance",
     memberCount: (count) => String(count),
     emptyMembers: "No collaborators have been added yet.",
@@ -222,7 +221,6 @@ const COPY: Record<Lang, {
     members: "Collaborateurs",
     sentInvitations: "Invitations envoyées",
     invitationLog: "Journal des invitations",
-    invitationSentTo: "Invitation envoyée à",
     awaitingAcceptance: "En attente",
     memberCount: (count) => String(count),
     emptyMembers: "Aucun collaborateur n’a encore été ajouté.",
@@ -1225,30 +1223,41 @@ export default function InviteMembersModal({
                   <li className={`rounded-xl border border-dashed px-3 py-4 text-center text-[12px] ${isDark ? "border-white/10 text-zinc-500" : "border-zinc-200 text-zinc-400"}`}>
                     {lang === "fr" ? "Les invitations envoyées apparaîtront ici." : "Invitations you send will appear here."}
                   </li>
-                ) : sentInvitationLogs.map((member) => (
-                  <li
-                    key={member.id}
-                    className={`flex min-w-0 items-center gap-3 rounded-xl border px-3 py-3 ${isDark ? "border-white/[0.08] bg-white/[0.035]" : "border-zinc-200/80 bg-zinc-50/70"}`}
-                  >
-                    <Avatar
-                      name={member.name}
-                      photoUrl={member.avatar}
-                      isDark={isDark}
-                      sizeClass="h-9 w-9"
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[12px] font-semibold">
-                        {copy.invitationSentTo} <span className="font-bold">{member.email}</span>
+                ) : sentInvitationLogs.map((member) => {
+                  // Photo de profil + prénom nom + email de la personne invitée.
+                  const identity = invitationIdentity(member);
+                  const primary = identity.displayName ?? identity.email;
+                  return (
+                    <li
+                      key={member.id}
+                      data-invitation-log-item
+                      className={`flex min-w-0 items-center gap-3 rounded-xl border px-3 py-3 ${isDark ? "border-white/[0.08] bg-white/[0.035]" : "border-zinc-200/80 bg-zinc-50/70"}`}
+                    >
+                      <Avatar
+                        name={primary}
+                        photoUrl={member.avatar}
+                        isDark={isDark}
+                        sizeClass="h-10 w-10"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span data-invitation-name className="block truncate text-[13px] font-semibold leading-tight" title={primary}>
+                          {primary}
+                        </span>
+                        {identity.displayName && (
+                          <span data-invitation-email className={`mt-0.5 block truncate text-[12px] leading-tight ${muted}`} title={identity.email}>
+                            {identity.email}
+                          </span>
+                        )}
+                        <span className={`mt-1 block truncate text-[11px] ${muted}`}>
+                          {member.role} · {formatInvitationTimestamp(member.invited_at, lang)}
+                        </span>
                       </span>
-                      <span className={`mt-1 block text-[11px] ${muted}`}>
-                        {member.role} · {formatInvitationTimestamp(member.invited_at, lang)}
+                      <span className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-medium ${isDark ? "bg-white/[0.07] text-zinc-300" : "bg-white text-zinc-500"}`}>
+                        {copy.awaitingAcceptance}
                       </span>
-                    </span>
-                    <span className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-medium ${isDark ? "bg-white/[0.07] text-zinc-300" : "bg-white text-zinc-500"}`}>
-                      {copy.awaitingAcceptance}
-                    </span>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
           </section>
 
