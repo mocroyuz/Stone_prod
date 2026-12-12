@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import StoneBoot from "./components/StoneBoot";
 import StoneLoading from "./components/StoneLoading";
@@ -502,8 +502,20 @@ function AppContent(props: AppContentProps) {
   const { user } = useUser();
   const { activeWorkspace } = useWorkspace();
   const activeWorkspaceId = activeWorkspace?.id ?? null;
+  const previousWorkspaceId = useRef(activeWorkspaceId);
   const [bootShown, setBootShown] = useState(props.skipInitialBoot);
   const route = normalizeRoute(props.route);
+
+  useEffect(() => {
+    const previousId = previousWorkspaceId.current;
+    previousWorkspaceId.current = activeWorkspaceId;
+
+    // Ignore initial workspace hydration; replay StoneBoot only for an
+    // actual switch between two already-selected workspaces.
+    if (previousId && activeWorkspaceId && previousId !== activeWorkspaceId) {
+      setBootShown(false);
+    }
+  }, [activeWorkspaceId]);
 
   useEffect(() => {
     const userId = user?.id;
@@ -679,9 +691,6 @@ function AppContent(props: AppContentProps) {
     setBootShown(true);
   }, []);
 
-  // StoneBoot is an initial app-entry animation only. Do not reset it
-  // when auth/workspace context updates, otherwise workspace switches can
-  // replay the full-screen boot animation.
   return (
     <>
       <Suspense fallback={<StoneLoading />}>
