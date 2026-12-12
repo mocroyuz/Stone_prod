@@ -275,14 +275,11 @@ export default function BottomBar({
     }];
   }, [activeWorkspace, user]);
 
-  // Le sélecteur n'apparaît qu'une fois qu'un autre utilisateur a réellement
-  // rejoint un workspace partagé. Les invitations en attente ne suffisent pas.
-  const hasPopulatedSharedWorkspace = useMemo(
-    () => workspaces.some((workspace) =>
-      workspace.kind === "shared" &&
-      workspace.members?.some((member) => !member.pending && member.id !== user?.id)
-    ),
-    [workspaces, user?.id]
+  // Dès qu'une team existe, on affiche le sélecteur et on retire le bouton
+  // Collaborateurs de la barre inférieure.
+  const hasSharedWorkspace = useMemo(
+    () => workspaces.some((workspace) => workspace.kind === "shared"),
+    [workspaces]
   );
 
   const canCreateContent = activeWorkspace?.kind !== "shared" || activeWorkspace.role !== "Viewer";
@@ -391,13 +388,6 @@ export default function BottomBar({
       setLeavingWorkspaceId(null);
     }
   }, [c, leaveWorkspace]);
-
-  const handleSettingsClick = useCallback(() => {
-    setIsAddMenuOpen(false);
-    setIsWorkspaceMenuOpen(false);
-    setIsCollaboratorsOpen(false);
-    setIsSettingsOpen(true);
-  }, []);
 
   const handleAddClick = useCallback(() => {
     if (!canCreateContent) return;
@@ -566,7 +556,7 @@ export default function BottomBar({
             ].join(" ")}
           >
             {/* Sélecteur masqué tant qu’aucun workspace partagé n’a de véritable membre invité, sauf si on est déjà dans un workspace partagé (pour pouvoir en sortir). */}
-            {(hasPopulatedSharedWorkspace || activeWorkspace?.kind === "shared") && <li className="relative">
+            {(hasSharedWorkspace || activeWorkspace?.kind === "shared") && <li className="relative">
               <button
                 type="button"
                 aria-label={activeWorkspace?.name || "Switch workspace"}
@@ -668,6 +658,31 @@ export default function BottomBar({
                         </span>
                         {activeWorkspace?.id === workspace.id && <span aria-hidden className="text-[12px]">✓</span>}
                       </button>
+                      {workspace.kind === "shared" && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          aria-label={(lang === "fr" ? "Paramètres de collaboration" : "Collaboration settings") + ": " + workspace.name}
+                          title={lang === "fr" ? "Paramètres" : "Settings"}
+                          aria-haspopup="dialog"
+                          aria-expanded={isSettingsOpen && activeWorkspace?.id === workspace.id}
+                          onClick={() => {
+                            switchWorkspace(workspace.id);
+                            setIsWorkspaceMenuOpen(false);
+                            setIsCollaboratorsOpen(false);
+                            setIsSettingsOpen(true);
+                          }}
+                          className={[
+                            "grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-[10px] transition-colors duration-200 ease-out",
+                            isDark
+                              ? "text-neutral-300 hover:bg-white/[0.08] hover:text-white"
+                              : "text-neutral-500 hover:bg-black/[0.05] hover:text-black",
+                            focusRing,
+                          ].join(" ")}
+                        >
+                          <Settings2 className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
+                        </button>
+                      )}
                       {workspace.kind === "shared" && workspace.role !== "Owner" && (
                         <button
                           type="button"
@@ -692,42 +707,24 @@ export default function BottomBar({
               )}
             </li>}
 
-            {/* Collaborateurs */}
-            <li>
-              <button
-                type="button"
-                aria-label={c.collaboratorsLabel}
-                title={c.collaboratorsTitle}
-                aria-haspopup="dialog"
-                aria-expanded={isCollaboratorsOpen}
-                aria-controls="stone-invite-members-dialog"
-                onClick={handleCollaboratorsClick}
-                className={[
-                  "bb-motion relative flex h-12 w-12 cursor-pointer items-center justify-center rounded-full ",
-                  focusRing,
-                  collaboratorsTone,
-                ].join(" ")}
-              >
-                {CollaboratorsIcon}
-              </button>
-            </li>
-
-            {activeWorkspace?.kind === "shared" && (
+            {/* Le bouton Collaborateurs ne reste visible que tant qu'aucune team n'existe. */}
+            {!hasSharedWorkspace && (
               <li>
                 <button
                   type="button"
-                  aria-label={lang === "fr" ? "Paramètres de collaboration" : "Collaboration settings"}
-                  title={lang === "fr" ? "Paramètres" : "Settings"}
+                  aria-label={c.collaboratorsLabel}
+                  title={c.collaboratorsTitle}
                   aria-haspopup="dialog"
-                  aria-expanded={isSettingsOpen}
-                  onClick={handleSettingsClick}
+                  aria-expanded={isCollaboratorsOpen}
+                  aria-controls="stone-invite-members-dialog"
+                  onClick={handleCollaboratorsClick}
                   className={[
-                    "bb-motion flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border ",
+                    "bb-motion relative flex h-12 w-12 cursor-pointer items-center justify-center rounded-full ",
                     focusRing,
                     collaboratorsTone,
                   ].join(" ")}
                 >
-                  <Settings2 className="h-4 w-4" strokeWidth={1.8} />
+                  {CollaboratorsIcon}
                 </button>
               </li>
             )}
