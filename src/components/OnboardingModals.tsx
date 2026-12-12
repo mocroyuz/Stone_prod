@@ -26,6 +26,7 @@ import {
   PinterestIcon,
   ThreadsIcon,
 } from "./IntegrationIcons";
+import { readActiveWorkspaceId } from "../utils/activeWorkspace";
 
 /* ============================================================================
    TYPES + STORAGE
@@ -59,18 +60,9 @@ const ICONS: Record<OnboardingChannelKey, IconComponent> = {
 };
 
 const QUEUE_KEY = "stone:onboarding:frequency";
-const ACTIVE_WORKSPACE_KEY = "stone:active-workspace";
 const LEGACY_GOAL_KEY = (key: string) => `stone:posting-goal:${key}`;
 const GOAL_KEY = (workspaceId: string, key: string) =>
   `stone:posting-goal:${workspaceId}:${key}`;
-
-function currentWorkspaceId(): string | null {
-  try {
-    return localStorage.getItem(ACTIVE_WORKSPACE_KEY);
-  } catch {
-    return null;
-  }
-}
 
 export function queueFrequencyOnboarding(account: OnboardingAccount) {
   try {
@@ -99,7 +91,7 @@ function clearQueued() {
 
 function saveGoal(key: string, postsPerWeek: number) {
   try {
-    const workspaceId = currentWorkspaceId();
+    const workspaceId = readActiveWorkspaceId();
     const storageKey = workspaceId ? GOAL_KEY(workspaceId, key) : LEGACY_GOAL_KEY(key);
     localStorage.setItem(storageKey, String(postsPerWeek));
   } catch {
@@ -109,7 +101,7 @@ function saveGoal(key: string, postsPerWeek: number) {
 
 export function readPostingGoal(
   key: string,
-  workspaceId: string | null = currentWorkspaceId()
+  workspaceId: string | null = readActiveWorkspaceId()
 ): number | null {
   try {
     const scopedValue = workspaceId

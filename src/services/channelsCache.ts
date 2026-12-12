@@ -1,4 +1,6 @@
 // src/services/channelsCache.ts
+import { readActiveWorkspaceId } from "../utils/activeWorkspace";
+
 export type Connection = {
   connected: boolean;
   handle?: string;
@@ -50,7 +52,6 @@ const CACHE_PREFIXES: Record<CacheProvider, string> = {
 };
 
 const memoryCache = new Map<string, CachedProfile>();
-const ACTIVE_WORKSPACE_KEY = "stone:active-workspace";
 
 /**
  * Les canaux connectés dépendent du workspace actif : le cache est donc
@@ -60,7 +61,7 @@ const ACTIVE_WORKSPACE_KEY = "stone:active-workspace";
 function workspaceScope(): string {
   if (typeof window === "undefined") return "";
   try {
-    const id = window.localStorage.getItem(ACTIVE_WORKSPACE_KEY);
+    const id = readActiveWorkspaceId();
     return id ? `:${id}` : "";
   } catch {
     return "";

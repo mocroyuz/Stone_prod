@@ -9,6 +9,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import { readActiveWorkspaceId } from "../utils/activeWorkspace";
 import { useDialog } from "../hooks/useDialog";
 import { createPortal } from "react-dom";
 import { navigate } from "../hooks/useHashRoute";
@@ -2032,7 +2033,7 @@ const HOME_CHANNEL_STORAGE_KEY = "home.insights.channelKey";
 /** Les préférences de la Home sont propres à chaque workspace. */
 function homeStorageKey(base: string): string {
   try {
-    const id = window.localStorage.getItem("stone:active-workspace");
+    const id = readActiveWorkspaceId();
     return id ? `${base}:${id}` : base;
   } catch {
     return base;

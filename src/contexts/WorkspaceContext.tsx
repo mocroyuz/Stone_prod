@@ -12,11 +12,12 @@ import { useUser, USER_PROFILE_UPDATED_EVENT } from "./UserContext";
 import { navigate } from "../hooks/useHashRoute";
 import { INCOMING_INVITATIONS_CHANGED_EVENT } from "../hooks/useIncomingInvitationCount";
 import {
+  findWorkspaceBySlug,
   isWorkspaceHomeRoot,
   readWorkspaceSlugFromPath,
-  slugifyWorkspaceName,
   workspaceHomePath,
 } from "../utils/workspaceRouting";
+import { readActiveWorkspaceId, writeActiveWorkspaceId } from "../utils/activeWorkspace";
 import {
   acceptWorkspaceInvitation,
   createSharedWorkspace,
@@ -61,7 +62,6 @@ type WorkspaceContextValue = {
 };
 
 const WorkspaceContext = createContext<WorkspaceContextValue | undefined>(undefined);
-const ACTIVE_WORKSPACE_KEY = "stone:active-workspace";
 const WORKSPACE_CHANGED_EVENT = "stone:workspace-changed";
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
@@ -84,17 +84,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       const next = await fetchWorkspaces();
       setWorkspaces(next);
       setActiveWorkspaceId((current) => {
-        const stored = (() => {
-          try { return window.localStorage.getItem(ACTIVE_WORKSPACE_KEY); }
-          catch { return null; }
-        })();
+        const stored = readActiveWorkspaceId();
 
         // A named home URL is authoritative: /home/brand-studio opens that
         // workspace even when localStorage still points to another one.
         const routeSlug = readWorkspaceSlugFromPath();
-        const fromRoute = routeSlug
-          ? next.find((item) => slugifyWorkspaceName(item.name) === routeSlug)
-          : undefined;
+        const fromRoute = routeSlug ? findWorkspaceBySlug(next, routeSlug) : undefined;
 
         // Otherwise preserve the persisted/current selection before falling
         // back to the personal workspace.
@@ -104,13 +99,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         const personal = next.find((item) => item.kind === "personal");
         const resolvedId = selected?.id || personal?.id || next[0]?.id || null;
 
-        if (resolvedId) {
-          try { window.localStorage.setItem(ACTIVE_WORKSPACE_KEY, resolvedId); }
-          catch { /* storage unavailable */ }
-        } else {
-          try { window.localStorage.removeItem(ACTIVE_WORKSPACE_KEY); }
-          catch { /* storage unavailable */ }
-        }
+        writeActiveWorkspaceId(resolvedId);
         return resolvedId;
       });
       return next;
@@ -119,12 +108,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     }
   }, [user?.id]);
 
-  const activateWorkspace = useCallback((workspace: Workspace, replace = false) => {
-    try { window.localStorage.setItem(ACTIVE_WORKSPACE_KEY, workspace.id); }
-    catch { /* storage unavailable */ }
+  // `list` sert à départager les espaces de même nom dans l'URL ; après un
+  // rechargement, passer la liste fraîche plutôt que celle du rendu courant.
+  const activateWorkspace = useCallback((workspace: Workspace, list: Workspace[], replace = false) => {
+    writeActiveWorkspaceId(workspace.id);
     setInviteLink(null);
     setActiveWorkspaceId(workspace.id);
-    navigate(workspaceHomePath(workspace), { replace });
+    navigate(workspaceHomePath(workspace, list), { replace });
   }, []);
 
   const removeWorkspaceMemberFromTeam = useCallback(async (member: Pick<WorkspaceMember, "id" | "role" | "pending" | "invitation_id">) => {
@@ -168,7 +158,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     window.dispatchEvent(new Event(INCOMING_INVITATIONS_CHANGED_EVENT));
     const next = await refreshWorkspaces();
     const joinedWorkspace = next.find((workspace) => workspace.id === workspaceId);
-    if (joinedWorkspace) activateWorkspace(joinedWorkspace, true);
+    if (joinedWorkspace) activateWorkspace(joinedWorkspace, next, true);
   }, [refreshWorkspaces, activateWorkspace]);
 
   useEffect(() => {
@@ -197,21 +187,25 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       const routeSlug = readWorkspaceSlugFromPath();
 
       if (routeSlug) {
-        const routeWorkspace = workspaces.find(
-          (workspace) => slugifyWorkspaceName(workspace.name) === routeSlug
-        );
+        const routeWorkspace = findWorkspaceBySlug(workspaces, routeSlug);
         if (routeWorkspace) {
           lastRouteRefreshRef.current = null;
-          try {
-            window.localStorage.setItem(ACTIVE_WORKSPACE_KEY, routeWorkspace.id);
-          } catch { /* storage unavailable */ }
+          writeActiveWorkspaceId(routeWorkspace.id);
           if (routeWorkspace.id !== activeWorkspaceId) {
             setInviteLink(null);
             setActiveWorkspaceId(routeWorkspace.id);
           }
         } else if (lastRouteRefreshRef.current !== routeSlug) {
           lastRouteRefreshRef.current = routeSlug;
-          void refreshWorkspaces().catch((error) => {
+          void refreshWorkspaces().then((next) => {
+            // Accès retiré, espace supprimé ou renommé : ne pas rester sur une
+            // URL qui afficherait un autre espace que celui qu'elle annonce.
+            if (readWorkspaceSlugFromPath() !== routeSlug || findWorkspaceBySlug(next, routeSlug)) return;
+            const storedId = readActiveWorkspaceId();
+            const fallback = next.find((item) => item.id === storedId)
+              || next.find((item) => item.kind === "personal");
+            if (fallback) navigate(workspaceHomePath(fallback, next), { replace: true });
+          }).catch((error) => {
             console.error("[Stone] Could not resolve workspace from Home URL:", error);
           });
         }
@@ -220,12 +214,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
       if (isWorkspaceHomeRoot()) {
         lastRouteRefreshRef.current = null;
-        let storedId: string | null = null;
-        try { storedId = window.localStorage.getItem(ACTIVE_WORKSPACE_KEY); }
-        catch { /* storage unavailable */ }
+        const storedId = readActiveWorkspaceId();
         const selected = workspaces.find((workspace) => workspace.id === storedId);
         if (selected?.kind === "shared") {
-          navigate(workspaceHomePath(selected), { replace: true });
+          navigate(workspaceHomePath(selected, workspaces), { replace: true });
         }
         return;
       }
@@ -311,7 +303,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!user?.id || !activeWorkspaceId) return;
-    try { window.localStorage.setItem(ACTIVE_WORKSPACE_KEY, activeWorkspaceId); } catch { /* storage unavailable */ }
+    writeActiveWorkspaceId(activeWorkspaceId);
     window.dispatchEvent(new CustomEvent(WORKSPACE_CHANGED_EVENT, {
       detail: { workspaceId: activeWorkspaceId },
     }));
@@ -320,7 +312,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const switchWorkspace = useCallback((workspaceId: string) => {
     const workspace = workspaces.find((item) => item.id === workspaceId);
     if (!workspace) return;
-    activateWorkspace(workspace);
+    activateWorkspace(workspace, workspaces);
   }, [workspaces, activateWorkspace]);
 
   const leaveWorkspace = useCallback(async (workspaceId: string) => {
@@ -339,10 +331,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     if (wasActive) {
       const fallback = next.find((workspace) => workspace.kind === "personal") || next[0];
       if (fallback) {
-        activateWorkspace(fallback, true);
+        activateWorkspace(fallback, next, true);
       } else {
-        try { window.localStorage.removeItem(ACTIVE_WORKSPACE_KEY); }
-        catch { /* storage unavailable */ }
+        writeActiveWorkspaceId(null);
         navigate("home", { replace: true });
       }
     }
@@ -363,9 +354,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
     if (wasActive) {
       const personal = next.find((workspace) => workspace.kind === "personal") || next[0];
-      if (personal) activateWorkspace(personal, true);
+      if (personal) activateWorkspace(personal, next, true);
       else {
-        try { window.localStorage.removeItem(ACTIVE_WORKSPACE_KEY); } catch { /* ignore */ }
+        writeActiveWorkspaceId(null);
         navigate("home", { replace: true });
       }
     }
@@ -375,7 +366,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     const created = await createSharedWorkspace(name);
     const next = await refreshWorkspaces();
     const resolved = next.find((workspace) => workspace.id === created.id) || created;
-    activateWorkspace(resolved);
+    activateWorkspace(resolved, next);
     return resolved;
   }, [refreshWorkspaces, activateWorkspace]);
 
@@ -390,7 +381,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     await renameWorkspace(activeWorkspaceId, name);
     const next = await refreshWorkspaces();
     const renamed = next.find((workspace) => workspace.id === activeWorkspaceId);
-    if (renamed) activateWorkspace(renamed, true);
+    if (renamed) activateWorkspace(renamed, next, true);
   }, [activeWorkspaceId, refreshWorkspaces, activateWorkspace]);
 
   const updateWorkspaceAvatar = useCallback(async (file: File) => {

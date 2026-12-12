@@ -6,6 +6,8 @@
 
 // Les appels API passent par le proxy same-origin Vercel (/api/*).
 // Cela permet au navigateur de gérer le cookie de session HttpOnly sans cookie tiers.
+import { readActiveWorkspaceId } from "../utils/activeWorkspace";
+
 export const API_BASE_URL = "";
 
 const API_REQUEST_TIMEOUT_MS = 60_000;
@@ -562,7 +564,7 @@ export async function apiRequest<T>(
       endpoint.startsWith("/api/mfa/");
     const activeWorkspaceId = isWorkspaceBootstrap
       ? null
-      : window.localStorage.getItem("stone:active-workspace");
+      : readActiveWorkspaceId();
     if (activeWorkspaceId) headers.set("X-Stone-Workspace-Id", activeWorkspaceId);
   } catch {
     // Le workspace personnel reste la valeur de repli côté serveur.
