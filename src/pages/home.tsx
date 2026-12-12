@@ -2880,12 +2880,6 @@ export default function Home() {
   }, [now, lang]);
 
   const displayName = fullName || "adamnolke";
-  const workspaceDisplayName =
-    activeWorkspace?.kind === "shared" && activeWorkspace.name
-      ? activeWorkspace.name
-      : lang === "fr"
-        ? "Espace personnel"
-        : "Personal workspace";
   const compact = (n: number) =>
     new Intl.NumberFormat(numLocale(lang), {
       notation: "compact",
@@ -2958,14 +2952,16 @@ export default function Home() {
                   >
                     {greeting}, {isTeam && activeWorkspace ? activeWorkspace.name : displayName}!
                   </h1>
-                  <p
-                    className={[
-                      "break-words text-[clamp(18px,5vw,24px)] font-semibold leading-[1.15] tracking-[-0.035em] sm:truncate",
-                      strongClass(isDark),
-                    ].join(" ")}
-                  >
-                    You are in {workspaceDisplayName}
-                  </p>
+                  {isTeam && activeWorkspace?.name && (
+                    <p
+                      className={[
+                        "break-words text-[clamp(18px,5vw,24px)] font-semibold leading-[1.15] tracking-[-0.035em] sm:truncate",
+                        strongClass(isDark),
+                      ].join(" ")}
+                    >
+                      You are in {activeWorkspace.name}
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="ml-auto hidden shrink-0 items-center gap-5 sm:flex sm:self-center">
