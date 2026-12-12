@@ -19,6 +19,7 @@ type Props = {
   members: WorkspaceMember[];
   canManage: boolean;
   canAssignAdmin: boolean;
+  onInviteMembers: () => void;
   onRename: (name: string) => Promise<void>;
   onAvatarChange?: (file: File) => void | Promise<void>;
   onMemberRoleChange: (member: WorkspaceMember, role: InviteRole) => Promise<void>;
@@ -39,6 +40,7 @@ const COPY = {
     invalidPhoto: "Utilisez une image PNG, JPEG, WebP ou GIF de moins de 2 Mo.",
     photoFailed: "Impossible de modifier la photo.",
     members: "Membres et permissions",
+    inviteMembers: "Inviter des membres",
     memberCount: (count: number) => `${count} membre${count > 1 ? "s" : ""}`,
     owner: "Propriétaire",
     invited: "Invitation en attente",
@@ -63,6 +65,7 @@ const COPY = {
     invalidPhoto: "Use a PNG, JPEG, WebP or GIF image under 2 MB.",
     photoFailed: "Could not update the team photo.",
     members: "Members and permissions",
+    inviteMembers: "Invite members",
     memberCount: (count: number) => `${count} member${count === 1 ? "" : "s"}`,
     owner: "Owner",
     invited: "Invitation pending",
@@ -86,6 +89,7 @@ export default function WorkspaceSettingsModal({
   members,
   canManage,
   canAssignAdmin,
+  onInviteMembers,
   onRename,
   onAvatarChange,
   onMemberRoleChange,
@@ -273,8 +277,20 @@ export default function WorkspaceSettingsModal({
 
           <section>
             <div className="mb-3 flex items-center justify-between gap-3">
-              <h3 className="text-[13px] font-semibold">{copy.members}</h3>
-              <span className={`text-[11px] tabular-nums ${muted}`}>{copy.memberCount(members.length)}</span>
+              <div className="flex min-w-0 items-center gap-3">
+                <h3 className="text-[13px] font-semibold">{copy.members}</h3>
+                <span className={`text-[11px] tabular-nums ${muted}`}>{copy.memberCount(members.length)}</span>
+              </div>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={onInviteMembers}
+                  className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors ${isDark ? "border-white/10 text-neutral-200 hover:bg-white/[0.07]" : "border-black/[0.08] text-neutral-700 hover:bg-black/[0.035]"}`}
+                >
+                  <Users className="h-3.5 w-3.5" strokeWidth={1.8} />
+                  {copy.inviteMembers}
+                </button>
+              )}
             </div>
             <ul className={`divide-y ${isDark ? "divide-white/[0.06]" : "divide-black/[0.06]"}`}>
               {members.map((member) => {
