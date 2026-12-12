@@ -16,6 +16,8 @@ import {
   ZapierIcon,
   ClaudeIcon,
   ChatGPTIcon,
+  GrokIcon,
+  PerplexityIcon,
   NotionIcon,
   GoogleIcon,
   N8nIcon,
@@ -297,8 +299,7 @@ function PlusIcon() {
       strokeWidth="1.8"
       strokeLinecap="round"
       aria-hidden="true"
-    >
-      <path d="M12 5v14M5 12h14" />
+    >      <path d="M12 5v14M5 12h14" />
     </svg>
   );
 }
@@ -411,6 +412,8 @@ const INTEGRATIONS: IntegrationCardData[] = [
   { title: "Zapier", meta: "Automatisation", body: "Automate workflows with Zapier", progress: 70 },
   { title: "Claude", meta: "IA", body: "Manage your content from Claude and Claude Code", progress: 85 },
   { title: "ChatGPT", meta: "IA", body: "Manage your content from ChatGPT and Codex", progress: 75 },
+  { title: "Grok", meta: "IA", body: "Use Grok alongside your Stone workspace", progress: 70 },
+  { title: "Perplexity", meta: "IA", body: "Research and explore ideas with Perplexity", progress: 70 },
   { title: "Notion", meta: "Documentation", body: "Manage your content from Notion custom agents", progress: 60 },
   { title: "Google", meta: "Productivité", body: "Connect Google services and tools", progress: 65 },
   { title: "n8n", meta: "Automatisation", body: "Workflow automation with n8n", progress: 60 },
@@ -427,6 +430,8 @@ const ICONS: Record<string, (props: { className?: string }) => ReactElement | nu
   Zapier: ZapierIcon,
   Claude: ClaudeIcon,
   ChatGPT: ChatGPTIcon,
+  Grok: GrokIcon,
+  Perplexity: PerplexityIcon,
   Notion: NotionIcon,
   Google: GoogleIcon,
   n8n: N8nIcon,
@@ -597,8 +602,7 @@ function IntegrationCard({
               <div className={["my-1 h-px", isDark ? "bg-white/[0.07]" : "bg-black/[0.06]"].join(" ")} />
               <button
                 type="button"
-                role="menuitem"
-                disabled={service.busy}
+                role="menuitem"                disabled={service.busy}
                 onClick={() => { setMenuOpen(false); service.onDisconnect(); }}
                 className={[
                   "flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium disabled:opacity-40",
@@ -897,8 +901,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       const url = await getCanvaAuthUrl();
       redirecting = true;
       window.location.assign(url);
-    } catch (error) {
-      setCanvaError(
+    } catch (error) {      setCanvaError(
         error instanceof Error
           ? error.message
           : "Impossible de reconnecter Canva. Réessayez."
@@ -1118,10 +1121,12 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
   const installed = INTEGRATIONS.filter(
     (item) => isServiceConnected(item)
   );
+  const aiTools = visible.filter((item) => item.meta === "IA");
+  const nonAiVisible = visible.filter((item) => item.meta !== "IA");
   const popularNames = ["Gmail", "Google Drive", "Canva", "Dropbox", "Google Photos", "Google Calendar"];
-  const popular = visible.filter((item) => popularNames.includes(item.title));
+  const popular = nonAiVisible.filter((item) => popularNames.includes(item.title));
   const popularSet = new Set(popularNames);
-  const discoveries = visible.filter((item) => !popularSet.has(item.title));
+  const discoveries = nonAiVisible.filter((item) => !popularSet.has(item.title));
 
   // Vue affichée : apps connectées s'il y en a, sinon le catalogue.
   // Tant que l'état de connexion n'est pas connu, on n'affiche rien de trompeur.
@@ -1197,8 +1202,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                     isDark
                       ? "border-white/[0.07] bg-white/[0.04] text-neutral-400"
                       : "border-black/[0.06] bg-white text-neutral-500",
-                  ].join(" ")}
-                >
+                  ].join(" ")}                >
                   <PlugIcon />
                 </span>
                 <div className="min-w-0">
@@ -1379,6 +1383,23 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                     <p className={["text-[13px]", mutedClass(isDark)].join(" ")}>
                       Vos apps connectées apparaîtront ici.
                     </p>
+                  )}
+                </section>
+
+                {/* IA */}
+                <section className="mt-7 sm:mt-8">
+                  <h2 className={["mb-2.5 flex items-center gap-1 text-[16px] font-semibold tracking-[-0.025em] sm:text-[17px]", strongClass(isDark)].join(" ")}>
+                    IA
+                    <span className={mutedClass(isDark)}><ChevronRightIcon /></span>
+                  </h2>
+                  {aiTools.length > 0 ? (
+                    <div className="grid grid-cols-1 gap-x-6 gap-y-1 lg:grid-cols-2">
+                      {aiTools.map((card) => (
+                        <IntegrationCard key={card.title} data={card} isDark={isDark} service={services[card.title]} />
+                      ))}
+                    </div>
+                  ) : (
+                    <p className={["text-[13px]", mutedClass(isDark)].join(" ")}>Aucune intégration IA ne correspond à votre recherche.</p>
                   )}
                 </section>
 
