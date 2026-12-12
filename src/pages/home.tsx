@@ -2973,11 +2973,10 @@ export default function Home() {
                   <p
                     className={[
                       "mt-0.5 text-[12px] font-medium leading-tight",
-                      mutedClass(isDark),
+                      strongClass(isDark),
                     ].join(" ")}
                   >
-                    {lang === "fr" ? "Workspace :" : "Workspace:"} {workspaceDisplayName}
-                    <span className="font-normal opacity-75"> · {formattedDate}</span>
+                    You are in {workspaceDisplayName}
                   </p>
                 </div>
               </div>
