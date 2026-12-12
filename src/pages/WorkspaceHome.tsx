@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { UserRound } from "lucide-react";
 import DashboardSidebar, { useSidebarOffset } from "../components/DashboardSidebar";
 import BottomBar, { type BottomBarTab } from "../components/Bottombar";
@@ -10,6 +10,7 @@ import { useUser } from "../contexts/UserContext";
 import { useWorkspace } from "../contexts/WorkspaceContext";
 import { createWorkspaceIdea } from "../services/workspaceIdeas";
 import { UNASSIGNED } from "../services/boardMeta";
+import { fetchWorkspaceActivity, type WorkspaceActivityEntry } from "../services/postCollaboration";
 
 type TeamMember = {
   id: string;
@@ -67,6 +68,41 @@ function MemberAvatar({
   );
 }
 
+function activityActionLabel(action: string, isFrench: boolean, metadata?: Record<string, unknown>): string {
+  const count = Number(metadata?.invitee_count || 0);
+  const labels: Record<string, [string, string]> = {
+    post_created: ["a créé une publication", "created a post"],
+    post_assigned: ["a attribué une publication", "assigned a post"],
+    post_approval_requested: ["a demandé une validation", "requested post approval"],
+    post_approved: ["a approuvé une publication", "approved a post"],
+    post_changes_requested: ["a demandé des modifications", "requested changes"],
+    post_comment_added: ["a commenté une publication", "commented on a post"],
+    workspace_approval_setting_updated: ["a modifié la règle de validation", "changed the approval setting"],
+    workspace_member_removed: ["a retiré un membre", "removed a member"],
+    workspace_member_role_updated: ["a modifié un rôle", "changed a member role"],
+    workspace_invitations_sent: [
+      `a envoyé ${count || ""} invitation${count > 1 ? "s" : ""}`.trim(),
+      `sent ${count || ""} invitation${count === 1 ? "" : "s"}`.trim(),
+    ],
+    workspace_invitation_revoked: ["a révoqué une invitation", "revoked an invitation"],
+    workspace_ownership_transferred: ["a transféré la propriété", "transferred ownership"],
+    workspace_member_joined: ["a rejoint le workspace", "joined the workspace"],
+  };
+  const labelsForAction = labels[action];
+  return labelsForAction ? labelsForAction[isFrench ? 0 : 1] : action.replace(/_/g, " ");
+}
+
+function activityTime(value: string, isFrench: boolean): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString(isFrench ? "fr-FR" : "en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export default function WorkspaceHome() {
   const { theme } = useTheme();
   const isDark = theme === "dark";
@@ -74,6 +110,34 @@ export default function WorkspaceHome() {
   const { user } = useUser();
   const { activeWorkspace, onlineMemberIds } = useWorkspace();
   const isFrench = isFrenchLanguage();
+  const [activity, setActivity] = useState<WorkspaceActivityEntry[]>([]);
+  const refreshActivity = useCallback(async () => {
+    if (!activeWorkspace?.id || activeWorkspace.kind !== "shared") {
+      setActivity([]);
+      return;
+    }
+    try {
+      const next = await fetchWorkspaceActivity(activeWorkspace.id, 30);
+      setActivity(next);
+    } catch (error) {
+      console.warn("[Stone] Could not load workspace activity:", error);
+    }
+  }, [activeWorkspace?.id, activeWorkspace?.kind]);
+
+  useEffect(() => {
+    void refreshActivity();
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refreshActivity();
+    }, 30_000);
+    const onFocus = () => {
+      if (document.visibilityState === "visible") void refreshActivity();
+    };
+    window.addEventListener("focus", onFocus);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [refreshActivity]);
 
   const onlineSet = useMemo(() => new Set(onlineMemberIds), [onlineMemberIds]);
   const members = useMemo<TeamMember[]>(() => {
@@ -212,6 +276,52 @@ export default function WorkspaceHome() {
                     ? "Aucun membre dans cet espace pour le moment."
                     : "No members in this workspace yet."}
                 </p>
+              )}
+
+              {activeWorkspace?.kind === "shared" && (
+                <section
+                  aria-label={isFrench ? "Activité récente" : "Recent activity"}
+                  className={["mt-12 border-t pt-9", isDark ? "border-white/[0.07]" : "border-black/[0.06]"].join(" ")}
+                >
+                  <div className="mb-6 flex items-center justify-between gap-3">
+                    <h2 className={["text-[12px] font-medium tracking-wide", isDark ? "text-neutral-300" : "text-neutral-600"].join(" ")}>
+                      {isFrench ? "Activité récente" : "Recent activity"}
+                    </h2>
+                    <span className={["text-[10px] tabular-nums", isDark ? "text-neutral-500" : "text-neutral-400"].join(" ")}>
+                      {activity.length}
+                    </span>
+                  </div>
+                  {activity.length === 0 ? (
+                    <p className={["text-[11px]", isDark ? "text-neutral-500" : "text-neutral-400"].join(" ")}>
+                      {isFrench ? "Les actions de l’équipe apparaîtront ici." : "Team activity will appear here."}
+                    </p>
+                  ) : (
+                    <div className="space-y-4">
+                      {activity.map((item) => (
+                        <article key={item.id} className="flex items-start gap-3">
+                          <span className={["grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full", isDark ? "bg-white/[0.07]" : "bg-black/[0.045]"].join(" ")}>
+                            {item.actor_avatar_url ? (
+                              <img src={item.actor_avatar_url} alt="" className="h-full w-full object-cover" />
+                            ) : (
+                              <UserRound className={["h-4 w-4", isDark ? "text-neutral-500" : "text-neutral-400"].join(" ")} />
+                            )}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[11px] leading-5">
+                              <span className="font-semibold">{item.actor_name}</span>{" "}
+                              <span className={isDark ? "text-neutral-400" : "text-neutral-500"}>
+                                {activityActionLabel(item.action, isFrench, item.metadata)}
+                              </span>
+                            </p>
+                            <time className={["mt-0.5 block text-[9px]", isDark ? "text-neutral-600" : "text-neutral-400"].join(" ")}>
+                              {activityTime(item.created_at, isFrench)}
+                            </time>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </section>
               )}
             </div>
           </div>
