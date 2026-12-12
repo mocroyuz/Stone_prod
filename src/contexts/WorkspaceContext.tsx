@@ -30,6 +30,7 @@ import {
   updateWorkspaceMemberRole,
   updateWorkspaceInvitationRole,
   sendWorkspacePresence,
+  leaveSharedWorkspace,
 } from "../services/workspaces";
 
 type WorkspaceContextValue = {
@@ -40,6 +41,7 @@ type WorkspaceContextValue = {
   onlineMemberIds: string[];
   refreshWorkspaces: () => Promise<Workspace[]>;
   switchWorkspace: (workspaceId: string) => void;
+  leaveWorkspace: (workspaceId: string) => Promise<void>;
   createShared: (name?: string) => Promise<Workspace>;
   renameActiveWorkspace: (name: string) => Promise<void>;
   updateWorkspaceAvatar: (file: File) => Promise<void>;
@@ -288,6 +290,31 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     activateWorkspace(workspace);
   }, [workspaces, activateWorkspace]);
 
+  const leaveWorkspace = useCallback(async (workspaceId: string) => {
+    const target = workspaces.find((workspace) => workspace.id === workspaceId);
+    if (!target || target.kind !== "shared") {
+      throw new Error("This shared workspace is no longer available.");
+    }
+    if (target.role === "Owner") {
+      throw new Error("The workspace owner cannot leave before transferring ownership.");
+    }
+
+    const wasActive = activeWorkspaceId === workspaceId;
+    await leaveSharedWorkspace(workspaceId);
+    const next = await refreshWorkspaces();
+
+    if (wasActive) {
+      const fallback = next.find((workspace) => workspace.kind === "personal") || next[0];
+      if (fallback) {
+        activateWorkspace(fallback, true);
+      } else {
+        try { window.localStorage.removeItem(ACTIVE_WORKSPACE_KEY); }
+        catch { /* storage unavailable */ }
+        navigate("home", { replace: true });
+      }
+    }
+  }, [workspaces, activeWorkspaceId, refreshWorkspaces, activateWorkspace]);
+
   const createShared = useCallback(async (name?: string) => {
     // Re-check the server before creating. This keeps creation idempotent even
     // when the caller's workspace list was stale or another tab just created it.
@@ -393,6 +420,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     onlineMemberIds,
     refreshWorkspaces,
     switchWorkspace,
+    leaveWorkspace,
     createShared,
     renameActiveWorkspace,
     updateWorkspaceAvatar,
@@ -401,7 +429,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     acceptInvitation,
   }), [
     workspaces, activeWorkspace, loading, inviteLink, onlineMemberIds, refreshWorkspaces,
-    switchWorkspace, createShared, renameActiveWorkspace, updateWorkspaceAvatar, inviteMembers, updateMemberRole, acceptInvitation,
+    switchWorkspace, leaveWorkspace, createShared, renameActiveWorkspace, updateWorkspaceAvatar, inviteMembers, updateMemberRole, acceptInvitation,
   ]);
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
