@@ -363,7 +363,7 @@ export default function WorkspacePostModal({
               </div>
             )}
             <div className="mt-3 flex flex-wrap items-end gap-2">
-              {members.some((member) => !member.pending && member.id !== details?.created_by) && (
+              {members.some((member) => !member.pending) && (
                 <select
                   aria-label={c.mention}
                   value=""
@@ -374,7 +374,7 @@ export default function WorkspacePostModal({
                   className={`h-8 max-w-full rounded-lg border px-2 text-[10px] outline-none disabled:opacity-50 ${field}`}
                 >
                   <option value="">{c.mention}</option>
-                  {members.filter((member) => !member.pending && member.id !== details?.created_by).map((member) => (
+                  {members.filter((member) => !member.pending).map((member) => (
                     <option key={member.id} value={member.id}>@{member.name}</option>
                   ))}
                 </select>
