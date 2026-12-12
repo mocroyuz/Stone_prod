@@ -23,6 +23,8 @@ type Props = {
   onRename: (name: string) => Promise<void>;
   onAvatarChange?: (file: File) => void | Promise<void>;
   onMemberRoleChange: (member: WorkspaceMember, role: InviteRole) => Promise<void>;
+  requirePostApproval?: boolean;
+  onRequirePostApprovalChange?: (enabled: boolean) => Promise<void>;
   canDelete?: boolean;
   onDelete?: () => Promise<void>;
 };
@@ -52,6 +54,10 @@ const COPY = {
     viewer: "Lecteur",
     editor: "Éditeur",
     admin: "Admin",
+    approvalTitle: "Validation des publications",
+    approvalDescription: "Les publications créées par les éditeurs devront être approuvées par un Owner ou un Admin avant leur publication.",
+    approvalSaving: "Mise à jour…",
+    approvalFailed: "Impossible de modifier le réglage de validation.",
     deleteWorkspace: "Supprimer l’espace de travail",
     deleteWorkspaceHint: "Pour confirmer, saisissez exactement le nom de cet espace de travail :",
     deleteWorkspacePlaceholder: "Nom de l’espace de travail",
@@ -83,6 +89,10 @@ const COPY = {
     viewer: "Viewer",
     editor: "Editor",
     admin: "Admin",
+    approvalTitle: "Post approval",
+    approvalDescription: "Posts created by Editors must be approved by an Owner or Admin before publishing.",
+    approvalSaving: "Updating…",
+    approvalFailed: "Could not update the approval setting.",
     deleteWorkspace: "Delete workspace",
     deleteWorkspaceHint: "To confirm, type the exact name of this workspace:",
     deleteWorkspacePlaceholder: "Workspace name",
@@ -107,6 +117,8 @@ export default function WorkspaceSettingsModal({
   onRename,
   onAvatarChange,
   onMemberRoleChange,
+  requirePostApproval = false,
+  onRequirePostApprovalChange,
   canDelete = false,
   onDelete,
 }: Props) {
@@ -118,6 +130,7 @@ export default function WorkspaceSettingsModal({
   const [savedName, setSavedName] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [busyMemberId, setBusyMemberId] = useState<string | null>(null);
+  const [savingApproval, setSavingApproval] = useState(false);
   const [deletingWorkspace, setDeletingWorkspace] = useState(false);
   const [deleteNameConfirmation, setDeleteNameConfirmation] = useState("");
   const [notice, setNotice] = useState("");
@@ -165,6 +178,21 @@ export default function WorkspaceSettingsModal({
       setError(copy.saveFailed);
     } finally {
       setSavingName(false);
+    }
+  };
+
+  const handleApprovalChange = async (enabled: boolean) => {
+    if (!canManage || !onRequirePostApprovalChange || savingApproval) return;
+    setSavingApproval(true);
+    setError("");
+    try {
+      await onRequirePostApprovalChange(enabled);
+      setNotice("");
+    } catch (e) {
+      console.error("[Stone] Could not update post approval setting:", e);
+      setError(copy.approvalFailed);
+    } finally {
+      setSavingApproval(false);
     }
   };
 
@@ -308,6 +336,22 @@ export default function WorkspaceSettingsModal({
                 <Check className="h-4 w-4" />
               </span>
             </div>
+          </section>
+
+          <section className={`flex items-center justify-between gap-4 rounded-xl border px-3.5 py-3 ${isDark ? "border-white/[0.07] bg-white/[0.025]" : "border-black/[0.06] bg-[#fafafa]"}`}>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[12px] font-semibold">{copy.approvalTitle}</span>
+              <span className={`mt-1 block text-[10.5px] leading-5 ${muted}`}>{copy.approvalDescription}</span>
+              {savingApproval && <span className={`mt-1 block text-[10px] ${muted}`}>{copy.approvalSaving}</span>}
+            </span>
+            <input
+              type="checkbox"
+              aria-label={copy.approvalTitle}
+              checked={requirePostApproval}
+              onChange={(event) => void handleApprovalChange(event.target.checked)}
+              disabled={!canManage || !onRequirePostApprovalChange || savingApproval}
+              className="h-4 w-4 shrink-0 cursor-pointer accent-neutral-900 disabled:cursor-default disabled:opacity-50"
+            />
           </section>
 
           <section>
