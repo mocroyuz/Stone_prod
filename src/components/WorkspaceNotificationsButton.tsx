@@ -24,8 +24,7 @@ function notificationLabel(item: WorkspaceNotification, lang: Lang): string {
       case "post_approved": return `${who} a approuvé ta publication.`;
       case "post_changes_requested": return `${who} demande des modifications sur ta publication.`;
       case "post_published": return `${who} a publié une publication.`;
-      case "post_published": return `${who} published a post.`;
-    case "post_comment": return `${who} a commenté une publication.`;
+      case "post_comment": return `${who} a commenté une publication.`;
       case "post_mention": return `${who} t’a mentionné dans un commentaire.`;
       case "workspace_role_updated": return `${who} a modifié ton rôle dans le workspace.`;
       case "workspace_member_joined": return `${who} a rejoint le workspace.`;
@@ -39,7 +38,7 @@ function notificationLabel(item: WorkspaceNotification, lang: Lang): string {
     case "post_approved": return `${who} approved your post.`;
     case "post_changes_requested": return `${who} requested changes to your post.`;
     case "post_published": return `${who} published a post.`;
-    case "post_comment": return `${who} commented on a post.`;
+      case "post_comment": return `${who} commented on a post.`;
     case "post_mention": return `${who} mentioned you in a comment.`;
     case "workspace_role_updated": return `${who} changed your workspace role.`;
     case "workspace_member_joined": return `${who} joined the workspace.`;
