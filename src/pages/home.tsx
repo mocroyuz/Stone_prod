@@ -2860,7 +2860,6 @@ export default function Home() {
     return () => clearInterval(interval);
   }, []);
 
-  const fullName = `${user?.first_name || ""} ${user?.last_name || ""}`.trim();
   const initials =
     `${(user?.first_name || "")[0] || ""}${
       (user?.last_name || "")[0] || ""
@@ -2883,7 +2882,6 @@ export default function Home() {
     return `${fmt(start)} – ${fmt(end)}`;
   }, [now, lang]);
 
-  const displayName = fullName || user?.email?.split("@")[0] || (lang === "fr" ? "toi" : "there");
   const workspaceDisplayName =
     activeWorkspace?.kind === "shared" && activeWorkspace.name
       ? activeWorkspace.name
@@ -2962,22 +2960,15 @@ export default function Home() {
                   >
                     {greeting}
                   </p>
+
                   <h1
                     className={[
                       "break-words text-[clamp(20px,5vw,25px)] font-semibold leading-[1.12] tracking-[-0.035em] sm:truncate",
                       strongClass(isDark),
                     ].join(" ")}
                   >
-                    {displayName}
-                  </h1>
-                  <p
-                    className={[
-                      "mt-0.5 text-[12px] font-medium leading-tight",
-                      strongClass(isDark),
-                    ].join(" ")}
-                  >
                     You are in {workspaceDisplayName}
-                  </p>
+                  </h1>
                 </div>
               </div>
               <div className="ml-auto hidden shrink-0 items-center gap-5 sm:flex sm:self-center">
