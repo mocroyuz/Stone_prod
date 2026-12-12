@@ -23,6 +23,7 @@ import {
   type UserProfile,
 } from "../services/supabase";
 import { useUser } from "../contexts/UserContext";
+import { useWorkspace } from "../contexts/WorkspaceContext";
 import {
   XIcon,
   FacebookIcon,
@@ -81,9 +82,12 @@ function useLanguage(): Lang {
 type Copy = {
   nav: {
     home: string;
+    workspace: string;
     publish: string;
+    teamCalendar: string;
     create: string;
     community: string;
+    teamCommunity: string;
     channels: string;
     insights: string;
     integrations: string;
@@ -93,9 +97,12 @@ type Copy = {
     favorites: string;
     channels: string;
     connectChannels: string;
+    personalWorkspace: string;
+    collaboratorsWorkspace: string;
   };
   menu: {
     settings: string;
+    workspaceSettings: string;
     channels: string;
     plansBilling: string;
     helpSupport: string;
@@ -146,9 +153,12 @@ const COPY: Record<Lang, Copy> = {
   en: {
     nav: {
       home: "Home",
+      workspace: "Workspace",
       publish: "Publish",
+      teamCalendar: "Team calendar",
       create: "Create",
       community: "Community",
+      teamCommunity: "Team community",
       channels: "Channels",
       insights: "Insights",
       integrations: "Integrations",
@@ -158,9 +168,12 @@ const COPY: Record<Lang, Copy> = {
       favorites: "Favorite",
       channels: "Channels",
       connectChannels: "Connect channels",
+      personalWorkspace: "Personal workspace",
+      collaboratorsWorkspace: "Collaborators workspace",
     },
     menu: {
       settings: "Settings",
+      workspaceSettings: "Workspace settings",
       channels: "Channels",
       plansBilling: "Plans and Billing",
       helpSupport: "Help & Support",
@@ -210,9 +223,12 @@ const COPY: Record<Lang, Copy> = {
   fr: {
     nav: {
       home: "Accueil",
+      workspace: "Espace d’équipe",
       publish: "Calendar",
+      teamCalendar: "Calendrier d’équipe",
       create: "Créer",
       community: "Communauté",
+      teamCommunity: "Communauté d’équipe",
       channels: "Canaux",
       insights: "Insights",
       integrations: "Intégrations",
@@ -222,9 +238,12 @@ const COPY: Record<Lang, Copy> = {
       favorites: "Favoris",
       channels: "Canaux",
       connectChannels: "Connecter des canaux",
+      personalWorkspace: "Espace personnel",
+      collaboratorsWorkspace: "Espace collaboratif",
     },
     menu: {
       settings: "Paramètres",
+      workspaceSettings: "Paramètres de l’équipe",
       channels: "Canaux",
       plansBilling: "Offres et facturation",
       helpSupport: "Aide et support",
@@ -817,29 +836,58 @@ function isValidFavoriteRoute(route: string): boolean {
   return (FAVORITABLE_ROUTES as readonly string[]).includes(route);
 }
 
-function buildNavItems(c: Copy): NavItem[] {
+function buildNavItems(c: Copy, isSharedWorkspace: boolean): NavItem[] {
   return [
-    { label: c.nav.home, icon: HomeIcon, route: "home" },
-    { label: c.nav.publish, icon: CalendarIcon, route: "schedule" },
+    {
+      label: isSharedWorkspace ? c.nav.workspace : c.nav.home,
+      icon: HomeIcon,
+      route: "home",
+    },
+    {
+      label: isSharedWorkspace ? c.nav.teamCalendar : c.nav.publish,
+      icon: CalendarIcon,
+      route: "schedule",
+    },
     {
       label: c.nav.create,
       icon: LightbulbIcon,
       route: "create",
       badge: c.badges.new,
     },
-    { label: c.nav.community, icon: CommunityIcon, route: "community" },
+    {
+      label: isSharedWorkspace ? c.nav.teamCommunity : c.nav.community,
+      icon: CommunityIcon,
+      route: "community",
+    },
+    ...(isSharedWorkspace
+      ? [{ label: c.nav.insights, icon: InsightsIcon, route: "insights" }]
+      : []),
   ];
 }
 
-function buildExtraFavoritable(c: Copy): NavItem[] {
+function buildExtraFavoritable(c: Copy, isSharedWorkspace: boolean): NavItem[] {
   return [
     { label: c.nav.channels, icon: ChannelsIcon, route: "channels" },
-    { label: c.nav.insights, icon: InsightsIcon, route: "insights" },
+    ...(!isSharedWorkspace
+      ? [{ label: c.nav.insights, icon: InsightsIcon, route: "insights" }]
+      : []),
     { label: c.nav.integrations, icon: AppsIcon, route: "integrations" },
   ];
 }
 
-function buildMenuGroups(c: Copy): MenuItem[][] {
+function buildMenuGroups(c: Copy, isSharedWorkspace: boolean): MenuItem[][] {
+  if (isSharedWorkspace) {
+    return [
+      [
+        { label: c.menu.workspaceSettings, icon: SettingsIcon, route: "settings" },
+        { label: c.menu.channels, icon: ChannelsIcon, route: "channels" },
+        { label: c.menu.integrations, icon: AppsIcon, route: "integrations" },
+        { label: c.menu.helpSupport, icon: HelpIcon, route: "faq" },
+      ],
+      [{ label: c.menu.logout, icon: LogoutIcon, action: "logout" }],
+    ];
+  }
+
   return [
     [
       { label: c.menu.settings, icon: SettingsIcon, route: "settings" },
@@ -3068,6 +3116,8 @@ export default function DashboardSidebar({
   const lang = useLanguage();
   const c = COPY[lang];
   const currentRoute = useHashRoute();
+  const { activeWorkspace } = useWorkspace();
+  const isSharedWorkspace = activeWorkspace?.kind === "shared";
   const connectedChannels = useConnectedChannels();
   useUnreadSync(connectedChannels);
   const isMobile = useIsMobile();
@@ -3085,16 +3135,16 @@ export default function DashboardSidebar({
     totalUnread > 0 ? formatUnread(totalUnread) : undefined;
 
   const hasChannels = connectedChannels.length > 0;
-  const navItems = useMemo(() => buildNavItems(c), [c]);
-  const extraFavoritable = useMemo(() => buildExtraFavoritable(c), [c]);
+  const navItems = useMemo(() => buildNavItems(c, isSharedWorkspace), [c, isSharedWorkspace]);
+  const extraFavoritable = useMemo(() => buildExtraFavoritable(c, isSharedWorkspace), [c, isSharedWorkspace]);
   const favoritableItems = useMemo(
     () => [...navItems, ...extraFavoritable],
     [navItems, extraFavoritable]
   );
-  const menuGroups = useMemo(() => buildMenuGroups(c), [c]);
+  const menuGroups = useMemo(() => buildMenuGroups(c, isSharedWorkspace), [c, isSharedWorkspace]);
 
   const visibleNavItems = useMemo(() => {
-    const base = hasChannels
+    const base = !isSharedWorkspace && hasChannels
       ? navItems.filter((item) => !PER_CHANNEL_NAV_ROUTES.has(item.route))
       : navItems;
     return base.map((item) =>
@@ -3102,7 +3152,7 @@ export default function DashboardSidebar({
         ? { ...item, badge: communityNavBadge }
         : item
     );
-  }, [hasChannels, navItems, communityNavBadge]);
+  }, [isSharedWorkspace, hasChannels, navItems, communityNavBadge]);
 
   const { user } = useUser();
   const { subscription, hasActive: hasActiveSubscription } = useSubscription();
@@ -3836,6 +3886,18 @@ export default function DashboardSidebar({
             "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden overscroll-contain",
           ].join(" ")}
         >
+          {!compact && (
+            <div className="mb-2 px-3 pb-2">
+              <p className={["text-[9px] font-semibold uppercase tracking-[0.17em]", t.muted].join(" ")}>
+                {isSharedWorkspace ? c.sections.collaboratorsWorkspace : c.sections.personalWorkspace}
+              </p>
+              {isSharedWorkspace && activeWorkspace?.name && (
+                <p className={["mt-1 truncate text-[11px] font-medium", t.title].join(" ")}>
+                  {activeWorkspace.name}
+                </p>
+              )}
+            </div>
+          )}
           {visibleNavItems.map((item) => (
             <NavItemView
               key={item.route}
@@ -3940,7 +4002,7 @@ export default function DashboardSidebar({
                 <div className="mt-2.5 truncate text-[14px] font-semibold">
                   {account.name}
                 </div>
-                <div className="mt-2">
+                {!isSharedWorkspace && <div className="mt-2">
                   <div
                     className={[
                       "flex items-center justify-between text-[11px]",
@@ -4000,7 +4062,7 @@ export default function DashboardSidebar({
                   <BoltIcon className="h-4 w-4" />
                   {planFull ? c.actions.upgradeAddMore : c.actions.upgradePlan}
                 </button>
-              </div>
+              </div>}
               {menuGroups.map((group, groupIndex) => (
                 <div
                   key={group[0]?.label ?? groupIndex}
