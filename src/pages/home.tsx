@@ -2865,12 +2865,7 @@ export default function Home() {
       (user?.last_name || "")[0] || ""
     }`.toUpperCase() || "U";
   const greeting = c.greeting[getGreetingKey(now)];
-  const formattedDate = now.toLocaleDateString(intlLocale(lang), {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+
 
   // Période affichée sous "Overview" sur mobile : 7 derniers jours.
   const weekRange = useMemo(() => {
