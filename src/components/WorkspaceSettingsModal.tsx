@@ -333,9 +333,6 @@ export default function WorkspaceSettingsModal({
           {(error || notice) && <p role="status" className={`rounded-xl px-3 py-2 text-[11px] ${error ? "bg-rose-500/10 text-rose-500" : "bg-emerald-500/10 text-emerald-600"}`}>{error || notice}</p>}
         </div>
 
-        <footer className={`flex shrink-0 justify-end border-t px-6 py-4 ${isDark ? "border-white/[0.08]" : "border-black/[0.06]"}`}>
-          <button type="button" onClick={onClose} className={`rounded-full px-4 py-2 text-[12px] font-semibold transition ${isDark ? "bg-white text-neutral-900 hover:bg-neutral-200" : "bg-neutral-900 text-white hover:bg-neutral-800"}`}>{copy.close}</button>
-        </footer>
       </section>
     </div>,
     document.body
