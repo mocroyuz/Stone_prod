@@ -541,7 +541,7 @@ const COPY: Record<Lang, Copy> = {
   en: {
     sidebar: {
       title: "Settings",
-      workspaceTitle: "Workspace settings",
+      workspaceTitle: "Workspace",
       backHome: "Back to home",
       navAria: "Settings sections",
       groups: {
@@ -569,7 +569,7 @@ const COPY: Record<Lang, Copy> = {
       newBadge: "New",
     },
     sectionTitles: {
-      workspace: "Workspace settings",
+      workspace: "Workspace",
       profile: "Profile",
       account: "Security",
       mfa: "Two-factor authentication",
@@ -976,7 +976,7 @@ const COPY: Record<Lang, Copy> = {
   fr: {
     sidebar: {
       title: "Paramètres",
-      workspaceTitle: "Paramètres de l’équipe",
+      workspaceTitle: "Workspace",
       backHome: "Retour à l'accueil",
       navAria: "Sections des paramètres",
       groups: {
@@ -2831,7 +2831,7 @@ function WorkspaceSection({
         overview: "Workspace",
         memberCount: "members",
         role: "Your role",
-        manage: "Workspace settings",
+        manage: "Workspace",
         invite: "Invite members",
         team: "Team and permissions",
         teamDescription: "People who share this workspace’s posts, channels and calendar.",
