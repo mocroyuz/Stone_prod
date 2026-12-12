@@ -276,12 +276,6 @@ export default function BottomBar({
     [workspaces, user?.id]
   );
 
-  const workspacePreviewMembers = useMemo(() =>
-    activeWorkspace?.kind === "shared"
-      ? (activeWorkspace.members || []).filter((member) => !member.pending && member.id !== user?.id).slice(0, 3)
-      : [],
-    [activeWorkspace, user?.id]
-  );
   const canCreateContent = activeWorkspace?.kind !== "shared" || activeWorkspace.role !== "Viewer";
   const resolvedAddLabel = addLabel ?? c.defaultAddLabel;
 
