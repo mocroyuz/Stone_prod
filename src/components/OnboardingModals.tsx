@@ -59,7 +59,18 @@ const ICONS: Record<OnboardingChannelKey, IconComponent> = {
 };
 
 const QUEUE_KEY = "stone:onboarding:frequency";
-const GOAL_KEY = (key: string) => `stone:posting-goal:${key}`;
+const ACTIVE_WORKSPACE_KEY = "stone:active-workspace";
+const LEGACY_GOAL_KEY = (key: string) => `stone:posting-goal:${key}`;
+const GOAL_KEY = (workspaceId: string, key: string) =>
+  `stone:posting-goal:${workspaceId}:${key}`;
+
+function currentWorkspaceId(): string | null {
+  try {
+    return localStorage.getItem(ACTIVE_WORKSPACE_KEY);
+  } catch {
+    return null;
+  }
+}
 
 export function queueFrequencyOnboarding(account: OnboardingAccount) {
   try {
@@ -88,15 +99,24 @@ function clearQueued() {
 
 function saveGoal(key: string, postsPerWeek: number) {
   try {
-    localStorage.setItem(GOAL_KEY(key), String(postsPerWeek));
+    const workspaceId = currentWorkspaceId();
+    const storageKey = workspaceId ? GOAL_KEY(workspaceId, key) : LEGACY_GOAL_KEY(key);
+    localStorage.setItem(storageKey, String(postsPerWeek));
   } catch {
     /* noop */
   }
 }
 
-export function readPostingGoal(key: string): number | null {
+export function readPostingGoal(
+  key: string,
+  workspaceId: string | null = currentWorkspaceId()
+): number | null {
   try {
-    const n = Number(localStorage.getItem(GOAL_KEY(key)));
+    const scopedValue = workspaceId
+      ? localStorage.getItem(GOAL_KEY(workspaceId, key))
+      : null;
+    const raw = scopedValue ?? localStorage.getItem(LEGACY_GOAL_KEY(key));
+    const n = Number(raw);
     return Number.isFinite(n) && n > 0 ? n : null;
   } catch {
     return null;
