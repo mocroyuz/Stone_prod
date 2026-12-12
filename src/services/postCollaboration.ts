@@ -82,6 +82,25 @@ export async function addPostComment(postId: string, content: string): Promise<P
   return result.comment;
 }
 
+export type WorkspaceActivityEntry = {
+  id: string;
+  actor_id?: string | null;
+  actor_name: string;
+  actor_avatar_url?: string | null;
+  action: string;
+  entity_type: string;
+  entity_id?: string | null;
+  metadata?: Record<string, unknown>;
+  created_at: string;
+};
+
+export async function fetchWorkspaceActivity(workspaceId: string, limit = 30): Promise<WorkspaceActivityEntry[]> {
+  const result = await apiRequest<{ success: boolean; activity: WorkspaceActivityEntry[] }>(
+    "/api/workspaces/activity?workspace_id=" + encodeURIComponent(workspaceId) + "&limit=" + encodeURIComponent(String(limit))
+  );
+  return Array.isArray(result.activity) ? result.activity : [];
+}
+
 export async function fetchWorkspaceNotifications(workspaceId: string): Promise<WorkspaceNotification[]> {
   const result = await apiRequest<{ success: boolean; notifications: WorkspaceNotification[] }>(
     "/api/workspaces/notifications?workspace_id=" + encodeURIComponent(workspaceId)
