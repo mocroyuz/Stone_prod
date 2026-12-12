@@ -33,6 +33,9 @@ import {
   leaveSharedWorkspace,
   deleteSharedWorkspace,
   updateWorkspaceApprovalSetting,
+  removeWorkspaceMember,
+  revokeWorkspaceInvitation,
+  transferWorkspaceOwnership,
   type WorkspaceInviteResult,
 } from "../services/workspaces";
 
@@ -52,6 +55,8 @@ type WorkspaceContextValue = {
   updateWorkspaceAvatar: (file: File) => Promise<void>;
   inviteMembers: (emails: string[], role: Exclude<WorkspaceRole, "Owner">, access: "anyone" | "invited") => Promise<WorkspaceInviteResult>;
   updateMemberRole: (member: WorkspaceMember, role: Exclude<WorkspaceRole, "Owner">) => Promise<void>;
+  removeWorkspaceMember: (member: WorkspaceMember) => Promise<void>;
+  transferOwnership: (member: WorkspaceMember) => Promise<void>;
   acceptInvitation: (token: string) => Promise<void>;
 };
 
@@ -121,6 +126,29 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setActiveWorkspaceId(workspace.id);
     navigate(workspaceHomePath(workspace), { replace });
   }, []);
+
+  const removeWorkspaceMemberFromTeam = useCallback(async (member: WorkspaceMember) => {
+    if (!activeWorkspaceId) throw new Error("No active workspace.");
+    if (member.role === "Owner" || member.you) throw new Error("The workspace owner or current member cannot be removed here.");
+    if (member.pending && member.invitation_id) {
+      await revokeWorkspaceInvitation(activeWorkspaceId, member.invitation_id);
+    } else {
+      await removeWorkspaceMember(activeWorkspaceId, member.id);
+    }
+    await refreshWorkspaces();
+  }, [activeWorkspaceId, refreshWorkspaces]);
+
+  const transferOwnership = useCallback(async (member: WorkspaceMember) => {
+    if (!activeWorkspaceId || member.pending || member.role === "Owner" || member.you) {
+      throw new Error("Choose an existing workspace member.");
+    }
+    const current = workspaces.find((workspace) => workspace.id === activeWorkspaceId);
+    if (!current || current.role !== "Owner" || current.owner_id !== user?.id) {
+      throw new Error("Only the current workspace owner can transfer ownership.");
+    }
+    await transferWorkspaceOwnership(activeWorkspaceId, member.id);
+    await refreshWorkspaces();
+  }, [activeWorkspaceId, workspaces, user?.id, refreshWorkspaces]);
 
   const updateMemberRole = useCallback(async (
     member: WorkspaceMember,
@@ -451,10 +479,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     updateWorkspaceAvatar,
     inviteMembers,
     updateMemberRole,
+    removeWorkspaceMember: removeWorkspaceMemberFromTeam,
+    transferOwnership,
     acceptInvitation,
   }), [
     workspaces, activeWorkspace, loading, inviteLink, onlineMemberIds, refreshWorkspaces,
-    switchWorkspace, leaveWorkspace, deleteWorkspace, createShared, updateRequirePostApproval, renameActiveWorkspace, updateWorkspaceAvatar, inviteMembers, updateMemberRole, acceptInvitation,
+    switchWorkspace, leaveWorkspace, deleteWorkspace, createShared, updateRequirePostApproval, renameActiveWorkspace, updateWorkspaceAvatar, inviteMembers, updateMemberRole, removeWorkspaceMemberFromTeam, transferOwnership, acceptInvitation,
   ]);
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
