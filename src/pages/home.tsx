@@ -2488,7 +2488,6 @@ function InsightsPanel({
                   : "bg-neutral-900 text-white hover:bg-neutral-700",
               ].join(" ")}
             >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               {c.insights.connectChannel}
             </button>
           )}
