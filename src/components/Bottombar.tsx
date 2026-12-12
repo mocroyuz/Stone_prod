@@ -297,6 +297,7 @@ export default function BottomBar({
   const [isWorkspaceMenuOpen, setIsWorkspaceMenuOpen] = useState(false);
   const [leavingWorkspaceId, setLeavingWorkspaceId] = useState<string | null>(null);
   const [isCreatingWorkspace, setIsCreatingWorkspace] = useState(false);
+  const [pendingWorkspaceSetupId, setPendingWorkspaceSetupId] = useState<string | null>(null);
   // La barre reste au-dessus du voile de la modale (donc nette) pendant
   // l'ouverture et jusqu'à la fin du fondu de fermeture.
   const [isBarRaised, setIsBarRaised] = useState(false);
@@ -330,9 +331,8 @@ export default function BottomBar({
     setIsCollaboratorsOpen(false);
     setIsSettingsOpen(false);
     try {
-      await createShared(lang === "fr" ? "Nouvel espace de travail" : "New workspace");
-      setIsWorkspaceSetup(true);
-      setIsCollaboratorsOpen(true);
+      const createdWorkspace = await createShared(lang === "fr" ? "Nouvel espace de travail" : "New workspace");
+      setPendingWorkspaceSetupId(createdWorkspace.id);
     } catch (error) {
       console.error("[Stone] Could not create workspace:", error);
       window.alert(lang === "fr"
@@ -431,6 +431,15 @@ export default function BottomBar({
     },
     [closeMenu, handleCreateIdea, handleCreatePost, onCreatePost]
   );
+
+  useEffect(() => {
+    if (!pendingWorkspaceSetupId || activeWorkspace?.id !== pendingWorkspaceSetupId) return;
+    setIsWorkspaceMenuOpen(false);
+    setIsSettingsOpen(false);
+    setIsWorkspaceSetup(true);
+    setIsCollaboratorsOpen(true);
+    setPendingWorkspaceSetupId(null);
+  }, [pendingWorkspaceSetupId, activeWorkspace?.id]);
 
   /* ── Effets ────────────────────────────────────────────── */
 
