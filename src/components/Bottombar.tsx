@@ -7,13 +7,14 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
-import { Settings2, UserRound, Users } from "lucide-react";
+import { LogOut, Settings2, UserRound, Users } from "lucide-react";
 import NewIdeaModal, { type NewIdeaValues } from "./Newideamodal";
 import InviteMembersModal, { type WorkspaceMember } from "./InviteMembersModal";
 import WorkspaceSettingsModal from "./WorkspaceSettingsModal";
 import { getWorkspaceAvatarColors } from "./workspaceAvatarColors";
 import { useUser } from "../contexts/UserContext";
 import { useWorkspace } from "../contexts/WorkspaceContext";
+import type { Workspace } from "../services/workspaces";
 
 /* ─────────────────────────────────────────────────────────
  * Language / i18n
@@ -62,6 +63,9 @@ type Copy = {
   quickActionsAria: string;
   collaboratorsLabel: string;
   collaboratorsTitle: string;
+  leaveWorkspace: string;
+  confirmLeaveWorkspace: (workspaceName: string) => string;
+  leaveWorkspaceFailed: string;
   defaultAddLabel: string;
   closeMenu: string;
   menu: {
@@ -75,6 +79,9 @@ const COPY: Record<Lang, Copy> = {
     quickActionsAria: "Quick actions",
     collaboratorsLabel: "Collaborators",
     collaboratorsTitle: "Collaborators",
+    leaveWorkspace: "Leave workspace",
+    confirmLeaveWorkspace: (workspaceName) => `Leave “${workspaceName}”? You will lose access to its posts, channels and team members.`,
+    leaveWorkspaceFailed: "Could not leave this workspace. Please try again.",
     defaultAddLabel: "New post",
     closeMenu: "Close menu",
     menu: {
@@ -92,6 +99,9 @@ const COPY: Record<Lang, Copy> = {
     quickActionsAria: "Actions rapides",
     collaboratorsLabel: "Collaborateurs",
     collaboratorsTitle: "Collaborateurs",
+    leaveWorkspace: "Quitter le workspace",
+    confirmLeaveWorkspace: (workspaceName) => `Quitter « ${workspaceName} » ? Vous perdrez l’accès à ses publications, canaux et collaborateurs.`,
+    leaveWorkspaceFailed: "Impossible de quitter ce workspace. Réessaie.",
     defaultAddLabel: "Nouvelle publication",
     closeMenu: "Fermer le menu",
     menu: {
@@ -229,6 +239,7 @@ export default function BottomBar({
     workspaces,
     activeWorkspace,
     switchWorkspace,
+    leaveWorkspace,
     refreshWorkspaces,
     createShared,
     inviteMembers,
@@ -283,6 +294,7 @@ export default function BottomBar({
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isWorkspaceSetup, setIsWorkspaceSetup] = useState(false);
   const [isWorkspaceMenuOpen, setIsWorkspaceMenuOpen] = useState(false);
+  const [leavingWorkspaceId, setLeavingWorkspaceId] = useState<string | null>(null);
   // La barre reste au-dessus du voile de la modale (donc nette) pendant
   // l'ouverture et jusqu'à la fin du fondu de fermeture.
   const [isBarRaised, setIsBarRaised] = useState(false);
@@ -363,6 +375,22 @@ export default function BottomBar({
     setIsCollaboratorsOpen(false);
     setIsWorkspaceSetup(false);
   }, []);
+
+  const handleLeaveWorkspace = useCallback(async (workspace: Workspace) => {
+    if (workspace.kind !== "shared" || workspace.role === "Owner") return;
+    if (!window.confirm(c.confirmLeaveWorkspace(workspace.name))) return;
+
+    setLeavingWorkspaceId(workspace.id);
+    try {
+      await leaveWorkspace(workspace.id);
+      setIsWorkspaceMenuOpen(false);
+    } catch (error) {
+      console.error("[Stone] Could not leave workspace:", error);
+      window.alert(c.leaveWorkspaceFailed);
+    } finally {
+      setLeavingWorkspaceId(null);
+    }
+  }, [c, leaveWorkspace]);
 
   const handleSettingsClick = useCallback(() => {
     setIsAddMenuOpen(false);
@@ -593,52 +621,72 @@ export default function BottomBar({
                   ].join(" ")}
                 >
                   {workspaces.map((workspace) => (
-                    <button
-                      key={workspace.id}
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        switchWorkspace(workspace.id);
-                        setIsWorkspaceMenuOpen(false);
-                      }}
-                      className={[
-                        "flex w-full cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2.5 text-left transition-colors duration-200 ease-out ",
-                        activeWorkspace?.id === workspace.id
-                          ? isDark ? "bg-white/[0.1]" : "bg-black/[0.05]"
-                          : isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.035]",
-                      ].join(" ")}
-                    >
-                      <span
+                    <div key={workspace.id} className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        aria-label={workspace.name}
+                        onClick={() => {
+                          switchWorkspace(workspace.id);
+                          setIsWorkspaceMenuOpen(false);
+                        }}
                         className={[
-                          "grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full text-[11px] font-semibold",
-                          workspace.kind === "shared" && !workspace.avatar_url
-                            ? ""
-                            : "bg-gradient-to-br from-zinc-300 to-zinc-500 text-white",
+                          "flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2.5 text-left transition-colors duration-200 ease-out ",
+                          activeWorkspace?.id === workspace.id
+                            ? isDark ? "bg-white/[0.1]" : "bg-black/[0.05]"
+                            : isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.035]",
                         ].join(" ")}
-                        style={workspace.kind === "shared" && !workspace.avatar_url
-                          ? getWorkspaceAvatarColors(workspace.id)
-                          : undefined}
                       >
-                        {workspace.kind === "shared" ? (
-                          workspace.avatar_url ? (
-                            <img src={workspace.avatar_url} alt="" className="h-full w-full object-cover" />
+                        <span
+                          className={[
+                            "grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full text-[11px] font-semibold",
+                            workspace.kind === "shared" && !workspace.avatar_url
+                              ? ""
+                              : "bg-gradient-to-br from-zinc-300 to-zinc-500 text-white",
+                          ].join(" ")}
+                          style={workspace.kind === "shared" && !workspace.avatar_url
+                            ? getWorkspaceAvatarColors(workspace.id)
+                            : undefined}
+                        >
+                          {workspace.kind === "shared" ? (
+                            workspace.avatar_url ? (
+                              <img src={workspace.avatar_url} alt="" className="h-full w-full object-cover" />
+                            ) : (
+                              <Users className="h-4 w-4" strokeWidth={2} />
+                            )
+                          ) : user?.avatar_url ? (
+                            <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
                           ) : (
-                            <Users className="h-4 w-4" strokeWidth={2} />
-                          )
-                        ) : user?.avatar_url ? (
-                          <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
-                        ) : (
-                          (user?.first_name || user?.email || "P").charAt(0).toUpperCase()
-                        )}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[12px] font-semibold">{workspace.name}</span>
-                        <span className={["block text-[10px]", isDark ? "text-zinc-400" : "text-zinc-500"].join(" ")}>
-                          {workspace.kind === "personal" ? "Personal workspace" : "Shared workspace"}
+                            (user?.first_name || user?.email || "P").charAt(0).toUpperCase()
+                          )}
                         </span>
-                      </span>
-                      {activeWorkspace?.id === workspace.id && <span aria-hidden className="text-[12px]">✓</span>}
-                    </button>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[12px] font-semibold">{workspace.name}</span>
+                          <span className={["block text-[10px]", isDark ? "text-zinc-400" : "text-zinc-500"].join(" ")}>
+                            {workspace.kind === "personal" ? "Personal workspace" : "Shared workspace"}
+                          </span>
+                        </span>
+                        {activeWorkspace?.id === workspace.id && <span aria-hidden className="text-[12px]">✓</span>}
+                      </button>
+                      {workspace.kind === "shared" && workspace.role !== "Owner" && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          aria-label={`${c.leaveWorkspace}: ${workspace.name}`}
+                          title={c.leaveWorkspace}
+                          disabled={leavingWorkspaceId === workspace.id}
+                          onClick={() => void handleLeaveWorkspace(workspace)}
+                          className={[
+                            "grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-[10px] transition-colors duration-200 ease-out",
+                            "text-red-500 hover:bg-red-500/10 hover:text-red-600",
+                            "disabled:cursor-wait disabled:opacity-50",
+                            focusRing,
+                          ].join(" ")}
+                        >
+                          <LogOut className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
                   ))}
                 </div>
               )}
