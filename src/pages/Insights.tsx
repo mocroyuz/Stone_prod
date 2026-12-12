@@ -6,7 +6,7 @@
 // YouTube : données réelles. Autres réseaux : démo en attendant leur API.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Bookmark, Download, Plus, RefreshCw } from "lucide-react";
+import { Bookmark, Download, RefreshCw } from "lucide-react";
 import HeaderButton from "../components/insights/HeaderButton";
 import { useTheme } from "../hooks/useTheme";
 import DashboardSidebar, {
@@ -479,7 +479,6 @@ export default function Insights() {
                     onClick={() => navigateToSettingsSection("channels")}
                     className={`inline-flex h-10 items-center gap-2 rounded-xl px-4 text-[13px] font-semibold ${ink.focus} ${ink.solid}`}
                   >
-                    <Plus className="h-4 w-4" aria-hidden="true" />
                     {c.noChannels.connect}
                   </button>
                 </section>
