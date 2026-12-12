@@ -13,13 +13,42 @@ export function slugifyWorkspaceName(name: string): string {
     .replace(/^-+|-+$/g, "") || "workspace";
 }
 
-export function workspaceHomePath(workspace: {
+type RoutableWorkspace = {
+  id: string;
   name: string;
   kind: "personal" | "shared";
-}): string {
-  return workspace.kind === "shared"
-    ? `home/${slugifyWorkspaceName(workspace.name)}`
-    : "home";
+  created_at?: string;
+};
+
+/**
+ * Slug d'un espace parmi ceux de l'utilisateur. Deux espaces de même nom
+ * auraient la même URL : le plus ancien garde le slug simple, les suivants
+ * reçoivent le début de leur identifiant.
+ */
+function workspaceSlug(workspace: RoutableWorkspace, all: readonly RoutableWorkspace[]): string {
+  const base = slugifyWorkspaceName(workspace.name);
+  const age = (item: RoutableWorkspace) => `${item.created_at ?? ""}|${item.id}`;
+  const taken = all.some((other) =>
+    other.kind === "shared"
+    && other.id !== workspace.id
+    && slugifyWorkspaceName(other.name) === base
+    && age(other) < age(workspace)
+  );
+  return taken ? `${base}-${workspace.id.slice(0, 8)}` : base;
+}
+
+export function workspaceHomePath(
+  workspace: RoutableWorkspace,
+  all: readonly RoutableWorkspace[] = []
+): string {
+  return workspace.kind === "shared" ? `home/${workspaceSlug(workspace, all)}` : "home";
+}
+
+export function findWorkspaceBySlug<T extends RoutableWorkspace>(
+  all: readonly T[],
+  slug: string
+): T | undefined {
+  return all.find((item) => item.kind === "shared" && workspaceSlug(item, all) === slug);
 }
 
 function currentPathname(): string {
