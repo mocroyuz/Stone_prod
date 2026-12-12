@@ -2085,6 +2085,7 @@ function SettingsSidebar({
   tokens,
   c,
   isDark,
+  isSharedWorkspace,
 }: {
   active: SectionKey;
   onSelect: (key: SectionKey) => void;
@@ -2092,8 +2093,9 @@ function SettingsSidebar({
   tokens: Tokens;
   c: Copy;
   isDark: boolean;
+  isSharedWorkspace: boolean;
 }) {
-  const groups = buildSidebarGroups(c, isDark);
+  const groups = buildSidebarGroups(c, isDark, isSharedWorkspace);
   const { show: showMfaNudge } = useMfaNudge();
   const incomingInvitationCount = useIncomingInvitationCount();
   return (
@@ -2125,7 +2127,7 @@ function SettingsSidebar({
             tokens.heading
           )}
         >
-          {c.sidebar.title}
+          {isSharedWorkspace ? c.sidebar.workspaceTitle : c.sidebar.title}
         </h2>
       </div>
       <nav aria-label={c.sidebar.navAria} className="px-3 pb-4">
@@ -2260,6 +2262,7 @@ function MobileSettingsMenu({
   tokens,
   c,
   isDark,
+  isSharedWorkspace,
 }: {
   active: SectionKey;
   onSelect: (key: SectionKey) => void;
@@ -2267,8 +2270,9 @@ function MobileSettingsMenu({
   tokens: Tokens;
   c: Copy;
   isDark: boolean;
+  isSharedWorkspace: boolean;
 }) {
-  const groups = buildSidebarGroups(c, isDark);
+  const groups = buildSidebarGroups(c, isDark, isSharedWorkspace);
   const { show: showMfaNudge } = useMfaNudge();
   const incomingInvitationCount = useIncomingInvitationCount();
 
@@ -2429,6 +2433,8 @@ function initialSection(): SectionKey {
 
 export default function Settings(_props: SettingsProps) {
   const { user } = useUser();
+  const { activeWorkspace } = useWorkspace();
+  const isSharedWorkspace = activeWorkspace?.kind === "shared";
   const { theme, toggle } = useTheme();
   const isDark = theme === "dark";
   const tokens = useMemo<Tokens>(() => (isDark ? DARK : LIGHT), [isDark]);
@@ -2446,9 +2452,20 @@ export default function Settings(_props: SettingsProps) {
         return false;
       }
     })();
-  const active: SectionKey = returning
+  const requestedSection: SectionKey = returning
     ? "channels"
     : _props.initialSection ?? initialSection();
+  const active: SectionKey = isSharedWorkspace
+    ? (requestedSection === "profile" || requestedSection === "billing" || requestedSection === "danger"
+        ? "workspace"
+        : requestedSection)
+    : requestedSection === "workspace"
+      ? "profile"
+      : requestedSection;
+
+  useEffect(() => {
+    if (active !== requestedSection) navigate(settingsPath(active));
+  }, [active, requestedSection]);
 
   // Keep the integrations screen mounted after its first visit. Hiding it
   // instead of unmounting it preserves its local state and avoids refetching
@@ -2583,6 +2600,7 @@ export default function Settings(_props: SettingsProps) {
           tokens={tokens}
           c={c}
           isDark={isDark}
+          isSharedWorkspace={isSharedWorkspace}
         />
         {toastNode}
       </main>
@@ -2606,6 +2624,7 @@ export default function Settings(_props: SettingsProps) {
             tokens={tokens}
             c={c}
             isDark={isDark}
+            isSharedWorkspace={isSharedWorkspace}
           />
         )}
 
