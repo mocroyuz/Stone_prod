@@ -87,7 +87,7 @@ const COPY = {
   },
 } as const;
 
-function activityText(action: string, c: typeof COPY.fr): string {
+function activityText(action: string, c: (typeof COPY)[keyof typeof COPY]): string {
   switch (action) {
     case "post_created": return c.postCreated;
     case "post_assigned": return c.assigned;
