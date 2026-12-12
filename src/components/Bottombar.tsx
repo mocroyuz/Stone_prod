@@ -311,63 +311,13 @@ export default function BottomBar({
     if (restoreFocus) addButtonRef.current?.focus();
   }, []);
 
-  const collaboratorsOpeningRef = useRef(false);
-
-  const handleCollaboratorsClick = useCallback(async () => {
-    if (collaboratorsOpeningRef.current) return;
-    collaboratorsOpeningRef.current = true;
+  const handleCollaboratorsClick = useCallback(() => {
     setIsAddMenuOpen(false);
     setIsWorkspaceMenuOpen(false);
     setIsSettingsOpen(false);
     setIsWorkspaceSetup(false);
-    if (!activeWorkspace) {
-      collaboratorsOpeningRef.current = false;
-      return;
-    }
-    try {
-      // Resolve the workspace from the latest list and the synchronously
-      // persisted selection, not only from a possibly stale render closure.
-      const latestWorkspaces = await refreshWorkspaces();
-      let selectedWorkspaceId: string | null = null;
-      try {
-        selectedWorkspaceId = window.localStorage.getItem("stone:active-workspace");
-      } catch {
-        selectedWorkspaceId = activeWorkspace?.id || null;
-      }
-      const selectedWorkspace = latestWorkspaces.find(
-        (workspace) => workspace.id === selectedWorkspaceId
-      ) || latestWorkspaces.find(
-        (workspace) => workspace.id === activeWorkspace?.id
-      );
-
-      // Never use a stale render value as proof that the active space is
-      // personal. If the selection cannot be confirmed by the server, do not
-      // create anything; a team switch must remain a read-only operation.
-      if (!selectedWorkspace) {
-        console.warn("[Stone] Active workspace could not be confirmed; skipping team creation.");
-        return;
-      }
-
-      // Only create the first shared workspace when the server confirms the
-      // current selection is the personal workspace.
-      let createdWorkspace = false;
-      if (selectedWorkspace.kind === "personal") {
-        const existingShared = latestWorkspaces.find((workspace) => workspace.kind === "shared");
-        if (existingShared) {
-          switchWorkspace(existingShared.id);
-        } else {
-          await createShared(selectedWorkspace.name + " team");
-          createdWorkspace = true;
-        }
-      }
-      setIsWorkspaceSetup(createdWorkspace);
-      setIsCollaboratorsOpen(true);
-    } catch (error) {
-      console.error("[Stone] Could not open shared workspace:", error);
-    } finally {
-      collaboratorsOpeningRef.current = false;
-    }
-  }, [activeWorkspace, refreshWorkspaces, switchWorkspace, createShared]);
+    setIsCollaboratorsOpen(true);
+  }, []);
 
   const closeCollaborators = useCallback(() => {
     setIsCollaboratorsOpen(false);
