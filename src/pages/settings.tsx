@@ -13,6 +13,9 @@ import { navigate } from "../hooks/useHashRoute";
 import { settingsPath, sectionFromSlug, type SectionKey } from "../utils/settingsRoute";
 import { useTheme, type Theme } from "../hooks/useTheme";
 import { useUser, USER_PROFILE_UPDATED_EVENT } from "../contexts/UserContext";
+import { useWorkspace } from "../contexts/WorkspaceContext";
+import WorkspaceSettingsModal from "../components/WorkspaceSettingsModal";
+import InviteMembersModal, { type WorkspaceMember as InviteWorkspaceMember } from "../components/InviteMembersModal";
 import { fetchIncomingWorkspaceInvitations, acceptIncomingWorkspaceInvitation, declineIncomingWorkspaceInvitation, type IncomingWorkspaceInvitation } from "../services/workspaces";
 import { INCOMING_INVITATIONS_CHANGED_EVENT, useIncomingInvitationCount } from "../hooks/useIncomingInvitationCount";
 import { notifyMfaStatusChanged, useMfaNudge } from "../hooks/useMfaNudge";
@@ -162,15 +165,17 @@ const intlLocale = (lang: Lang) => (lang === "fr" ? "fr-FR" : "en-GB");
 
 /* ── Copy (translations) ── */
 
-type SidebarGroupKey = "account" | "organization" | "utils" | "other";
+type SidebarGroupKey = "workspace" | "account" | "organization" | "utils" | "other";
 
 type Copy = {
   sidebar: {
     title: string;
+    workspaceTitle: string;
     backHome: string;
     navAria: string;
     groups: Record<SidebarGroupKey, string>;
     sections: Record<
+      | "workspace"
       | "profile"
       | "account"
       | "mfa"
@@ -188,6 +193,7 @@ type Copy = {
     newBadge: string;
   };
   sectionTitles: Record<
+    | "workspace"
     | "profile"
     | "account"
     | "mfa"
@@ -535,15 +541,18 @@ const COPY: Record<Lang, Copy> = {
   en: {
     sidebar: {
       title: "Settings",
+      workspaceTitle: "Workspace settings",
       backHome: "Back to home",
       navAria: "Settings sections",
       groups: {
+        workspace: "Workspace",
         account: "Account",
         organization: "Organization",
         utils: "Utils",
         other: "Other",
       },
       sections: {
+        workspace: "Workspace",
         profile: "Profile",
         account: "Security",
         mfa: "Two-factor auth",
@@ -560,6 +569,7 @@ const COPY: Record<Lang, Copy> = {
       newBadge: "New",
     },
     sectionTitles: {
+      workspace: "Workspace settings",
       profile: "Profile",
       account: "Security",
       mfa: "Two-factor authentication",
@@ -966,15 +976,18 @@ const COPY: Record<Lang, Copy> = {
   fr: {
     sidebar: {
       title: "Paramètres",
+      workspaceTitle: "Paramètres de l’équipe",
       backHome: "Retour à l'accueil",
       navAria: "Sections des paramètres",
       groups: {
+        workspace: "Espace d’équipe",
         account: "Compte",
         organization: "Organisation",
         utils: "Utilitaires",
         other: "Autre",
       },
       sections: {
+        workspace: "Espace de travail",
         profile: "Profil",
         account: "Sécurité",
         mfa: "2FA",
@@ -991,6 +1004,7 @@ const COPY: Record<Lang, Copy> = {
       newBadge: "Nouveau",
     },
     sectionTitles: {
+      workspace: "Paramètres de l’espace",
       profile: "Profil",
       account: "Sécurité",
       mfa: "Authentification à deux facteurs",
@@ -1969,11 +1983,51 @@ function SectionCard({
 
 function buildSidebarGroups(
   c: Copy,
-  isDark: boolean
+  isDark: boolean,
+  isSharedWorkspace: boolean
 ): {
   key: SidebarGroupKey;
   items: { key: SectionKey; label: string; icon: ReactNode; badge?: string }[];
 }[] {
+  if (isSharedWorkspace) {
+    return [
+      {
+        key: "workspace",
+        items: [
+          { key: "workspace", label: c.sidebar.sections.workspace, icon: <UsersLucide /> },
+          { key: "invites", label: c.sidebar.sections.invites, icon: <InviteIcon /> },
+        ],
+      },
+      {
+        key: "utils",
+        items: [
+          { key: "channels", label: c.sidebar.sections.channels, icon: <ChannelsIcon /> },
+          { key: "integrations", label: c.sidebar.sections.integrations, icon: <ConnectorsIcon isDark={isDark} /> },
+          { key: "tags", label: c.sidebar.sections.tags, icon: <TagIcon /> },
+          {
+            key: "savedReplies",
+            label: c.sidebar.sections.savedReplies,
+            icon: <ClipboardIcon />,
+          },
+        ],
+      },
+      {
+        key: "account",
+        items: [
+          { key: "account", label: c.sidebar.sections.account, icon: <ShieldIcon /> },
+          { key: "mfa", label: c.sidebar.sections.mfa, icon: <LockIcon /> },
+          { key: "preferences", label: c.sidebar.sections.preferences, icon: <SlidersIcon /> },
+          {
+            key: "appearance",
+            label: c.sidebar.sections.appearance,
+            icon: <SunIcon />,
+            badge: c.sidebar.newBadge,
+          },
+        ],
+      },
+    ];
+  }
+
   return [
     {
       key: "account",
