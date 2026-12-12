@@ -79,6 +79,7 @@ function activityActionLabel(action: string, isFrench: boolean, metadata?: Recor
     post_comment_added: ["a commenté une publication", "commented on a post"],
     workspace_approval_setting_updated: ["a modifié la règle de validation", "changed the approval setting"],
     workspace_member_removed: ["a retiré un membre", "removed a member"],
+    workspace_member_left: ["a quitté le workspace", "left the workspace"],
     workspace_member_role_updated: ["a modifié un rôle", "changed a member role"],
     workspace_invitations_sent: [
       `a envoyé ${count || ""} invitation${count > 1 ? "s" : ""}`.trim(),
