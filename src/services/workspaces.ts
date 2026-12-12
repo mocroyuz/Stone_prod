@@ -111,20 +111,35 @@ export async function uploadWorkspaceAvatar(workspaceId: string, file: File): Pr
   return result.avatar_url;
 }
 
+export type WorkspaceInviteResult = {
+  inviteUrl: string | null;
+  results: Array<{
+    email: string;
+    status: "invited" | "already_member" | "already_invited";
+  }>;
+};
+
 export async function createWorkspaceInvitations(
   workspaceId: string,
   emails: string[],
   role: Exclude<WorkspaceRole, "Owner">,
   access: "anyone" | "invited"
-): Promise<{ inviteUrl: string | null }> {
+): Promise<WorkspaceInviteResult> {
   const result = await apiRequest<{
     success: boolean;
+    invite_url?: string | null;
     invitations: Array<{ invite_url?: string }>;
+    results?: WorkspaceInviteResult["results"];
   }>("/api/workspaces/invitations", {
     method: "POST",
     body: JSON.stringify({ workspace_id: workspaceId, emails, role, access }),
   });
-  return { inviteUrl: result.invitations?.[0]?.invite_url ?? null };
+  return {
+    inviteUrl: result.invite_url ?? result.invitations?.[0]?.invite_url ?? null,
+    results: Array.isArray(result.results)
+      ? result.results
+      : emails.map((email) => ({ email, status: "invited" as const })),
+  };
 }
 
 export async function acceptWorkspaceInvitation(token: string): Promise<string> {
@@ -174,6 +189,13 @@ export async function fetchIncomingWorkspaceInvitations(): Promise<IncomingWorks
     { method: "GET" }
   );
   return Array.isArray(result.invitations) ? result.invitations : [];
+}
+
+export async function declineIncomingWorkspaceInvitation(invitationId: string): Promise<void> {
+  await apiRequest<{ success: boolean; invitation_id: string }>(
+    "/api/workspaces/invitations/decline",
+    { method: "POST", body: JSON.stringify({ invitation_id: invitationId }) }
+  );
 }
 
 export async function acceptIncomingWorkspaceInvitation(invitationId: string): Promise<string> {
