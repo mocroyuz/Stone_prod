@@ -1036,7 +1036,7 @@ function OffScreenPostStack({
             key={item.post.id}
             type="button"
             onClick={() => onSelect(item)}
-            title={title ? `${time} · ${title}` : time}
+            title={[time, title, approvalLabel].filter(Boolean).join(" · ")}
             aria-label={
               direction === "up"
                 ? c.offScreen.above(time)
@@ -1115,6 +1115,11 @@ function PostChip({
 }) {
   const time = formatPostTime(post.scheduledAt, lang, timezone);
   const title = postTitle(post);
+  const approvalLabel = post.approvalStatus === "pending"
+    ? (lang === "fr" ? "En attente de validation" : "Awaiting approval")
+    : post.approvalStatus === "changes_requested"
+      ? (lang === "fr" ? "Modifications demandées" : "Changes requested")
+      : "";
 
   return (
     <div
@@ -1166,6 +1171,13 @@ function PostChip({
           </span>
         )}
       </span>
+      {approvalLabel && (
+        <span
+          aria-label={approvalLabel}
+          title={approvalLabel}
+          className={`h-1.5 w-1.5 shrink-0 rounded-full ${post.approvalStatus === "pending" ? "bg-amber-500" : "bg-rose-500"}`}
+        />
+      )}
       <PostThumb
         post={post}
         isDark={isDark}
