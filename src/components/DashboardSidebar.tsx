@@ -3883,18 +3883,6 @@ export default function DashboardSidebar({
             "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden overscroll-contain",
           ].join(" ")}
         >
-          {!compact && (
-            <div className="mb-2 px-3 pb-2">
-              <p className={["text-[9px] font-semibold uppercase tracking-[0.17em]", t.muted].join(" ")}>
-                {isSharedWorkspace ? c.sections.collaboratorsWorkspace : c.sections.personalWorkspace}
-              </p>
-              {isSharedWorkspace && activeWorkspace?.name && (
-                <p className={["mt-1 truncate text-[11px] font-medium", t.title].join(" ")}>
-                  {activeWorkspace.name}
-                </p>
-              )}
-            </div>
-          )}
           {visibleNavItems.map((item) => (
             <NavItemView
               key={item.route}
