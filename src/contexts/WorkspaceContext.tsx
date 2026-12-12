@@ -31,6 +31,7 @@ import {
   updateWorkspaceInvitationRole,
   sendWorkspacePresence,
   leaveSharedWorkspace,
+  type WorkspaceInviteResult,
 } from "../services/workspaces";
 
 type WorkspaceContextValue = {
@@ -45,7 +46,7 @@ type WorkspaceContextValue = {
   createShared: (name?: string) => Promise<Workspace>;
   renameActiveWorkspace: (name: string) => Promise<void>;
   updateWorkspaceAvatar: (file: File) => Promise<void>;
-  inviteMembers: (emails: string[], role: Exclude<WorkspaceRole, "Owner">, access: "anyone" | "invited") => Promise<string | null>;
+  inviteMembers: (emails: string[], role: Exclude<WorkspaceRole, "Owner">, access: "anyone" | "invited") => Promise<WorkspaceInviteResult>;
   updateMemberRole: (member: WorkspaceMember, role: Exclude<WorkspaceRole, "Owner">) => Promise<void>;
   acceptInvitation: (token: string) => Promise<void>;
 };
@@ -359,7 +360,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     const result = await createWorkspaceInvitations(activeWorkspaceId, emails, role, access);
     setInviteLink(result.inviteUrl);
     await refreshWorkspaces();
-    return result.inviteUrl;
+    return result;
   }, [activeWorkspaceId, refreshWorkspaces]);
 
   const activeWorkspace = useMemo(
