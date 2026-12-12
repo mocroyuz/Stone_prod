@@ -72,6 +72,7 @@ function activityActionLabel(action: string, isFrench: boolean, metadata?: Recor
   const count = Number(metadata?.invitee_count || 0);
   const labels: Record<string, [string, string]> = {
     post_created: ["a créé une publication", "created a post"],
+    post_published: ["a publié une publication", "published a post"],
     post_assigned: ["a attribué une publication", "assigned a post"],
     post_approval_requested: ["a demandé une validation", "requested post approval"],
     post_approved: ["a approuvé une publication", "approved a post"],
