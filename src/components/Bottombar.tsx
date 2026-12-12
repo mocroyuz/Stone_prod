@@ -7,7 +7,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
-import { LogOut, Settings2, UserRound, Users } from "lucide-react";
+import { LogOut, Plus, Settings2, UserRound, Users } from "lucide-react";
 import NewIdeaModal, { type NewIdeaValues } from "./Newideamodal";
 import InviteMembersModal, { type WorkspaceMember } from "./InviteMembersModal";
 import WorkspaceSettingsModal from "./WorkspaceSettingsModal";
@@ -293,6 +293,7 @@ export default function BottomBar({
   const [isWorkspaceSetup, setIsWorkspaceSetup] = useState(false);
   const [isWorkspaceMenuOpen, setIsWorkspaceMenuOpen] = useState(false);
   const [leavingWorkspaceId, setLeavingWorkspaceId] = useState<string | null>(null);
+  const [isCreatingWorkspace, setIsCreatingWorkspace] = useState(false);
   // La barre reste au-dessus du voile de la modale (donc nette) pendant
   // l'ouverture et jusqu'à la fin du fondu de fermeture.
   const [isBarRaised, setIsBarRaised] = useState(false);
@@ -318,6 +319,26 @@ export default function BottomBar({
     setIsWorkspaceSetup(false);
     setIsCollaboratorsOpen(true);
   }, []);
+
+  const handleCreateWorkspace = useCallback(async () => {
+    if (isCreatingWorkspace) return;
+    setIsCreatingWorkspace(true);
+    setIsWorkspaceMenuOpen(false);
+    setIsCollaboratorsOpen(false);
+    setIsSettingsOpen(false);
+    try {
+      await createShared(lang === "fr" ? "Nouvel espace de travail" : "New workspace");
+      setIsWorkspaceSetup(true);
+      setIsCollaboratorsOpen(true);
+    } catch (error) {
+      console.error("[Stone] Could not create workspace:", error);
+      window.alert(lang === "fr"
+        ? "Impossible de créer le workspace. Réessaie."
+        : "Could not create the workspace. Please try again.");
+    } finally {
+      setIsCreatingWorkspace(false);
+    }
+  }, [createShared, isCreatingWorkspace, lang]);
 
   const closeCollaborators = useCallback(() => {
     setIsCollaboratorsOpen(false);
@@ -659,6 +680,30 @@ export default function BottomBar({
                       )}
                     </div>
                   ))}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    aria-label="Create new workspace"
+                    aria-busy={isCreatingWorkspace}
+                    disabled={isCreatingWorkspace}
+                    onClick={() => void handleCreateWorkspace()}
+                    className={[
+                      "mt-1 flex w-full cursor-pointer items-center gap-3 rounded-[12px] border-t px-3 py-3 text-left transition-colors duration-200 ease-out",
+                      "disabled:cursor-wait disabled:opacity-60",
+                      isDark
+                        ? "border-white/10 text-neutral-300 hover:bg-white/[0.06]"
+                        : "border-black/10 text-neutral-600 hover:bg-black/[0.035]",
+                      focusRing,
+                    ].join(" ")}
+                  >
+                    <span className={[
+                      "grid h-7 w-7 shrink-0 place-items-center rounded-full",
+                      isDark ? "bg-white/[0.08] text-neutral-200" : "bg-black/[0.045] text-neutral-700",
+                    ].join(" ")}>
+                      <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                    </span>
+                    <span className="text-[12px] font-semibold">Create new workspace</span>
+                  </button>
                 </div>
               )}
             </li>}
