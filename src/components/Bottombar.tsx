@@ -612,20 +612,28 @@ export default function BottomBar({
                   ].join(" ")}
                 >
                   {workspaces.map((workspace) => (
-                    <div key={workspace.id} className="flex items-center gap-1">
+                    <div
+                      key={workspace.id}
+                      className={[
+                        "group flex items-center gap-1 rounded-[12px] transition-colors duration-200 ease-out",
+                        activeWorkspace?.id === workspace.id
+                          ? isDark ? "bg-white/[0.1]" : "bg-black/[0.05]"
+                          : isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.035]",
+                      ].join(" ")}
+                    >
                       <button
                         type="button"
                         role="menuitem"
                         aria-label={workspace.name}
+                        aria-current={activeWorkspace?.id === workspace.id ? "page" : undefined}
                         onClick={() => {
+                          if (activeWorkspace?.id === workspace.id) return;
                           switchWorkspace(workspace.id);
                           setIsWorkspaceMenuOpen(false);
                         }}
                         className={[
-                          "flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2.5 text-left transition-colors duration-200 ease-out ",
-                          activeWorkspace?.id === workspace.id
-                            ? isDark ? "bg-white/[0.1]" : "bg-black/[0.05]"
-                            : isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.035]",
+                          "flex min-w-0 flex-1 items-center gap-3 rounded-[12px] px-3 py-2.5 text-left transition-colors duration-200 ease-out",
+                          activeWorkspace?.id === workspace.id ? "cursor-default" : "cursor-pointer",
                         ].join(" ")}
                       >
                         <span
@@ -657,7 +665,6 @@ export default function BottomBar({
                             {workspace.kind === "personal" ? "Personal workspace" : "Shared workspace"}
                           </span>
                         </span>
-                        {activeWorkspace?.id === workspace.id && <span aria-hidden className="text-[12px]">✓</span>}
                       </button>
                       {workspace.kind === "shared" && (
                         <button
@@ -675,9 +682,7 @@ export default function BottomBar({
                           }}
                           className={[
                             "grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-[10px] transition-colors duration-200 ease-out",
-                            isDark
-                              ? "text-neutral-300 hover:bg-white/[0.08] hover:text-white"
-                              : "text-neutral-500 hover:bg-black/[0.05] hover:text-black",
+                            isDark ? "text-neutral-300" : "text-neutral-500",
                             focusRing,
                           ].join(" ")}
                         >
