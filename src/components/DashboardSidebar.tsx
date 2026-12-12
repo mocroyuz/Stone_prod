@@ -4002,67 +4002,71 @@ export default function DashboardSidebar({
                 <div className="mt-2.5 truncate text-[14px] font-semibold">
                   {account.name}
                 </div>
-                {!isSharedWorkspace && <div className="mt-2">
-                  <div
-                    className={[
-                      "flex items-center justify-between text-[11px]",
-                      t.muted,
-                    ].join(" ")}
-                  >
-                    <span>{account.plan}</span>
-                    <span>
-                      {planMax > 0
-                        ? c.actions.nOfMaxChannels(account.channels, planMax)
-                        : c.actions.nChannels(account.channels)}
-                    </span>
-                  </div>
-                  {planMax > 0 && (
-                    <div
-                      role="progressbar"
-                      aria-label={c.actions.channelsUsed}
-                      aria-valuemin={0}
-                      aria-valuemax={planMax}
-                      aria-valuenow={Math.min(account.channels, planMax)}
-                      aria-valuetext={c.actions.nOfMaxChannelsAria(
-                        account.channels,
-                        planMax
-                      )}
-                      className={[
-                        "mt-1.5 h-1 overflow-hidden rounded-full",
-                        t.divider,
-                      ].join(" ")}
-                    >
+                {!isSharedWorkspace && (
+                  <>
+                    <div className="mt-2">
                       <div
                         className={[
-                          "h-full rounded-full",
-                          "transition-[width] duration-500 motion-reduce:transition-none",
-                          planFull ? t.accent : "bg-current opacity-60",
+                          "flex items-center justify-between text-[11px]",
+                          t.muted,
                         ].join(" ")}
-                        style={{ width: `${planPct}%` }}
-                      />
+                      >
+                        <span>{account.plan}</span>
+                        <span>
+                          {planMax > 0
+                            ? c.actions.nOfMaxChannels(account.channels, planMax)
+                            : c.actions.nChannels(account.channels)}
+                        </span>
+                      </div>
+                      {planMax > 0 && (
+                        <div
+                          role="progressbar"
+                          aria-label={c.actions.channelsUsed}
+                          aria-valuemin={0}
+                          aria-valuemax={planMax}
+                          aria-valuenow={Math.min(account.channels, planMax)}
+                          aria-valuetext={c.actions.nOfMaxChannelsAria(
+                            account.channels,
+                            planMax
+                          )}
+                          className={[
+                            "mt-1.5 h-1 overflow-hidden rounded-full",
+                            t.divider,
+                          ].join(" ")}
+                        >
+                          <div
+                            className={[
+                              "h-full rounded-full",
+                              "transition-[width] duration-500 motion-reduce:transition-none",
+                              planFull ? t.accent : "bg-current opacity-60",
+                            ].join(" ")}
+                            style={{ width: `${planPct}%` }}
+                          />
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    navigate("pricing");
-                  }}
-                  className={[
-                    "group mt-3 flex w-full items-center justify-center gap-2",
-                    "rounded-[10px] border px-3 py-2 text-[12px] font-semibold",
-                    "transition-[background-color,border-color,transform] duration-150",
-                    "active:scale-[0.98] motion-reduce:transition-none",
-                    focus,
-                    planFull ? t.accentSolid : t.upgrade,
-                  ].join(" ")}
-                >
-                  <BoltIcon className="h-4 w-4" />
-                  {planFull ? c.actions.upgradeAddMore : c.actions.upgradePlan}
-                </button>
-              </div>}
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        navigate("pricing");
+                      }}
+                      className={[
+                        "group mt-3 flex w-full items-center justify-center gap-2",
+                        "rounded-[10px] border px-3 py-2 text-[12px] font-semibold",
+                        "transition-[background-color,border-color,transform] duration-150",
+                        "active:scale-[0.98] motion-reduce:transition-none",
+                        focus,
+                        planFull ? t.accentSolid : t.upgrade,
+                      ].join(" ")}
+                    >
+                      <BoltIcon className="h-4 w-4" />
+                      {planFull ? c.actions.upgradeAddMore : c.actions.upgradePlan}
+                    </button>
+                  </>
+                )}
+              </div>
               {menuGroups.map((group, groupIndex) => (
                 <div
                   key={group[0]?.label ?? groupIndex}
