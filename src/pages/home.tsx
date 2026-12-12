@@ -2884,7 +2884,12 @@ export default function Home() {
   }, [now, lang]);
 
   const displayName = fullName || user?.email?.split("@")[0] || (lang === "fr" ? "toi" : "there");
-  const workspaceDisplayName = activeWorkspace?.name || (lang === "fr" ? "Espace personnel" : "Personal workspace");
+  const workspaceDisplayName =
+    activeWorkspace?.kind === "shared" && activeWorkspace.name
+      ? activeWorkspace.name
+      : lang === "fr"
+        ? "Espace personnel"
+        : "Personal workspace";
   const compact = (n: number) =>
     new Intl.NumberFormat(numLocale(lang), {
       notation: "compact",
