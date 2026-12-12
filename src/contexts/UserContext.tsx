@@ -18,6 +18,8 @@ import {
   type UserProfile,
 } from "../services/supabase";
 
+export const USER_PROFILE_UPDATED_EVENT = "stone:user-profile-updated";
+
 interface UserContextType {
   user: UserProfile | null;
   loading: boolean;
@@ -68,6 +70,16 @@ export function UserProvider({ children }: { children: ReactNode }) {
       }
     }
   }, [user]);
+
+  // ProfileSection has its own form state; broadcast successful saves so the
+  // authenticated user (and UI such as the BottomBar) picks up the new pseudo.
+  useEffect(() => {
+    const handleProfileUpdated = () => {
+      void refreshUser();
+    };
+    window.addEventListener(USER_PROFILE_UPDATED_EVENT, handleProfileUpdated);
+    return () => window.removeEventListener(USER_PROFILE_UPDATED_EVENT, handleProfileUpdated);
+  }, [refreshUser]);
 
   /**
    * Vérification initiale de la session au démarrage.
