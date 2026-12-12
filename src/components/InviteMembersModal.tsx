@@ -731,7 +731,7 @@ export default function InviteMembersModal({
 
   const addEmails = (raw: string) => {
     const values = [...new Set(raw
-      .split(/[\\s,;]+/)
+      .split(/[\s,;]+/)
       .map((value) => value.trim().toLowerCase())
       .filter(Boolean))];
     if (!values.length) return;
@@ -795,7 +795,7 @@ export default function InviteMembersModal({
     const draftAlreadyMembers: string[] = [];
     const draftAlreadyInvited: string[] = [];
     const draftChips: EmailChip[] = [];
-    draft.split(/[\\s,;]+/).map((value) => value.trim().toLowerCase()).filter(Boolean).forEach((email) => {
+    draft.split(/[\s,;]+/).map((value) => value.trim().toLowerCase()).filter(Boolean).forEach((email) => {
       if (chipEmails.has(email)) return;
       const member = memberByEmail.get(email);
       if (member) {
