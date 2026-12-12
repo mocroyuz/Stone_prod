@@ -2943,7 +2943,7 @@ export default function Home() {
                   isDark={isDark}
                   loading={!userLoaded}
                 />
-                <div className="flex min-w-0 flex-col gap-0.5">
+                <div className="flex min-w-0 flex-col">
                   <h1
                     className={[
                       "break-words text-[clamp(18px,5vw,24px)] font-semibold leading-[1.15] tracking-[-0.035em] sm:truncate",
@@ -2952,16 +2952,6 @@ export default function Home() {
                   >
                     {greeting}, {isTeam && activeWorkspace ? activeWorkspace.name : displayName}!
                   </h1>
-                  {isTeam && activeWorkspace?.name && (
-                    <p
-                      className={[
-                        "break-words text-[clamp(18px,5vw,24px)] font-semibold leading-[1.15] tracking-[-0.035em] sm:truncate",
-                        strongClass(isDark),
-                      ].join(" ")}
-                    >
-                      You are in {activeWorkspace.name}
-                    </p>
-                  )}
                 </div>
               </div>
               <div className="ml-auto hidden shrink-0 items-center gap-5 sm:flex sm:self-center">
