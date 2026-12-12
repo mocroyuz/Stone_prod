@@ -38,6 +38,7 @@ function notificationLabel(item: WorkspaceNotification, lang: Lang): string {
     case "post_approval_requested": return `${who} requested post approval.`;
     case "post_approved": return `${who} approved your post.`;
     case "post_changes_requested": return `${who} requested changes to your post.`;
+    case "post_published": return `${who} published a post.`;
     case "post_comment": return `${who} commented on a post.`;
     case "post_mention": return `${who} mentioned you in a comment.`;
     case "workspace_role_updated": return `${who} changed your workspace role.`;
