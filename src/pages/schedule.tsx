@@ -1030,6 +1030,11 @@ function OffScreenPostStack({
       {shown.map((item) => {
         const time = formatPostTime(item.post.scheduledAt, lang, timezone);
         const title = postTitle(item.post);
+        const approvalLabel = item.post.approvalStatus === "pending"
+          ? (lang === "fr" ? "En attente de validation" : "Awaiting approval")
+          : item.post.approvalStatus === "changes_requested"
+            ? (lang === "fr" ? "Modifications demandées" : "Changes requested")
+            : "";
         const hasMedia = Boolean(item.post.media?.[0]);
         return (
           <button
