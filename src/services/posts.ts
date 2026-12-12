@@ -24,6 +24,9 @@ export type CalendarPost = {
   status: CalendarPostStatus;
   media: CalendarPostMedia[];
   tagIds: string[];
+  createdBy?: string;
+  assignedTo?: string | null;
+  approvalStatus?: "not_required" | "pending" | "approved" | "changes_requested";
 };
 
 /** Extrait la couleur hexadécimale d'un tag. */
@@ -89,6 +92,11 @@ function normalizePost(raw: RawPost): CalendarPost | null {
     status: (raw.status as CalendarPostStatus) ?? "scheduled",
     media: normalizeMedia(raw.media),
     tagIds: Array.isArray(tagIds) ? (tagIds as string[]) : [],
+    createdBy: typeof raw.created_by === "string" ? raw.created_by : typeof raw.user_id === "string" ? raw.user_id : undefined,
+    assignedTo: typeof raw.assigned_to === "string" ? raw.assigned_to : null,
+    approvalStatus: raw.approval_status === "pending" || raw.approval_status === "approved" || raw.approval_status === "changes_requested"
+      ? raw.approval_status
+      : "not_required",
   };
 }
 
