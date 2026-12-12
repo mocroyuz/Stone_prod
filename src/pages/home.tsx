@@ -2966,6 +2966,7 @@ export default function Home() {
                   >
                     You are in {workspaceDisplayName}
                   </p>
+                </div>
               </div>
               <div className="ml-auto hidden shrink-0 items-center gap-5 sm:flex sm:self-center">
                 {isTeam && (
