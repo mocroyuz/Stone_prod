@@ -875,19 +875,9 @@ function buildExtraFavoritable(c: Copy, isSharedWorkspace: boolean): NavItem[] {
   ];
 }
 
-function buildMenuGroups(c: Copy, isSharedWorkspace: boolean): MenuItem[][] {
-  if (isSharedWorkspace) {
-    return [
-      [
-        { label: c.menu.workspaceSettings, icon: SettingsIcon, route: "settings" },
-        { label: c.menu.channels, icon: ChannelsIcon, route: "channels" },
-        { label: c.menu.integrations, icon: AppsIcon, route: "integrations" },
-        { label: c.menu.helpSupport, icon: HelpIcon, route: "faq" },
-      ],
-      [{ label: c.menu.logout, icon: LogoutIcon, action: "logout" }],
-    ];
-  }
-
+function buildMenuGroups(c: Copy): MenuItem[][] {
+  // The account menu stays identical in Personal and Collaborators workspaces.
+  // Workspace-specific controls live in the main navigation and Workspace settings.
   return [
     [
       { label: c.menu.settings, icon: SettingsIcon, route: "settings" },
@@ -3141,7 +3131,7 @@ export default function DashboardSidebar({
     () => [...navItems, ...extraFavoritable],
     [navItems, extraFavoritable]
   );
-  const menuGroups = useMemo(() => buildMenuGroups(c, isSharedWorkspace), [c, isSharedWorkspace]);
+  const menuGroups = useMemo(() => buildMenuGroups(c), [c]);
 
   const visibleNavItems = useMemo(() => {
     // Publish, Community and Insights belong to each connected social network.
@@ -4009,8 +3999,7 @@ export default function DashboardSidebar({
                 <div className="mt-2.5 truncate text-[14px] font-semibold">
                   {account.name}
                 </div>
-                {!isSharedWorkspace && (
-                  <>
+                <>
                     <div className="mt-2">
                       <div
                         className={[
@@ -4071,8 +4060,7 @@ export default function DashboardSidebar({
                       <BoltIcon className="h-4 w-4" />
                       {planFull ? c.actions.upgradeAddMore : c.actions.upgradePlan}
                     </button>
-                  </>
-                )}
+                </>
               </div>
               {menuGroups.map((group, groupIndex) => (
                 <div
