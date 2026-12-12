@@ -679,10 +679,9 @@ function AppContent(props: AppContentProps) {
     setBootShown(true);
   }, []);
 
-  useEffect(() => {
-    if (!user) setBootShown(false);
-  }, [user]);
-
+  // StoneBoot is an initial app-entry animation only. Do not reset it
+  // when auth/workspace context updates, otherwise workspace switches can
+  // replay the full-screen boot animation.
   return (
     <>
       <Suspense fallback={<StoneLoading />}>
