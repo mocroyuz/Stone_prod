@@ -555,7 +555,7 @@ export default function BottomBar({
               barTone,
             ].join(" ")}
           >
-            {/* Sélecteur masqué tant qu’aucun workspace partagé n’a de véritable membre invité, sauf si on est déjà dans un workspace partagé (pour pouvoir en sortir). */}
+            {/* Le sélecteur apparaît dès qu'une team existe, même sans autre membre. */}
             {(hasSharedWorkspace || activeWorkspace?.kind === "shared") && <li className="relative">
               <button
                 type="button"
