@@ -173,7 +173,7 @@ const COPY: Record<Lang, Copy> = {
     },
     menu: {
       settings: "Settings",
-      workspaceSettings: "Workspace settings",
+      workspaceSettings: "Workspace",
       channels: "Channels",
       plansBilling: "Plans and Billing",
       helpSupport: "Help & Support",
@@ -243,7 +243,7 @@ const COPY: Record<Lang, Copy> = {
     },
     menu: {
       settings: "Paramètres",
-      workspaceSettings: "Paramètres de l’équipe",
+      workspaceSettings: "Workspace",
       channels: "Canaux",
       plansBilling: "Offres et facturation",
       helpSupport: "Aide et support",
@@ -821,7 +821,7 @@ function Tip({
 /* ============================================================================
 Navigation data
 ============================================================================ */
-const PER_CHANNEL_NAV_ROUTES = new Set(["schedule", "community"]);
+const PER_CHANNEL_NAV_ROUTES = new Set(["schedule", "community", "insights"]);
 const FAVORITABLE_ROUTES = [
   "home",
   "schedule",
@@ -3144,7 +3144,9 @@ export default function DashboardSidebar({
   const menuGroups = useMemo(() => buildMenuGroups(c, isSharedWorkspace), [c, isSharedWorkspace]);
 
   const visibleNavItems = useMemo(() => {
-    const base = !isSharedWorkspace && hasChannels
+    // Publish, Community and Insights belong to each connected social network.
+    // Keep the generic entries only while the active workspace has no channels.
+    const base = hasChannels
       ? navItems.filter((item) => !PER_CHANNEL_NAV_ROUTES.has(item.route))
       : navItems;
     return base.map((item) =>
@@ -3152,7 +3154,7 @@ export default function DashboardSidebar({
         ? { ...item, badge: communityNavBadge }
         : item
     );
-  }, [isSharedWorkspace, hasChannels, navItems, communityNavBadge]);
+  }, [hasChannels, navItems, communityNavBadge]);
 
   const { user } = useUser();
   const { subscription, hasActive: hasActiveSubscription } = useSubscription();
@@ -3185,8 +3187,13 @@ export default function DashboardSidebar({
   } = useFavorites();
 
   const favoriteItems = useMemo(
-    () => favoritableItems.filter((item) => favoriteRoutes.includes(item.route)),
-    [favoritableItems, favoriteRoutes]
+    () =>
+      favoritableItems.filter(
+        (item) =>
+          favoriteRoutes.includes(item.route) &&
+          (!hasChannels || !PER_CHANNEL_NAV_ROUTES.has(item.route))
+      ),
+    [favoritableItems, favoriteRoutes, hasChannels]
   );
 
   const [isCollapsed, setIsCollapsed] = useState(sidebarMemory.collapsed);
