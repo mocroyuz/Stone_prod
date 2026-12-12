@@ -168,6 +168,27 @@ export async function acceptWorkspaceInvitation(token: string): Promise<string> 
   return result.workspace_id;
 }
 
+export async function removeWorkspaceMember(workspaceId: string, memberId: string): Promise<void> {
+  await apiRequest("/api/workspaces/members", {
+    method: "DELETE",
+    body: JSON.stringify({ workspace_id: workspaceId, member_id: memberId }),
+  });
+}
+
+export async function revokeWorkspaceInvitation(workspaceId: string, invitationId: string): Promise<void> {
+  await apiRequest("/api/workspaces/invitations", {
+    method: "DELETE",
+    body: JSON.stringify({ workspace_id: workspaceId, invitation_id: invitationId }),
+  });
+}
+
+export async function transferWorkspaceOwnership(workspaceId: string, memberId: string): Promise<void> {
+  await apiRequest("/api/workspaces/transfer-ownership", {
+    method: "POST",
+    body: JSON.stringify({ workspace_id: workspaceId, new_owner_id: memberId }),
+  });
+}
+
 export async function updateWorkspaceMemberRole(
   workspaceId: string,
   memberId: string,
