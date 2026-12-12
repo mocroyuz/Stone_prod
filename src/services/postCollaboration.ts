@@ -54,7 +54,12 @@ export async function fetchPostCollaboration(postId: string): Promise<{
   comments: PostCollaborationComment[];
   activity: PostCollaborationActivity[];
 }> {
-  return apiRequest("/api/posts/collaboration?post_id=" + encodeURIComponent(postId));
+  return apiRequest<{
+    success: boolean;
+    post: PostCollaborationDetails;
+    comments: PostCollaborationComment[];
+    activity: PostCollaborationActivity[];
+  }>("/api/posts/collaboration?post_id=" + encodeURIComponent(postId));
 }
 
 export async function updatePostCollaboration(
