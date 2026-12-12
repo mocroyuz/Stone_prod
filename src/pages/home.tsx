@@ -2883,7 +2883,8 @@ export default function Home() {
     return `${fmt(start)} – ${fmt(end)}`;
   }, [now, lang]);
 
-  const displayName = fullName || "adamnolke";
+  const displayName = fullName || user?.email?.split("@")[0] || (lang === "fr" ? "toi" : "there");
+  const workspaceDisplayName = activeWorkspace?.name || (lang === "fr" ? "Espace personnel" : "Personal workspace");
   const compact = (n: number) =>
     new Intl.NumberFormat(numLocale(lang), {
       notation: "compact",
@@ -2941,38 +2942,37 @@ export default function Home() {
           >
             <header className="flex min-w-0 shrink-0 items-center justify-between gap-3 sm:items-start">
               <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-                {isTeam && activeWorkspace ? (
-                  <Avatar
-                    name={activeWorkspace.name}
-                    photoUrl={activeWorkspace.avatar_url}
-                    isDark={isDark}
-                    sizeClass="h-11 w-11"
-                    textClass="text-[14px]"
-                  />
-                ) : (
-                  <GreetingAvatar
-                    avatarUrl={user?.avatar_url}
-                    initials={initials}
-                    isDark={isDark}
-                    loading={!userLoaded}
-                  />
-                )}
-                <div className="flex min-w-0 flex-col">
-                  <h1
-                    className={[
-                      "break-words text-[clamp(18px,5vw,24px)] font-semibold leading-[1.15] tracking-[-0.035em] sm:truncate",
-                      strongClass(isDark),
-                    ].join(" ")}
-                  >
-                    {greeting}, {isTeam && activeWorkspace ? activeWorkspace.name : displayName}!
-                  </h1>
+                <GreetingAvatar
+                  avatarUrl={user?.avatar_url}
+                  initials={initials}
+                  isDark={isDark}
+                  loading={!userLoaded}
+                />
+                <div className="flex min-w-0 flex-col gap-0.5">
                   <p
                     className={[
-                      "mt-1 text-[13px] font-medium sm:mt-0.5",
+                      "text-[13px] font-medium leading-tight",
                       mutedClass(isDark),
                     ].join(" ")}
                   >
-                    {formattedDate}
+                    {greeting}
+                  </p>
+                  <h1
+                    className={[
+                      "break-words text-[clamp(20px,5vw,25px)] font-semibold leading-[1.12] tracking-[-0.035em] sm:truncate",
+                      strongClass(isDark),
+                    ].join(" ")}
+                  >
+                    {displayName}
+                  </h1>
+                  <p
+                    className={[
+                      "mt-0.5 text-[12px] font-medium leading-tight",
+                      mutedClass(isDark),
+                    ].join(" ")}
+                  >
+                    {lang === "fr" ? "Workspace :" : "Workspace:"} {workspaceDisplayName}
+                    <span className="font-normal opacity-75"> · {formattedDate}</span>
                   </p>
                 </div>
               </div>
