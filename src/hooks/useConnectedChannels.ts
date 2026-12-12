@@ -1,6 +1,7 @@
 // src/hooks/useConnectedChannels.ts
 import { useEffect, useState } from "react";
 import { useUser } from "../contexts/UserContext";
+import { useWorkspace } from "../contexts/WorkspaceContext";
 import {
   CACHE_PROVIDERS,
   CHANNELS_CHANGED_EVENT,
@@ -52,7 +53,9 @@ function readAll(userId: string | null): ConnectedChannel[] {
 
 export function useConnectedChannels(): ConnectedChannel[] {
   const { user } = useUser();
+  const { activeWorkspace } = useWorkspace();
   const userId = user?.id ?? null;
+  const workspaceId = activeWorkspace?.id ?? null;
 
   const [channels, setChannels] = useState<ConnectedChannel[]>(() =>
     readAll(userId)
@@ -75,7 +78,7 @@ export function useConnectedChannels(): ConnectedChannel[] {
       window.removeEventListener("storage", refresh);
       window.removeEventListener("stone:workspace-changed", refresh);
     };
-  }, [userId]);
+  }, [userId, workspaceId]);
 
   return channels;
 }
