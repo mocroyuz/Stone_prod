@@ -2861,6 +2861,7 @@ export default function Home() {
     return () => clearInterval(interval);
   }, []);
 
+  const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(" ").trim();
   const initials =
     `${(user?.first_name || "")[0] || ""}${
       (user?.last_name || "")[0] || ""
@@ -2878,6 +2879,7 @@ export default function Home() {
     return `${fmt(start)} – ${fmt(end)}`;
   }, [now, lang]);
 
+  const displayName = fullName || "adamnolke";
   const workspaceDisplayName =
     activeWorkspace?.kind === "shared" && activeWorkspace.name
       ? activeWorkspace.name
@@ -2948,24 +2950,22 @@ export default function Home() {
                   loading={!userLoaded}
                 />
                 <div className="flex min-w-0 flex-col gap-0.5">
-                  <p
+                  <h1
                     className={[
-                      "text-[13px] font-medium leading-tight",
-                      mutedClass(isDark),
+                      "break-words text-[clamp(18px,5vw,24px)] font-semibold leading-[1.15] tracking-[-0.035em] sm:truncate",
+                      strongClass(isDark),
                     ].join(" ")}
                   >
-                    {greeting}
-                  </p>
-
+                    {greeting}, {isTeam && activeWorkspace ? activeWorkspace.name : displayName}!
+                  </h1>
                   <p
                     className={[
-                      "text-[13px] font-medium leading-tight",
-                      mutedClass(isDark),
+                      "break-words text-[clamp(18px,5vw,24px)] font-semibold leading-[1.15] tracking-[-0.035em] sm:truncate",
+                      strongClass(isDark),
                     ].join(" ")}
                   >
                     You are in {workspaceDisplayName}
                   </p>
-                </div>
               </div>
               <div className="ml-auto hidden shrink-0 items-center gap-5 sm:flex sm:self-center">
                 {isTeam && (
