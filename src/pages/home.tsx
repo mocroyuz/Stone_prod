@@ -2956,14 +2956,14 @@ export default function Home() {
                     {greeting}
                   </p>
 
-                  <h1
+                  <p
                     className={[
-                      "break-words text-[clamp(20px,5vw,25px)] font-semibold leading-[1.12] tracking-[-0.035em] sm:truncate",
+                      "text-[13px] font-medium leading-tight",
                       strongClass(isDark),
                     ].join(" ")}
                   >
                     You are in {workspaceDisplayName}
-                  </h1>
+                  </p>
                 </div>
               </div>
               <div className="ml-auto hidden shrink-0 items-center gap-5 sm:flex sm:self-center">
