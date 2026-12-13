@@ -1226,9 +1226,6 @@ function TeamChangePostCard({
 
 function TeamChangeArrowOverlay({
   items,
-  dayCount,
-  columnsTemplate,
-  showTimeColumn,
   isDark,
   lang,
   timezone,
@@ -1236,9 +1233,6 @@ function TeamChangeArrowOverlay({
   onSelect,
 }: {
   items: TeamChangeIndicator[];
-  dayCount: number;
-  columnsTemplate: string;
-  showTimeColumn: boolean;
   isDark: boolean;
   lang: Lang;
   timezone: string;
@@ -1247,145 +1241,106 @@ function TeamChangeArrowOverlay({
 }) {
   if (items.length === 0) return null;
 
+  const groups = {
+    up: items.filter((item) => item.direction === "up"),
+    down: items.filter((item) => item.direction === "down"),
+    left: items.filter((item) => item.direction === "left"),
+    right: items.filter((item) => item.direction === "right"),
+  };
   const lineClass = isDark ? "bg-white/55" : "bg-neutral-700/65";
   const arrowClass = isDark ? "text-white/75" : "text-neutral-700";
+  const renderCards = (group: TeamChangeIndicator[]) => (
+    <div className="pointer-events-auto flex max-w-full items-center gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {group.map((item) => (
+        <TeamChangePostCard
+          key={item.change.id}
+          item={item}
+          isDark={isDark}
+          lang={lang}
+          timezone={timezone}
+          selected={selectedId === item.change.id}
+          additionalCount={0}
+          onSelect={onSelect}
+        />
+      ))}
+    </div>
+  );
 
   return (
     <div
-      className="pointer-events-none absolute inset-0 z-30 grid overflow-hidden"
-      style={{ gridTemplateColumns: columnsTemplate }}
+      className="pointer-events-none absolute inset-0 z-30 overflow-hidden"
       aria-label={
         lang === "fr"
-          ? "Repères des modifications de l'équipe"
-          : "Team change markers"
+          ? "Repères des publications hors champ"
+          : "Off-screen post markers"
       }
     >
-      {showTimeColumn && <div />}
-
-      {Array.from({ length: dayCount }, (_, dayIndex) => {
-        const upward = items.filter(
-          (item) => item.dayIndex === dayIndex && item.direction === "up"
-        );
-        const downward = items.filter(
-          (item) => item.dayIndex === dayIndex && item.direction === "down"
-        );
-        const leftward = dayIndex === 0
-          ? items.filter((item) => item.direction === "left")
-          : [];
-        const rightward = dayIndex === dayCount - 1
-          ? items.filter((item) => item.direction === "right")
-          : [];
-        const up = upward[0];
-        const down = downward[0];
-        const left = leftward[0];
-        const right = rightward[0];
-
-        return (
-          <div key={dayIndex} className="relative min-w-0 overflow-visible">
-            {down && (
-              <>
-                <div
-                  className="pointer-events-none absolute left-1/2 -translate-x-1/2"
-                  style={{ top: "18%" }}
-                >
-                  <TeamChangePostCard
-                    item={down}
-                    isDark={isDark}
-                    lang={lang}
-                    timezone={timezone}
-                    selected={selectedId === down.change.id}
-                    additionalCount={Math.max(0, downward.length - 1)}
-                    onSelect={onSelect}
-                  />
-                </div>
-                <div
-                  className={["absolute left-1/2 w-px -translate-x-1/2", lineClass].join(" ")}
-                  style={{ top: "calc(18% + 94px)", bottom: "16%" }}
-                />
-                <ArrowDown
-                  className={["absolute left-1/2 h-3.5 w-3.5 -translate-x-1/2", arrowClass].join(" ")}
-                  style={{ bottom: "calc(16% - 7px)" }}
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                />
-              </>
-            )}
-
-            {up && (
-              <>
-                <div
-                  className="pointer-events-none absolute left-1/2 -translate-x-1/2"
-                  style={{ bottom: "18%" }}
-                >
-                  <TeamChangePostCard
-                    item={up}
-                    isDark={isDark}
-                    lang={lang}
-                    timezone={timezone}
-                    selected={selectedId === up.change.id}
-                    additionalCount={Math.max(0, upward.length - 1)}
-                    onSelect={onSelect}
-                  />
-                </div>
-                <div
-                  className={["absolute left-1/2 w-px -translate-x-1/2", lineClass].join(" ")}
-                  style={{ top: "16%", bottom: "calc(18% + 94px)" }}
-                />
-                <ArrowUp
-                  className={["absolute left-1/2 h-3.5 w-3.5 -translate-x-1/2", arrowClass].join(" ")}
-                  style={{ top: "calc(16% - 7px)" }}
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                />
-              </>
-            )}
-
-            {left && (
-              <div className="pointer-events-none absolute left-0 top-[26%] flex items-center">
-                <ArrowLeft
-                  className={["h-3.5 w-3.5 shrink-0", arrowClass].join(" ")}
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                />
-                <span className={["mx-1 h-px w-10 shrink-0", lineClass].join(" ")} />
-                <TeamChangePostCard
-                  item={left}
-                  isDark={isDark}
-                  lang={lang}
-                  timezone={timezone}
-                  selected={selectedId === left.change.id}
-                  additionalCount={Math.max(0, leftward.length - 1)}
-                  onSelect={onSelect}
-                />
-              </div>
-            )}
-
-            {right && (
-              <div className="pointer-events-none absolute right-0 top-[26%] flex items-center">
-                <TeamChangePostCard
-                  item={right}
-                  isDark={isDark}
-                  lang={lang}
-                  timezone={timezone}
-                  selected={selectedId === right.change.id}
-                  additionalCount={Math.max(0, rightward.length - 1)}
-                  onSelect={onSelect}
-                />
-                <span className={["mx-1 h-px w-10 shrink-0", lineClass].join(" ")} />
-                <ArrowRight
-                  className={["h-3.5 w-3.5 shrink-0", arrowClass].join(" ")}
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                />
-              </div>
-            )}
+      {groups.down.length > 0 && (
+        <>
+          <div className="absolute left-1/2 top-[15%] z-10 w-[min(720px,calc(100%-24px))] -translate-x-1/2">
+            {renderCards(groups.down)}
           </div>
-        );
-      })}
+          <div
+            className={["absolute left-1/2 top-[calc(15%+104px)] bottom-[12%] z-0 w-px -translate-x-1/2", lineClass].join(" ")}
+          />
+          <ArrowDown
+            className={["absolute bottom-[calc(12%-7px)] left-1/2 z-10 h-3.5 w-3.5 -translate-x-1/2", arrowClass].join(" ")}
+            strokeWidth={1.7}
+            aria-hidden="true"
+          />
+        </>
+      )}
+
+      {groups.up.length > 0 && (
+        <>
+          <div className="absolute bottom-[15%] left-1/2 z-10 w-[min(720px,calc(100%-24px))] -translate-x-1/2">
+            {renderCards(groups.up)}
+          </div>
+          <div
+            className={["absolute left-1/2 top-[12%] bottom-[calc(15%+104px)] z-0 w-px -translate-x-1/2", lineClass].join(" ")}
+          />
+          <ArrowUp
+            className={["absolute left-1/2 top-[calc(12%-7px)] z-10 h-3.5 w-3.5 -translate-x-1/2", arrowClass].join(" ")}
+            strokeWidth={1.7}
+            aria-hidden="true"
+          />
+        </>
+      )}
+
+      {groups.left.length > 0 && (
+        <>
+          <div className="absolute right-2 top-1/2 z-10 w-[min(360px,calc(100%-36px))] -translate-y-1/2">
+            {renderCards(groups.left)}
+          </div>
+          <div
+            className={["absolute left-[8%] right-[min(380px,55%)] top-1/2 z-0 h-px -translate-y-1/2", lineClass].join(" ")}
+          />
+          <ArrowLeft
+            className={["absolute left-[calc(8%-7px)] top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2", arrowClass].join(" ")}
+            strokeWidth={1.7}
+            aria-hidden="true"
+          />
+        </>
+      )}
+
+      {groups.right.length > 0 && (
+        <>
+          <div className="absolute left-2 top-1/2 z-10 w-[min(360px,calc(100%-36px))] -translate-y-1/2">
+            {renderCards(groups.right)}
+          </div>
+          <div
+            className={["absolute left-[min(380px,55%)] right-[8%] top-1/2 z-0 h-px -translate-y-1/2", lineClass].join(" ")}
+          />
+          <ArrowRight
+            className={["absolute right-[calc(8%-7px)] top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2", arrowClass].join(" ")}
+            strokeWidth={1.7}
+            aria-hidden="true"
+          />
+        </>
+      )}
     </div>
   );
 }
-
 /* ------------------------------------------------------------------ */
 /* Chips                                                               */
 /* ------------------------------------------------------------------ */
@@ -3157,72 +3112,6 @@ export default function Schedule() {
     setFocusNonce((current) => current + 1);
   };
 
-  const teamChangeIndicators = useMemo(() => {
-    if (viewportHeight <= 0) return [] as TeamChangeIndicator[];
-
-    const firstDay = startOfDay(rangeStart).getTime();
-    const lastDay = startOfDay(rangeEnd).getTime();
-    const visibleBottom = scrollTop + viewportHeight;
-
-    return [...teamCalendarChanges]
-      .sort(
-        (a, b) =>
-          new Date(b.changed_at).getTime() - new Date(a.changed_at).getTime()
-      )
-      .flatMap((change): TeamChangeIndicator[] => {
-        const instant = new Date(change.scheduled_at);
-        if (!Number.isFinite(instant.getTime())) return [];
-
-        const scheduledDate = dateInTimezone(instant, timezone);
-        const scheduledDay = startOfDay(scheduledDate).getTime();
-        let direction: "left" | "right" | "up" | "down";
-        let dayIndex = 0;
-
-        if (scheduledDay < firstDay) {
-          direction = "left";
-          dayIndex = 0;
-        } else if (scheduledDay >= lastDay) {
-          direction = "right";
-          dayIndex = dayCount - 1;
-        } else {
-          if (view === "month") return [];
-
-          dayIndex = Math.round((scheduledDay - firstDay) / DAY_MS);
-          const postTop =
-            (scheduledDate.getHours() +
-              scheduledDate.getMinutes() / 60 -
-              START_HOUR) *
-            HOUR_HEIGHT;
-          const postBottom = postTop + HOUR_HEIGHT;
-
-          if (postBottom <= scrollTop) {
-            direction = "up";
-          } else if (postTop >= visibleBottom) {
-            direction = "down";
-          } else {
-            return [];
-          }
-        }
-
-        return [{
-          change,
-          direction,
-          dayIndex,
-          post: posts.find((post) => post.id === change.post_id),
-        }];
-      });
-  }, [
-    teamCalendarChanges,
-    rangeStart,
-    rangeEnd,
-    timezone,
-    view,
-    viewportHeight,
-    scrollTop,
-    dayCount,
-    posts,
-  ]);
-
   const nowHour = zonedNow.getHours() + zonedNow.getMinutes() / 60;
   const nowLabel = `${zonedNow.getHours()}:${String(zonedNow.getMinutes()).padStart(2, "0")}`;
   const showNowLine = nowHour >= START_HOUR && nowHour <= END_HOUR;
@@ -3407,6 +3296,91 @@ export default function Schedule() {
       monthCellHeight - MONTH_CELL_PAD * 2 - MONTH_CELL_HEADER - MONTH_GAP;
     return fitCount(items.map(monthItemHeight), avail);
   };
+
+  const teamChangeIndicators = useMemo(() => {
+    const firstDay = startOfDay(rangeStart).getTime();
+    const lastDay = startOfDay(rangeEnd).getTime();
+    const visibleBottom = scrollTop + viewportHeight;
+
+    const latestChanges = [...teamCalendarChanges].sort(
+      (a, b) =>
+        new Date(b.changed_at).getTime() - new Date(a.changed_at).getTime()
+    );
+    const seenPosts = new Set<string>();
+
+    return latestChanges.flatMap((change): TeamChangeIndicator[] => {
+      if (seenPosts.has(change.post_id)) return [];
+      seenPosts.add(change.post_id);
+
+      const instant = new Date(change.scheduled_at);
+      if (!Number.isFinite(instant.getTime())) return [];
+
+      const scheduledDate = dateInTimezone(instant, timezone);
+      const scheduledDay = startOfDay(scheduledDate).getTime();
+      const matchingPost = posts.find((post) => post.id === change.post_id);
+
+      // Respect the active channel, tag and publication filters.
+      if (matchingPost && !postVisible(matchingPost)) return [];
+
+      let direction: "left" | "right" | "up" | "down";
+
+      if (scheduledDay < firstDay) {
+        direction = "left";
+      } else if (scheduledDay >= lastDay) {
+        direction = "right";
+      } else if (view === "month") {
+        const dateKey = timezoneDayKey(instant, timezone);
+        const monthItems = monthItemsByDate.get(dateKey) ?? [];
+        const postIndex = monthItems.findIndex(
+          (item) => item.kind === "post" && item.post.id === change.post_id
+        );
+
+        // A post behind "+ more" is not visible in the month grid.
+        if (
+          postIndex >= 0 &&
+          postIndex < visibleCountFor(monthItems)
+        ) {
+          return [];
+        }
+        direction = "down";
+      } else {
+        if (viewportHeight <= 0) return [];
+
+        const postTop =
+          (scheduledDate.getHours() +
+            scheduledDate.getMinutes() / 60 -
+            START_HOUR) *
+          HOUR_HEIGHT;
+        const postBottom = postTop + HOUR_HEIGHT;
+
+        // Hide the marker only when the complete post slot is in view.
+        const fullyVisible =
+          postTop >= scrollTop && postBottom <= visibleBottom;
+        if (fullyVisible) return [];
+
+        direction = postTop < scrollTop ? "up" : "down";
+      }
+
+      return [{
+        change,
+        direction,
+        post: matchingPost,
+      }];
+    });
+  }, [
+    teamCalendarChanges,
+    rangeStart,
+    rangeEnd,
+    timezone,
+    view,
+    viewportHeight,
+    scrollTop,
+    posts,
+    postVisible,
+    monthItemsByDate,
+    monthGridHeight,
+    monthCellHeight,
+  ]);
 
   /* ---- drag & drop (desktop) ---- */
 
@@ -4471,9 +4445,6 @@ export default function Schedule() {
                     {activeWorkspace?.kind === "shared" ? (
                       <TeamChangeArrowOverlay
                         items={teamChangeIndicators}
-                        dayCount={dayCount}
-                        columnsTemplate={gridCols}
-                        showTimeColumn
                         isDark={isDark}
                         lang={lang}
                         timezone={timezone}
@@ -4678,12 +4649,7 @@ export default function Schedule() {
                     </div>
                     {activeWorkspace?.kind === "shared" && (
                       <TeamChangeArrowOverlay
-                        items={teamChangeIndicators.filter(
-                          (item) => item.direction === "left" || item.direction === "right"
-                        )}
-                        dayCount={7}
-                        columnsTemplate="repeat(7, minmax(0, 1fr))"
-                        showTimeColumn={false}
+                        items={teamChangeIndicators}
                         isDark={isDark}
                         lang={lang}
                         timezone={timezone}
