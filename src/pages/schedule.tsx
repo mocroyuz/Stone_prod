@@ -3302,14 +3302,11 @@ export default function Schedule() {
           slotPostIndex >= slotVisibleCount(slot!.posts.length);
 
         // A post hidden behind the slot's "+ more" row also needs a marker.
-        if (hiddenInsideSlot) {
-
-        } else {
-          // Hide the marker only when the complete post slot is in view.
+        if (!hiddenInsideSlot) {
+          // Keep the activity available until the post is actually loaded and visible.
           const fullyVisible =
             postTop >= scrollTop && postBottom <= visibleBottom;
           if (matchingPost && fullyVisible) return [];
-
         }
       }
 
