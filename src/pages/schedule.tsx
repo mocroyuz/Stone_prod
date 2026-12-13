@@ -1123,104 +1123,265 @@ function OffScreenPostStack({
 type TeamChangeIndicator = {
   change: WorkspaceCalendarChange;
   direction: "left" | "right" | "up" | "down";
+  dayIndex: number;
   post: CalendarPost | undefined;
 };
 
-function TeamChangeNavigationBar({
-  items,
+function TeamChangePostCard({
+  item,
   isDark,
   lang,
+  timezone,
+  selected,
+  additionalCount,
+  onSelect,
+}: {
+  item: TeamChangeIndicator;
+  isDark: boolean;
+  lang: Lang;
+  timezone: string;
+  selected: boolean;
+  additionalCount: number;
+  onSelect: (change: WorkspaceCalendarChange) => void;
+}) {
+  const { change, post } = item;
+  const title =
+    (post ? postTitle(post) : change.title?.trim()) ||
+    (lang === "fr" ? "Publication modifiée" : "Updated post");
+  const network = (post ? networkOf(post) : change.network) as SocialNetworkId;
+  const time = formatPostTime(change.scheduled_at, lang, timezone);
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(change)}
+      aria-pressed={selected}
+      aria-label={[
+        change.actor_name,
+        title,
+        time,
+        lang === "fr" ? "Aller à la publication" : "Go to post",
+      ].join(" · ")}
+      title={change.actor_name + " · " + title + " · " + time}
+      className={[
+        "pointer-events-auto relative flex h-[88px] w-[min(286px,calc(100vw-118px))] shrink-0 items-center gap-3 rounded-2xl border p-2 text-left shadow-lg backdrop-blur-md transition-colors",
+        focusRingClass(isDark),
+        selected
+          ? isDark
+            ? "border-white/25 bg-[#171719]/95 text-white ring-1 ring-white/15"
+            : "border-black/15 bg-white text-neutral-900 ring-1 ring-black/[0.06]"
+          : isDark
+            ? "border-white/[0.10] bg-[#101012]/95 text-white"
+            : "border-black/[0.07] bg-white/95 text-neutral-900",
+      ].join(" ")}
+    >
+      <span
+        className={[
+          "flex h-[70px] w-[70px] shrink-0 items-center justify-center overflow-hidden rounded-xl",
+          isDark ? "bg-white/[0.08]" : "bg-neutral-100",
+        ].join(" ")}
+      >
+        {post?.media?.[0] ? (
+          <PostThumb post={post} isDark={isDark} size={70} />
+        ) : (
+          <NetworkBadge network={network} isDark={isDark} size={34} />
+        )}
+      </span>
+
+      <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+        <span className="flex min-w-0 items-center gap-2">
+          <NetworkBadge network={network} isDark={isDark} size={19} />
+          <span className="truncate text-[13px] font-semibold tabular-nums">
+            {time}
+          </span>
+        </span>
+        <span className="w-full truncate text-[14px] font-semibold leading-tight">
+          {title}
+        </span>
+        <span
+          className={[
+            "w-full truncate text-[10.5px]",
+            isDark ? "text-neutral-400" : "text-neutral-500",
+          ].join(" ")}
+        >
+          {change.actor_name}
+        </span>
+      </span>
+
+      {additionalCount > 0 && (
+        <span
+          className={[
+            "absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-semibold ring-2",
+            isDark
+              ? "bg-white text-neutral-900 ring-[#101012]"
+              : "bg-neutral-900 text-white ring-white",
+          ].join(" ")}
+        >
+          +{additionalCount}
+        </span>
+      )}
+    </button>
+  );
+}
+
+function TeamChangeArrowOverlay({
+  items,
+  dayCount,
+  columnsTemplate,
+  showTimeColumn,
+  isDark,
+  lang,
+  timezone,
   selectedId,
   onSelect,
 }: {
   items: TeamChangeIndicator[];
+  dayCount: number;
+  columnsTemplate: string;
+  showTimeColumn: boolean;
   isDark: boolean;
   lang: Lang;
+  timezone: string;
   selectedId: string | null;
   onSelect: (change: WorkspaceCalendarChange) => void;
 }) {
   if (items.length === 0) return null;
 
+  const lineClass = isDark ? "bg-white/55" : "bg-neutral-700/65";
+  const arrowClass = isDark ? "text-white/75" : "text-neutral-700";
+
   return (
     <div
-      className={[
-        "flex min-h-[42px] shrink-0 items-center border-b px-2 py-1",
-        isDark ? "border-white/[0.07] bg-white/[0.015]" : "border-black/[0.06] bg-black/[0.012]",
-      ].join(" ")}
+      className="pointer-events-none absolute inset-0 z-30 grid overflow-hidden"
+      style={{ gridTemplateColumns: columnsTemplate }}
+      aria-label={
+        lang === "fr"
+          ? "Repères des modifications de l'équipe"
+          : "Team change markers"
+      }
     >
-      <div
-        role="group"
-        aria-label={
-          lang === "fr"
-            ? "Modifications du calendrier de l'équipe"
-            : "Team calendar changes"
-        }
-        className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {items.map(({ change, direction, post }) => {
-          const label =
-            change.title?.trim() ||
-            (lang === "fr" ? "Publication modifiée" : "Updated post");
-          const ArrowIcon =
-            direction === "left"
-              ? ArrowLeft
-              : direction === "right"
-                ? ArrowRight
-                : direction === "up"
-                  ? ArrowUp
-                  : ArrowDown;
-          const selected = selectedId === change.id;
+      {showTimeColumn && <div />}
 
-          return (
-            <button
-              key={change.id}
-              type="button"
-              onClick={() => onSelect(change)}
-              aria-pressed={selected}
-              aria-label={[
-                change.actor_name,
-                label,
-                lang === "fr" ? "Aller à la publication" : "Go to post",
-              ].join(" · ")}
-              title={change.actor_name + " · " + label}
-              className={[
-                "inline-flex h-8 max-w-[220px] shrink-0 items-center gap-1.5 rounded-full border px-1.5 pr-2 text-[11px] font-medium transition-colors",
-                focusRingClass(isDark),
-                selected
-                  ? isDark
-                    ? "border-white/20 bg-white/[0.12] text-white"
-                    : "border-black/15 bg-black/[0.06] text-neutral-900"
-                  : isDark
-                    ? "border-white/[0.08] bg-white/[0.035] text-neutral-300 hover:bg-white/[0.08]"
-                    : "border-black/[0.06] bg-white text-neutral-700 hover:bg-black/[0.035]",
-              ].join(" ")}
-            >
-              {post?.media?.[0] ? (
-                <PostThumb post={post} isDark={isDark} size={24} />
-              ) : change.actor_avatar_url ? (
-                <img
-                  src={change.actor_avatar_url}
-                  alt=""
-                  loading="lazy"
-                  className="h-6 w-6 shrink-0 rounded-md object-cover"
+      {Array.from({ length: dayCount }, (_, dayIndex) => {
+        const upward = items.filter(
+          (item) => item.dayIndex === dayIndex && item.direction === "up"
+        );
+        const downward = items.filter(
+          (item) => item.dayIndex === dayIndex && item.direction === "down"
+        );
+        const leftward = dayIndex === 0
+          ? items.filter((item) => item.direction === "left")
+          : [];
+        const rightward = dayIndex === dayCount - 1
+          ? items.filter((item) => item.direction === "right")
+          : [];
+        const up = upward[0];
+        const down = downward[0];
+        const left = leftward[0];
+        const right = rightward[0];
+
+        return (
+          <div key={dayIndex} className="relative min-w-0 overflow-visible">
+            {down && (
+              <>
+                <div
+                  className="pointer-events-none absolute left-1/2 -translate-x-1/2"
+                  style={{ top: "18%" }}
+                >
+                  <TeamChangePostCard
+                    item={down}
+                    isDark={isDark}
+                    lang={lang}
+                    timezone={timezone}
+                    selected={selectedId === down.change.id}
+                    additionalCount={Math.max(0, downward.length - 1)}
+                    onSelect={onSelect}
+                  />
+                </div>
+                <div
+                  className={["absolute left-1/2 w-px -translate-x-1/2", lineClass].join(" ")}
+                  style={{ top: "calc(18% + 94px)", bottom: "16%" }}
                 />
-              ) : (
-                <NetworkBadge
-                  network={change.network as SocialNetworkId}
+                <ArrowDown
+                  className={["absolute left-1/2 h-3.5 w-3.5 -translate-x-1/2", arrowClass].join(" ")}
+                  style={{ bottom: "calc(16% - 7px)" }}
+                  strokeWidth={1.7}
+                  aria-hidden="true"
+                />
+              </>
+            )}
+
+            {up && (
+              <>
+                <div
+                  className="pointer-events-none absolute left-1/2 -translate-x-1/2"
+                  style={{ bottom: "18%" }}
+                >
+                  <TeamChangePostCard
+                    item={up}
+                    isDark={isDark}
+                    lang={lang}
+                    timezone={timezone}
+                    selected={selectedId === up.change.id}
+                    additionalCount={Math.max(0, upward.length - 1)}
+                    onSelect={onSelect}
+                  />
+                </div>
+                <div
+                  className={["absolute left-1/2 w-px -translate-x-1/2", lineClass].join(" ")}
+                  style={{ top: "16%", bottom: "calc(18% + 94px)" }}
+                />
+                <ArrowUp
+                  className={["absolute left-1/2 h-3.5 w-3.5 -translate-x-1/2", arrowClass].join(" ")}
+                  style={{ top: "calc(16% - 7px)" }}
+                  strokeWidth={1.7}
+                  aria-hidden="true"
+                />
+              </>
+            )}
+
+            {left && (
+              <div className="pointer-events-none absolute left-0 top-[26%] flex items-center">
+                <ArrowLeft
+                  className={["h-3.5 w-3.5 shrink-0", arrowClass].join(" ")}
+                  strokeWidth={1.7}
+                  aria-hidden="true"
+                />
+                <span className={["mx-1 h-px w-10 shrink-0", lineClass].join(" ")} />
+                <TeamChangePostCard
+                  item={left}
                   isDark={isDark}
-                  size={24}
+                  lang={lang}
+                  timezone={timezone}
+                  selected={selectedId === left.change.id}
+                  additionalCount={Math.max(0, leftward.length - 1)}
+                  onSelect={onSelect}
                 />
-              )}
-              <span className="min-w-0 truncate">{label}</span>
-              <ArrowIcon
-                className="h-3.5 w-3.5 shrink-0"
-                strokeWidth={2.5}
-                aria-hidden="true"
-              />
-            </button>
-          );
-        })}
-      </div>
+              </div>
+            )}
+
+            {right && (
+              <div className="pointer-events-none absolute right-0 top-[26%] flex items-center">
+                <TeamChangePostCard
+                  item={right}
+                  isDark={isDark}
+                  lang={lang}
+                  timezone={timezone}
+                  selected={selectedId === right.change.id}
+                  additionalCount={Math.max(0, rightward.length - 1)}
+                  onSelect={onSelect}
+                />
+                <span className={["mx-1 h-px w-10 shrink-0", lineClass].join(" ")} />
+                <ArrowRight
+                  className={["h-3.5 w-3.5 shrink-0", arrowClass].join(" ")}
+                  strokeWidth={1.7}
+                  aria-hidden="true"
+                />
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -2997,42 +3158,58 @@ export default function Schedule() {
   };
 
   const teamChangeIndicators = useMemo(() => {
+    if (viewportHeight <= 0) return [] as TeamChangeIndicator[];
+
     const firstDay = startOfDay(rangeStart).getTime();
     const lastDay = startOfDay(rangeEnd).getTime();
+    const visibleBottom = scrollTop + viewportHeight;
 
     return [...teamCalendarChanges]
       .sort(
         (a, b) =>
           new Date(b.changed_at).getTime() - new Date(a.changed_at).getTime()
       )
-      .map((change) => {
-        const scheduledDate = dateInTimezone(
-          new Date(change.scheduled_at),
-          timezone
-        );
+      .flatMap((change): TeamChangeIndicator[] => {
+        const instant = new Date(change.scheduled_at);
+        if (!Number.isFinite(instant.getTime())) return [];
+
+        const scheduledDate = dateInTimezone(instant, timezone);
         const scheduledDay = startOfDay(scheduledDate).getTime();
-        let direction: "left" | "right" | "up" | "down" = "down";
+        let direction: "left" | "right" | "up" | "down";
+        let dayIndex = 0;
 
         if (scheduledDay < firstDay) {
           direction = "left";
+          dayIndex = 0;
         } else if (scheduledDay >= lastDay) {
           direction = "right";
-        } else if (view !== "month" && viewportHeight > 0) {
+          dayIndex = dayCount - 1;
+        } else {
+          if (view === "month") return [];
+
+          dayIndex = Math.round((scheduledDay - firstDay) / DAY_MS);
           const postTop =
             (scheduledDate.getHours() +
               scheduledDate.getMinutes() / 60 -
               START_HOUR) *
             HOUR_HEIGHT;
+          const postBottom = postTop + HOUR_HEIGHT;
 
-          if (postTop + HOUR_HEIGHT <= scrollTop) direction = "up";
-          else direction = "down";
+          if (postBottom <= scrollTop) {
+            direction = "up";
+          } else if (postTop >= visibleBottom) {
+            direction = "down";
+          } else {
+            return [];
+          }
         }
 
-        return {
+        return [{
           change,
           direction,
+          dayIndex,
           post: posts.find((post) => post.id === change.post_id),
-        };
+        }];
       });
   }, [
     teamCalendarChanges,
@@ -3042,6 +3219,7 @@ export default function Schedule() {
     view,
     viewportHeight,
     scrollTop,
+    dayCount,
     posts,
   ]);
 
@@ -4010,19 +4188,6 @@ export default function Schedule() {
                 </div>
               ) : isGrid ? (
                 <>
-                  {activeWorkspace?.kind === "shared" && (
-                    <TeamChangeNavigationBar
-                      items={teamChangeIndicators}
-                      isDark={isDark}
-                      lang={lang}
-                      selectedId={selectedTeamChangeId}
-                      onSelect={(change) => {
-                        setSelectedTeamChangeId(change.id);
-                        jumpToTeamChange(change);
-                      }}
-                    />
-                  )}
-
                   {/* En-têtes des jours */}
                   <div
                     className="grid shrink-0"
@@ -4303,42 +4468,48 @@ export default function Schedule() {
                       </button>
                     )}
 
-                    <OffScreenPostStack
-                      items={offScreenPosts.above}
-                      direction="up"
-                      isDark={isDark}
-                      c={c}
-                      lang={lang}
-                      timezone={timezone}
-                      onSelect={scrollToOffScreenPost}
-                    />
-                    <OffScreenPostStack
-                      items={offScreenPosts.below}
-                      direction="down"
-                      isDark={isDark}
-                      c={c}
-                      lang={lang}
-                      timezone={timezone}
-                      onSelect={scrollToOffScreenPost}
-                      bottomOffset="bottom-24"
-                    />
+                    {activeWorkspace?.kind === "shared" ? (
+                      <TeamChangeArrowOverlay
+                        items={teamChangeIndicators}
+                        dayCount={dayCount}
+                        columnsTemplate={gridCols}
+                        showTimeColumn
+                        isDark={isDark}
+                        lang={lang}
+                        timezone={timezone}
+                        selectedId={selectedTeamChangeId}
+                        onSelect={(change) => {
+                          setSelectedTeamChangeId(change.id);
+                          jumpToTeamChange(change);
+                        }}
+                      />
+                    ) : (
+                      <>
+                        <OffScreenPostStack
+                          items={offScreenPosts.above}
+                          direction="up"
+                          isDark={isDark}
+                          c={c}
+                          lang={lang}
+                          timezone={timezone}
+                          onSelect={scrollToOffScreenPost}
+                        />
+                        <OffScreenPostStack
+                          items={offScreenPosts.below}
+                          direction="down"
+                          isDark={isDark}
+                          c={c}
+                          lang={lang}
+                          timezone={timezone}
+                          onSelect={scrollToOffScreenPost}
+                          bottomOffset="bottom-24"
+                        />
+                      </>
+                    )}
                   </div>
                 </>
               ) : (
                 <>
-                  {activeWorkspace?.kind === "shared" && (
-                    <TeamChangeNavigationBar
-                      items={teamChangeIndicators}
-                      isDark={isDark}
-                      lang={lang}
-                      selectedId={selectedTeamChangeId}
-                      onSelect={(change) => {
-                        setSelectedTeamChangeId(change.id);
-                        jumpToTeamChange(change);
-                      }}
-                    />
-                  )}
-
                   <div className="grid shrink-0 grid-cols-7">
                     {c.weekdaysLong.map((d) => (
                       <div
@@ -4358,7 +4529,7 @@ export default function Schedule() {
 
                   <div
                     ref={monthGridRef}
-                    className="min-h-0 flex-1 overflow-hidden"
+                    className="relative min-h-0 flex-1 overflow-hidden"
                   >
                     <div
                       className="grid h-full grid-cols-7"
@@ -4505,6 +4676,24 @@ export default function Schedule() {
                         );
                       })}
                     </div>
+                    {activeWorkspace?.kind === "shared" && (
+                      <TeamChangeArrowOverlay
+                        items={teamChangeIndicators.filter(
+                          (item) => item.direction === "left" || item.direction === "right"
+                        )}
+                        dayCount={7}
+                        columnsTemplate="repeat(7, minmax(0, 1fr))"
+                        showTimeColumn={false}
+                        isDark={isDark}
+                        lang={lang}
+                        timezone={timezone}
+                        selectedId={selectedTeamChangeId}
+                        onSelect={(change) => {
+                          setSelectedTeamChangeId(change.id);
+                          jumpToTeamChange(change);
+                        }}
+                      />
+                    )}
                   </div>
                 </>
               )}
