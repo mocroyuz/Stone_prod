@@ -908,6 +908,12 @@ const POST_TITLE_KEYS = [
 ];
 
 function postTitle(post: CalendarPost): string {
+  // For YouTube, show the actual video title saved in the platform options.
+  const preferred = post.network === "youtube" ? post.videoTitle : undefined;
+  if (typeof preferred === "string" && preferred.trim()) {
+    return preferred.trim().split("\n")[0];
+  }
+
   const data = post as unknown as Record<string, unknown>;
   for (const key of POST_TITLE_KEYS) {
     const value = data[key];
