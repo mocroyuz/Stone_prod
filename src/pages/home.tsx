@@ -2867,7 +2867,12 @@ export default function Home() {
       (user?.last_name || "")[0] || ""
     }`.toUpperCase() || "U";
   const greeting = c.greeting[getGreetingKey(now)];
-
+  const formattedDate = now.toLocaleDateString(intlLocale(lang), {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 
   // Période affichée sous "Overview" sur mobile : 7 derniers jours.
   const weekRange = useMemo(() => {
@@ -2937,12 +2942,22 @@ export default function Home() {
           >
             <header className="flex min-w-0 shrink-0 items-center justify-between gap-3 sm:items-start">
               <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-                <GreetingAvatar
-                  avatarUrl={user?.avatar_url}
-                  initials={initials}
-                  isDark={isDark}
-                  loading={!userLoaded}
-                />
+                {isTeam && activeWorkspace ? (
+                  <Avatar
+                    name={activeWorkspace.name}
+                    photoUrl={activeWorkspace.avatar_url}
+                    isDark={isDark}
+                    sizeClass="h-11 w-11"
+                    textClass="text-[14px]"
+                  />
+                ) : (
+                  <GreetingAvatar
+                    avatarUrl={user?.avatar_url}
+                    initials={initials}
+                    isDark={isDark}
+                    loading={!userLoaded}
+                  />
+                )}
                 <div className="flex min-w-0 flex-col">
                   <h1
                     className={[
@@ -2952,6 +2967,14 @@ export default function Home() {
                   >
                     {greeting}, {isTeam && activeWorkspace ? activeWorkspace.name : displayName}!
                   </h1>
+                  <p
+                    className={[
+                      "mt-1 text-[13px] font-medium sm:mt-0.5",
+                      mutedClass(isDark),
+                    ].join(" ")}
+                  >
+                    {formattedDate}
+                  </p>
                 </div>
               </div>
               <div className="ml-auto hidden shrink-0 items-center gap-5 sm:flex sm:self-center">
