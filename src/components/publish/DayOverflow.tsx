@@ -31,10 +31,10 @@ export default function DayOverflow({
       className={[
         "absolute top-1/2 flex h-[18px] -translate-y-1/2 items-center gap-0.5 rounded-full pl-1 pr-1.5 text-[10px] font-semibold tabular-nums transition active:scale-95",
         "before:absolute before:-inset-2 before:content-['']",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500",
         direction === "up" ? "left-1" : "right-1",
         hasNew
-          ? "bg-blue-500 text-white hover:bg-blue-600"
+          ? "bg-rose-500 text-white hover:bg-rose-600"
           : isDark
             ? "bg-white/[0.08] text-neutral-300 hover:bg-white/[0.14]"
             : "bg-black/[0.05] text-neutral-600 hover:bg-black/[0.09]",
