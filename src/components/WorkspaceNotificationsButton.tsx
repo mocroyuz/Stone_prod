@@ -17,8 +17,16 @@ type Props = {
 
 function notificationLabel(item: WorkspaceNotification, lang: Lang): string {
   const who = item.actor_name || (lang === "fr" ? "Un membre" : "A teammate");
+  const rawTitle = String(item.message || "").trim();
+  const postTitle = !rawTitle || rawTitle === "A new post was added."
+    ? ""
+    : rawTitle === "Untitled post"
+      ? (lang === "fr" ? " « Sans titre »" : " “Untitled post”")
+      : (lang === "fr" ? ` «${rawTitle}»` : ` “${rawTitle}”`);
   if (lang === "fr") {
     switch (item.notification_type) {
+      case "post_created": return `${who} a ajouté une publication${postTitle}.`;
+      case "post_rescheduled": return `${who} a reprogrammé une publication${postTitle}.`;
       case "post_assigned": return `${who} t’a attribué une publication.`;
       case "post_approval_requested": return `${who} demande la validation d’une publication.`;
       case "post_approved": return `${who} a approuvé ta publication.`;
@@ -33,6 +41,8 @@ function notificationLabel(item: WorkspaceNotification, lang: Lang): string {
     }
   }
   switch (item.notification_type) {
+    case "post_created": return `${who} added a post${postTitle}.`;
+    case "post_rescheduled": return `${who} rescheduled a post${postTitle}.`;
     case "post_assigned": return `${who} assigned a post to you.`;
     case "post_approval_requested": return `${who} requested post approval.`;
     case "post_approved": return `${who} approved your post.`;
@@ -128,7 +138,13 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
       }
     }
     setOpen(false);
-    if (item.entity_type === "post") navigate("schedule");
+    if (
+      item.entity_type === "post" ||
+      item.notification_type === "post_created" ||
+      item.notification_type === "post_rescheduled"
+    ) {
+      navigate("schedule");
+    }
   };
 
   if (!workspaceId) return null;
@@ -215,7 +231,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
                     <span className="block text-[10.5px] leading-5">{notificationLabel(item, lang)}</span>
                     <time className={`mt-0.5 block text-[9px] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>{timeLabel(item.created_at, lang)}</time>
                   </span>
-                  {!item.read_at && <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" />}
+                  {!item.read_at && <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />}
                 </button>
               ))
             )}
