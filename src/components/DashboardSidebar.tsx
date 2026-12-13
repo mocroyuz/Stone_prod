@@ -872,18 +872,13 @@ function buildNavItems(c: Copy, isSharedWorkspace: boolean): NavItem[] {
       icon: CommunityIcon,
       route: "community",
     },
-    ...(isSharedWorkspace
-      ? [{ label: c.nav.insights, icon: InsightsIcon, route: "insights" }]
-      : []),
   ];
 }
 
-function buildExtraFavoritable(c: Copy, isSharedWorkspace: boolean): NavItem[] {
+function buildExtraFavoritable(c: Copy): NavItem[] {
   return [
     { label: c.nav.channels, icon: ChannelsIcon, route: "channels" },
-    ...(!isSharedWorkspace
-      ? [{ label: c.nav.insights, icon: InsightsIcon, route: "insights" }]
-      : []),
+    { label: c.nav.insights, icon: InsightsIcon, route: "insights" },
     { label: c.nav.integrations, icon: AppsIcon, route: "integrations" },
   ];
 }
@@ -2604,7 +2599,9 @@ function SidebarChannelsImpl({
       )}
 
       {channels.length === 0 &&
-        standaloneLinks.map((rawLink) => {
+        standaloneLinks
+          .filter((rawLink) => !favorites.some((item) => item.route === rawLink.route))
+          .map((rawLink) => {
           const link = withUnreadBadge(rawLink, totalUnread);
           const Icon = link.icon;
           const isActive = link.route === currentRoute;
@@ -3174,7 +3171,7 @@ export default function DashboardSidebar({
   // « Publier » reste visible tant qu'un post concerne un réseau absent d'ici.
   const publishNavCount = hasChannels ? postBadges.orphans : postBadges.total;
   const navItems = useMemo(() => buildNavItems(c, isSharedWorkspace), [c, isSharedWorkspace]);
-  const extraFavoritable = useMemo(() => buildExtraFavoritable(c, isSharedWorkspace), [c, isSharedWorkspace]);
+  const extraFavoritable = useMemo(() => buildExtraFavoritable(c), [c]);
   const favoritableItems = useMemo(
     () => [...navItems, ...extraFavoritable],
     [navItems, extraFavoritable]
