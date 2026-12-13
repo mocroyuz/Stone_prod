@@ -2778,7 +2778,7 @@ function MemberPhoto({
   return (
     <span
       className={[
-        "inline-flex rounded-full transition duration-300",
+        "relative inline-flex rounded-full transition duration-300",
         member.online ? "" : "opacity-40 grayscale",
       ].join(" ")}
     >
@@ -2790,6 +2790,15 @@ function MemberPhoto({
         textClass={textClass}
         title={`${label} · ${status}`}
       />
+      {member.online && (
+        <span
+          aria-label={t.onlineTip}
+          className={[
+            "absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2",
+            isDark ? "ring-[#050505]" : "ring-[#fafaf9]",
+          ].join(" ")}
+        />
+      )}
     </span>
   );
 }
