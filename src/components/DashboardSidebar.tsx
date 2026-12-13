@@ -103,6 +103,7 @@ type Copy = {
   };
   menu: {
     settings: string;
+    invites: string;
     workspaceSettings: string;
     channels: string;
     plansBilling: string;
@@ -175,6 +176,7 @@ const COPY: Record<Lang, Copy> = {
     },
     menu: {
       settings: "Settings",
+      invites: "Invites",
       workspaceSettings: "Workspace",
       channels: "Channels",
       plansBilling: "Plans and Billing",
@@ -246,6 +248,7 @@ const COPY: Record<Lang, Copy> = {
     },
     menu: {
       settings: "Paramètres",
+      invites: "Invites",
       workspaceSettings: "Workspace",
       channels: "Canaux",
       plansBilling: "Offres et facturation",
@@ -316,6 +319,7 @@ type MenuItem = {
   label: string;
   icon: IconComponent;
   badge?: string;
+  notificationCount?: number;
   route?: string;
   action?: "logout";
   disabled?: boolean;
@@ -610,6 +614,13 @@ const SettingsIcon = (p: IconProps) => (
     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
   </Svg>
 );
+const InviteIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3.5" y="5" width="17" height="14" rx="2.5" />
+    <path d="m4.5 7 7.5 5.5L19.5 7" />
+    <path d="M17 15.5h4M19 13.5v4" />
+  </Svg>
+);
 const ChannelsIcon = (p: IconProps) => (
   <Svg {...p}>
     <circle cx="7.5" cy="7.5" r="2.5" />
@@ -882,12 +893,18 @@ function buildExtraFavoritable(c: Copy, isSharedWorkspace: boolean): NavItem[] {
   ];
 }
 
-function buildMenuGroups(c: Copy): MenuItem[][] {
+function buildMenuGroups(c: Copy, invitationCount: number): MenuItem[][] {
   // The account menu stays identical in Personal and Collaborators workspaces.
   // Workspace-specific controls live in the main navigation and Workspace settings.
   return [
     [
       { label: c.menu.settings, icon: SettingsIcon, route: "settings" },
+      {
+        label: c.menu.invites,
+        icon: InviteIcon,
+        route: "settings/invite",
+        notificationCount: invitationCount,
+      },
       { label: c.menu.channels, icon: ChannelsIcon, route: "channels" },
       { label: c.menu.plansBilling, icon: BillingIcon, route: "pricing" },
       { label: c.menu.helpSupport, icon: HelpIcon, route: "faq" },
@@ -3131,7 +3148,7 @@ export default function DashboardSidebar({
   const isCompactDesktop = useIsCompactDesktop();
   const { show: showMfaNudge } = useMfaNudge();
   const incomingInvitationCount = useIncomingInvitationCount();
-  const showAccountNotification = showMfaNudge || incomingInvitationCount > 0;
+  const showAccountNotification = showMfaNudge;
 
   const unreadCounts = useUnreadCounts();
   const totalUnread = Object.values(unreadCounts).reduce(
@@ -3164,7 +3181,10 @@ export default function DashboardSidebar({
     () => [...navItems, ...extraFavoritable],
     [navItems, extraFavoritable]
   );
-  const menuGroups = useMemo(() => buildMenuGroups(c), [c]);
+  const menuGroups = useMemo(
+    () => buildMenuGroups(c, incomingInvitationCount),
+    [c, incomingInvitationCount]
+  );
 
   const visibleNavItems = useMemo(() => {
     // Publish, Community and Insights belong to each connected social network.
@@ -3845,6 +3865,11 @@ export default function DashboardSidebar({
                           {item.badge}
                         </span>
                       )}
+                      {item.notificationCount !== undefined && item.notificationCount > 0 && (
+                        <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold tabular-nums text-white">
+                          {item.notificationCount > 9 ? "9+" : item.notificationCount}
+                        </span>
+                      )}
                       {item.route === "settings" && showAccountNotification && (
                         <span
                           aria-label="Account notification"
@@ -4154,6 +4179,11 @@ export default function DashboardSidebar({
                             {item.badge}
                           </span>
                         )}
+                        {item.notificationCount !== undefined && item.notificationCount > 0 && (
+                          <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold tabular-nums text-white">
+                            {item.notificationCount > 9 ? "9+" : item.notificationCount}
+                          </span>
+                        )}
                         {item.route === "settings" && showAccountNotification && (
                           <span
                             aria-label="Account notification"
@@ -4222,15 +4252,6 @@ export default function DashboardSidebar({
                     >
                       {account.initials}
                     </span>
-                  )}
-                  {showAccountNotification && (
-                    <span
-                      aria-hidden="true"
-                      className={[
-                        "absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2",
-                        t.dotRing,
-                      ].join(" ")}
-                    />
                   )}
                 </span>
                 {!compact && (
