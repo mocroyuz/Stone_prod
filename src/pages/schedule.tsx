@@ -3335,10 +3335,7 @@ export default function Schedule() {
         );
 
         // A post behind "+ more" is not visible in the month grid.
-        if (
-          postIndex >= 0 &&
-          postIndex < visibleCountFor(monthItems)
-        ) {
+        if (postIndex >= 0 && postIndex < visibleCountFor(monthItems)) {
           return [];
         }
         direction = "down";
@@ -3352,12 +3349,26 @@ export default function Schedule() {
           HOUR_HEIGHT;
         const postBottom = postTop + HOUR_HEIGHT;
 
-        // Hide the marker only when the complete post slot is in view.
-        const fullyVisible =
-          postTop >= scrollTop && postBottom <= visibleBottom;
-        if (fullyVisible) return [];
+        const dayIndex = dayIndexOf(scheduledDate);
+        const slot = postSlotsByDay
+          .get(dayIndex)
+          ?.find((candidate) => candidate.hour === scheduledDate.getHours());
+        const slotPostIndex =
+          slot?.posts.findIndex((post) => post.id === change.post_id) ?? -1;
+        const hiddenInsideSlot =
+          Boolean(slot) &&
+          slotPostIndex >= slotVisibleCount(slot!.posts.length);
 
-        direction = postTop < scrollTop ? "up" : "down";
+        // A post hidden behind the slot's "+ more" row also needs a marker.
+        if (hiddenInsideSlot) {
+          direction = postTop < scrollTop ? "up" : "down";
+        } else {
+          // Hide the marker only when the complete post slot is in view.
+          const fullyVisible =
+            postTop >= scrollTop && postBottom <= visibleBottom;
+          if (fullyVisible) return [];
+          direction = postTop < scrollTop ? "up" : "down";
+        }
       }
 
       return [{
@@ -3379,7 +3390,45 @@ export default function Schedule() {
     monthItemsByDate,
     monthGridHeight,
     monthCellHeight,
+    dayIndexOf,
+    postSlotsByDay,
   ]);
+
+  const handleTeamChangeIndicatorSelect = (change: WorkspaceCalendarChange) => {
+    setSelectedTeamChangeId(change.id);
+    const instant = new Date(change.scheduled_at);
+    if (!Number.isFinite(instant.getTime())) return;
+    const targetDate = dateInTimezone(instant, timezone);
+
+    if (view === "month") {
+      const monthItems = monthItemsByDate.get(timezoneDayKey(instant, timezone)) ?? [];
+      const postIndex = monthItems.findIndex(
+        (item) => item.kind === "post" && item.post.id === change.post_id
+      );
+      if (postIndex >= visibleCountFor(monthItems)) {
+        setHighlightedTeamPostId(change.post_id);
+        setMore({ date: targetDate, hour: null });
+        return;
+      }
+    } else {
+      const dayIndex = dayIndexOf(targetDate);
+      const slot = postSlotsByDay
+        .get(dayIndex)
+        ?.find((candidate) => candidate.hour === targetDate.getHours());
+      const postIndex =
+        slot?.posts.findIndex((post) => post.id === change.post_id) ?? -1;
+      if (slot && postIndex >= slotVisibleCount(slot.posts.length)) {
+        pendingFocusRef.current = targetDate.getTime();
+        setHighlightedTeamPostId(change.post_id);
+        setViewDate(targetDate);
+        setFocusNonce((current) => current + 1);
+        setMore({ date: targetDate, hour: targetDate.getHours() });
+        return;
+      }
+    }
+
+    jumpToTeamChange(change);
+  };
 
   /* ---- drag & drop (desktop) ---- */
 
@@ -4448,10 +4497,7 @@ export default function Schedule() {
                         lang={lang}
                         timezone={timezone}
                         selectedId={selectedTeamChangeId}
-                        onSelect={(change) => {
-                          setSelectedTeamChangeId(change.id);
-                          jumpToTeamChange(change);
-                        }}
+                        onSelect={handleTeamChangeIndicatorSelect}
                       />
                     ) : (
                       <>
@@ -4653,10 +4699,7 @@ export default function Schedule() {
                         lang={lang}
                         timezone={timezone}
                         selectedId={selectedTeamChangeId}
-                        onSelect={(change) => {
-                          setSelectedTeamChangeId(change.id);
-                          jumpToTeamChange(change);
-                        }}
+                        onSelect={handleTeamChangeIndicatorSelect}
                       />
                     )}
                   </div>
