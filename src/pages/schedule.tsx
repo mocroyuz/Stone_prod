@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { useTheme } from "../hooks/useTheme";
 import { useWorkspace } from "../contexts/WorkspaceContext";
+import { useUser } from "../contexts/UserContext";
 import { useHashRoute } from "../hooks/useHashRoute";
 import DashboardSidebar, {
   useIsCompactDesktop,
@@ -34,6 +35,7 @@ import BottomBar, { type BottomBarTab } from "../components/Bottombar";
 import NewPostModal, {
   type NewPostPayload,
   type SocialNetworkId,
+  type ExistingPostReview,
 } from "../components/Newpostmodal";
 import WorkspacePostModal from "../components/WorkspacePostModal";
 import { DateTimePicker } from "../components/DateTimePicker";
@@ -59,6 +61,7 @@ import {
   listTags,
   type Tag as ApiTag,
 } from "../services/supabase";
+import { updatePostCollaboration } from "../services/postCollaboration";
 import {
   XIcon,
   FacebookIcon,
@@ -2440,6 +2443,7 @@ export default function Schedule() {
 
   const sidebarOffset = useSidebarOffset();
   const { activeWorkspace } = useWorkspace();
+  const { user } = useUser();
   const workspaceId = activeWorkspace?.id ?? null;
   const channels = useConnectedChannels();
 
@@ -2506,6 +2510,7 @@ export default function Schedule() {
 
   const [isNewPostOpen, setIsNewPostOpen] = useState(false);
   const [newPostDate, setNewPostDate] = useState<Date | null>(null);
+  const [composerReviewPost, setComposerReviewPost] = useState<CalendarPost | null>(null);
   const [collaborationPost, setCollaborationPost] = useState<CalendarPost | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -3155,9 +3160,39 @@ export default function Schedule() {
     : null;
 
   const openNewPost = () => {
+    setComposerReviewPost(null);
     setNewPostDate(null);
     setIsNewPostOpen(true);
   };
+
+  const handleScheduledPostClick = (post: CalendarPost) => {
+    if (post.approvalStatus === "pending") {
+      setCollaborationPost(post);
+      return;
+    }
+    setComposerReviewPost(post);
+    setNewPostDate(null);
+    setIsNewPostOpen(true);
+  };
+
+  const handleSuggestPostRequest = async () => {
+    const post = composerReviewPost;
+    if (!post || !user?.id || post.createdBy === user.id) return;
+    await updatePostCollaboration(post.id, "request_approval");
+    const updatedPost = { ...post, approvalStatus: "pending" as const };
+    setComposerReviewPost(null);
+    setIsNewPostOpen(false);
+    setCollaborationPost(updatedPost);
+    setPostsTick((n) => n + 1);
+  };
+
+  const canSuggestRequestForReviewPost = Boolean(
+    composerReviewPost
+    && activeWorkspace?.kind === "shared"
+    && user?.id
+    && composerReviewPost.createdBy !== user.id
+    && ["Owner", "Admin", "Editor"].includes(activeWorkspace.role)
+  );
 
   const handleBottomBarChange = (id: BottomBarTab) => {
     if (id === "add") openNewPost();
@@ -3185,9 +3220,11 @@ export default function Schedule() {
 
   const renderPostChip = (post: CalendarPost, large = false): ReactNode => {
     const teamWorkspace = activeWorkspace?.kind === "shared";
-    const creatorName = teamWorkspace
-      ? activeWorkspace.members.find((member) => member.id === post.createdBy)?.name || "Membre de l'équipe"
+    const creator = teamWorkspace
+      ? activeWorkspace.members.find((member) => member.id === post.createdBy)
       : undefined;
+    const creatorName = creator?.name || (teamWorkspace ? "Membre de l'équipe" : undefined);
+    const creatorAvatar = creator?.avatar_url || undefined;
     const postTags = post.tagIds
       .map((tagId) => tagsById.get(tagId))
       .filter((tag): tag is ApiTag => Boolean(tag));
@@ -3200,12 +3237,13 @@ export default function Schedule() {
         isDark={isDark}
         tags={postTags}
         creatorName={creatorName}
+        creatorAvatar={creatorAvatar}
         teamWorkspace={teamWorkspace}
         posted={isPostPosted(post, now)}
         dragging={draggedPostId === post.id}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
-        onClick={() => setCollaborationPost(post)}
+        onClick={() => handleScheduledPostClick(post)}
       />
     );
   };
@@ -4318,11 +4356,18 @@ export default function Schedule() {
         onClose={() => {
           setIsNewPostOpen(false);
           setNewPostDate(null);
+          setComposerReviewPost(null);
         }}
         isDark={isDark}
         onSubmit={handleCreatePost}
         initialScheduledAt={newPostDate}
-        onRequestOpen={() => setIsNewPostOpen(true)}
+        reviewPost={composerReviewPost}
+        canSuggestRequest={canSuggestRequestForReviewPost}
+        onSuggestRequest={handleSuggestPostRequest}
+        onRequestOpen={() => {
+          setComposerReviewPost(null);
+          setIsNewPostOpen(true);
+        }}
         onViewInCalendar={(d) => {
           pendingFocusRef.current = d.getTime();
           setView((v) => (v === "month" ? gridViewFallback : v));
