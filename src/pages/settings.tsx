@@ -68,7 +68,6 @@ import {
 import { fetchInvoices, fetchSubscription, openBillingPortal, type StripeInvoice, type Subscription } from "../services/stripe";
 import {
   CHANNELS_CHANGED_EVENT,
-  CACHE_MAX_AGE_MS,
   CACHE_PROVIDERS,
   clearCache,
   readCache,
@@ -5733,19 +5732,14 @@ function ChannelsSection({
   c: Copy;
 }) {
   const { user } = useUser();
+  const { activeWorkspace } = useWorkspace();
   const userId = user?.id ?? null;
+  const workspaceId = activeWorkspace?.id ?? null;
   const t = useMemo(() => channelTokens(isDark), [isDark]);
 
-  const [connections, setConnections] = useState<ConnectionState>(() => {
-    if (!userId) return initialConnections;
-    const cached = Object.fromEntries(
-      CACHE_PROVIDERS.flatMap((provider) => {
-        const entry = readCache(userId, provider);
-        return entry ? [[provider, entry.connection]] : [];
-      })
-    ) as Partial<ConnectionState>;
-    return { ...initialConnections, ...cached };
-  });
+  // A workspace switch must never briefly reuse the previous workspace's
+  // connections. The server is the source of truth for the selected workspace.
+  const [connections, setConnections] = useState<ConnectionState>(initialConnections);
   const [pendingKey, setPendingKey] = useState<ChannelKey | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [onboardingAccount, setOnboardingAccount] =
@@ -5866,7 +5860,12 @@ function ChannelsSection({
   const slotsLeft = Math.max(0, maxChannels - connectedCount);
 
   useEffect(() => {
-    if (!userId) return;
+    if (!userId || !workspaceId) {
+      setConnections(initialConnections);
+      return;
+    }
+    // Clear old connections before fetching statuses for the newly selected workspace.
+    setConnections(initialConnections);
     const basePath = window.location.pathname;
     const params = new URLSearchParams(window.location.search);
     const tiktokError = params.get("tiktok_error");
@@ -5958,18 +5957,8 @@ function ChannelsSection({
       justReturned: boolean,
       fetchStatus: () => Promise<StatusResponse>
     ) => {
-      // LinkedIn token expiry/revocation must be checked server-side on each
-      // Settings visit instead of trusting a local profile cache for 24 hours.
-      const cached = justReturned || provider === "linkedin"
-        ? null
-        : readCache(userId, provider);
-      if (cached) {
-        setConnections((current) => ({
-          ...current,
-          [provider]: cached.connection,
-        }));
-        if (Date.now() - cached.savedAt < CACHE_MAX_AGE_MS) return;
-      }
+      // Always ask the server for this workspace's account status. A member's
+      // Personal Workspace cache must never determine a Team connection state.
       void (async () => {
         try {
           const status = await fetchStatus();
@@ -6019,10 +6008,10 @@ function ChannelsSection({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId, c]);
+  }, [userId, workspaceId, c]);
 
   useEffect(() => {
-    if (!userId) return;
+    if (!userId || !workspaceId) return;
     const refreshConnections = () => {
       setConnections((current) => {
         const cached = Object.fromEntries(
@@ -6036,11 +6025,13 @@ function ChannelsSection({
     };
     window.addEventListener(CHANNELS_CHANGED_EVENT, refreshConnections);
     window.addEventListener("storage", refreshConnections);
+    window.addEventListener("stone:workspace-changed", refreshConnections);
     return () => {
       window.removeEventListener(CHANNELS_CHANGED_EVENT, refreshConnections);
       window.removeEventListener("storage", refreshConnections);
+      window.removeEventListener("stone:workspace-changed", refreshConnections);
     };
-  }, [userId]);
+  }, [userId, workspaceId]);
 
   const handleTikTokToggle = async (isReconnect = false) => {
     if (tiktokBusy.current) return;
