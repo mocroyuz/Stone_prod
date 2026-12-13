@@ -559,7 +559,8 @@ export async function apiRequest<T>(
   // Le workspace actif accompagne les requêtes dashboard ; le backend
   // vérifie systématiquement l’appartenance avant d’utiliser cet identifiant.
   try {
-    const isWorkspaceBootstrap = endpoint.startsWith("/api/workspaces") ||
+    const isWorkspaceBootstrap =
+      (endpoint.startsWith("/api/workspaces") && !endpoint.startsWith("/api/workspaces/channels")) ||
       endpoint.startsWith("/api/user") || endpoint.startsWith("/api/auth/") ||
       endpoint.startsWith("/api/mfa/");
     const activeWorkspaceId = isWorkspaceBootstrap
