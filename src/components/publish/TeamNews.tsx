@@ -85,7 +85,7 @@ export function TeamNewsButton({
       title={t.heading}
       className={[
         "relative flex h-10 shrink-0 items-center justify-center gap-2 rounded-full border transition active:scale-95 md:h-9",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500",
         compact ? "w-10" : fresh.length ? "pl-1.5 pr-3" : "w-10 md:w-9",
         isDark
           ? "border-white/[0.08] bg-white/[0.03] text-neutral-200 hover:bg-white/[0.08]"
@@ -97,7 +97,7 @@ export function TeamNewsButton({
         <>
           <Users className="h-4 w-4" strokeWidth={1.8} />
           {fresh.length > 0 && (
-            <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-blue-500 px-1 text-[9px] font-bold text-white">
+            <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white">
               {fresh.length > 9 ? "9+" : fresh.length}
             </span>
           )}
@@ -148,7 +148,7 @@ export function TeamNewsList({
           <button
             type="button"
             onClick={onMarkAll}
-            className="rounded-md px-1 text-[11.5px] font-medium text-blue-500 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="rounded-md px-1 text-[11.5px] font-medium text-rose-500 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
           >
             {t.markAll}
           </button>
@@ -167,7 +167,7 @@ export function TeamNewsList({
                 onClick={() => onSelect(item.id)}
                 className={[
                   "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500",
                   isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.035]",
                 ].join(" ")}
               >
@@ -189,7 +189,7 @@ export function TeamNewsList({
                 </span>
                 <span
                   aria-hidden="true"
-                  className={`h-2 w-2 shrink-0 rounded-full ${item.unseen ? "bg-blue-500" : ""}`}
+                  className={`h-2 w-2 shrink-0 rounded-full ${item.unseen ? "bg-rose-500" : ""}`}
                 />
               </button>
             ))}
