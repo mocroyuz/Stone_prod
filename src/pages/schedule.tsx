@@ -1163,7 +1163,7 @@ function TeamChangePostCard({
       ].join(" · ")}
       title={change.actor_name + " · " + title + " · " + time}
       className={[
-        "pointer-events-auto relative flex h-[88px] w-[min(286px,calc(100vw-118px))] shrink-0 items-center gap-3 rounded-2xl border p-2 text-left shadow-lg backdrop-blur-md transition-colors",
+        "pointer-events-auto relative flex h-16 w-[min(218px,calc(100vw-118px))] shrink-0 items-center gap-2 rounded-xl border p-1.5 text-left shadow-md backdrop-blur-md transition-colors",
         focusRingClass(isDark),
         selected
           ? isDark
@@ -1176,30 +1176,30 @@ function TeamChangePostCard({
     >
       <span
         className={[
-          "flex h-[70px] w-[70px] shrink-0 items-center justify-center overflow-hidden rounded-xl",
+          "flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg",
           isDark ? "bg-white/[0.08]" : "bg-neutral-100",
         ].join(" ")}
       >
         {post?.media?.[0] ? (
-          <PostThumb post={post} isDark={isDark} size={70} />
+          <PostThumb post={post} isDark={isDark} size={48} />
         ) : (
-          <NetworkBadge network={network} isDark={isDark} size={34} />
+          <NetworkBadge network={network} isDark={isDark} size={26} />
         )}
       </span>
 
       <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
         <span className="flex min-w-0 items-center gap-2">
-          <NetworkBadge network={network} isDark={isDark} size={19} />
-          <span className="truncate text-[13px] font-semibold tabular-nums">
+          <NetworkBadge network={network} isDark={isDark} size={16} />
+          <span className="truncate text-[11px] font-semibold tabular-nums">
             {time}
           </span>
         </span>
-        <span className="w-full truncate text-[14px] font-semibold leading-tight">
+        <span className="w-full truncate text-[12px] font-semibold leading-tight">
           {title}
         </span>
         <span
           className={[
-            "w-full truncate text-[10.5px]",
+            "w-full truncate text-[9px]",
             isDark ? "text-neutral-400" : "text-neutral-500",
           ].join(" ")}
         >
@@ -1210,7 +1210,7 @@ function TeamChangePostCard({
       {additionalCount > 0 && (
         <span
           className={[
-            "absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-semibold ring-2",
+            "absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-semibold ring-2",
             isDark
               ? "bg-white text-neutral-900 ring-[#101012]"
               : "bg-neutral-900 text-white ring-white",
@@ -1249,7 +1249,7 @@ function TeamChangeArrowOverlay({
   const lineClass = isDark ? "bg-white/55" : "bg-neutral-700/65";
   const arrowClass = isDark ? "text-white/75" : "text-neutral-700";
   const renderCards = (group: TeamChangeIndicator[]) => (
-    <div className="pointer-events-auto flex max-w-full items-center gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {group.map((item) => (
         <TeamChangePostCard
           key={item.change.id}
@@ -1280,10 +1280,10 @@ function TeamChangeArrowOverlay({
             {renderCards(groups.down)}
           </div>
           <div
-            className={["absolute left-1/2 top-[calc(15%+104px)] bottom-[12%] z-0 w-px -translate-x-1/2", lineClass].join(" ")}
+            className={["absolute left-1/2 top-[calc(15%+72px)] z-0 h-[104px] w-px -translate-x-1/2", lineClass].join(" ")}
           />
           <ArrowDown
-            className={["absolute bottom-[calc(12%-7px)] left-1/2 z-10 h-3.5 w-3.5 -translate-x-1/2", arrowClass].join(" ")}
+            className={["absolute left-1/2 top-[calc(15%+170px)] z-10 h-2.5 w-2.5 -translate-x-1/2", arrowClass].join(" ")}
             strokeWidth={1.7}
             aria-hidden="true"
           />
@@ -1296,10 +1296,10 @@ function TeamChangeArrowOverlay({
             {renderCards(groups.up)}
           </div>
           <div
-            className={["absolute left-1/2 top-[12%] bottom-[calc(15%+104px)] z-0 w-px -translate-x-1/2", lineClass].join(" ")}
+            className={["absolute left-1/2 top-[calc(85%-176px)] z-0 h-[104px] w-px -translate-x-1/2", lineClass].join(" ")}
           />
           <ArrowUp
-            className={["absolute left-1/2 top-[calc(12%-7px)] z-10 h-3.5 w-3.5 -translate-x-1/2", arrowClass].join(" ")}
+            className={["absolute left-1/2 top-[calc(85%-183px)] z-10 h-2.5 w-2.5 -translate-x-1/2", arrowClass].join(" ")}
             strokeWidth={1.7}
             aria-hidden="true"
           />
@@ -1312,10 +1312,10 @@ function TeamChangeArrowOverlay({
             {renderCards(groups.left)}
           </div>
           <div
-            className={["absolute left-[8%] right-[min(380px,55%)] top-1/2 z-0 h-px -translate-y-1/2", lineClass].join(" ")}
+            className={["absolute left-[calc(100%-330px)] right-[250px] top-1/2 z-0 h-px -translate-y-1/2", lineClass].join(" ")}
           />
           <ArrowLeft
-            className={["absolute left-[calc(8%-7px)] top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2", arrowClass].join(" ")}
+            className={["absolute left-[calc(100%-337px)] top-1/2 z-10 h-2.5 w-2.5 -translate-y-1/2", arrowClass].join(" ")}
             strokeWidth={1.7}
             aria-hidden="true"
           />
@@ -1328,10 +1328,10 @@ function TeamChangeArrowOverlay({
             {renderCards(groups.right)}
           </div>
           <div
-            className={["absolute left-[min(380px,55%)] right-[8%] top-1/2 z-0 h-px -translate-y-1/2", lineClass].join(" ")}
+            className={["absolute left-[250px] right-[calc(100%-330px)] top-1/2 z-0 h-px -translate-y-1/2", lineClass].join(" ")}
           />
           <ArrowRight
-            className={["absolute right-[calc(8%-7px)] top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2", arrowClass].join(" ")}
+            className={["absolute right-[calc(100%-337px)] top-1/2 z-10 h-2.5 w-2.5 -translate-y-1/2", arrowClass].join(" ")}
             strokeWidth={1.7}
             aria-hidden="true"
           />
