@@ -61,6 +61,7 @@ import {
   type Tag as ApiTag,
 } from "../services/supabase";
 import { updatePostCollaboration } from "../services/postCollaboration";
+import { fetchWorkspaceCalendarChanges, type WorkspaceCalendarChange } from "../services/workspaces";
 import {
   XIcon,
   FacebookIcon,
@@ -1132,6 +1133,7 @@ function PostChip({
   creatorName,
   creatorAvatar,
   teamWorkspace,
+  highlighted = false,
   large = false,
   onDragStart,
   onDragEnd,
@@ -1147,6 +1149,7 @@ function PostChip({
   creatorName?: string;
   creatorAvatar?: string;
   teamWorkspace: boolean;
+  highlighted?: boolean;
   large?: boolean;
   onDragStart: (e: React.DragEvent, postId: string) => void;
   onDragEnd: () => void;
@@ -1195,8 +1198,12 @@ function PostChip({
         large
           ? "gap-2 rounded-xl border px-2 py-1.5"
           : "gap-1.5 rounded-lg border px-1.5 py-1",
-        isDark ? "border-white/[0.07]" : "border-black/[0.06]",
-        postChipBg(isDark, posted, dragging),
+        highlighted
+          ? isDark
+            ? "border-amber-300/80 bg-amber-300/[0.12] shadow-[0_0_0_2px_rgba(252,211,77,0.12)]"
+            : "border-amber-500/70 bg-amber-50 shadow-[0_0_0_2px_rgba(245,158,11,0.10)]"
+          : isDark ? "border-white/[0.07]" : "border-black/[0.06]",
+        highlighted ? "" : postChipBg(isDark, posted, dragging),
         posted ? "cursor-pointer" : "cursor-grab active:cursor-grabbing",
       ].join(" ")}
       style={{ height: large ? WEEK_CHIP_H : POST_CHIP_H }}
@@ -2501,6 +2508,9 @@ export default function Schedule() {
   const [posts, setPosts] = useState<CalendarPost[]>([]);
   const [apiTags, setApiTags] = useState<ApiTag[]>([]);
   const [postsTick, setPostsTick] = useState(0);
+  const [teamCalendarChanges, setTeamCalendarChanges] = useState<WorkspaceCalendarChange[]>([]);
+  const [selectedTeamChangeId, setSelectedTeamChangeId] = useState<string | null>(null);
+  const [highlightedTeamPostId, setHighlightedTeamPostId] = useState<string | null>(null);
 
   const allTags = useMemo(() => [UNASSIGNED_TAG, ...apiTags], [apiTags]);
   const tagsById = useMemo(
@@ -2698,6 +2708,35 @@ export default function Schedule() {
   }, [rangeStart, rangeEnd, postsTick, timezone, workspaceId]);
 
   useEffect(() => {
+    let cancelled = false;
+    if (!workspaceId || activeWorkspace?.kind !== "shared") {
+      setTeamCalendarChanges([]);
+      setSelectedTeamChangeId(null);
+      setHighlightedTeamPostId(null);
+      return () => { cancelled = true; };
+    }
+
+    const refreshTeamChanges = async () => {
+      try {
+        const changes = await fetchWorkspaceCalendarChanges(workspaceId);
+        if (!cancelled) setTeamCalendarChanges(changes);
+      } catch (error) {
+        if (!cancelled) setTeamCalendarChanges([]);
+        console.warn("[Stone] Could not load team calendar changes:", error);
+      }
+    };
+
+    void refreshTeamChanges();
+    const interval = window.setInterval(() => void refreshTeamChanges(), 30_000);
+    window.addEventListener("focus", refreshTeamChanges);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshTeamChanges);
+    };
+  }, [workspaceId, activeWorkspace?.kind]);
+
+  useEffect(() => {
     setApiTags([]);
   }, [workspaceId]);
 
@@ -2838,6 +2877,34 @@ export default function Schedule() {
     setViewDate(zonedNow);
   };
 
+  const selectedTeamChangeIndex = teamCalendarChanges.findIndex(
+    (change) => change.id === selectedTeamChangeId
+  );
+
+  const jumpToTeamChange = (change: WorkspaceCalendarChange) => {
+    const scheduledDate = new Date(change.scheduled_at);
+    if (!Number.isFinite(scheduledDate.getTime())) return;
+
+    const targetDate = dateInTimezone(scheduledDate, timezone);
+    pendingFocusRef.current = targetDate.getTime();
+    setHighlightedTeamPostId(change.post_id);
+    setView((current) => current === "month" ? gridViewFallback : current);
+    setViewDate(targetDate);
+    setFocusNonce((current) => current + 1);
+  };
+
+  const stepTeamChange = (direction: -1 | 1) => {
+    if (!teamCalendarChanges.length) return;
+    const currentIndex = selectedTeamChangeIndex;
+    const nextIndex = currentIndex < 0
+      ? (direction > 0 ? 0 : teamCalendarChanges.length - 1)
+      : (currentIndex + direction + teamCalendarChanges.length) % teamCalendarChanges.length;
+    const change = teamCalendarChanges[nextIndex];
+    if (!change) return;
+    setSelectedTeamChangeId(change.id);
+    jumpToTeamChange(change);
+  };
+
   const nowHour = zonedNow.getHours() + zonedNow.getMinutes() / 60;
   const nowLabel = `${zonedNow.getHours()}:${String(zonedNow.getMinutes()).padStart(2, "0")}`;
   const showNowLine = nowHour >= START_HOUR && nowHour <= END_HOUR;
@@ -2893,6 +2960,7 @@ export default function Schedule() {
   const postVisible = useCallback(
     (post: CalendarPost | null | undefined): boolean => {
       if (!post) return false;
+      if (post.id === highlightedTeamPostId) return true;
       if (post.channelKey && channelKey && post.channelKey !== channelKey)
         return false;
 
@@ -2908,7 +2976,7 @@ export default function Schedule() {
       if (!passesTagFilter(post.tagIds, hiddenTags)) return false;
       return true;
     },
-    [channelKey, scope, hiddenTags, now]
+    [channelKey, scope, hiddenTags, now, highlightedTeamPostId]
   );
 
   const dayIndexOf = useCallback(
@@ -3267,6 +3335,7 @@ export default function Schedule() {
         creatorName={creatorName}
         creatorAvatar={creatorAvatar}
         teamWorkspace={teamWorkspace}
+        highlighted={highlightedTeamPostId === post.id}
         posted={isPostPosted(post, now)}
         dragging={draggedPostId === post.id}
         onDragStart={handleDragStart}
@@ -3571,6 +3640,39 @@ export default function Schedule() {
                 >
                   <ChevronRight className="h-4 w-4" />
                 </ToolbarIconButton>
+
+                {activeWorkspace?.kind === "shared" && teamCalendarChanges.length > 0 && (
+                  <div
+                    className={[
+                      "ml-1 inline-flex h-8 shrink-0 items-center gap-0.5 rounded-lg border px-1",
+                      isDark
+                        ? "border-white/[0.08] bg-white/[0.035] text-neutral-300"
+                        : "border-black/[0.06] bg-white text-neutral-600",
+                    ].join(" ")}
+                    aria-label={lang === "fr" ? "Modifications de l'équipe" : "Team changes"}
+                    title={lang === "fr" ? "Naviguer entre les changements de l'équipe" : "Navigate team changes"}
+                  >
+                    <ToolbarIconButton
+                      isDark={isDark}
+                      label={lang === "fr" ? "Modification précédente" : "Previous team change"}
+                      onClick={() => stepTeamChange(-1)}
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                    </ToolbarIconButton>
+                    <span className="min-w-[30px] px-0.5 text-center text-[10px] font-semibold tabular-nums">
+                      {selectedTeamChangeIndex >= 0
+                        ? `${selectedTeamChangeIndex + 1}/${teamCalendarChanges.length}`
+                        : teamCalendarChanges.length}
+                    </span>
+                    <ToolbarIconButton
+                      isDark={isDark}
+                      label={lang === "fr" ? "Modification suivante" : "Next team change"}
+                      onClick={() => stepTeamChange(1)}
+                    >
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </ToolbarIconButton>
+                  </div>
+                )}
 
                 <button
                   type="button"
