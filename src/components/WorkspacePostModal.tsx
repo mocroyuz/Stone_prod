@@ -193,7 +193,7 @@ export default function WorkspacePostModal({
   const approvalStatus = details?.approval_status || post.approvalStatus || "not_required";
   const approvalCount = details?.approval_count ?? 0;
   const approvalTotal = details?.approval_total ?? members.filter((member) => !member.pending).length;
-  const title = post.title?.trim() || post.content.slice(0, 72) || (lang === "fr" ? "Publication sans titre" : "Untitled post");
+  const title = (post.network === "youtube" ? post.videoTitle?.trim() : "") || post.title?.trim() || post.content.slice(0, 72) || (lang === "fr" ? "Publication sans titre" : "Untitled post");
   const surface = isDark
     ? "border-white/[0.09] bg-[#151518] text-neutral-100"
     : "border-black/[0.07] bg-white text-neutral-900";
