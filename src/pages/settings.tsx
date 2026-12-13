@@ -2724,7 +2724,7 @@ export default function Settings(_props: SettingsProps) {
                 <div hidden={active !== "integrations"}>
                   <Suspense
                     fallback={
-                      <div className={cx("py-8 text-[13px]", tokens.muted)}>
+                      <div className={cx("py-8 text-[13px]", tokens.body)}>
                         {c.common.loading}
                       </div>
                     }
@@ -2880,7 +2880,7 @@ function WorkspaceSection({
             <p className={cx("mt-1 text-[12px]", tokens.body)}>
               {copy.role}: {activeWorkspace.role}
             </p>
-            <p className={cx("mt-0.5 text-[11px]", tokens.muted)}>
+            <p className={cx("mt-0.5 text-[11px]", tokens.subtle)}>
               {joinedMembers.length} {copy.memberCount}
             </p>
           </div>
@@ -2916,7 +2916,7 @@ function WorkspaceSection({
               </div>
               <div className="min-w-0 flex-1">
                 <p className={cx("truncate text-[12px] font-medium", tokens.heading)}>{member.name}</p>
-                <p className={cx("truncate text-[10px]", tokens.muted)}>
+                <p className={cx("truncate text-[10px]", tokens.subtle)}>
                   {member.pending ? copy.pending : member.email}
                 </p>
               </div>
@@ -3080,7 +3080,7 @@ function IncomingInvitationsSection({ tokens, lang, notify }: { tokens: Tokens; 
                 </span>
               )}
             </div>
-            <p className={cx("mt-1.5 max-w-[620px] text-[13px] leading-5", tokens.muted)}>
+            <p className={cx("mt-1.5 max-w-[620px] text-[13px] leading-5", tokens.body)}>
               {french
                 ? "Retrouvez ici les équipes qui vous invitent à collaborer. Acceptez une invitation pour accéder à leur espace partagé."
                 : "All the teams inviting you to collaborate appear here. Accept an invite to access its shared workspace."}
@@ -3111,12 +3111,12 @@ function IncomingInvitationsSection({ tokens, lang, notify }: { tokens: Tokens; 
       ) : invitations.length === 0 ? (
         <div className={cx("rounded-[22px] border px-6 py-12 text-center", tokens.card, tokens.cardBorder)}>
           <div className={cx("mx-auto grid h-14 w-14 place-items-center rounded-2xl", tokens.item)}>
-            <UsersLucide className={cx("h-6 w-6", tokens.muted)} strokeWidth={1.7} />
+            <UsersLucide className={cx("h-6 w-6", tokens.subtle)} strokeWidth={1.7} />
           </div>
           <h3 className={cx("mt-4 text-[15px] font-semibold", tokens.heading)}>
             {french ? "Tout est à jour" : "You're all caught up"}
           </h3>
-          <p className={cx("mx-auto mt-1.5 max-w-[360px] text-[13px] leading-5", tokens.muted)}>
+          <p className={cx("mx-auto mt-1.5 max-w-[360px] text-[13px] leading-5", tokens.body)}>
             {french
               ? "Aucune invitation pour le moment. Lorsqu’une équipe vous invitera, elle apparaîtra ici."
               : "No invitations yet. When a team invites you, it will show up here."}
@@ -3134,7 +3134,7 @@ function IncomingInvitationsSection({ tokens, lang, notify }: { tokens: Tokens; 
                   </div>
                   <div className="min-w-0 flex-1">
                     <h3 className={cx("truncate text-[15px] font-semibold", tokens.heading)}>{invitation.workspace_name}</h3>
-                    <p className={cx("mt-1 text-[12px]", tokens.muted)}>
+                    <p className={cx("mt-1 text-[12px]", tokens.subtle)}>
                       {french ? "Invité par " : "Invited by "}
                       <span className={cx("font-semibold", tokens.body)}>{invitation.inviter_name}</span>
                     </p>
@@ -3145,7 +3145,7 @@ function IncomingInvitationsSection({ tokens, lang, notify }: { tokens: Tokens; 
                 </div>
 
                 <div className={cx("mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-3", tokens.cardBorder)}>
-                  <p className={cx("flex items-center gap-1.5 text-[11px]", tokens.muted)}>
+                  <p className={cx("flex items-center gap-1.5 text-[11px]", tokens.subtle)}>
                     <CalendarClock className="h-3.5 w-3.5 shrink-0" />
                     {expiry
                       ? (french ? `Expire le ${expiry}` : `Expires ${expiry}`)
@@ -5262,13 +5262,13 @@ function BillingSection({
             </p>
           </div>
           <div>
-            <p className={cx("text-[11px] font-medium uppercase tracking-wide", tokens.muted)}>Début de l'abonnement</p>
+            <p className={cx("text-[11px] font-medium uppercase tracking-wide", tokens.group)}>Début de l'abonnement</p>
             <p className={cx("mt-1 text-[14px] font-medium", tokens.heading)}>
               {loading ? "Chargement…" : date(subscription?.started_at ?? subscription?.current_period_start)}
             </p>
           </div>
           <div>
-            <p className={cx("text-[11px] font-medium uppercase tracking-wide", tokens.muted)}>
+            <p className={cx("text-[11px] font-medium uppercase tracking-wide", tokens.group)}>
               {subscription?.cancel_at_period_end ? "Fin de l'abonnement" : "Prochain renouvellement"}
             </p>
             <p className={cx("mt-1 text-[14px] font-medium", tokens.heading)}>
