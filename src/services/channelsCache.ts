@@ -32,6 +32,7 @@ export const CACHE_PROVIDERS: CacheProvider[] = [
   "instagram",
   "threads",
   "facebook",
+  "linkedin",
   "x",
   "bluesky",
   "mastodon",
@@ -103,6 +104,12 @@ export function writeCache(
   };
   const entry: CachedProfile = { connection: persistable, savedAt: Date.now() };
   memoryCache.set(memoryKey(provider, userId), entry);
+  // LinkedIn reste en mémoire seulement : un ancien nom ou une ancienne photo
+  // gardés par le navigateur passeraient pour le compte connecté.
+  if (provider === "linkedin") {
+    notifyChange();
+    return;
+  }
   try {
     localStorage.setItem(storageKey(provider, userId), JSON.stringify(entry));
   } catch {

@@ -5981,12 +5981,9 @@ function ChannelsSection({
           if (provider === "linkedin" && connection.connected && !connection.avatarUrl) {
             console.warn("[Stone] LinkedIn is connected but the API returned no avatar_url.");
           }
-          // LinkedIn is always checked against the backend. Do not persist its
-          // profile in browser storage, where an old account label/avatar could
-          // be mistaken for the currently connected member.
-          if (provider === "linkedin") {
-            clearCache(userId, "linkedin");
-          } else if (connection.connected) {
+          // LinkedIn is always checked against the backend; writeCache keeps its
+          // profile in memory only, never in browser storage.
+          if (connection.connected) {
             writeCache(userId, connection, provider);
           } else {
             clearCache(userId, provider);
