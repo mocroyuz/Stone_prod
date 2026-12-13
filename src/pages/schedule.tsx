@@ -972,7 +972,7 @@ function MoreRow({
       ].join(" ")}
       style={{ height: MONTH_ITEM_H }}
     >
-      {hasNew && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-blue-500" />}
+      {hasNew && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-rose-500" />}
       <ChevronDown className="h-[11px] w-[11px]" />
       {c.moreRow(count)}
     </button>
@@ -1113,10 +1113,10 @@ function PostChip({
           : "gap-1.5 rounded-lg border px-1.5 py-1",
         highlighted
           ? isDark
-            ? "border-blue-400 bg-blue-500/[0.14] shadow-[0_0_0_2px_rgba(59,130,246,0.25)]"
-            : "border-blue-500 bg-blue-50 shadow-[0_0_0_2px_rgba(59,130,246,0.18)]"
+            ? "border-rose-400 bg-rose-500/[0.14] shadow-[0_0_0_2px_rgba(244,63,94,0.25)]"
+            : "border-rose-500 bg-rose-50 shadow-[0_0_0_2px_rgba(244,63,94,0.18)]"
           : isNew
-            ? "border-blue-500/60"
+            ? "border-rose-500/60"
             : isDark ? "border-white/[0.07]" : "border-black/[0.06]",
         highlighted ? "" : postChipBg(isDark, posted, dragging),
         posted ? "cursor-pointer" : "cursor-grab active:cursor-grabbing",
@@ -1138,7 +1138,7 @@ function PostChip({
           {hasMedia && (
             <NetworkBadge network={networkOf(post)} isDark={isDark} size={large ? 17 : 15} />
           )}
-          {isNew && <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-blue-500" />}
+          {isNew && <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-rose-500" />}
           <span
             className={[
               "min-w-0 truncate font-semibold tabular-nums",
@@ -3188,9 +3188,9 @@ export default function Schedule() {
     postSlotsByDay.forEach((slots, dayIndex) => {
       for (const slot of slots) {
         const top = (slot.hour - START_HOUR) * HOUR_HEIGHT;
-        const bottom = top + HOUR_HEIGHT;
         for (const post of slot.posts) {
-          if (bottom <= viewTop) above.push({ post, dayIndex, top });
+          // Signale aussi les créneaux partiellement coupés au-dessus de la zone visible.
+          if (top < viewTop) above.push({ post, dayIndex, top });
           else if (top >= viewBottom) below.push({ post, dayIndex, top });
         }
       }
@@ -3673,7 +3673,7 @@ export default function Schedule() {
                   {newOutside.before > 0 && (
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-0 top-0 md:-top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-blue-500 px-1 text-[9px] font-bold text-white"
+                      className="pointer-events-none absolute right-0 top-0 md:-top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white"
                     >
                       {newOutside.before > 9 ? "9+" : newOutside.before}
                     </span>
@@ -3713,7 +3713,7 @@ export default function Schedule() {
                   {newOutside.after > 0 && (
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-0 top-0 md:-top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-blue-500 px-1 text-[9px] font-bold text-white"
+                      className="pointer-events-none absolute right-0 top-0 md:-top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white"
                     >
                       {newOutside.after > 9 ? "9+" : newOutside.after}
                     </span>
@@ -4344,7 +4344,7 @@ export default function Schedule() {
                                       className={[
                                         "h-1.5 w-1.5 rounded-full",
                                         item.kind === "post" && newPostIds.has(item.post.id)
-                                          ? "bg-blue-500"
+                                          ? "bg-rose-500"
                                           : isDark ? "bg-white/70" : "bg-neutral-700",
                                       ].join(" ")}
                                     />
