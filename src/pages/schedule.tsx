@@ -2806,7 +2806,7 @@ export default function Schedule() {
       ro.disconnect();
       window.removeEventListener("resize", update);
     };
-  }, [view]);
+  }, [view, channels.length]);
 
   useEffect(() => {
     if (view !== "month") return;
@@ -2820,7 +2820,7 @@ export default function Schedule() {
     const ro = new ResizeObserver(update);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [view]);
+  }, [view, channels.length]);
 
   /* ---- chargement ---- */
 
@@ -3255,8 +3255,6 @@ export default function Schedule() {
         }
         direction = "down";
       } else {
-        if (viewportHeight <= 0) return [];
-
         const postTop =
           (scheduledDate.getHours() +
             scheduledDate.getMinutes() / 60 -
@@ -3288,9 +3286,14 @@ export default function Schedule() {
 
       const cardHeight = 56;
       const edgeInset = 15; // includes the arrow badge so nothing is clipped by the calendar
-      const areaWidth = view === "month" ? monthGridWidth : viewportWidth;
-      const areaHeight = view === "month" ? monthGridHeight : viewportHeight;
-      if (areaWidth <= 0 || areaHeight <= 0) return [];
+      const measuredWidth = view === "month" ? monthGridWidth : viewportWidth;
+      const measuredHeight = view === "month" ? monthGridHeight : viewportHeight;
+      // Fallback dimensions keep the marker visible on first render; ResizeObserver
+      // replaces them with the exact calendar viewport dimensions immediately after.
+      const areaWidth =
+        measuredWidth ||
+        (typeof window !== "undefined" ? Math.max(320, window.innerWidth - 360) : 640);
+      const areaHeight = measuredHeight || 480;
 
       const cardWidth = Math.min(196, Math.max(120, areaWidth - edgeInset * 2));
       const clampLeft = (value: number) =>
