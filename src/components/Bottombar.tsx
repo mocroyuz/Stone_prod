@@ -1192,7 +1192,7 @@ function DeleteWorkspaceConfirmationModal({
             type="button"
             onClick={onClose}
             disabled={deleting}
-            className="h-9 rounded-xl border border-black/[0.09] bg-white px-3 text-[12px] font-semibold text-neutral-700 transition-colors hover:border-black/[0.14] hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40"
+            className="h-9 cursor-pointer rounded-xl border border-black/[0.09] bg-white px-3 text-[12px] font-bold text-neutral-800 transition-colors hover:border-black/[0.14] hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {copy.cancel}
           </button>
