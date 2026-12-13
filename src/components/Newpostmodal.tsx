@@ -2715,12 +2715,12 @@ export default function NewPostModal({
     return () => {
       cancelled = true;
     };
-  }, [userId, reviewPost?.id]);
+  }, [userId, reviewPost]);
   useEffect(() => {
     setPendingDraft(
       isOpen && !reviewPost && userId ? savedDrafts.get(userId) ?? null : null
     );
-  }, [isOpen, userId, reviewPost?.id]);
+  }, [isOpen, userId, reviewPost]);
   const initialScheduledTime = initialScheduledAt ? initialScheduledAt.getTime() : null;
   useEffect(() => {
     if (isOpen && initialScheduledTime !== null) {
@@ -2805,11 +2805,8 @@ export default function NewPostModal({
 
     return () => {
       cancelled = true;
-      if (cancelled) {
-        // URLs are revoked above if the asynchronous media load finishes after close.
-      }
     };
-  }, [isOpen, reviewPost?.id]);
+  }, [isOpen, reviewPost, lang]);
 
   useEffect(() => {
     if (!showActionMenu && !showDateTimePanel) return;
@@ -2976,6 +2973,11 @@ export default function NewPostModal({
     if (isSubmitting) return;
     if (youtubeResult || scheduledResult) {
       discardAndClose();
+      return;
+    }
+    if (reviewPost) {
+      clearForm();
+      onClose();
       return;
     }
     if (pendingDraft && !hasDraftContent) {
@@ -3665,6 +3667,8 @@ export default function NewPostModal({
     setSuggestRequestError(null);
     try {
       await onSuggestRequest();
+      clearForm();
+      onClose();
     } catch (error) {
       setSuggestRequestError(
         error instanceof Error
