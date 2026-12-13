@@ -31,6 +31,8 @@ export type PostCollaborationApproval = {
 export type PostCollaborationDetails = {
   id: string;
   created_by: string;
+  created_by_name?: string;
+  created_by_avatar_url?: string | null;
   assigned_to?: string | null;
   approval_status: PostApprovalStatus;
   approval_requested_at?: string | null;
