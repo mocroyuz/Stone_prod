@@ -12,6 +12,7 @@ export type CalendarPostMedia = {
   url: string;
   kind: "image" | "video";
   path?: string;
+  thumbnailUrl?: string;
 };
 
 export type CalendarPost = {
@@ -68,10 +69,26 @@ function normalizeMedia(raw: unknown): CalendarPostMedia[] {
       const kind: "image" | "video" =
         item.kind === "video" || item.type === "video" ? "video" : "image";
 
+      const thumbnailCandidate =
+        item.thumbnailUrl ??
+        item.thumbnail_url ??
+        item.thumbnail ??
+        item.posterUrl ??
+        item.poster_url ??
+        item.poster ??
+        item.previewUrl ??
+        item.preview_url ??
+        item.imageUrl ??
+        item.image_url;
+
       return {
         url,
         kind,
         path: typeof item.path === "string" ? item.path : undefined,
+        thumbnailUrl:
+          typeof thumbnailCandidate === "string" && thumbnailCandidate.trim()
+            ? thumbnailCandidate.trim()
+            : undefined,
       };
     })
     .filter((m): m is CalendarPostMedia => m !== null);
