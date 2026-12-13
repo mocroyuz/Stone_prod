@@ -815,6 +815,24 @@ function NetworkBadge({
   size?: number;
 }) {
   const Icon = NETWORK_ICONS[network] || XIcon;
+  if (network === "tiktok") {
+    return (
+      <span
+        className={[
+          "flex shrink-0 items-center justify-center overflow-hidden rounded-[5px]",
+          isDark
+            ? "bg-[#0f0f11] text-white"
+            : "border border-black/[0.10] bg-white text-black shadow-[0_0_0_1px_rgba(0,0,0,0.04)]",
+        ].join(" ")}
+        style={{ width: size, height: size }}
+      >
+        <TikTokIcon
+          mono={isDark ? "white" : "black"}
+          className={size <= 16 ? "h-[10px] w-[10px]" : size <= 20 ? "h-[12px] w-[12px]" : "h-[16px] w-[16px]"}
+        />
+      </span>
+    );
+  }
   if (isFullBleedIcon(Icon)) {
     // Logo qui porte son propre fond : il remplit toute la pastille.
     return (
@@ -1113,6 +1131,7 @@ function PostChip({
   timezone,
   tags,
   creatorName,
+  creatorAvatar,
   teamWorkspace,
   large = false,
   onDragStart,
@@ -1127,6 +1146,7 @@ function PostChip({
   timezone: string;
   tags: ApiTag[];
   creatorName?: string;
+  creatorAvatar?: string;
   teamWorkspace: boolean;
   large?: boolean;
   onDragStart: (e: React.DragEvent, postId: string) => void;
@@ -1253,8 +1273,17 @@ function PostChip({
             </span>
           )}
           {teamWorkspace && creatorName && (
-            <span className={`min-w-0 truncate text-[8.5px] ${isDark ? "text-neutral-400" : "text-neutral-500"}`}>
-              {lang === "fr" ? `· Par ${creatorName}` : `· By ${creatorName}`}
+            <span className={`flex min-w-0 items-center gap-1 truncate text-[8.5px] ${isDark ? "text-neutral-400" : "text-neutral-500"}`}>
+              <span className={`grid h-3 w-3 shrink-0 place-items-center overflow-hidden rounded-full ${isDark ? "bg-white/[0.12]" : "bg-black/[0.07]"}`}>
+                {creatorAvatar ? (
+                  <img src={creatorAvatar} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <span className={`text-[7px] font-semibold ${isDark ? "text-neutral-200" : "text-neutral-600"}`}>
+                    {creatorName.slice(0, 1).toUpperCase()}
+                  </span>
+                )}
+              </span>
+              <span className="truncate">{lang === "fr" ? `Par ${creatorName}` : `By ${creatorName}`}</span>
             </span>
           )}
         </span>
