@@ -7,7 +7,9 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
-import { LogOut, Plus, Settings2, Trash2, UserRound, Users } from "lucide-react";
+import { LogOut, Plus, Settings2, Trash2, UserRound, Users, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import { useDialog } from "../hooks/useDialog";
 import NewIdeaModal, { type NewIdeaValues } from "./Newideamodal";
 import InviteMembersModal, { type WorkspaceMember } from "./InviteMembersModal";
 import WorkspaceSettingsModal from "./WorkspaceSettingsModal";
@@ -68,7 +70,6 @@ type Copy = {
   confirmLeaveWorkspace: (workspaceName: string) => string;
   leaveWorkspaceFailed: string;
   deleteWorkspace: string;
-  confirmDeleteWorkspace: (workspaceName: string) => string;
   deleteWorkspaceFailed: string;
   deletingWorkspace: string;
   defaultAddLabel: string;
@@ -88,7 +89,6 @@ const COPY: Record<Lang, Copy> = {
     confirmLeaveWorkspace: (workspaceName) => `Leave “${workspaceName}”? You will lose access to its posts, channels and team members.`,
     leaveWorkspaceFailed: "Could not leave this workspace. Please try again.",
     deleteWorkspace: "Delete workspace",
-    confirmDeleteWorkspace: (workspaceName) => `Permanently delete “${workspaceName}”? All members and associated content will be deleted. This cannot be undone.`,
     deleteWorkspaceFailed: "Could not delete this workspace. Please try again.",
     deletingWorkspace: "Deleting…",
     defaultAddLabel: "New post",
@@ -112,7 +112,6 @@ const COPY: Record<Lang, Copy> = {
     confirmLeaveWorkspace: (workspaceName) => `Quitter « ${workspaceName} » ? Vous perdrez l’accès à ses publications, canaux et collaborateurs.`,
     leaveWorkspaceFailed: "Impossible de quitter ce workspace. Réessaie.",
     deleteWorkspace: "Supprimer le workspace",
-    confirmDeleteWorkspace: (workspaceName) => `Supprimer définitivement « ${workspaceName} » ? Tous ses membres et contenus associés seront supprimés. Cette action est irréversible.`,
     deleteWorkspaceFailed: "Impossible de supprimer ce workspace. Réessaie.",
     deletingWorkspace: "Suppression…",
     defaultAddLabel: "Nouvelle publication",
@@ -308,7 +307,7 @@ export default function BottomBar({
   const [isWorkspaceSetup, setIsWorkspaceSetup] = useState(false);
   const [isWorkspaceMenuOpen, setIsWorkspaceMenuOpen] = useState(false);
   const [leavingWorkspaceId, setLeavingWorkspaceId] = useState<string | null>(null);
-  const [deletingWorkspaceId, setDeletingWorkspaceId] = useState<string | null>(null);
+  const [workspacePendingDelete, setWorkspacePendingDelete] = useState<Workspace | null>(null);
   const [isCreatingWorkspace, setIsCreatingWorkspace] = useState(false);
   const WORKSPACE_SETUP_PENDING_KEY = "stone:pending-workspace-setup";
   // La barre reste au-dessus du voile de la modale (donc nette) pendant
@@ -378,27 +377,21 @@ export default function BottomBar({
     }
   }, [c, leaveWorkspace]);
 
-  const handleDeleteWorkspace = useCallback(async (workspace: Workspace) => {
+  const handleDeleteWorkspace = useCallback((workspace: Workspace) => {
     if (
       workspace.kind !== "shared" ||
       workspace.role !== "Owner" ||
-      workspace.owner_id !== user?.id ||
-      deletingWorkspaceId
+      workspace.owner_id !== user?.id
     ) return;
 
-    if (!window.confirm(c.confirmDeleteWorkspace(workspace.name))) return;
+    setIsWorkspaceMenuOpen(false);
+    setWorkspacePendingDelete(workspace);
+  }, [user?.id]);
 
-    setDeletingWorkspaceId(workspace.id);
-    try {
-      await deleteWorkspace(workspace.id);
-      setIsWorkspaceMenuOpen(false);
-    } catch (error) {
-      console.error("[Stone] Could not delete workspace:", error);
-      window.alert(c.deleteWorkspaceFailed);
-    } finally {
-      setDeletingWorkspaceId(null);
-    }
-  }, [c, deleteWorkspace, deletingWorkspaceId, user?.id]);
+  const confirmDeleteWorkspace = useCallback(async (workspace: Workspace) => {
+    await deleteWorkspace(workspace.id);
+    setWorkspacePendingDelete(null);
+  }, [deleteWorkspace]);
 
   const handleAddClick = useCallback(() => {
     if (!canCreateContent) return;
@@ -723,8 +716,7 @@ export default function BottomBar({
                           type="button"
                           role="menuitem"
                           aria-label={`${c.deleteWorkspace}: ${workspace.name}`}
-                          title={deletingWorkspaceId === workspace.id ? c.deletingWorkspace : c.deleteWorkspace}
-                          disabled={deletingWorkspaceId === workspace.id}
+                          title={c.deleteWorkspace}
                           onClick={() => void handleDeleteWorkspace(workspace)}
                           className={[
                             "grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-[10px] transition-colors duration-200 ease-out",
@@ -925,6 +917,15 @@ export default function BottomBar({
           invitation_id: member.invitation_id,
         }, role)}
       />
+      <DeleteWorkspaceConfirmationModal
+        workspace={workspacePendingDelete}
+        isDark={isDark}
+        lang={lang}
+        deletingText={c.deletingWorkspace}
+        failureText={c.deleteWorkspaceFailed}
+        onClose={() => setWorkspacePendingDelete(null)}
+        onConfirm={confirmDeleteWorkspace}
+      />
       <WorkspaceSettingsModal
         open={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
@@ -1041,3 +1042,175 @@ function MenuItem({
     </button>
   );
 }
+
+/* ─────────────────────────────────────────────────────────
+ * Confirmation de suppression d'un workspace
+ * ───────────────────────────────────────────────────────── */
+
+type DeleteWorkspaceConfirmationModalProps = {
+  workspace: Workspace | null;
+  isDark: boolean;
+  lang: Lang;
+  deletingText: string;
+  failureText: string;
+  onClose: () => void;
+  onConfirm: (workspace: Workspace) => Promise<void>;
+};
+
+function DeleteWorkspaceConfirmationModal({
+  workspace,
+  isDark,
+  lang,
+  deletingText,
+  failureText,
+  onClose,
+  onConfirm,
+}: DeleteWorkspaceConfirmationModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const [confirmation, setConfirmation] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
+
+  useDialog({
+    open: Boolean(workspace),
+    onClose: () => {
+      if (!deleting) onClose();
+    },
+    ref: dialogRef,
+  });
+
+  useEffect(() => {
+    if (!workspace) return;
+    setConfirmation("");
+    setError("");
+  }, [workspace?.id]);
+
+  if (!workspace) return null;
+
+  const copy = lang === "fr"
+    ? {
+        title: "Supprimer le workspace",
+        description: "Tous les membres et contenus associés seront supprimés. Cette action est irréversible.",
+        prompt: "Pour confirmer, saisissez exactement le nom de cet espace de travail :",
+        placeholder: "Nom de l’espace de travail",
+        cancel: "Annuler",
+        confirm: "Supprimer le workspace",
+      }
+    : {
+        title: "Delete workspace",
+        description: "All members and associated content will be deleted. This action cannot be undone.",
+        prompt: "To confirm, type the exact name of this workspace:",
+        placeholder: "Workspace name",
+        cancel: "Cancel",
+        confirm: "Delete workspace",
+      };
+
+  const matchesWorkspaceName = confirmation.trim() === workspace.name;
+  const surface = isDark
+    ? "border-white/10 bg-[#151518] text-white"
+    : "border-black/[0.07] bg-white text-neutral-900";
+  const muted = isDark ? "text-neutral-400" : "text-neutral-500";
+  const field = isDark
+    ? "border-white/10 bg-white/[0.045] text-white"
+    : "border-black/[0.08] bg-[#fafafa] text-neutral-900";
+
+  const submit = async () => {
+    if (!matchesWorkspaceName || deleting) return;
+    setDeleting(true);
+    setError("");
+    try {
+      await onConfirm(workspace);
+    } catch (reason) {
+      console.error("[Stone] Could not delete workspace:", reason);
+      setError(failureText);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return createPortal(
+    <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">
+      <button
+        type="button"
+        aria-label={lang === "fr" ? "Fermer" : "Close"}
+        onClick={() => {
+          if (!deleting) onClose();
+        }}
+        className="absolute inset-0 cursor-default bg-black/45 backdrop-blur-[5px]"
+      />
+      <section
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="stone-delete-workspace-title"
+        tabIndex={-1}
+        className={`relative z-10 w-full max-w-[440px] overflow-hidden rounded-[24px] border p-6 shadow-[0_28px_90px_-28px_rgba(0,0,0,.65)] outline-none ${surface}`}
+      >
+        <div className="flex items-start gap-3">
+          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[13px] ${isDark ? "bg-rose-500/10 text-rose-400" : "bg-rose-500/[0.08] text-rose-600"}`}>
+            <Trash2 className="h-[18px] w-[18px]" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 id="stone-delete-workspace-title" className="text-[16px] font-semibold tracking-[-0.02em]">{copy.title}</h2>
+            <p className={`mt-1 text-[12px] leading-5 ${muted}`}>{copy.description}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              if (!deleting) onClose();
+            }}
+            aria-label={lang === "fr" ? "Fermer" : "Close"}
+            disabled={deleting}
+            className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition disabled:opacity-40 ${isDark ? "text-neutral-400 hover:bg-white/10 hover:text-white" : "text-neutral-500 hover:bg-black/[0.05] hover:text-black"}`}
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="mt-6">
+          <label htmlFor="stone-bottom-bar-delete-workspace-name" className={`mb-1.5 block text-[11px] font-semibold ${muted}`}>
+            {copy.prompt}
+          </label>
+          <input
+            id="stone-bottom-bar-delete-workspace-name"
+            type="text"
+            value={confirmation}
+            onChange={(event) => setConfirmation(event.target.value)}
+            placeholder={workspace.name || copy.placeholder}
+            autoComplete="off"
+            spellCheck={false}
+            disabled={deleting}
+            className={`h-10 w-full rounded-xl border px-3 text-[12px] outline-none focus-visible:ring-2 disabled:opacity-60 ${field} ${isDark ? "focus-visible:ring-rose-500/25" : "focus-visible:ring-rose-500/20"}`}
+          />
+        </div>
+
+        {error && (
+          <p role="alert" className="mt-3 rounded-xl bg-rose-500/10 px-3 py-2 text-[11px] text-rose-500">
+            {error}
+          </p>
+        )}
+
+        <div className="mt-5 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={deleting}
+            className={`h-9 rounded-xl px-3 text-[12px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${isDark ? "text-neutral-300 hover:bg-white/[0.07]" : "text-neutral-600 hover:bg-black/[0.045]"}`}
+          >
+            {copy.cancel}
+          </button>
+          <button
+            type="button"
+            onClick={() => void submit()}
+            disabled={!matchesWorkspaceName || deleting}
+            className="inline-flex h-9 items-center rounded-xl border border-rose-500/20 bg-rose-500/[0.04] px-3 text-[12px] font-semibold text-rose-600 transition-colors hover:bg-rose-500/[0.09] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {deleting ? deletingText : copy.confirm}
+          </button>
+        </div>
+      </section>
+    </div>,
+    document.body
+  );
+}
+
