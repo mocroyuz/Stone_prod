@@ -1174,17 +1174,38 @@ function TeamChangePostCard({
             : "border-black/[0.07] bg-white/95 text-neutral-900",
       ].join(" ")}
     >
-      <span
-        className={[
-          "flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg",
-          isDark ? "bg-white/[0.08]" : "bg-neutral-100",
-        ].join(" ")}
-      >
-        {post?.media?.[0] ? (
-          <PostThumb post={post} isDark={isDark} size={48} />
-        ) : (
-          <NetworkBadge network={network} isDark={isDark} size={26} />
-        )}
+      <span className="relative flex h-12 w-12 shrink-0 items-center justify-center">
+        <span
+          className={[
+            "flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg",
+            isDark ? "bg-white/[0.08]" : "bg-neutral-100",
+          ].join(" ")}
+        >
+          {post?.media?.[0] ? (
+            <PostThumb post={post} isDark={isDark} size={48} />
+          ) : (
+            <NetworkBadge network={network} isDark={isDark} size={26} />
+          )}
+        </span>
+        <span
+          aria-hidden="true"
+          className={[
+            "absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border shadow-sm ring-2",
+            isDark
+              ? "border-white/20 bg-[#171719] text-white ring-[#101012]"
+              : "border-black/10 bg-white text-neutral-800 ring-white",
+          ].join(" ")}
+        >
+          {item.direction === "up" ? (
+            <ArrowUp className="h-3 w-3" strokeWidth={2} />
+          ) : item.direction === "down" ? (
+            <ArrowDown className="h-3 w-3" strokeWidth={2} />
+          ) : item.direction === "left" ? (
+            <ArrowLeft className="h-3 w-3" strokeWidth={2} />
+          ) : (
+            <ArrowRight className="h-3 w-3" strokeWidth={2} />
+          )}
+        </span>
       </span>
 
       <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
@@ -1246,7 +1267,6 @@ function TeamChangeArrowOverlay({
     left: items.filter((item) => item.direction === "left"),
     right: items.filter((item) => item.direction === "right"),
   };
-  const lineClass = isDark ? "bg-white/55" : "bg-neutral-700/65";
   const renderCards = (group: TeamChangeIndicator[]) => (
     <div className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {group.map((item) => (
@@ -1274,143 +1294,27 @@ function TeamChangeArrowOverlay({
       }
     >
       {groups.down.length > 0 && (
-        <>
-          <div className="absolute left-1/2 top-[15%] z-10 w-[min(720px,calc(100%-24px))] -translate-x-1/2">
-            {renderCards(groups.down)}
-          </div>
-          <div
-            className={["absolute left-1/2 top-[calc(15%+72px)] z-0 h-[104px] w-px -translate-x-1/2", lineClass].join(" ")}
-          />
-          <button
-            type="button"
-            onClick={() => onSelect(groups.down[0].change)}
-            aria-label={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
-            title={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
-            className={[
-              "pointer-events-auto absolute z-20 flex h-7 w-7 items-center justify-center rounded-full border shadow-sm transition-colors",
-              focusRingClass(isDark),
-              isDark
-                ? "border-white/20 bg-[#171719] text-white hover:bg-white/[0.12]"
-                : "border-black/[0.10] bg-white text-neutral-800 hover:bg-neutral-50",
-              "left-1/2 top-[calc(15%+170px)] -translate-x-1/2",
-            ].join(" ")}
-          >
-            {groups.down[0].direction === "up" ? (
-              <ArrowUp className="h-3 w-3" strokeWidth={2} />
-            ) : groups.down[0].direction === "down" ? (
-              <ArrowDown className="h-3 w-3" strokeWidth={2} />
-            ) : groups.down[0].direction === "left" ? (
-              <ArrowLeft className="h-3 w-3" strokeWidth={2} />
-            ) : (
-              <ArrowRight className="h-3 w-3" strokeWidth={2} />
-            )}
-          </button>
-        </>
+        <div className="absolute left-1/2 top-[15%] z-10 w-[min(720px,calc(100%-24px))] -translate-x-1/2">
+          {renderCards(groups.down)}
+        </div>
       )}
 
       {groups.up.length > 0 && (
-        <>
-          <div className="absolute bottom-[15%] left-1/2 z-10 w-[min(720px,calc(100%-24px))] -translate-x-1/2">
-            {renderCards(groups.up)}
-          </div>
-          <div
-            className={["absolute left-1/2 top-[calc(85%-176px)] z-0 h-[104px] w-px -translate-x-1/2", lineClass].join(" ")}
-          />
-          <button
-            type="button"
-            onClick={() => onSelect(groups.up[0].change)}
-            aria-label={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
-            title={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
-            className={[
-              "pointer-events-auto absolute z-20 flex h-7 w-7 items-center justify-center rounded-full border shadow-sm transition-colors",
-              focusRingClass(isDark),
-              isDark
-                ? "border-white/20 bg-[#171719] text-white hover:bg-white/[0.12]"
-                : "border-black/[0.10] bg-white text-neutral-800 hover:bg-neutral-50",
-              "left-1/2 top-[calc(85%-183px)] -translate-x-1/2",
-            ].join(" ")}
-          >
-            {groups.up[0].direction === "up" ? (
-              <ArrowUp className="h-3 w-3" strokeWidth={2} />
-            ) : groups.up[0].direction === "down" ? (
-              <ArrowDown className="h-3 w-3" strokeWidth={2} />
-            ) : groups.up[0].direction === "left" ? (
-              <ArrowLeft className="h-3 w-3" strokeWidth={2} />
-            ) : (
-              <ArrowRight className="h-3 w-3" strokeWidth={2} />
-            )}
-          </button>
-        </>
+        <div className="absolute bottom-[15%] left-1/2 z-10 w-[min(720px,calc(100%-24px))] -translate-x-1/2">
+          {renderCards(groups.up)}
+        </div>
       )}
 
       {groups.left.length > 0 && (
-        <>
-          <div className="absolute right-2 top-1/2 z-10 w-[min(360px,calc(100%-36px))] -translate-y-1/2">
-            {renderCards(groups.left)}
-          </div>
-          <div
-            className={["absolute left-[calc(100%-330px)] right-[250px] top-1/2 z-0 h-px -translate-y-1/2", lineClass].join(" ")}
-          />
-          <button
-            type="button"
-            onClick={() => onSelect(groups.left[0].change)}
-            aria-label={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
-            title={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
-            className={[
-              "pointer-events-auto absolute z-20 flex h-7 w-7 items-center justify-center rounded-full border shadow-sm transition-colors",
-              focusRingClass(isDark),
-              isDark
-                ? "border-white/20 bg-[#171719] text-white hover:bg-white/[0.12]"
-                : "border-black/[0.10] bg-white text-neutral-800 hover:bg-neutral-50",
-              "left-[calc(100%-349px)] top-1/2 -translate-y-1/2",
-            ].join(" ")}
-          >
-            {groups.left[0].direction === "up" ? (
-              <ArrowUp className="h-3 w-3" strokeWidth={2} />
-            ) : groups.left[0].direction === "down" ? (
-              <ArrowDown className="h-3 w-3" strokeWidth={2} />
-            ) : groups.left[0].direction === "left" ? (
-              <ArrowLeft className="h-3 w-3" strokeWidth={2} />
-            ) : (
-              <ArrowRight className="h-3 w-3" strokeWidth={2} />
-            )}
-          </button>
-        </>
+        <div className="absolute right-2 top-1/2 z-10 w-[min(360px,calc(100%-36px))] -translate-y-1/2">
+          {renderCards(groups.left)}
+        </div>
       )}
 
       {groups.right.length > 0 && (
-        <>
-          <div className="absolute left-2 top-1/2 z-10 w-[min(360px,calc(100%-36px))] -translate-y-1/2">
-            {renderCards(groups.right)}
-          </div>
-          <div
-            className={["absolute left-[250px] right-[calc(100%-330px)] top-1/2 z-0 h-px -translate-y-1/2", lineClass].join(" ")}
-          />
-          <button
-            type="button"
-            onClick={() => onSelect(groups.right[0].change)}
-            aria-label={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
-            title={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
-            className={[
-              "pointer-events-auto absolute z-20 flex h-7 w-7 items-center justify-center rounded-full border shadow-sm transition-colors",
-              focusRingClass(isDark),
-              isDark
-                ? "border-white/20 bg-[#171719] text-white hover:bg-white/[0.12]"
-                : "border-black/[0.10] bg-white text-neutral-800 hover:bg-neutral-50",
-              "right-[calc(100%-349px)] top-1/2 -translate-y-1/2",
-            ].join(" ")}
-          >
-            {groups.right[0].direction === "up" ? (
-              <ArrowUp className="h-3 w-3" strokeWidth={2} />
-            ) : groups.right[0].direction === "down" ? (
-              <ArrowDown className="h-3 w-3" strokeWidth={2} />
-            ) : groups.right[0].direction === "left" ? (
-              <ArrowLeft className="h-3 w-3" strokeWidth={2} />
-            ) : (
-              <ArrowRight className="h-3 w-3" strokeWidth={2} />
-            )}
-          </button>
-        </>
+        <div className="absolute left-2 top-1/2 z-10 w-[min(360px,calc(100%-36px))] -translate-y-1/2">
+          {renderCards(groups.right)}
+        </div>
       )}
     </div>
   );
