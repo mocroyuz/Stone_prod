@@ -30,6 +30,7 @@ type Props = {
 const COPY = {
   fr: {
     title: "Collaboration sur la publication",
+    scheduledBy: "Programmé par",
     loading: "Chargement…",
     assignment: "Attribuée à",
     unassigned: "Personne",
@@ -68,6 +69,7 @@ const COPY = {
   },
   en: {
     title: "Post collaboration",
+    scheduledBy: "Scheduled by",
     loading: "Loading…",
     assignment: "Assigned to",
     unassigned: "Unassigned",
@@ -194,6 +196,10 @@ export default function WorkspacePostModal({
   const approvalCount = details?.approval_count ?? 0;
   const approvalTotal = details?.approval_total ?? members.filter((member) => !member.pending).length;
   const title = (post.network === "youtube" ? post.videoTitle?.trim() : "") || post.title?.trim() || post.content.slice(0, 72) || (lang === "fr" ? "Publication sans titre" : "Untitled post");
+  const creatorId = details?.created_by || post.createdBy;
+  const creatorMember = members.find((member) => member.id === creatorId);
+  const creatorName = details?.created_by_name || creatorMember?.name || "";
+  const creatorAvatar = details?.created_by_avatar_url || creatorMember?.avatar_url || null;
   const surface = isDark
     ? "border-white/[0.09] bg-[#151518] text-neutral-100"
     : "border-black/[0.07] bg-white text-neutral-900";
@@ -303,6 +309,20 @@ export default function WorkspacePostModal({
             <p className={`text-[10px] font-semibold uppercase tracking-[0.18em] ${muted}`}>{c.title}</p>
             <h2 className="mt-1 truncate text-[15px] font-semibold">{title}</h2>
             <p className={`mt-1 truncate text-[11px] ${muted}`}>{post.network} · {timeLabel(post.scheduledAt, lang)}</p>
+            {creatorName && (
+              <div className="mt-2 flex min-w-0 items-center gap-2">
+                <span className={`grid h-6 w-6 shrink-0 place-items-center overflow-hidden rounded-full ${isDark ? "bg-white/[0.08]" : "bg-black/[0.06]"}`}>
+                  {creatorAvatar ? (
+                    <img src={creatorAvatar} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    <UserRound className={`h-3.5 w-3.5 ${muted}`} />
+                  )}
+                </span>
+                <span className={`min-w-0 truncate text-[10px] ${muted}`}>
+                  {c.scheduledBy} <span className="font-semibold">{creatorName}</span>
+                </span>
+              </div>
+            )}
           </div>
           <button type="button" onClick={onClose} aria-label={c.close} className={`grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg ${muted} ${isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.04]"}`}>
             <X className="h-4 w-4" />
