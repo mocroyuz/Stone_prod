@@ -1124,7 +1124,7 @@ type TeamChangeIndicator = {
   change: WorkspaceCalendarChange;
   direction: "left" | "right" | "up" | "down";
   post: CalendarPost | undefined;
-  position: { left: string; top: string };
+  position: { left: number; top: number; width: number };
 };
 
 function TeamChangePostCard({
@@ -1158,7 +1158,7 @@ function TeamChangePostCard({
       title={change.actor_name + " · " + title + " · " + time}
       style={item.position}
       className={[
-        "pointer-events-auto absolute z-10 flex h-16 w-[min(218px,calc(100%-24px))] items-center gap-2 rounded-xl border p-1.5 text-left shadow-md backdrop-blur-md transition-colors",
+        "pointer-events-auto absolute z-10 flex h-14 items-center gap-2 rounded-xl border px-1.5 py-1 text-left shadow-md backdrop-blur-md transition-colors",
         focusRingClass(isDark),
         selected
           ? isDark
@@ -1169,33 +1169,38 @@ function TeamChangePostCard({
             : "border-black/[0.07] bg-white/95 text-neutral-900",
       ].join(" ")}
     >
-      <span className={["flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg", isDark ? "bg-white/[0.08]" : "bg-neutral-100"].join(" ")}>
-        {post?.media?.[0] ? <PostThumb post={post} isDark={isDark} size={48} /> : <NetworkBadge network={network} isDark={isDark} size={26} />}
+      <span className={["flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg", isDark ? "bg-white/[0.08]" : "bg-neutral-100"].join(" ")}>
+        {post?.media?.[0] ? (
+          <PostThumb post={post} isDark={isDark} size={36} />
+        ) : (
+          <NetworkBadge network={network} isDark={isDark} size={24} />
+        )}
       </span>
 
-      <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-        <span className="flex min-w-0 items-center gap-2">
-          <NetworkBadge network={network} isDark={isDark} size={16} />
-          <span className="truncate text-[11px] font-semibold tabular-nums">{time}</span>
-        </span>
-        <span className="w-full truncate text-[12px] font-semibold leading-tight">{title}</span>
-        <span className={["w-full truncate text-[9px]", isDark ? "text-neutral-400" : "text-neutral-500"].join(" ")}>
-          {change.actor_name}
+      <span className="flex min-w-0 flex-1 flex-col justify-center gap-1">
+        <span className="w-full truncate text-[11px] font-semibold leading-tight">{title}</span>
+        <span className={["flex min-w-0 items-center gap-1 truncate text-[9.5px]", isDark ? "text-neutral-400" : "text-neutral-500"].join(" ")}>
+          <NetworkBadge network={network} isDark={isDark} size={13} />
+          <span className="truncate">{change.actor_name}</span>
+          <span aria-hidden="true">·</span>
+          <span className="shrink-0 tabular-nums">{time}</span>
         </span>
       </span>
 
       <span
         aria-hidden="true"
         className={[
-          "pointer-events-none absolute flex h-5 w-5 items-center justify-center rounded-full border shadow-sm ring-2",
+          "pointer-events-none absolute flex h-5 w-5 items-center justify-center rounded-full border shadow-sm",
           item.direction === "up"
-            ? "-top-2.5 left-1/2 -translate-x-1/2"
+            ? "-top-2 left-1/2 -translate-x-1/2"
             : item.direction === "down"
-              ? "-bottom-2.5 left-1/2 -translate-x-1/2"
+              ? "-bottom-2 left-1/2 -translate-x-1/2"
               : item.direction === "left"
-                ? "-left-2.5 top-1/2 -translate-y-1/2"
-                : "-right-2.5 top-1/2 -translate-y-1/2",
-          isDark ? "border-white/20 bg-[#171719] text-white ring-[#101012]" : "border-black/10 bg-white text-neutral-800 ring-white",
+                ? "-left-2 top-1/2 -translate-y-1/2"
+                : "-right-2 top-1/2 -translate-y-1/2",
+          isDark
+            ? "border-white/20 bg-[#171719] text-white"
+            : "border-black/10 bg-white text-neutral-800",
         ].join(" ")}
       >
         {item.direction === "up" ? <ArrowUp className="h-3 w-3" strokeWidth={2} /> :
@@ -2678,12 +2683,14 @@ export default function Schedule() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(0);
+  const [viewportWidth, setViewportWidth] = useState(0);
 
   const pendingFocusRef = useRef<number | null>(null);
   const [focusNonce, setFocusNonce] = useState(0);
 
   const monthGridRef = useRef<HTMLDivElement>(null);
   const [monthGridHeight, setMonthGridHeight] = useState(0);
+  const [monthGridWidth, setMonthGridWidth] = useState(0);
   const [more, setMore] = useState<{ date: Date; hour: number | null } | null>(
     null
   );
@@ -2787,7 +2794,10 @@ export default function Schedule() {
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    const update = () => setViewportHeight(el.clientHeight);
+    const update = () => {
+      setViewportHeight(el.clientHeight);
+      setViewportWidth(el.clientWidth);
+    };
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
@@ -2802,7 +2812,10 @@ export default function Schedule() {
     if (view !== "month") return;
     const el = monthGridRef.current;
     if (!el) return;
-    const update = () => setMonthGridHeight(el.clientHeight);
+    const update = () => {
+      setMonthGridHeight(el.clientHeight);
+      setMonthGridWidth(el.clientWidth);
+    };
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
@@ -3273,59 +3286,67 @@ export default function Schedule() {
         }
       }
 
-      const cardWidth = 218;
-      const cardHeight = 64;
-      const safe = 10;
-      let position: { left: string; top: string };
+      const cardHeight = 56;
+      const edgeInset = 15; // includes the arrow badge so nothing is clipped by the calendar
+      const areaWidth = view === "month" ? monthGridWidth : viewportWidth;
+      const areaHeight = view === "month" ? monthGridHeight : viewportHeight;
+      if (areaWidth <= 0 || areaHeight <= 0) return [];
+
+      const cardWidth = Math.min(196, Math.max(120, areaWidth - edgeInset * 2));
+      const clampLeft = (value: number) =>
+        Math.max(edgeInset, Math.min(value, areaWidth - cardWidth - edgeInset));
+      const clampTop = (value: number) =>
+        Math.max(edgeInset, Math.min(value, areaHeight - cardHeight - edgeInset));
+
+      let left = edgeInset;
+      let top = edgeInset;
 
       if (view === "month") {
         const monthStart = new Date(viewDate.getFullYear(), viewDate.getMonth(), 1);
         const offsetFromMonthStart = Math.round(
-          (startOfDay(scheduledDate).getTime() - startOfDay(monthStart).getTime()) /
-            DAY_MS
+          (startOfDay(scheduledDate).getTime() - startOfDay(monthStart).getTime()) / DAY_MS
         );
         const projectedCell = monthStart.getDay() + offsetFromMonthStart;
-        const row = Math.max(
-          0,
-          Math.min(monthRowCount - 1, Math.floor(projectedCell / 7))
-        );
+        const row = Math.max(0, Math.min(monthRowCount - 1, Math.floor(projectedCell / 7)));
         const column = scheduledDate.getDay();
-        const rowCenter = ((row + 0.5) / monthRowCount) * 100;
-        const rowBottom = ((row + 1) / monthRowCount) * 100;
+        const cellWidth = areaWidth / 7;
+        const cellHeight = areaHeight / monthRowCount;
 
         if (direction === "left" || direction === "right") {
-          position = {
-            left: direction === "left" ? `${safe}px` : `calc(100% - ${cardWidth + safe}px)`,
-            top: `clamp(${safe}px, calc(${rowCenter}% - ${cardHeight / 2}px), calc(100% - ${cardHeight + safe}px))`,
-          };
+          left = direction === "left"
+            ? edgeInset
+            : areaWidth - cardWidth - edgeInset;
+          top = row * cellHeight + cellHeight / 2 - cardHeight / 2;
         } else {
-          const columnCenter = ((column + 0.5) / 7) * 100;
-          position = {
-            left: `clamp(${safe}px, calc(${columnCenter}% - ${cardWidth / 2}px), calc(100% - ${cardWidth + safe}px))`,
-            top: `clamp(${safe}px, calc(${rowBottom}% - ${cardHeight + safe}px), calc(100% - ${cardHeight + safe}px))`,
-          };
+          left = (column + 0.5) * cellWidth - cardWidth / 2;
+          top = row * cellHeight + cellHeight - cardHeight - edgeInset;
         }
       } else if (direction === "left" || direction === "right") {
         const timeCenter =
           (scheduledDate.getHours() +
             scheduledDate.getMinutes() / 60 -
-            START_HOUR) *
-            HOUR_HEIGHT +
+            START_HOUR) * HOUR_HEIGHT +
           HOUR_HEIGHT / 2 -
           scrollTop;
-        position = {
-          left: direction === "left" ? `${safe}px` : `calc(100% - ${cardWidth + safe}px)`,
-          top: `clamp(${safe}px, ${timeCenter - cardHeight / 2}px, calc(100% - ${cardHeight + safe}px))`,
-        };
+        left = direction === "left"
+          ? edgeInset
+          : areaWidth - cardWidth - edgeInset;
+        top = timeCenter - cardHeight / 2;
       } else {
         const dayIndex = Math.max(0, Math.min(dayCount - 1, dayIndexOf(scheduledDate)));
-        const dayCenter = (dayIndex + 0.5) / dayCount;
-        const leftPx = TIME_COL * (1 - dayCenter);
-        position = {
-          left: `clamp(${safe}px, calc(${leftPx}px + ${dayCenter * 100}% - ${cardWidth / 2}px), calc(100% - ${cardWidth + safe}px))`,
-          top: direction === "up" ? `${safe}px` : `calc(100% - ${cardHeight + safe}px)`,
-        };
+        const dayWidth = (areaWidth - TIME_COL) / dayCount;
+        const dayCenter = TIME_COL + (dayIndex + 0.5) * dayWidth;
+        left = dayCenter - cardWidth / 2;
+        top = direction === "up"
+          ? edgeInset
+          : areaHeight - cardHeight - edgeInset;
       }
+
+      const position = {
+        left: clampLeft(left),
+        top: clampTop(top),
+        width: cardWidth,
+      };
 
       return [{ change, direction, post: matchingPost, position }];
     });
@@ -3336,6 +3357,8 @@ export default function Schedule() {
     timezone,
     view,
     viewportHeight,
+    viewportWidth,
+    monthGridWidth,
     scrollTop,
     posts,
     postVisible,
