@@ -35,7 +35,6 @@ import BottomBar, { type BottomBarTab } from "../components/Bottombar";
 import NewPostModal, {
   type NewPostPayload,
   type SocialNetworkId,
-  type ExistingPostReview,
 } from "../components/Newpostmodal";
 import WorkspacePostModal from "../components/WorkspacePostModal";
 import { DateTimePicker } from "../components/DateTimePicker";
