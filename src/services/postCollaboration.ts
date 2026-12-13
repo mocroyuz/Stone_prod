@@ -1,5 +1,6 @@
 import { apiRequest } from "./supabase";
 import type { PostBadge } from "../utils/postBadges";
+import type { SeenState } from "../utils/teamSeen";
 
 export type PostApprovalStatus = "not_required" | "pending" | "approved" | "changes_requested";
 
@@ -141,6 +142,20 @@ export async function markPostBadgesRead(workspaceId: string, channels: PostBadg
     method: "PATCH",
     body: JSON.stringify({ workspace_id: workspaceId, channels }),
   });
+}
+
+/** Envoie le « vu » de cet appareil et reçoit celui du compte (null : pas encore disponible). */
+export async function syncTeamSeen(workspaceId: string, state: SeenState): Promise<SeenState | null> {
+  const result = await apiRequest<{ success: boolean; state: SeenState | null }>("/api/workspaces/team-seen", {
+    method: "PUT",
+    body: JSON.stringify({
+      workspace_id: workspaceId,
+      since: state.since,
+      ids: state.ids,
+      first_visit: state.isDefault === true,
+    }),
+  });
+  return result.state ?? null;
 }
 
 /** Prévient l'équipe d'un post publié sans passer par la file de Stone (TikTok, YouTube). */

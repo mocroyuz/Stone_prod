@@ -2,7 +2,12 @@
  * Ce qu'un membre a déjà vu des publications ajoutées ou déplacées par son
  * équipe : tout ce qui précède `since`, plus les changements ouverts un par un.
  */
-export type SeenState = { since: number; ids: string[] };
+export type SeenState = {
+  since: number;
+  ids: string[];
+  /** `since` n'est que la valeur de première visite : un « vu » déjà enregistré prime. */
+  isDefault?: boolean;
+};
 
 export type TeamChange = { id: string; post_id: string; changed_at: string };
 
@@ -11,7 +16,7 @@ const FIRST_VISIT_WINDOW_MS = 48 * 60 * 60 * 1000;
 const MAX_IDS = 200;
 
 export function firstSeenState(now: number): SeenState {
-  return { since: now - FIRST_VISIT_WINDOW_MS, ids: [] };
+  return { since: now - FIRST_VISIT_WINDOW_MS, ids: [], isDefault: true };
 }
 
 export function isUnseen(change: TeamChange, state: SeenState): boolean {
@@ -21,7 +26,15 @@ export function isUnseen(change: TeamChange, state: SeenState): boolean {
 export function markSeen(state: SeenState, ids: string[]): SeenState {
   const fresh = ids.filter((id) => !state.ids.includes(id));
   if (fresh.length === 0) return state;
-  return { since: state.since, ids: [...state.ids, ...fresh].slice(-MAX_IDS) };
+  return { ...state, ids: [...state.ids, ...fresh].slice(-MAX_IDS) };
+}
+
+/** Réunit le « vu » de cet appareil et celui du compte : rien ne redevient nouveau. */
+export function mergeSeen(local: SeenState, remote: SeenState): SeenState {
+  return {
+    since: local.isDefault ? remote.since : Math.max(local.since, remote.since),
+    ids: [...new Set([...remote.ids, ...local.ids])].slice(-MAX_IDS),
+  };
 }
 
 export function markAllSeen(state: SeenState, changes: TeamChange[]): SeenState {

@@ -2438,7 +2438,8 @@ export default function Schedule() {
   const [teamSeen, updateTeamSeen] = useTeamSeen(
     activeWorkspace?.kind === "shared" && user?.id
       ? `stone.team-seen.${user.id}.${activeWorkspace.id}`
-      : null
+      : null,
+    activeWorkspace?.kind === "shared" ? activeWorkspace.id : null
   );
 
   const allTags = useMemo(() => [UNASSIGNED_TAG, ...apiTags], [apiTags]);
