@@ -1124,7 +1124,6 @@ type TeamChangeIndicator = {
   change: WorkspaceCalendarChange;
   direction: "left" | "right" | "up" | "down";
   post: CalendarPost | undefined;
-  position: { left: number; top: number; width: number };
 };
 
 function TeamChangePostCard({
@@ -1156,9 +1155,8 @@ function TeamChangePostCard({
       aria-pressed={selected}
       aria-label={[change.actor_name, title, time, lang === "fr" ? "Aller à la publication" : "Go to post"].join(" · ")}
       title={change.actor_name + " · " + title + " · " + time}
-      style={item.position}
       className={[
-        "pointer-events-auto absolute z-10 flex h-14 items-center gap-2 rounded-xl border px-1.5 py-1 text-left shadow-md backdrop-blur-md transition-colors",
+        "pointer-events-auto relative flex h-14 w-full shrink-0 items-center gap-2 rounded-xl border px-1.5 py-1 text-left shadow-md backdrop-blur-md transition-colors",
         focusRingClass(isDark),
         selected
           ? isDark
@@ -1228,26 +1226,28 @@ function TeamChangeArrowOverlay({
   onSelect: (change: WorkspaceCalendarChange) => void;
 }) {
   if (items.length === 0) return null;
+
   return (
     <div
-      className="pointer-events-none absolute inset-0 z-30 overflow-hidden"
+      className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center overflow-hidden p-4"
       aria-label={lang === "fr" ? "Repères des publications hors champ" : "Off-screen post markers"}
     >
-      {items.map((item) => (
-        <TeamChangePostCard
-          key={item.change.id}
-          item={item}
-          isDark={isDark}
-          lang={lang}
-          timezone={timezone}
-          selected={selectedId === item.change.id}
-          onSelect={onSelect}
-        />
-      ))}
+      <div className="pointer-events-none flex max-h-full w-full max-w-[340px] flex-col gap-2 overflow-y-auto [scrollbar-width:thin]">
+        {items.map((item) => (
+          <TeamChangePostCard
+            key={item.change.id}
+            item={item}
+            isDark={isDark}
+            lang={lang}
+            timezone={timezone}
+            selected={selectedId === item.change.id}
+            onSelect={onSelect}
+          />
+        ))}
+      </div>
     </div>
   );
 }
-/* ------------------------------------------------------------------ */
 /* Chips                                                               */
 /* ------------------------------------------------------------------ */
 
@@ -2683,14 +2683,12 @@ export default function Schedule() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(0);
-  const [viewportWidth, setViewportWidth] = useState(0);
 
   const pendingFocusRef = useRef<number | null>(null);
   const [focusNonce, setFocusNonce] = useState(0);
 
   const monthGridRef = useRef<HTMLDivElement>(null);
   const [monthGridHeight, setMonthGridHeight] = useState(0);
-  const [monthGridWidth, setMonthGridWidth] = useState(0);
   const [more, setMore] = useState<{ date: Date; hour: number | null } | null>(
     null
   );
@@ -2794,10 +2792,7 @@ export default function Schedule() {
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    const update = () => {
-      setViewportHeight(el.clientHeight);
-      setViewportWidth(el.clientWidth);
-    };
+    const update = () => setViewportHeight(el.clientHeight);
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
@@ -2812,10 +2807,7 @@ export default function Schedule() {
     if (view !== "month") return;
     const el = monthGridRef.current;
     if (!el) return;
-    const update = () => {
-      setMonthGridHeight(el.clientHeight);
-      setMonthGridWidth(el.clientWidth);
-    };
+    const update = () => setMonthGridHeight(el.clientHeight);
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
@@ -3284,74 +3276,7 @@ export default function Schedule() {
         }
       }
 
-      const cardHeight = 56;
-      const edgeInset = 15; // includes the arrow badge so nothing is clipped by the calendar
-      const measuredWidth = view === "month" ? monthGridWidth : viewportWidth;
-      const measuredHeight = view === "month" ? monthGridHeight : viewportHeight;
-      // Fallback dimensions keep the marker visible on first render; ResizeObserver
-      // replaces them with the exact calendar viewport dimensions immediately after.
-      const areaWidth =
-        measuredWidth ||
-        (typeof window !== "undefined" ? Math.max(320, window.innerWidth - 360) : 640);
-      const areaHeight = measuredHeight || 480;
-
-      const cardWidth = Math.min(196, Math.max(120, areaWidth - edgeInset * 2));
-      const clampLeft = (value: number) =>
-        Math.max(edgeInset, Math.min(value, areaWidth - cardWidth - edgeInset));
-      const clampTop = (value: number) =>
-        Math.max(edgeInset, Math.min(value, areaHeight - cardHeight - edgeInset));
-
-      let left = edgeInset;
-      let top = edgeInset;
-
-      if (view === "month") {
-        const monthStart = new Date(viewDate.getFullYear(), viewDate.getMonth(), 1);
-        const offsetFromMonthStart = Math.round(
-          (startOfDay(scheduledDate).getTime() - startOfDay(monthStart).getTime()) / DAY_MS
-        );
-        const projectedCell = monthStart.getDay() + offsetFromMonthStart;
-        const row = Math.max(0, Math.min(monthRowCount - 1, Math.floor(projectedCell / 7)));
-        const column = scheduledDate.getDay();
-        const cellWidth = areaWidth / 7;
-        const cellHeight = areaHeight / monthRowCount;
-
-        if (direction === "left" || direction === "right") {
-          left = direction === "left"
-            ? edgeInset
-            : areaWidth - cardWidth - edgeInset;
-          top = row * cellHeight + cellHeight / 2 - cardHeight / 2;
-        } else {
-          left = (column + 0.5) * cellWidth - cardWidth / 2;
-          top = row * cellHeight + cellHeight - cardHeight - edgeInset;
-        }
-      } else if (direction === "left" || direction === "right") {
-        const timeCenter =
-          (scheduledDate.getHours() +
-            scheduledDate.getMinutes() / 60 -
-            START_HOUR) * HOUR_HEIGHT +
-          HOUR_HEIGHT / 2 -
-          scrollTop;
-        left = direction === "left"
-          ? edgeInset
-          : areaWidth - cardWidth - edgeInset;
-        top = timeCenter - cardHeight / 2;
-      } else {
-        const dayIndex = Math.max(0, Math.min(dayCount - 1, dayIndexOf(scheduledDate)));
-        const dayWidth = (areaWidth - TIME_COL) / dayCount;
-        const dayCenter = TIME_COL + (dayIndex + 0.5) * dayWidth;
-        left = dayCenter - cardWidth / 2;
-        top = direction === "up"
-          ? edgeInset
-          : areaHeight - cardHeight - edgeInset;
-      }
-
-      const position = {
-        left: clampLeft(left),
-        top: clampTop(top),
-        width: cardWidth,
-      };
-
-      return [{ change, direction, post: matchingPost, position }];
+      return [{ change, direction, post: matchingPost }];
     });
   }, [
     teamCalendarChanges,
@@ -3360,8 +3285,6 @@ export default function Schedule() {
     timezone,
     view,
     viewportHeight,
-    viewportWidth,
-    monthGridWidth,
     scrollTop,
     posts,
     postVisible,
@@ -3370,9 +3293,6 @@ export default function Schedule() {
     monthCellHeight,
     dayIndexOf,
     postSlotsByDay,
-    monthRowCount,
-    viewDate,
-    dayCount,
   ]);
 
   const handleTeamChangeIndicatorSelect = (change: WorkspaceCalendarChange) => {
