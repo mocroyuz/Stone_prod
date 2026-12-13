@@ -1283,7 +1283,7 @@ function TeamChangeArrowOverlay({
           />
           <button
             type="button"
-            onClick={() => onSelect(down.change)}
+            onClick={() => onSelect(groups.down[0].change)}
             aria-label={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
             title={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
             className={[
@@ -1318,7 +1318,7 @@ function TeamChangeArrowOverlay({
           />
           <button
             type="button"
-            onClick={() => onSelect(up.change)}
+            onClick={() => onSelect(groups.up[0].change)}
             aria-label={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
             title={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
             className={[
@@ -1353,7 +1353,7 @@ function TeamChangeArrowOverlay({
           />
           <button
             type="button"
-            onClick={() => onSelect(left.change)}
+            onClick={() => onSelect(groups.left[0].change)}
             aria-label={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
             title={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
             className={[
@@ -1388,7 +1388,7 @@ function TeamChangeArrowOverlay({
           />
           <button
             type="button"
-            onClick={() => onSelect(right.change)}
+            onClick={() => onSelect(groups.right[0].change)}
             aria-label={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
             title={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
             className={[
