@@ -1245,7 +1245,7 @@ function TeamChangeArrowOverlay({
   const lower = items.filter((item) => item.direction === "down" || item.direction === "right");
 
   const renderStack = (stack: TeamChangeIndicator[]) => (
-    <div className="flex max-h-full flex-col gap-1.5 overflow-y-auto [scrollbar-width:thin]">
+    <div className="flex flex-col gap-1.5">
       {stack.map((item) => (
         <TeamChangePostCard
           key={item.change.id}
@@ -1266,12 +1266,12 @@ function TeamChangeArrowOverlay({
       aria-label={lang === "fr" ? "Repères des publications modifiées par l'équipe" : "Team-updated post markers"}
     >
       {upper.length > 0 && (
-        <div className="pointer-events-none absolute left-2 right-2 top-2 flex max-h-[42%] w-[min(258px,calc(100%-1rem))] flex-col">
+        <div className="pointer-events-none absolute left-2 top-2 flex max-h-[42%] w-[min(258px,calc(100vw_-_1rem))] flex-col overflow-y-auto [scrollbar-width:thin]">
           {renderStack(upper)}
         </div>
       )}
       {lower.length > 0 && (
-        <div className="pointer-events-none absolute bottom-20 right-2 flex max-h-[42%] w-[min(258px,calc(100%-1rem))] flex-col md:bottom-2">
+        <div className="pointer-events-none absolute bottom-20 right-2 flex max-h-[42%] w-[min(258px,calc(100vw_-_1rem))] flex-col overflow-y-auto [scrollbar-width:thin] md:bottom-2">
           {renderStack(lower)}
         </div>
       )}
