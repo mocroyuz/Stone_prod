@@ -23,7 +23,7 @@ type Props = {
   onRename: (name: string) => Promise<void>;
   onAvatarChange?: (file: File) => void | Promise<void>;
   onMemberRoleChange: (member: WorkspaceMember, role: InviteRole) => Promise<void>;
-  onRemoveMember?: (member: Pick<WorkspaceMember, "id" | "role" | "pending" | "invitation_id">) => Promise<void>;
+  onRemoveMember?: (member: Pick<WorkspaceMember, "id" | "role" | "pending" | "invitation_id" | "email">) => Promise<void>;
   onTransferOwnership?: (member: Pick<WorkspaceMember, "id" | "role" | "pending" | "invitation_id">) => Promise<void>;
   requirePostApproval?: boolean;
   onRequirePostApprovalChange?: (enabled: boolean) => Promise<void>;

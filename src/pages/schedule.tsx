@@ -1120,7 +1120,11 @@ function PostChip({
 }) {
   const time = formatPostTime(post.scheduledAt, lang, timezone);
   const title = postTitle(post);
-  const approvalLabel = post.approvalStatus === "pending"
+  // YouTube garde lui-même la date : la déplacer dans Stone ne changerait rien.
+  const lockedOnPlatform = post.status === "external" && post.network === "youtube";
+  const statusLabel = post.status === "failed"
+    ? (lang === "fr" ? "Échec de l'envoi" : "Publishing failed")
+    : post.approvalStatus === "pending"
     ? (lang === "fr" ? "En attente de validation" : "Awaiting approval")
     : post.approvalStatus === "changes_requested"
       ? (lang === "fr" ? "Modifications demandées" : "Changes requested")
@@ -1128,7 +1132,7 @@ function PostChip({
 
   return (
     <div
-      draggable={!posted}
+      draggable={!posted && !lockedOnPlatform}
       role="button"
       tabIndex={0}
       onClick={onClick}
@@ -1176,11 +1180,11 @@ function PostChip({
           </span>
         )}
       </span>
-      {approvalLabel && (
+      {statusLabel && (
         <span
-          aria-label={approvalLabel}
-          title={approvalLabel}
-          className={`h-1.5 w-1.5 shrink-0 rounded-full ${post.approvalStatus === "pending" ? "bg-amber-500" : "bg-rose-500"}`}
+          aria-label={statusLabel}
+          title={statusLabel}
+          className={`h-1.5 w-1.5 shrink-0 rounded-full ${post.status !== "failed" && post.approvalStatus === "pending" ? "bg-amber-500" : "bg-rose-500"}`}
         />
       )}
       <PostThumb

@@ -33,8 +33,10 @@ export type CalendarPost = {
 export const tagHex = (color: string): string =>
   color?.match(/#[0-9a-f]{6}/i)?.[0] ?? "#6366f1";
 
-export function isPostPosted(post: CalendarPost, _now: Date): boolean {
-  return post.status === "published" || post.status === "external";
+export function isPostPosted(post: CalendarPost, now: Date): boolean {
+  if (post.status === "published") return true;
+  // "external" = envoi confié au serveur ou à la plateforme : pas parti avant l'heure.
+  return post.status === "external" && new Date(post.scheduledAt).getTime() <= now.getTime();
 }
 
 /* ------------------------------------------------------------------ */

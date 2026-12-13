@@ -175,10 +175,14 @@ export async function removeWorkspaceMember(workspaceId: string, memberId: strin
   });
 }
 
-export async function revokeWorkspaceInvitation(workspaceId: string, invitationId: string): Promise<void> {
+export async function revokeWorkspaceInvitation(
+  workspaceId: string,
+  invitationId: string,
+  email?: string | null
+): Promise<void> {
   await apiRequest("/api/workspaces/invitations", {
     method: "DELETE",
-    body: JSON.stringify({ workspace_id: workspaceId, invitation_id: invitationId }),
+    body: JSON.stringify({ workspace_id: workspaceId, invitation_id: invitationId, email }),
   });
 }
 

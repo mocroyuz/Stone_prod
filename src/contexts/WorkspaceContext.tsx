@@ -56,7 +56,7 @@ type WorkspaceContextValue = {
   updateWorkspaceAvatar: (file: File) => Promise<void>;
   inviteMembers: (emails: string[], role: Exclude<WorkspaceRole, "Owner">, access: "anyone" | "invited") => Promise<WorkspaceInviteResult>;
   updateMemberRole: (member: WorkspaceMember, role: Exclude<WorkspaceRole, "Owner">) => Promise<void>;
-  removeWorkspaceMember: (member: Pick<WorkspaceMember, "id" | "role" | "pending" | "invitation_id">) => Promise<void>;
+  removeWorkspaceMember: (member: Pick<WorkspaceMember, "id" | "role" | "pending" | "invitation_id" | "email">) => Promise<void>;
   transferOwnership: (member: Pick<WorkspaceMember, "id" | "role" | "pending" | "invitation_id">) => Promise<void>;
   acceptInvitation: (token: string) => Promise<void>;
 };
@@ -117,11 +117,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     navigate(workspaceHomePath(workspace, list), { replace });
   }, []);
 
-  const removeWorkspaceMemberFromTeam = useCallback(async (member: Pick<WorkspaceMember, "id" | "role" | "pending" | "invitation_id">) => {
+  const removeWorkspaceMemberFromTeam = useCallback(async (member: Pick<WorkspaceMember, "id" | "role" | "pending" | "invitation_id" | "email">) => {
     if (!activeWorkspaceId) throw new Error("No active workspace.");
     if (member.role === "Owner" || member.id === user?.id) throw new Error("The workspace owner or current member cannot be removed here.");
     if (member.pending && member.invitation_id) {
-      await revokeWorkspaceInvitation(activeWorkspaceId, member.invitation_id);
+      await revokeWorkspaceInvitation(activeWorkspaceId, member.invitation_id, member.email);
     } else {
       await removeWorkspaceMember(activeWorkspaceId, member.id);
     }
