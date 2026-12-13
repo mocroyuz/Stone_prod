@@ -3269,12 +3269,8 @@ export default function Schedule() {
       // Respect the active channel, tag and publication filters.
       if (matchingPost && !postVisible(matchingPost)) return [];
 
-      let direction: "left" | "right" | "up" | "down";
-
-      if (scheduledDay < firstDay) {
-        direction = "left";
-      } else if (scheduledDay >= lastDay) {
-        direction = "right";
+      if (scheduledDay < firstDay || scheduledDay >= lastDay) {
+        // The post is outside the displayed date range.
       } else if (view === "month") {
         const dateKey = timezoneDayKey(instant, timezone);
         const monthItems = monthItemsByDate.get(dateKey) ?? [];
@@ -3286,7 +3282,7 @@ export default function Schedule() {
         if (postIndex >= 0 && postIndex < visibleCountFor(monthItems)) {
           return [];
         }
-        direction = "down";
+
       } else {
         const postTop =
           (scheduledDate.getHours() +
@@ -3307,13 +3303,13 @@ export default function Schedule() {
 
         // A post hidden behind the slot's "+ more" row also needs a marker.
         if (hiddenInsideSlot) {
-          direction = postTop < scrollTop ? "up" : "down";
+
         } else {
           // Hide the marker only when the complete post slot is in view.
           const fullyVisible =
             postTop >= scrollTop && postBottom <= visibleBottom;
           if (matchingPost && fullyVisible) return [];
-          direction = postTop < scrollTop ? "up" : "down";
+
         }
       }
 
