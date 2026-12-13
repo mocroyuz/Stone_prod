@@ -13,6 +13,7 @@ import {
   ChevronRight,
   FileText,
   Globe,
+  History,
   MoreHorizontal,
   MoreVertical,
   Pencil,
@@ -1122,174 +1123,6 @@ type TeamChangeIndicator = {
   change: WorkspaceCalendarChange;
   post: CalendarPost | undefined;
 };
-
-function TeamCalendarActivityPanel({
-  items,
-  isDark,
-  lang,
-  timezone,
-  selectedId,
-  open,
-  onToggle,
-  onSelect,
-}: {
-  items: TeamChangeIndicator[];
-  isDark: boolean;
-  lang: Lang;
-  timezone: string;
-  selectedId: string | null;
-  open: boolean;
-  onToggle: () => void;
-  onSelect: (change: WorkspaceCalendarChange) => void;
-}) {
-  if (items.length === 0) return null;
-
-  const panelClass = isDark
-    ? "border-white/[0.08] bg-[#101012]"
-    : "border-black/[0.06] bg-white";
-  const mutedText = isDark ? "text-neutral-400" : "text-neutral-500";
-  const countLabel =
-    lang === "fr"
-      ? `${items.length} publication${items.length > 1 ? "s" : ""} à retrouver`
-      : `${items.length} post${items.length > 1 ? "s" : ""} to find`;
-
-  return (
-    <section className="relative z-30 mt-2 shrink-0" aria-label={lang === "fr" ? "Activité de l'équipe" : "Team activity"}>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        className={[
-          "flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors",
-          focusRingClass(isDark),
-          panelClass,
-          isDark ? "hover:bg-white/[0.04]" : "hover:bg-neutral-50",
-        ].join(" ")}
-      >
-        <span className={[
-          "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-          isDark ? "bg-white/[0.07] text-neutral-200" : "bg-neutral-100 text-neutral-700",
-        ].join(" ")}>
-          <CalendarDays className="h-4 w-4" strokeWidth={1.8} />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className={["text-[12px] font-semibold", strongClass(isDark)].join(" ")}>
-            {lang === "fr" ? "Activité de l'équipe" : "Team activity"}
-          </span>
-          <span className={["truncate text-[11px]", mutedText].join(" ")}>
-            {countLabel}
-          </span>
-        </span>
-        <span className={["hidden text-[11px] font-medium sm:inline", mutedText].join(" ")}>
-          {open
-            ? (lang === "fr" ? "Masquer" : "Hide")
-            : (lang === "fr" ? "Voir les changements" : "View changes")}
-        </span>
-        <ChevronDown className={[
-          "h-4 w-4 shrink-0 transition-transform duration-200",
-          mutedText,
-          open ? "rotate-180" : "",
-        ].join(" ")} />
-      </button>
-
-      {open && (
-        <div className={["mt-2 overflow-hidden rounded-xl border", panelClass].join(" ")}>
-          <div className={[
-            "border-b px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.08em]",
-            isDark ? "border-white/[0.06] text-neutral-500" : "border-black/[0.05] text-neutral-500",
-          ].join(" ")}>
-            {lang === "fr" ? "Publications hors de la zone affichée" : "Posts outside the current view"}
-          </div>
-          <div className="max-h-64 overflow-y-auto p-1.5">
-            {items.map(({ change, post }) => {
-              const title =
-                (post ? postTitle(post) : change.title?.trim()) ||
-                (lang === "fr" ? "Publication sans titre" : "Untitled post");
-              const actionLabel =
-                change.action === "post_created"
-                  ? (lang === "fr" ? "a planifié une publication" : "scheduled a post")
-                  : (lang === "fr" ? "a reprogrammé une publication" : "rescheduled a post");
-              const date = new Date(change.scheduled_at);
-              const dateLabel = Number.isFinite(date.getTime())
-                ? date.toLocaleString(intlLocale(lang), {
-                    timeZone: TIMEZONE_IDS[timezone] ?? timezone,
-                    weekday: "short",
-                    day: "numeric",
-                    month: "short",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })
-                : "";
-              const network = (post ? networkOf(post) : change.network) as SocialNetworkId;
-              const selected = selectedId === change.id;
-
-              return (
-                <button
-                  key={change.id}
-                  type="button"
-                  onClick={() => onSelect(change)}
-                  aria-label={`${change.actor_name} ${actionLabel}: ${title}, ${dateLabel}`}
-                  className={[
-                    "flex w-full min-w-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors",
-                    focusRingClass(isDark),
-                    selected
-                      ? isDark ? "bg-white/[0.08]" : "bg-neutral-100"
-                      : isDark ? "hover:bg-white/[0.04]" : "hover:bg-neutral-50",
-                  ].join(" ")}
-                >
-                  <span className={[
-                    "flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg",
-                    isDark ? "bg-white/[0.07]" : "bg-neutral-100",
-                  ].join(" ")}>
-                    {post?.media?.[0] ? (
-                      <PostThumb post={post} isDark={isDark} size={36} />
-                    ) : (
-                      <NetworkBadge network={network} isDark={isDark} size={22} />
-                    )}
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className={["truncate text-[11px] font-semibold", strongClass(isDark)].join(" ")}>
-                      {title}
-                    </span>
-                    <span className={["flex min-w-0 items-center gap-1 truncate text-[10px]", mutedText].join(" ")}>
-                      {change.actor_avatar_url ? (
-                        <img
-                          src={change.actor_avatar_url}
-                          alt=""
-                          className="h-4 w-4 shrink-0 rounded-full object-cover"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <span className={[
-                          "flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[8px] font-semibold",
-                          isDark ? "bg-white/10 text-neutral-300" : "bg-black/[0.06] text-neutral-600",
-                        ].join(" ")}>
-                          {change.actor_name.trim().charAt(0).toUpperCase() || "?"}
-                        </span>
-                      )}
-                      <span className="truncate">{change.actor_name}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="shrink-0">{actionLabel}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="shrink-0 tabular-nums">{dateLabel}</span>
-                    </span>
-                  </span>
-                  <span className={[
-                    "shrink-0 text-[10px] font-semibold",
-                    isDark ? "text-neutral-300" : "text-neutral-700",
-                  ].join(" ")}>
-                    {lang === "fr" ? "Voir" : "View"}
-                  </span>
-                  <ChevronRight className={["h-3.5 w-3.5 shrink-0", mutedText].join(" ")} />
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </section>
-  );
-}
 
 function PostChip({
   post,
@@ -2679,7 +2512,6 @@ export default function Schedule() {
   const [postsTick, setPostsTick] = useState(0);
   const [teamCalendarChanges, setTeamCalendarChanges] = useState<WorkspaceCalendarChange[]>([]);
   const [selectedTeamChangeId, setSelectedTeamChangeId] = useState<string | null>(null);
-  const [teamActivityOpen, setTeamActivityOpen] = useState(false);
   const [highlightedTeamPostId, setHighlightedTeamPostId] = useState<string | null>(null);
 
   const allTags = useMemo(() => [UNASSIGNED_TAG, ...apiTags], [apiTags]);
@@ -3256,6 +3088,7 @@ export default function Schedule() {
     const seenPosts = new Set<string>();
 
     return latestChanges.flatMap((change): TeamChangeIndicator[] => {
+      if (change.id === selectedTeamChangeId) return [];
       if (seenPosts.has(change.post_id)) return [];
       seenPosts.add(change.post_id);
 
@@ -3314,6 +3147,7 @@ export default function Schedule() {
     });
   }, [
     teamCalendarChanges,
+    selectedTeamChangeId,
     rangeStart,
     rangeEnd,
     timezone,
@@ -3330,7 +3164,6 @@ export default function Schedule() {
   ]);
 
   const handleTeamChangeIndicatorSelect = (change: WorkspaceCalendarChange) => {
-    setTeamActivityOpen(false);
     setSelectedTeamChangeId(change.id);
     const instant = new Date(change.scheduled_at);
     if (!Number.isFinite(instant.getTime())) return;
@@ -3364,6 +3197,11 @@ export default function Schedule() {
     }
 
     jumpToTeamChange(change);
+  };
+
+  const handleNextTeamChange = () => {
+    const next = teamChangeIndicators[0];
+    if (next) handleTeamChangeIndicatorSelect(next.change);
   };
 
   /* ---- drag & drop (desktop) ---- */
@@ -3917,6 +3755,33 @@ export default function Schedule() {
                   <ChevronRight className="h-4 w-4" />
                 </ToolbarIconButton>
 
+                {activeWorkspace?.kind === "shared" && teamChangeIndicators.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleNextTeamChange}
+                    aria-label={lang === "fr"
+                      ? `Voir le prochain changement de l'équipe, ${teamChangeIndicators.length} à retrouver`
+                      : `Go to the next team update, ${teamChangeIndicators.length} to find`}
+                    title={lang === "fr" ? "Aller au prochain changement" : "Go to next update"}
+                    className={[
+                      "ml-1 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold tabular-nums transition-colors",
+                      focusRingClass(isDark),
+                      isDark
+                        ? "border-white/[0.10] bg-white/[0.05] text-neutral-200 hover:bg-white/[0.10]"
+                        : "border-black/[0.07] bg-white text-neutral-700 hover:bg-neutral-50",
+                    ].join(" ")}
+                  >
+                    <History className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} />
+                    <span className="hidden sm:inline">{lang === "fr" ? "À retrouver" : "Updates"}</span>
+                    <span className={[
+                      "flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px]",
+                      isDark ? "bg-white/15 text-white" : "bg-black/[0.06] text-neutral-800",
+                    ].join(" ")}>
+                      {teamChangeIndicators.length}
+                    </span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => setViewDate(new Date())}
@@ -4098,19 +3963,6 @@ export default function Schedule() {
                 </div>
               </div>
             </div>
-
-            {activeWorkspace?.kind === "shared" && (
-              <TeamCalendarActivityPanel
-                items={teamChangeIndicators}
-                isDark={isDark}
-                lang={lang}
-                timezone={timezone}
-                selectedId={selectedTeamChangeId}
-                open={teamActivityOpen}
-                onToggle={() => setTeamActivityOpen((current) => !current)}
-                onSelect={handleTeamChangeIndicatorSelect}
-              />
-            )}
 
             {/* CALENDRIER */}
             <div
