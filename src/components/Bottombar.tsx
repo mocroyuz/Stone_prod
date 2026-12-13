@@ -7,7 +7,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
-import { LogOut, Plus, Settings2, UserRound, Users } from "lucide-react";
+import { LogOut, Plus, Settings2, Trash2, UserRound, Users } from "lucide-react";
 import NewIdeaModal, { type NewIdeaValues } from "./Newideamodal";
 import InviteMembersModal, { type WorkspaceMember } from "./InviteMembersModal";
 import WorkspaceSettingsModal from "./WorkspaceSettingsModal";
@@ -67,6 +67,10 @@ type Copy = {
   leaveWorkspace: string;
   confirmLeaveWorkspace: (workspaceName: string) => string;
   leaveWorkspaceFailed: string;
+  deleteWorkspace: string;
+  confirmDeleteWorkspace: (workspaceName: string) => string;
+  deleteWorkspaceFailed: string;
+  deletingWorkspace: string;
   defaultAddLabel: string;
   closeMenu: string;
   menu: {
@@ -83,6 +87,10 @@ const COPY: Record<Lang, Copy> = {
     leaveWorkspace: "Leave workspace",
     confirmLeaveWorkspace: (workspaceName) => `Leave “${workspaceName}”? You will lose access to its posts, channels and team members.`,
     leaveWorkspaceFailed: "Could not leave this workspace. Please try again.",
+    deleteWorkspace: "Delete workspace",
+    confirmDeleteWorkspace: (workspaceName) => `Permanently delete “${workspaceName}”? All members and associated content will be deleted. This cannot be undone.`,
+    deleteWorkspaceFailed: "Could not delete this workspace. Please try again.",
+    deletingWorkspace: "Deleting…",
     defaultAddLabel: "New post",
     closeMenu: "Close menu",
     menu: {
@@ -103,6 +111,10 @@ const COPY: Record<Lang, Copy> = {
     leaveWorkspace: "Quitter le workspace",
     confirmLeaveWorkspace: (workspaceName) => `Quitter « ${workspaceName} » ? Vous perdrez l’accès à ses publications, canaux et collaborateurs.`,
     leaveWorkspaceFailed: "Impossible de quitter ce workspace. Réessaie.",
+    deleteWorkspace: "Supprimer le workspace",
+    confirmDeleteWorkspace: (workspaceName) => `Supprimer définitivement « ${workspaceName} » ? Tous ses membres et contenus associés seront supprimés. Cette action est irréversible.`,
+    deleteWorkspaceFailed: "Impossible de supprimer ce workspace. Réessaie.",
+    deletingWorkspace: "Suppression…",
     defaultAddLabel: "Nouvelle publication",
     closeMenu: "Fermer le menu",
     menu: {
@@ -296,6 +308,7 @@ export default function BottomBar({
   const [isWorkspaceSetup, setIsWorkspaceSetup] = useState(false);
   const [isWorkspaceMenuOpen, setIsWorkspaceMenuOpen] = useState(false);
   const [leavingWorkspaceId, setLeavingWorkspaceId] = useState<string | null>(null);
+  const [deletingWorkspaceId, setDeletingWorkspaceId] = useState<string | null>(null);
   const [isCreatingWorkspace, setIsCreatingWorkspace] = useState(false);
   const WORKSPACE_SETUP_PENDING_KEY = "stone:pending-workspace-setup";
   // La barre reste au-dessus du voile de la modale (donc nette) pendant
@@ -364,6 +377,28 @@ export default function BottomBar({
       setLeavingWorkspaceId(null);
     }
   }, [c, leaveWorkspace]);
+
+  const handleDeleteWorkspace = useCallback(async (workspace: Workspace) => {
+    if (
+      workspace.kind !== "shared" ||
+      workspace.role !== "Owner" ||
+      workspace.owner_id !== user?.id ||
+      deletingWorkspaceId
+    ) return;
+
+    if (!window.confirm(c.confirmDeleteWorkspace(workspace.name))) return;
+
+    setDeletingWorkspaceId(workspace.id);
+    try {
+      await deleteWorkspace(workspace.id);
+      setIsWorkspaceMenuOpen(false);
+    } catch (error) {
+      console.error("[Stone] Could not delete workspace:", error);
+      window.alert(c.deleteWorkspaceFailed);
+    } finally {
+      setDeletingWorkspaceId(null);
+    }
+  }, [c, deleteWorkspace, deletingWorkspaceId, user?.id]);
 
   const handleAddClick = useCallback(() => {
     if (!canCreateContent) return;
@@ -681,6 +716,24 @@ export default function BottomBar({
                           ].join(" ")}
                         >
                           <Settings2 className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
+                        </button>
+                      )}
+                      {workspace.kind === "shared" && workspace.role === "Owner" && workspace.owner_id === user?.id && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          aria-label={`${c.deleteWorkspace}: ${workspace.name}`}
+                          title={deletingWorkspaceId === workspace.id ? c.deletingWorkspace : c.deleteWorkspace}
+                          disabled={deletingWorkspaceId === workspace.id}
+                          onClick={() => void handleDeleteWorkspace(workspace)}
+                          className={[
+                            "grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-[10px] transition-colors duration-200 ease-out",
+                            "text-rose-500 hover:bg-rose-500/10 hover:text-rose-600",
+                            "disabled:cursor-wait disabled:opacity-50",
+                            focusRing,
+                          ].join(" ")}
+                        >
+                          <Trash2 className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
                         </button>
                       )}
                       {workspace.kind === "shared" && workspace.role !== "Owner" && (
