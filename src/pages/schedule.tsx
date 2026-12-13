@@ -1295,11 +1295,11 @@ function TeamChangeArrowOverlay({
               "left-1/2 top-[calc(15%+170px)] -translate-x-1/2",
             ].join(" ")}
           >
-            {down.direction === "up" ? (
+            {groups.down[0].direction === "up" ? (
               <ArrowUp className="h-3 w-3" strokeWidth={2} />
-            ) : down.direction === "down" ? (
+            ) : groups.down[0].direction === "down" ? (
               <ArrowDown className="h-3 w-3" strokeWidth={2} />
-            ) : down.direction === "left" ? (
+            ) : groups.down[0].direction === "left" ? (
               <ArrowLeft className="h-3 w-3" strokeWidth={2} />
             ) : (
               <ArrowRight className="h-3 w-3" strokeWidth={2} />
@@ -1330,11 +1330,11 @@ function TeamChangeArrowOverlay({
               "left-1/2 top-[calc(85%-183px)] -translate-x-1/2",
             ].join(" ")}
           >
-            {up.direction === "up" ? (
+            {groups.up[0].direction === "up" ? (
               <ArrowUp className="h-3 w-3" strokeWidth={2} />
-            ) : up.direction === "down" ? (
+            ) : groups.up[0].direction === "down" ? (
               <ArrowDown className="h-3 w-3" strokeWidth={2} />
-            ) : up.direction === "left" ? (
+            ) : groups.up[0].direction === "left" ? (
               <ArrowLeft className="h-3 w-3" strokeWidth={2} />
             ) : (
               <ArrowRight className="h-3 w-3" strokeWidth={2} />
@@ -1365,11 +1365,11 @@ function TeamChangeArrowOverlay({
               "left-[calc(100%-349px)] top-1/2 -translate-y-1/2",
             ].join(" ")}
           >
-            {left.direction === "up" ? (
+            {groups.left[0].direction === "up" ? (
               <ArrowUp className="h-3 w-3" strokeWidth={2} />
-            ) : left.direction === "down" ? (
+            ) : groups.left[0].direction === "down" ? (
               <ArrowDown className="h-3 w-3" strokeWidth={2} />
-            ) : left.direction === "left" ? (
+            ) : groups.left[0].direction === "left" ? (
               <ArrowLeft className="h-3 w-3" strokeWidth={2} />
             ) : (
               <ArrowRight className="h-3 w-3" strokeWidth={2} />
