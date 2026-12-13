@@ -1090,7 +1090,6 @@ function DeleteWorkspaceConfirmationModal({
   const copy = lang === "fr"
     ? {
         title: "Supprimer le workspace",
-        description: "Tous les membres et contenus associés seront supprimés. Cette action est irréversible.",
         prompt: "Pour confirmer, saisissez exactement le nom de cet espace de travail :",
         placeholder: "Nom de l’espace de travail",
         cancel: "Annuler",
@@ -1098,7 +1097,6 @@ function DeleteWorkspaceConfirmationModal({
       }
     : {
         title: "Delete workspace",
-        description: "All members and associated content will be deleted. This action cannot be undone.",
         prompt: "To confirm, type the exact name of this workspace:",
         placeholder: "Workspace name",
         cancel: "Cancel",
@@ -1152,7 +1150,6 @@ function DeleteWorkspaceConfirmationModal({
           </span>
           <div className="min-w-0 flex-1">
             <h2 id="stone-delete-workspace-title" className="text-[16px] font-semibold tracking-[-0.02em]">{copy.title}</h2>
-            <p className={`mt-1 text-[12px] leading-5 ${muted}`}>{copy.description}</p>
           </div>
           <button
             type="button"
@@ -1195,7 +1192,7 @@ function DeleteWorkspaceConfirmationModal({
             type="button"
             onClick={onClose}
             disabled={deleting}
-            className={`h-9 rounded-xl px-3 text-[12px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${isDark ? "text-neutral-300 hover:bg-white/[0.07]" : "text-neutral-600 hover:bg-black/[0.045]"}`}
+            className={`h-9 rounded-xl border px-3 text-[12px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${isDark ? "border-white/10 text-neutral-300 hover:border-white/15 hover:bg-white/[0.07]" : "border-black/[0.09] text-neutral-600 hover:border-black/[0.14] hover:bg-black/[0.045]"}`}
           >
             {copy.cancel}
           </button>
