@@ -1400,11 +1400,11 @@ function TeamChangeArrowOverlay({
               "right-[calc(100%-349px)] top-1/2 -translate-y-1/2",
             ].join(" ")}
           >
-            {right.direction === "up" ? (
+            {groups.right[0].direction === "up" ? (
               <ArrowUp className="h-3 w-3" strokeWidth={2} />
-            ) : right.direction === "down" ? (
+            ) : groups.right[0].direction === "down" ? (
               <ArrowDown className="h-3 w-3" strokeWidth={2} />
-            ) : right.direction === "left" ? (
+            ) : groups.right[0].direction === "left" ? (
               <ArrowLeft className="h-3 w-3" strokeWidth={2} />
             ) : (
               <ArrowRight className="h-3 w-3" strokeWidth={2} />
