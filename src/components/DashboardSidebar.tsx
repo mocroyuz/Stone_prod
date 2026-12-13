@@ -3136,6 +3136,7 @@ export default function DashboardSidebar({
   const currentRoute = useHashRoute();
   const { activeWorkspace } = useWorkspace();
   const isSharedWorkspace = activeWorkspace?.kind === "shared";
+  const canUpgradePlan = activeWorkspace?.role === "Owner";
   const workspaceName =
     activeWorkspace?.name?.trim() ||
     (lang === "fr" ? "Espace personnel" : "Personal workspace");
@@ -3809,22 +3810,24 @@ export default function DashboardSidebar({
                 <div className={["mt-0.5 text-[13.5px]", t.muted].join(" ")}>
                   {account.plan} · {c.actions.nChannels(account.channels)}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleNavigate("pricing")}
-                  className={[
-                    "mt-4 flex h-12 w-full items-center justify-center gap-2",
-                    "rounded-xl border text-[15px] font-semibold",
-                    "transition-[background-color,transform] duration-150 active:scale-[0.98]",
-                    focus,
-                    planFull ? t.accentSolid : t.upgrade,
-                  ].join(" ")}
-                >
-                  <BoltIcon className="h-[18px] w-[18px]" />
-                  {planFull
-                    ? c.actions.upgradeAddMore
-                    : c.actions.upgradePlan}
-                </button>
+                {canUpgradePlan && (
+                  <button
+                    type="button"
+                    onClick={() => handleNavigate("pricing")}
+                    className={[
+                      "mt-4 flex h-12 w-full items-center justify-center gap-2",
+                      "rounded-xl border text-[15px] font-semibold",
+                      "transition-[background-color,transform] duration-150 active:scale-[0.98]",
+                      focus,
+                      planFull ? t.accentSolid : t.upgrade,
+                    ].join(" ")}
+                  >
+                    <BoltIcon className="h-[18px] w-[18px]" />
+                    {planFull
+                      ? c.actions.upgradeAddMore
+                      : c.actions.upgradePlan}
+                  </button>
+                )}
               </div>
             </div>
             {menuGroups.map((group, groupIndex) => (
@@ -4110,25 +4113,27 @@ export default function DashboardSidebar({
                         </div>
                       )}
                     </div>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        navigate("pricing");
-                      }}
-                      className={[
-                        "group mt-3 flex w-full items-center justify-center gap-2",
-                        "rounded-[10px] border px-3 py-2 text-[12px] font-semibold",
-                        "transition-[background-color,border-color,transform] duration-150",
-                        "active:scale-[0.98] motion-reduce:transition-none",
-                        focus,
-                        planFull ? t.accentSolid : t.upgrade,
-                      ].join(" ")}
-                    >
-                      <BoltIcon className="h-4 w-4" />
-                      {planFull ? c.actions.upgradeAddMore : c.actions.upgradePlan}
-                    </button>
+                    {canUpgradePlan && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          navigate("pricing");
+                        }}
+                        className={[
+                          "group mt-3 flex w-full items-center justify-center gap-2",
+                          "rounded-[10px] border px-3 py-2 text-[12px] font-semibold",
+                          "transition-[background-color,border-color,transform] duration-150",
+                          "active:scale-[0.98] motion-reduce:transition-none",
+                          focus,
+                          planFull ? t.accentSolid : t.upgrade,
+                        ].join(" ")}
+                      >
+                        <BoltIcon className="h-4 w-4" />
+                        {planFull ? c.actions.upgradeAddMore : c.actions.upgradePlan}
+                      </button>
+                    )}
                 </>
               </div>
               {menuGroups.map((group, groupIndex) => (
