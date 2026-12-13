@@ -888,9 +888,9 @@ function PostThumb({
       ].join(" ")}
       style={{ width: size, height: size }}
     >
-      {cover.kind === "image" ? (
+      {cover.thumbnailUrl || cover.kind === "image" ? (
         <img
-          src={cover.url}
+          src={cover.thumbnailUrl || cover.url}
           alt=""
           loading="lazy"
           className="h-full w-full object-cover"
@@ -1247,7 +1247,6 @@ function TeamChangeArrowOverlay({
     right: items.filter((item) => item.direction === "right"),
   };
   const lineClass = isDark ? "bg-white/55" : "bg-neutral-700/65";
-  const arrowClass = isDark ? "text-white/75" : "text-neutral-700";
   const renderCards = (group: TeamChangeIndicator[]) => (
     <div className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {group.map((item) => (
@@ -1282,11 +1281,30 @@ function TeamChangeArrowOverlay({
           <div
             className={["absolute left-1/2 top-[calc(15%+72px)] z-0 h-[104px] w-px -translate-x-1/2", lineClass].join(" ")}
           />
-          <ArrowDown
-            className={["absolute left-1/2 top-[calc(15%+170px)] z-10 h-2.5 w-2.5 -translate-x-1/2", arrowClass].join(" ")}
-            strokeWidth={1.7}
-            aria-hidden="true"
-          />
+          <button
+            type="button"
+            onClick={() => onSelect(down.change)}
+            aria-label={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
+            title={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
+            className={[
+              "pointer-events-auto absolute z-20 flex h-7 w-7 items-center justify-center rounded-full border shadow-sm transition-colors",
+              focusRingClass(isDark),
+              isDark
+                ? "border-white/20 bg-[#171719] text-white hover:bg-white/[0.12]"
+                : "border-black/[0.10] bg-white text-neutral-800 hover:bg-neutral-50",
+              "left-1/2 top-[calc(15%+170px)] -translate-x-1/2",
+            ].join(" ")}
+          >
+            {down.direction === "up" ? (
+              <ArrowUp className="h-3 w-3" strokeWidth={2} />
+            ) : down.direction === "down" ? (
+              <ArrowDown className="h-3 w-3" strokeWidth={2} />
+            ) : down.direction === "left" ? (
+              <ArrowLeft className="h-3 w-3" strokeWidth={2} />
+            ) : (
+              <ArrowRight className="h-3 w-3" strokeWidth={2} />
+            )}
+          </button>
         </>
       )}
 
@@ -1298,11 +1316,30 @@ function TeamChangeArrowOverlay({
           <div
             className={["absolute left-1/2 top-[calc(85%-176px)] z-0 h-[104px] w-px -translate-x-1/2", lineClass].join(" ")}
           />
-          <ArrowUp
-            className={["absolute left-1/2 top-[calc(85%-183px)] z-10 h-2.5 w-2.5 -translate-x-1/2", arrowClass].join(" ")}
-            strokeWidth={1.7}
-            aria-hidden="true"
-          />
+          <button
+            type="button"
+            onClick={() => onSelect(up.change)}
+            aria-label={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
+            title={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
+            className={[
+              "pointer-events-auto absolute z-20 flex h-7 w-7 items-center justify-center rounded-full border shadow-sm transition-colors",
+              focusRingClass(isDark),
+              isDark
+                ? "border-white/20 bg-[#171719] text-white hover:bg-white/[0.12]"
+                : "border-black/[0.10] bg-white text-neutral-800 hover:bg-neutral-50",
+              "left-1/2 top-[calc(85%-183px)] -translate-x-1/2",
+            ].join(" ")}
+          >
+            {up.direction === "up" ? (
+              <ArrowUp className="h-3 w-3" strokeWidth={2} />
+            ) : up.direction === "down" ? (
+              <ArrowDown className="h-3 w-3" strokeWidth={2} />
+            ) : up.direction === "left" ? (
+              <ArrowLeft className="h-3 w-3" strokeWidth={2} />
+            ) : (
+              <ArrowRight className="h-3 w-3" strokeWidth={2} />
+            )}
+          </button>
         </>
       )}
 
@@ -1314,11 +1351,30 @@ function TeamChangeArrowOverlay({
           <div
             className={["absolute left-[calc(100%-330px)] right-[250px] top-1/2 z-0 h-px -translate-y-1/2", lineClass].join(" ")}
           />
-          <ArrowLeft
-            className={["absolute left-[calc(100%-337px)] top-1/2 z-10 h-2.5 w-2.5 -translate-y-1/2", arrowClass].join(" ")}
-            strokeWidth={1.7}
-            aria-hidden="true"
-          />
+          <button
+            type="button"
+            onClick={() => onSelect(left.change)}
+            aria-label={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
+            title={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
+            className={[
+              "pointer-events-auto absolute z-20 flex h-7 w-7 items-center justify-center rounded-full border shadow-sm transition-colors",
+              focusRingClass(isDark),
+              isDark
+                ? "border-white/20 bg-[#171719] text-white hover:bg-white/[0.12]"
+                : "border-black/[0.10] bg-white text-neutral-800 hover:bg-neutral-50",
+              "left-[calc(100%-349px)] top-1/2 -translate-y-1/2",
+            ].join(" ")}
+          >
+            {left.direction === "up" ? (
+              <ArrowUp className="h-3 w-3" strokeWidth={2} />
+            ) : left.direction === "down" ? (
+              <ArrowDown className="h-3 w-3" strokeWidth={2} />
+            ) : left.direction === "left" ? (
+              <ArrowLeft className="h-3 w-3" strokeWidth={2} />
+            ) : (
+              <ArrowRight className="h-3 w-3" strokeWidth={2} />
+            )}
+          </button>
         </>
       )}
 
@@ -1330,11 +1386,30 @@ function TeamChangeArrowOverlay({
           <div
             className={["absolute left-[250px] right-[calc(100%-330px)] top-1/2 z-0 h-px -translate-y-1/2", lineClass].join(" ")}
           />
-          <ArrowRight
-            className={["absolute right-[calc(100%-337px)] top-1/2 z-10 h-2.5 w-2.5 -translate-y-1/2", arrowClass].join(" ")}
-            strokeWidth={1.7}
-            aria-hidden="true"
-          />
+          <button
+            type="button"
+            onClick={() => onSelect(right.change)}
+            aria-label={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
+            title={lang === "fr" ? "Aller à la vidéo" : "Go to video"}
+            className={[
+              "pointer-events-auto absolute z-20 flex h-7 w-7 items-center justify-center rounded-full border shadow-sm transition-colors",
+              focusRingClass(isDark),
+              isDark
+                ? "border-white/20 bg-[#171719] text-white hover:bg-white/[0.12]"
+                : "border-black/[0.10] bg-white text-neutral-800 hover:bg-neutral-50",
+              "right-[calc(100%-349px)] top-1/2 -translate-y-1/2",
+            ].join(" ")}
+          >
+            {right.direction === "up" ? (
+              <ArrowUp className="h-3 w-3" strokeWidth={2} />
+            ) : right.direction === "down" ? (
+              <ArrowDown className="h-3 w-3" strokeWidth={2} />
+            ) : right.direction === "left" ? (
+              <ArrowLeft className="h-3 w-3" strokeWidth={2} />
+            ) : (
+              <ArrowRight className="h-3 w-3" strokeWidth={2} />
+            )}
+          </button>
         </>
       )}
     </div>
