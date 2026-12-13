@@ -22,6 +22,7 @@ type Props = {
   lang: Lang;
   members: WorkspaceMember[];
   currentRole: WorkspaceRole;
+  teamWorkspace: boolean;
   onClose: () => void;
   onChanged?: () => void;
 };
@@ -137,6 +138,7 @@ export default function WorkspacePostModal({
   lang,
   members,
   currentRole,
+  teamWorkspace,
   onClose,
   onChanged,
 }: Props) {
@@ -187,7 +189,7 @@ export default function WorkspacePostModal({
 
   const canEdit = currentRole === "Owner" || currentRole === "Admin" || currentRole === "Editor";
   const canRequestChanges = currentRole === "Owner" || currentRole === "Admin";
-  const canVote = Boolean(currentRole);
+  const canVote = teamWorkspace && Boolean(currentRole);
   const approvalStatus = details?.approval_status || post.approvalStatus || "not_required";
   const approvalCount = details?.approval_count ?? 0;
   const approvalTotal = details?.approval_total ?? members.filter((member) => !member.pending).length;
@@ -335,7 +337,7 @@ export default function WorkspacePostModal({
               </select>
             </div>
 
-            {approvalStatus === "pending" && (
+            {teamWorkspace && approvalStatus === "pending" && (
               <div className={`rounded-xl border p-3 ${isDark ? "border-white/[0.08] bg-white/[0.025]" : "border-black/[0.07] bg-black/[0.015]"}`}>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -382,13 +384,13 @@ export default function WorkspacePostModal({
             )}
 
             <div className="flex flex-wrap gap-2">
-              {canEdit && approvalStatus !== "pending" && approvalStatus !== "approved" && (
+              {teamWorkspace && canEdit && approvalStatus !== "pending" && approvalStatus !== "approved" && (
                 <button type="button" onClick={() => void runAction("request_approval")} disabled={busy || loading} className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl border px-3 text-[11px] font-semibold transition-colors disabled:cursor-wait disabled:opacity-50 ${quietButton}`}>
                   <Send className="h-3.5 w-3.5" />
                   {c.requestApproval}
                 </button>
               )}
-              {canRequestChanges && approvalStatus === "pending" && (
+              {teamWorkspace && canRequestChanges && approvalStatus === "pending" && (
                 <button type="button" onClick={() => void runAction("request_changes")} disabled={busy || loading} className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl border border-rose-500/20 px-3 text-[11px] font-semibold text-rose-600 transition-colors hover:bg-rose-500/[0.06] disabled:cursor-wait disabled:opacity-50">
                   {c.requestChanges}
                 </button>
