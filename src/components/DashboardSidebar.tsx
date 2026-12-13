@@ -9,7 +9,6 @@ import React, {
   useSyncExternalStore,
 } from "react";
 import type { ReactNode } from "react";
-import { Users as UsersLucide } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useTheme, type Theme } from "../hooks/useTheme";
 import { navigate, useHashRoute } from "../hooks/useHashRoute";
@@ -889,12 +888,7 @@ function buildExtraFavoritable(c: Copy, isSharedWorkspace: boolean): NavItem[] {
   ];
 }
 
-function buildMenuGroups(
-  c: Copy,
-  invitationCount: number,
-  workspaceName: string,
-  workspaceRoute: string
-): MenuItem[][] {
+function buildMenuGroups(c: Copy, invitationCount: number): MenuItem[][] {
   // The account menu stays identical in Personal and Collaborators workspaces.
   // Workspace-specific controls live in the main navigation and Workspace settings.
   return [
@@ -907,11 +901,6 @@ function buildMenuGroups(
         notificationCount: invitationCount,
       },
       { label: c.menu.channels, icon: ChannelsIcon, route: "channels" },
-      {
-        label: workspaceName,
-        icon: (props) => <UsersLucide className={props.className} />,
-        route: workspaceRoute,
-      },
       { label: c.menu.helpSupport, icon: HelpIcon, route: "faq" },
     ],
     [
@@ -3150,7 +3139,6 @@ export default function DashboardSidebar({
   const workspaceName =
     activeWorkspace?.name?.trim() ||
     (lang === "fr" ? "Espace personnel" : "Personal workspace");
-  const workspaceRoute = isSharedWorkspace ? "settings/workspace" : "home";
   const connectedChannels = useConnectedChannels();
   useUnreadSync(connectedChannels);
   const isMobile = useIsMobile();
@@ -3191,8 +3179,8 @@ export default function DashboardSidebar({
     [navItems, extraFavoritable]
   );
   const menuGroups = useMemo(
-    () => buildMenuGroups(c, incomingInvitationCount, workspaceName, workspaceRoute),
-    [c, incomingInvitationCount, workspaceName, workspaceRoute]
+    () => buildMenuGroups(c, incomingInvitationCount),
+    [c, incomingInvitationCount]
   );
 
   const visibleNavItems = useMemo(() => {
@@ -3262,6 +3250,11 @@ export default function DashboardSidebar({
   );
   const [loggingOut, setLoggingOut] = useState(false);
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
+  const [workspaceAvatarLoadFailed, setWorkspaceAvatarLoadFailed] = useState(false);
+
+  useEffect(() => {
+    setWorkspaceAvatarLoadFailed(false);
+  }, [activeWorkspace?.id, activeWorkspace?.avatar_url]);
 
   const compact = isMobile ? false : isCompactDesktop || isCollapsed;
   const drawerHidden = isMobile && !mobileOpen;
@@ -3655,7 +3648,19 @@ export default function DashboardSidebar({
         channels: connectedChannels.length,
       };
 
-  const showAvatarImage = Boolean(account.avatarUrl) && !avatarLoadFailed;
+  const sidebarIdentityName = isSharedWorkspace ? workspaceName : account.name;
+  const sidebarAvatarUrl = isSharedWorkspace
+    ? activeWorkspace?.avatar_url || undefined
+    : account.avatarUrl;
+  const sidebarAvatarFailed = isSharedWorkspace
+    ? workspaceAvatarLoadFailed
+    : avatarLoadFailed;
+  const showSidebarAvatarImage =
+    Boolean(sidebarAvatarUrl) && !sidebarAvatarFailed;
+  const sidebarIdentityInitial = isSharedWorkspace
+    ? workspaceName.slice(0, 1).toUpperCase() || "T"
+    : account.initials;
+
   const planMax = Number.isFinite(PLAN.maxChannels) ? PLAN.maxChannels : 0;
   const planPct =
     planMax > 0
@@ -4210,7 +4215,7 @@ export default function DashboardSidebar({
 
           <div className={compact ? "" : "min-w-0 flex-1"}>
             <Tip
-              label={account.name}
+              label={sidebarIdentityName}
               shortcut={shortcutLabel("p")}
               enabled={compact && !menuOpen}
               menuClass={t.menu}
@@ -4243,14 +4248,17 @@ export default function DashboardSidebar({
                 ].join(" ")}
               >
                 <span className="relative flex shrink-0">
-                  {showAvatarImage ? (
+                  {showSidebarAvatarImage ? (
                     <img
-                      key={account.avatarUrl}
-                      src={account.avatarUrl}
-                      alt="Profile"
+                      key={sidebarAvatarUrl}
+                      src={sidebarAvatarUrl}
+                      alt={isSharedWorkspace ? workspaceName : "Profile"}
                       draggable={false}
                       className="h-8 w-8 max-md:h-10 max-md:w-10 shrink-0 select-none rounded-lg max-md:rounded-xl object-cover"
-                      onError={() => setAvatarLoadFailed(true)}
+                      onError={() => {
+                        if (isSharedWorkspace) setWorkspaceAvatarLoadFailed(true);
+                        else setAvatarLoadFailed(true);
+                      }}
                     />
                   ) : (
                     <span
@@ -4260,7 +4268,7 @@ export default function DashboardSidebar({
                         t.avatar,
                       ].join(" ")}
                     >
-                      {account.initials}
+                      {sidebarIdentityInitial}
                     </span>
                   )}
                 </span>
@@ -4271,7 +4279,7 @@ export default function DashboardSidebar({
                       t.title,
                     ].join(" ")}
                   >
-                    {account.name}
+                    {sidebarIdentityName}
                   </span>
                 )}
               </button>
