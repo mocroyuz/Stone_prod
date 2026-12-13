@@ -1,4 +1,5 @@
 import { apiRequest } from "./supabase";
+import type { PostBadge } from "../utils/postBadges";
 
 export type PostApprovalStatus = "not_required" | "pending" | "approved" | "changes_requested";
 
@@ -125,5 +126,27 @@ export async function markWorkspaceNotificationsRead(workspaceId: string, notifi
   await apiRequest("/api/workspaces/notifications/read", {
     method: "PATCH",
     body: JSON.stringify({ workspace_id: workspaceId, ...(notificationId ? { notification_id: notificationId } : {}) }),
+  });
+}
+
+export async function fetchPostBadges(workspaceId: string): Promise<PostBadge[]> {
+  const result = await apiRequest<{ success: boolean; badges: PostBadge[] }>(
+    "/api/workspaces/post-badges?workspace_id=" + encodeURIComponent(workspaceId)
+  );
+  return Array.isArray(result.badges) ? result.badges : [];
+}
+
+export async function markPostBadgesRead(workspaceId: string, channels: PostBadge[]): Promise<void> {
+  await apiRequest("/api/workspaces/post-badges/read", {
+    method: "PATCH",
+    body: JSON.stringify({ workspace_id: workspaceId, channels }),
+  });
+}
+
+/** Prévient l'équipe d'un post publié sans passer par la file de Stone (TikTok, YouTube). */
+export async function announcePublishedPosts(workspaceId: string, channels: PostBadge[]): Promise<void> {
+  await apiRequest("/api/workspaces/post-badges/announce", {
+    method: "POST",
+    body: JSON.stringify({ workspace_id: workspaceId, channels }),
   });
 }

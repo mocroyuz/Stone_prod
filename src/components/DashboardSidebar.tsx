@@ -24,6 +24,7 @@ import {
 } from "../services/supabase";
 import { useUser } from "../contexts/UserContext";
 import { useWorkspace } from "../contexts/WorkspaceContext";
+import { usePostBadges } from "../hooks/usePostBadges";
 import {
   XIcon,
   FacebookIcon,
@@ -133,6 +134,7 @@ type Copy = {
     accountMenuAria: string;
     channelsUsed: string;
     unreadAria: (channel: string, count: number) => string;
+    newPostsAria: (count: number) => string;
     optionsFor: (name: string) => string;
     renameAria: (name: string) => string;
     nOfMaxChannels: (n: number, max: number) => string;
@@ -205,6 +207,7 @@ const COPY: Record<Lang, Copy> = {
       channelsUsed: "Channels used",
       unreadAria: (channel, count) =>
         `${channel}, ${count} unread ${count === 1 ? "comment" : "comments"}`,
+      newPostsAria: (count) => `${count} new ${count === 1 ? "post" : "posts"}`,
       optionsFor: (name) => `Options for ${name}`,
       renameAria: (name) => `Rename ${name}`,
       nOfMaxChannels: (n, max) => `${n}/${max} channels`,
@@ -273,6 +276,10 @@ const COPY: Record<Lang, Copy> = {
       openAccountMenu: "Ouvrir le menu du compte",
       accountMenuAria: "Menu du compte",
       channelsUsed: "Canaux utilisés",
+      newPostsAria: (count) =>
+        `${count} nouvelle${count === 1 ? "" : "s"} publication${
+          count === 1 ? "" : "s"
+        }`,
       unreadAria: (channel, count) =>
         `${channel}, ${count} commentaire${count === 1 ? "" : "s"} non lu${
           count === 1 ? "" : "s"
@@ -1365,8 +1372,12 @@ const formatUnread = (count: number) => (count > 9 ? "9+" : String(count));
 
 function withUnreadBadge<T extends { route: string; badge?: string }>(
   link: T,
-  unread: number
+  unread: number,
+  newPosts = 0
 ): T {
+  if (link.route === "schedule") {
+    return { ...link, badge: newPosts > 0 ? formatUnread(newPosts) : undefined };
+  }
   if (link.route !== "community") return link;
   return { ...link, badge: unread > 0 ? formatUnread(unread) : undefined };
 }
@@ -2139,8 +2150,10 @@ function SidebarChannelsImpl({
   onConnect,
   onNewPost,
   discoveredRoutes,
+  postCounts,
 }: {
   channels: ConnectedChannel[];
+  postCounts: Record<string, number>;
   favorites: NavItem[];
   discoveredRoutes: string[];
   favoriteNames: Record<string, string>;
@@ -2712,9 +2725,10 @@ function SidebarChannelsImpl({
             : hashChannel === channel.key);
         const isDragging = dragKey === channel.key;
         const unreadCount = unreadCounts[channel.key] ?? 0;
-        const hasUnread = unreadCount > 0;
+        const newPosts = postCounts[channel.key] ?? 0;
+        const hasUnread = unreadCount > 0 || newPosts > 0;
         const channelLinks = channelLinksBase.map((link) =>
-          withUnreadBadge(link, unreadCount)
+          withUnreadBadge(link, unreadCount, newPosts)
         );
 
         return (
@@ -2801,11 +2815,14 @@ function SidebarChannelsImpl({
                   type="button"
                   aria-expanded={isOpen}
                   aria-haspopup={compact ? "menu" : undefined}
-                  aria-label={
-                    hasUnread
+                  aria-label={[
+                    unreadCount > 0
                       ? c.actions.unreadAria(cleanLabel, unreadCount)
-                      : cleanLabel
-                  }
+                      : cleanLabel,
+                    newPosts > 0 ? c.actions.newPostsAria(newPosts) : "",
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
                   aria-keyshortcuts={
                     canReorder ? "Alt+ArrowUp Alt+ArrowDown" : undefined
                   }
@@ -3124,7 +3141,23 @@ export default function DashboardSidebar({
   const communityNavBadge =
     totalUnread > 0 ? formatUnread(totalUnread) : undefined;
 
+  const badgeChannels = useMemo(
+    () =>
+      connectedChannels.map((channel) => ({
+        key: channel.key,
+        network: getNetworkId(channel),
+      })),
+    [connectedChannels]
+  );
+  const postBadges = usePostBadges(
+    isSharedWorkspace ? activeWorkspace?.id ?? null : null,
+    badgeChannels,
+    currentRoute
+  );
+
   const hasChannels = connectedChannels.length > 0;
+  // « Publier » reste visible tant qu'un post concerne un réseau absent d'ici.
+  const publishNavCount = hasChannels ? postBadges.orphans : postBadges.total;
   const navItems = useMemo(() => buildNavItems(c, isSharedWorkspace), [c, isSharedWorkspace]);
   const extraFavoritable = useMemo(() => buildExtraFavoritable(c, isSharedWorkspace), [c, isSharedWorkspace]);
   const favoritableItems = useMemo(
@@ -3137,14 +3170,20 @@ export default function DashboardSidebar({
     // Publish, Community and Insights belong to each connected social network.
     // Keep the generic entries only while the active workspace has no channels.
     const base = hasChannels
-      ? navItems.filter((item) => !PER_CHANNEL_NAV_ROUTES.has(item.route))
+      ? navItems.filter(
+          (item) =>
+            !PER_CHANNEL_NAV_ROUTES.has(item.route) ||
+            (item.route === "schedule" && publishNavCount > 0)
+        )
       : navItems;
-    return base.map((item) =>
-      item.route === "community"
-        ? { ...item, badge: communityNavBadge }
-        : item
-    );
-  }, [hasChannels, navItems, communityNavBadge]);
+    return base.map((item) => {
+      if (item.route === "community") return { ...item, badge: communityNavBadge };
+      if (item.route === "schedule" && publishNavCount > 0) {
+        return { ...item, badge: formatUnread(publishNavCount) };
+      }
+      return item;
+    });
+  }, [hasChannels, navItems, communityNavBadge, publishNavCount]);
 
   const { user } = useUser();
   const { subscription, hasActive: hasActiveSubscription } = useSubscription();
@@ -3915,6 +3954,7 @@ export default function DashboardSidebar({
             onExpand={handleExpand}
             onConnect={openSettingsChannels}
             onNewPost={handleNewPost}
+            postCounts={postBadges.byKey}
           />
         </nav>
 

@@ -35,6 +35,7 @@ import {
 // ── Tags ──
 import { listTags, type Tag as ApiTag } from "../services/supabase";
 import { createPosts, tagHex } from "../services/posts";
+import { announcePublishedPosts } from "../services/postCollaboration";
 // ──────────
 import {
   getTikTokCreatorInfo,
@@ -3884,6 +3885,16 @@ export default function NewPostModal({
             ? c.results.youtubeScheduled
             : c.results.youtubeUploaded,
         };
+      }
+
+      // TikTok / YouTube publiés maintenant ne créent aucun post côté serveur :
+      // on prévient l'équipe nous-mêmes. Un échec ici ne bloque rien.
+      const announced = [
+        ...(tiktokNow && tiktokPostType && tiktokMode === "direct" ? (["tiktok"] as const) : []),
+        ...(youtubeNow && scheduleAction === "now" ? (["youtube"] as const) : []),
+      ].map((network) => ({ network, channel_key: channelKeys[network] ?? null }));
+      if (activeWorkspace?.kind === "shared" && announced.length > 0) {
+        void announcePublishedPosts(activeWorkspace.id, announced).catch(() => {});
       }
 
       let backendError: unknown = null;
