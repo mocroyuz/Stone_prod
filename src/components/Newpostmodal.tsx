@@ -1009,6 +1009,17 @@ export type YouTubeOptions = {
   madeForKids: boolean;
 };
 
+export type ExistingPostReview = {
+  id: string;
+  network: SocialNetworkId;
+  title?: string;
+  videoTitle?: string;
+  content: string;
+  scheduledAt: string;
+  media: Array<{ url: string; kind: "image" | "video" }>;
+  tagIds: string[];
+};
+
 export type NewPostPayload = {
   title: string;
   content: string;
@@ -1118,6 +1129,9 @@ interface NewPostModalProps {
   initialScheduledAt?: Date | null;
   onRequestOpen?: () => void;
   onViewInCalendar?: (date: Date) => void;
+  reviewPost?: ExistingPostReview | null;
+  canSuggestRequest?: boolean;
+  onSuggestRequest?: () => Promise<void>;
 }
 
 const MAX_MEDIA = 20;
@@ -2408,6 +2422,9 @@ export default function NewPostModal({
   initialScheduledAt,
   onRequestOpen,
   onViewInCalendar,
+  reviewPost = null,
+  canSuggestRequest = false,
+  onSuggestRequest,
 }: NewPostModalProps) {
   const { user } = useUser();
   const { activeWorkspace } = useWorkspace();
@@ -2427,6 +2444,8 @@ export default function NewPostModal({
   const [mediaError, setMediaError] = useState<{ target: string; message: string } | null>(null);
   const [draggingTarget, setDraggingTarget] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [suggestRequestBusy, setSuggestRequestBusy] = useState(false);
+  const [suggestRequestError, setSuggestRequestError] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showActionMenu, setShowActionMenu] = useState(false);
   const [showDateTimePanel, setShowDateTimePanel] = useState(false);
@@ -2509,6 +2528,10 @@ export default function NewPostModal({
   }, [tiktokDraftOnly, tiktokMode]);
 
   const connectedChannels = useConnectedChannels();
+  useEffect(() => {
+    setSuggestRequestError(null);
+    setSuggestRequestBusy(false);
+  }, [isOpen, reviewPost?.id]);
   useNewPostShortcut(() => onRequestOpen?.(), !isOpen && Boolean(onRequestOpen));
   const fileInputRef = useRef<HTMLInputElement>(null);
   const canvaPopupMonitorRef = useRef<number | null>(null);
@@ -4109,6 +4132,155 @@ export default function NewPostModal({
       </div>
     );
   };
+
+  if (reviewPost) {
+    const network = SOCIAL_NETWORKS.find((item) => item.id === reviewPost.network);
+    const videoTitle = reviewPost.network === "youtube" ? reviewPost.videoTitle?.trim() : "";
+    const reviewTitle = videoTitle || reviewPost.title?.trim() || (lang === "fr" ? "Publication sans titre" : "Untitled post");
+    const reviewDate = new Date(reviewPost.scheduledAt);
+    const dateLabel = Number.isNaN(reviewDate.getTime())
+      ? ""
+      : reviewDate.toLocaleString(lang === "fr" ? "fr-FR" : "en-GB", {
+          weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+        });
+    const handleSuggestRequest = async () => {
+      if (!canSuggestRequest || !onSuggestRequest || suggestRequestBusy) return;
+      setSuggestRequestBusy(true);
+      setSuggestRequestError(null);
+      try {
+        await onSuggestRequest();
+      } catch (error) {
+        setSuggestRequestError(
+          error instanceof Error
+            ? error.message
+            : lang === "fr"
+              ? "Impossible d'envoyer la suggestion."
+              : "Could not send the suggestion."
+        );
+        setSuggestRequestBusy(false);
+      }
+    };
+
+    return (
+      <div
+        className="fixed inset-0 z-[120] flex items-center justify-center bg-black/55 p-3 backdrop-blur-md sm:p-5"
+        onMouseDown={(event) => {
+          if (event.target === event.currentTarget) closeWithDraft();
+        }}
+      >
+        <section
+          ref={postDialogRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-label={c.header.title}
+          className={[
+            "relative flex max-h-[90dvh] w-full max-w-[980px] flex-col overflow-hidden rounded-[26px] border outline-none",
+            bgModal, border,
+            isDark ? "shadow-[0_32px_80px_rgba(0,0,0,0.6)]" : "shadow-[0_32px_80px_rgba(0,0,0,0.22)]",
+          ].join(" ")}
+        >
+          <header className={["flex shrink-0 items-center justify-between border-b px-6 py-4", border].join(" ")}>
+            <div className="flex items-center gap-3">
+              <h2 className={["text-[17px] font-bold tracking-tight", textPrimary].join(" ")}>{c.header.title}</h2>
+              {network && (
+                <span className={["rounded-full px-2.5 py-1 text-[10px] font-semibold", isDark ? "bg-white/[0.07] text-neutral-300" : "bg-black/[0.045] text-neutral-600"].join(" ")}>
+                  {network.label}
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={closeWithDraft}
+              aria-label={c.header.close}
+              className={["flex h-8 w-8 items-center justify-center rounded-full transition", textSecondary, hoverSoft].join(" ")}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </header>
+
+          <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-7">
+            <div className="mx-auto flex max-w-[820px] flex-col gap-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  {network && (
+                    <network.Icon className="h-5 w-5" />
+                  )}
+                  <span className={["text-[11px] font-medium", textSecondary].join(" ")}>{dateLabel}</span>
+                </div>
+                {reviewPost.tagIds.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {reviewPost.tagIds.map((id) => {
+                      const tag = tags.find((item) => item.id === id);
+                      return tag ? (
+                        <span
+                          key={id}
+                          className={["rounded-md px-2 py-1 text-[10px] font-medium", isDark ? "bg-white/[0.07] text-neutral-200" : "bg-black/[0.05] text-neutral-700"].join(" ")}
+                        >
+                          {tag.label}
+                        </span>
+                      ) : null;
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <h3 className={["text-[22px] font-semibold tracking-[-0.025em]", textPrimary].join(" ")}>
+                {reviewTitle}
+              </h3>
+
+              {reviewPost.media.length > 0 && (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {reviewPost.media.map((item, index) => (
+                    <div key={`${reviewPost.id}-media-${index}`} className={["overflow-hidden rounded-2xl border", border, isDark ? "bg-black/20" : "bg-black/[0.025]"].join(" ")}>
+                      {item.kind === "video" ? (
+                        <video src={item.url} controls playsInline preload="metadata" className="max-h-[420px] w-full object-contain" />
+                      ) : (
+                        <img src={item.url} alt="" className="max-h-[420px] w-full object-contain" />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {reviewPost.content.trim() && (
+                <div className={["whitespace-pre-wrap break-words rounded-2xl border p-5 text-[14px] leading-6", border, isDark ? "bg-white/[0.025] text-neutral-200" : "bg-black/[0.015] text-neutral-800"].join(" ")}>
+                  {reviewPost.content}
+                </div>
+              )}
+
+              {suggestRequestError && (
+                <p role="alert" className="rounded-xl bg-rose-500/10 px-3 py-2 text-[12px] text-rose-500">
+                  {suggestRequestError}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <footer className={["flex shrink-0 items-center justify-between gap-3 border-t px-5 py-4 sm:px-7", border].join(" ")}>
+            <button
+              type="button"
+              onClick={closeWithDraft}
+              className={["rounded-xl border px-4 py-2.5 text-[13px] font-semibold transition", border, textPrimary, hoverSoft].join(" ")}
+            >
+              {lang === "fr" ? "Fermer" : "Close"}
+            </button>
+            {canSuggestRequest && (
+              <button
+                type="button"
+                onClick={() => void handleSuggestRequest()}
+                disabled={suggestRequestBusy}
+                className="inline-flex items-center gap-2 rounded-xl bg-neutral-900 px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-neutral-700 disabled:cursor-wait disabled:opacity-50 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
+              >
+                {suggestRequestBusy && <Loader2 className="h-4 w-4 animate-spin" />}
+                {lang === "fr" ? "Suggérer une demande" : "Suggest a request"}
+              </button>
+            )}
+          </footer>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div
