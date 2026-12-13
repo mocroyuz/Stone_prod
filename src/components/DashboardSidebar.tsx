@@ -3883,6 +3883,7 @@ export default function DashboardSidebar({
             "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden overscroll-contain",
           ].join(" ")}
         >
+          {/* Workspace heading intentionally omitted from the sidebar. */}
           {visibleNavItems.map((item) => (
             <NavItemView
               key={item.route}
