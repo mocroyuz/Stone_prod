@@ -1144,7 +1144,7 @@ function DeleteWorkspaceConfirmationModal({
         tabIndex={-1}
         className={`relative z-10 w-full max-w-[440px] overflow-hidden rounded-[24px] border p-6 shadow-[0_28px_90px_-28px_rgba(0,0,0,.65)] outline-none ${surface}`}
       >
-        <div className="flex items-start gap-3">
+        <div className="flex items-center gap-3">
           <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[13px] ${isDark ? "bg-rose-500/10 text-rose-400" : "bg-rose-500/[0.08] text-rose-600"}`}>
             <Trash2 className="h-[18px] w-[18px]" />
           </span>
@@ -1192,7 +1192,7 @@ function DeleteWorkspaceConfirmationModal({
             type="button"
             onClick={onClose}
             disabled={deleting}
-            className={`h-9 rounded-xl border px-3 text-[12px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${isDark ? "border-white/10 text-neutral-300 hover:border-white/15 hover:bg-white/[0.07]" : "border-black/[0.09] text-neutral-600 hover:border-black/[0.14] hover:bg-black/[0.045]"}`}
+            className="h-9 rounded-xl border border-black/[0.09] bg-white px-3 text-[12px] font-semibold text-neutral-700 transition-colors hover:border-black/[0.14] hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {copy.cancel}
           </button>
