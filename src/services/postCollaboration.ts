@@ -21,6 +21,13 @@ export type PostCollaborationActivity = {
   created_at: string;
 };
 
+export type PostCollaborationApproval = {
+  user_id: string;
+  name: string;
+  avatar_url?: string | null;
+  approved_at: string;
+};
+
 export type PostCollaborationDetails = {
   id: string;
   created_by: string;
@@ -29,6 +36,10 @@ export type PostCollaborationDetails = {
   approval_requested_at?: string | null;
   approved_by?: string | null;
   approved_at?: string | null;
+  approval_count?: number;
+  approval_total?: number;
+  has_approved?: boolean;
+  approvals?: PostCollaborationApproval[];
   network: string;
   title?: string;
   content: string;
