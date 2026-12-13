@@ -1190,7 +1190,14 @@ function TeamChangePostCard({
         <span
           aria-hidden="true"
           className={[
-            "absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border shadow-sm ring-2",
+            "absolute flex h-5 w-5 items-center justify-center rounded-full border shadow-sm ring-2",
+            item.direction === "up"
+              ? "-top-1 left-1/2 -translate-x-1/2"
+              : item.direction === "down"
+                ? "-bottom-1 left-1/2 -translate-x-1/2"
+                : item.direction === "left"
+                  ? "-left-1 top-1/2 -translate-y-1/2"
+                  : "-right-1 top-1/2 -translate-y-1/2",
             isDark
               ? "border-white/20 bg-[#171719] text-white ring-[#101012]"
               : "border-black/10 bg-white text-neutral-800 ring-white",
