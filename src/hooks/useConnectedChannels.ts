@@ -1,16 +1,12 @@
 // src/hooks/useConnectedChannels.ts
 import { useEffect, useState } from "react";
-import { useUser } from "../contexts/UserContext";
 import { useWorkspace } from "../contexts/WorkspaceContext";
+import { apiRequest } from "../services/supabase";
 import {
   CACHE_PROVIDERS,
   CHANNELS_CHANGED_EVENT,
-  clearCache,
-  readCache,
-  writeCache,
   type CacheProvider,
 } from "../services/channelsCache";
-import { apiRequest } from "../services/supabase";
 
 export type ConnectedChannel = {
   key: string;
@@ -28,6 +24,7 @@ type WorkspaceChannelRow = {
 
 type WorkspaceChannelsResponse = {
   success: boolean;
+  workspace_id: string;
   channels?: WorkspaceChannelRow[];
 };
 
@@ -44,59 +41,35 @@ const PROVIDER_NAMES: Record<CacheProvider, string> = {
   mastodon: "Mastodon",
 };
 
-// A shared in-flight/cache avoids one request per mounted component
-// (sidebar, calendar and New Post) for the same active workspace.
+// Snapshots are keyed only by workspace, never by the member who happens
+// to view it. A member's Personal Workspace can never be used as a fallback
+// for a Team workspace.
 const WORKSPACE_CHANNEL_TTL_MS = 20_000;
 const workspaceChannelSnapshots = new Map<string, { channels: ConnectedChannel[]; savedAt: number }>();
 const workspaceChannelRequests = new Map<string, Promise<ConnectedChannel[]>>();
 
-function readAll(userId: string | null): ConnectedChannel[] {
-  if (!userId) return [];
-
-  const channels: ConnectedChannel[] = [];
-  for (const provider of CACHE_PROVIDERS) {
-    const cached = readCache(userId, provider);
-    if (!cached?.connection.connected) continue;
-
-    channels.push({
-      key: provider,
-      name: PROVIDER_NAMES[provider],
-      platform: provider,
-      handle: cached.connection.handle,
-      avatarUrl: cached.connection.avatarUrl,
-    });
-  }
-  return channels;
-}
-
-function persistWorkspaceChannels(userId: string, channels: ConnectedChannel[]) {
-  const byProvider = new Map(channels.map((channel) => [channel.platform, channel]));
-  for (const provider of CACHE_PROVIDERS) {
-    const channel = byProvider.get(provider);
-    if (channel) {
-      writeCache(userId, {
-        connected: true,
-        handle: channel.handle,
-        avatarUrl: channel.avatarUrl,
-      }, provider);
-    } else {
-      clearCache(userId, provider);
-    }
-  }
-}
-
-async function fetchWorkspaceChannels(workspaceId: string): Promise<ConnectedChannel[]> {
+async function fetchWorkspaceChannels(
+  workspaceId: string,
+  force = false
+): Promise<ConnectedChannel[]> {
   const cached = workspaceChannelSnapshots.get(workspaceId);
-  if (cached && Date.now() - cached.savedAt < WORKSPACE_CHANNEL_TTL_MS) {
+  if (!force && cached && Date.now() - cached.savedAt < WORKSPACE_CHANNEL_TTL_MS) {
     return cached.channels;
   }
 
   const pending = workspaceChannelRequests.get(workspaceId);
   if (pending) return pending;
 
-  const request = apiRequest<WorkspaceChannelsResponse>("/api/workspaces/channels", {
-    method: "GET",
-  }).then((result) => {
+  const request = apiRequest<WorkspaceChannelsResponse>(
+    `/api/workspaces/channels?workspace_id=${encodeURIComponent(workspaceId)}`,
+    { method: "GET" }
+  ).then((result) => {
+    // Refuse to display anything if the server did not confirm the requested
+    // workspace. This guards against accidental personal-workspace fallback.
+    if (result.workspace_id !== workspaceId) {
+      throw new Error("The returned social channels belong to another workspace.");
+    }
+
     const channels = (Array.isArray(result.channels) ? result.channels : [])
       .filter((row): row is WorkspaceChannelRow => (
         typeof row?.key === "string" &&
@@ -124,64 +97,68 @@ async function fetchWorkspaceChannels(workspaceId: string): Promise<ConnectedCha
 }
 
 export function useConnectedChannels(): ConnectedChannel[] {
-  const { user } = useUser();
   const { activeWorkspace } = useWorkspace();
-  const userId = user?.id ?? null;
   const workspaceId = activeWorkspace?.id ?? null;
-
-  const [channels, setChannels] = useState<ConnectedChannel[]>(() =>
-    readAll(userId)
-  );
+  const [channels, setChannels] = useState<ConnectedChannel[]>([]);
 
   useEffect(() => {
     let cancelled = false;
+    let refreshTimer: number | null = null;
 
-    const refreshFromCache = () => {
-      if (!cancelled) setChannels(readAll(userId));
-    };
+    // Clear the previous workspace immediately. Never show a member's
+    // personal channels while the selected Team is loading.
+    if (!workspaceId) {
+      setChannels([]);
+      return;
+    }
 
-    const refreshFromWorkspace = async () => {
-      if (!userId || !workspaceId) {
-        if (!cancelled) setChannels([]);
-        return;
-      }
+    const workspaceSnapshot = workspaceChannelSnapshots.get(workspaceId);
+    setChannels(workspaceSnapshot?.channels ?? []);
 
+    const refreshFromWorkspace = async (force = false) => {
       try {
-        const sharedChannels = await fetchWorkspaceChannels(workspaceId);
-        if (cancelled) return;
-        persistWorkspaceChannels(userId, sharedChannels);
-        setChannels(sharedChannels);
+        const next = await fetchWorkspaceChannels(workspaceId, force);
+        if (!cancelled) setChannels(next);
       } catch (error) {
-        // Keep the last known workspace cache visible during a temporary API outage.
-        if (!cancelled) setChannels(readAll(userId));
-        console.warn("[Stone] Could not load workspace social channels:", error);
+        // Only a snapshot from this exact workspace is safe to retain.
+        if (!cancelled) {
+          setChannels(workspaceChannelSnapshots.get(workspaceId)?.channels ?? []);
+        }
+        console.warn("[Stone] Could not load active workspace social channels:", error);
       }
     };
 
-    refreshFromCache();
-    void refreshFromWorkspace();
+    const scheduleRefresh = () => {
+      if (refreshTimer !== null) window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => {
+        refreshTimer = null;
+        void refreshFromWorkspace(true);
+      }, 200);
+    };
 
-    // Local connect/disconnect updates are reflected immediately.
-    window.addEventListener(CHANNELS_CHANGED_EVENT, refreshFromCache);
-    window.addEventListener("storage", refreshFromCache);
-    window.addEventListener("stone:workspace-changed", refreshFromWorkspace);
-    window.addEventListener("focus", refreshFromWorkspace);
+    void refreshFromWorkspace(true);
 
-    // Keep other teammates in sync when a channel is connected or removed
-    // from another device/session.
+    // Re-fetch authoritative workspace records after a connect/disconnect
+    // action, a tab change, or a switch to another workspace.
+    window.addEventListener(CHANNELS_CHANGED_EVENT, scheduleRefresh);
+    window.addEventListener("storage", scheduleRefresh);
+    window.addEventListener("stone:workspace-changed", scheduleRefresh);
+    window.addEventListener("focus", scheduleRefresh);
+
     const interval = window.setInterval(() => {
-      void refreshFromWorkspace();
+      void refreshFromWorkspace(true);
     }, 60_000);
 
     return () => {
       cancelled = true;
+      if (refreshTimer !== null) window.clearTimeout(refreshTimer);
       window.clearInterval(interval);
-      window.removeEventListener(CHANNELS_CHANGED_EVENT, refreshFromCache);
-      window.removeEventListener("storage", refreshFromCache);
-      window.removeEventListener("stone:workspace-changed", refreshFromWorkspace);
-      window.removeEventListener("focus", refreshFromWorkspace);
+      window.removeEventListener(CHANNELS_CHANGED_EVENT, scheduleRefresh);
+      window.removeEventListener("storage", scheduleRefresh);
+      window.removeEventListener("stone:workspace-changed", scheduleRefresh);
+      window.removeEventListener("focus", scheduleRefresh);
     };
-  }, [userId, workspaceId]);
+  }, [workspaceId]);
 
   return channels;
 }
