@@ -658,10 +658,10 @@ const MONTH_GAP = 2;
 const MONTH_CELL_PAD = 4;
 const MONTH_CELL_HEADER = 20;
 
-const POST_CHIP_H = 30;
-const POST_THUMB = 22;
-const WEEK_CHIP_H = 30;
-const WEEK_THUMB = 22;
+const POST_CHIP_H = 52;
+const POST_THUMB = 36;
+const WEEK_CHIP_H = 64;
+const WEEK_THUMB = 48;
 
 function fitCount(heights: number[], avail: number) {
   const needed = (n: number) =>
@@ -1102,6 +1102,9 @@ function PostChip({
   dragging,
   lang,
   timezone,
+  tags,
+  creatorName,
+  teamWorkspace,
   large = false,
   onDragStart,
   onDragEnd,
@@ -1113,6 +1116,9 @@ function PostChip({
   dragging: boolean;
   lang: Lang;
   timezone: string;
+  tags: ApiTag[];
+  creatorName?: string;
+  teamWorkspace: boolean;
   large?: boolean;
   onDragStart: (e: React.DragEvent, postId: string) => void;
   onDragEnd: () => void;
@@ -1120,15 +1126,20 @@ function PostChip({
 }) {
   const time = formatPostTime(post.scheduledAt, lang, timezone);
   const title = postTitle(post);
-  // YouTube garde lui-même la date : la déplacer dans Stone ne changerait rien.
+  // YouTube garde sa date de publication dans YouTube Studio.
   const lockedOnPlatform = post.status === "external" && post.network === "youtube";
+  const request = post.approvalStatus === "pending";
   const statusLabel = post.status === "failed"
     ? (lang === "fr" ? "Échec de l'envoi" : "Publishing failed")
-    : post.approvalStatus === "pending"
-    ? (lang === "fr" ? "En attente de validation" : "Awaiting approval")
-    : post.approvalStatus === "changes_requested"
-      ? (lang === "fr" ? "Modifications demandées" : "Changes requested")
-      : "";
+    : request
+      ? "REQUEST"
+      : post.approvalStatus === "changes_requested"
+        ? (lang === "fr" ? "Modifications demandées" : "Changes requested")
+        : "";
+  const visibleTags = tags.slice(0, large ? 2 : 1);
+  const remainingTags = Math.max(0, tags.length - visibleTags.length);
+  const thumbnailSize = large ? WEEK_THUMB : POST_THUMB;
+  const hasMedia = Boolean(post.media?.[0]);
 
   return (
     <div
@@ -1144,54 +1155,101 @@ function PostChip({
       }}
       onDragStart={(e) => onDragStart(e, post.id)}
       onDragEnd={onDragEnd}
-      title={title ? `${time} · ${title}` : time}
+      title={[
+        time,
+        title,
+        ...tags.map((tag) => tag.label),
+        teamWorkspace && creatorName ? (lang === "fr" ? `Par ${creatorName}` : `By ${creatorName}`) : "",
+        statusLabel,
+      ].filter(Boolean).join(" · ")}
       className={[
-        "flex shrink-0 items-center transition-colors",
-        large ? "gap-1.5 rounded-lg px-1.5 md:gap-2 md:px-2" : "gap-1.5 rounded-md px-1.5",
+        "flex w-full min-w-0 shrink-0 items-center transition-colors",
+        large
+          ? "gap-2 rounded-xl border px-2 py-1.5"
+          : "gap-1.5 rounded-lg border px-1.5 py-1",
+        isDark ? "border-white/[0.07]" : "border-black/[0.06]",
         postChipBg(isDark, posted, dragging),
         posted ? "cursor-pointer" : "cursor-grab active:cursor-grabbing",
       ].join(" ")}
       style={{ height: large ? WEEK_CHIP_H : POST_CHIP_H }}
     >
-      <NetworkBadge
-        network={networkOf(post)}
-        isDark={isDark}
-        size={large ? 22 : 18}
-      />
-      <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 leading-none">
-        <span
-          className={[
-            "truncate font-semibold tabular-nums",
-            large ? "text-[11.5px]" : "text-[10.5px]",
-            isDark ? "text-neutral-200" : "text-neutral-700",
-          ].join(" ")}
-        >
-          {time}
-        </span>
-        {title && (
-          <span
-            className={[
-              "truncate font-medium",
-              large ? "text-[10.5px]" : "text-[10px]",
-              isDark ? "text-neutral-400" : "text-neutral-500",
-            ].join(" ")}
-          >
-            {title}
-          </span>
-        )}
-      </span>
-      {statusLabel && (
-        <span
-          aria-label={statusLabel}
-          title={statusLabel}
-          className={`h-1.5 w-1.5 shrink-0 rounded-full ${post.status !== "failed" && post.approvalStatus === "pending" ? "bg-amber-500" : "bg-rose-500"}`}
+      {hasMedia ? (
+        <PostThumb post={post} isDark={isDark} size={thumbnailSize} />
+      ) : (
+        <NetworkBadge
+          network={networkOf(post)}
+          isDark={isDark}
+          size={large ? 34 : 28}
         />
       )}
-      <PostThumb
-        post={post}
-        isDark={isDark}
-        size={large ? WEEK_THUMB : POST_THUMB}
-      />
+
+      <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 overflow-hidden">
+        <span className="flex min-w-0 items-center gap-1.5">
+          {hasMedia && (
+            <NetworkBadge network={networkOf(post)} isDark={isDark} size={large ? 17 : 15} />
+          )}
+          <span
+            className={[
+              "min-w-0 truncate font-semibold tabular-nums",
+              large ? "text-[10.5px]" : "text-[9.5px]",
+              isDark ? "text-neutral-300" : "text-neutral-600",
+            ].join(" ")}
+          >
+            {time}
+          </span>
+          {statusLabel && (
+            <span
+              className={[
+                "ml-auto shrink-0 rounded px-1.5 py-0.5 text-[8px] font-bold tracking-[0.04em]",
+                request
+                  ? isDark ? "bg-amber-400/15 text-amber-300" : "bg-amber-100 text-amber-800"
+                  : isDark ? "bg-rose-400/15 text-rose-300" : "bg-rose-100 text-rose-700",
+              ].join(" ")}
+            >
+              {statusLabel}
+            </span>
+          )}
+        </span>
+
+        <span
+          className={[
+            "min-w-0 truncate font-semibold leading-tight",
+            large ? "text-[11.5px]" : "text-[10.5px]",
+            isDark ? "text-neutral-100" : "text-neutral-800",
+          ].join(" ")}
+        >
+          {title || (lang === "fr" ? "Publication sans titre" : "Untitled post")}
+        </span>
+
+        <span className="flex min-w-0 items-center gap-1 overflow-hidden">
+          {visibleTags.map((tag) => {
+            const color = hexOf(tag);
+            return (
+              <span
+                key={tag.id}
+                className="max-w-[72px] shrink-0 truncate rounded border px-1 py-[1px] text-[8px] font-medium leading-tight"
+                style={{
+                  color: isDark ? "#e5e5e5" : "#404040",
+                  backgroundColor: `${color}24`,
+                  borderColor: `${color}66`,
+                }}
+              >
+                {tag.label}
+              </span>
+            );
+          })}
+          {remainingTags > 0 && (
+            <span className={`shrink-0 text-[8px] ${isDark ? "text-neutral-400" : "text-neutral-500"}`}>
+              +{remainingTags}
+            </span>
+          )}
+          {teamWorkspace && creatorName && (
+            <span className={`min-w-0 truncate text-[8.5px] ${isDark ? "text-neutral-400" : "text-neutral-500"}`}>
+              {lang === "fr" ? `· Par ${creatorName}` : `· By ${creatorName}`}
+            </span>
+          )}
+        </span>
+      </span>
     </div>
   );
 }
@@ -3119,20 +3177,32 @@ export default function Schedule() {
     setPostsTick((n) => n + 1);
   };
 
-  const renderPostChip = (post: CalendarPost, large = false): ReactNode => (
-    <PostChip
-      post={post}
-      large={large}
-      lang={lang}
-      timezone={timezone}
-      isDark={isDark}
-      posted={isPostPosted(post, now)}
-      dragging={draggedPostId === post.id}
-      onDragStart={handleDragStart}
-      onDragEnd={handleDragEnd}
-      onClick={() => setCollaborationPost(post)}
-    />
-  );
+  const renderPostChip = (post: CalendarPost, large = false): ReactNode => {
+    const teamWorkspace = activeWorkspace?.kind === "shared";
+    const creatorName = teamWorkspace
+      ? activeWorkspace.members.find((member) => member.id === post.createdBy)?.name || "Membre de l'équipe"
+      : undefined;
+    const postTags = post.tagIds
+      .map((tagId) => tagsById.get(tagId))
+      .filter((tag): tag is ApiTag => Boolean(tag));
+    return (
+      <PostChip
+        post={post}
+        large={large}
+        lang={lang}
+        timezone={timezone}
+        isDark={isDark}
+        tags={postTags}
+        creatorName={creatorName}
+        teamWorkspace={teamWorkspace}
+        posted={isPostPosted(post, now)}
+        dragging={draggedPostId === post.id}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+        onClick={() => setCollaborationPost(post)}
+      />
+    );
+  };
 
   const renderMonthItem = (item: MonthItem): ReactNode => {
     if (item.kind === "event") {
