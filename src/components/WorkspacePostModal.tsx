@@ -34,8 +34,14 @@ const COPY = {
     unassigned: "Personne",
     approval: "Validation",
     notRequired: "Pas de validation requise",
-    pending: "En attente de validation",
+    pending: "REQUEST",
     approved: "Approuvée",
+    teamApproval: "Validation de l'équipe",
+    approvalProgress: (done: number, total: number) => `${done}/${total} membres ont accepté`,
+    accepted: "A accepté",
+    waiting: "En attente",
+    accept: "Accepter",
+    youAccepted: "Vous avez accepté",
     changes: "Modifications demandées",
     requestApproval: "Envoyer pour validation",
     approve: "Approuver",
@@ -52,6 +58,7 @@ const COPY = {
     assigned: "a modifié l’attribution",
     requested: "a demandé une validation",
     approvedAction: "a approuvé la publication",
+    voteAction: "a accepté la publication",
     changesAction: "a demandé des modifications",
     commentAction: "a ajouté un commentaire",
     saving: "Enregistrement…",
@@ -65,8 +72,14 @@ const COPY = {
     unassigned: "Unassigned",
     approval: "Approval",
     notRequired: "No approval required",
-    pending: "Awaiting approval",
+    pending: "REQUEST",
     approved: "Approved",
+    teamApproval: "Team approval",
+    approvalProgress: (done: number, total: number) => `${done}/${total} members approved`,
+    accepted: "Accepted",
+    waiting: "Waiting",
+    accept: "Accept",
+    youAccepted: "You accepted",
     changes: "Changes requested",
     requestApproval: "Request approval",
     approve: "Approve",
@@ -83,6 +96,7 @@ const COPY = {
     assigned: "changed the assignment",
     requested: "requested approval",
     approvedAction: "approved the post",
+    voteAction: "accepted the post",
     changesAction: "requested changes",
     commentAction: "added a comment",
     saving: "Saving…",
@@ -98,6 +112,7 @@ function activityText(action: string, c: (typeof COPY)[keyof typeof COPY]): stri
     case "post_assigned": return c.assigned;
     case "post_approval_requested": return c.requested;
     case "post_approved": return c.approvedAction;
+    case "post_approval_vote": return c.voteAction;
     case "post_changes_requested": return c.changesAction;
     case "post_comment_added": return c.commentAction;
     default: return action.replace(/_/g, " ");
@@ -171,8 +186,11 @@ export default function WorkspacePostModal({
   if (!open || !post) return null;
 
   const canEdit = currentRole === "Owner" || currentRole === "Admin" || currentRole === "Editor";
-  const canApprove = currentRole === "Owner" || currentRole === "Admin";
+  const canRequestChanges = currentRole === "Owner" || currentRole === "Admin";
+  const canVote = Boolean(currentRole);
   const approvalStatus = details?.approval_status || post.approvalStatus || "not_required";
+  const approvalCount = details?.approval_count ?? 0;
+  const approvalTotal = details?.approval_total ?? members.filter((member) => !member.pending).length;
   const title = post.title?.trim() || post.content.slice(0, 72) || (lang === "fr" ? "Publication sans titre" : "Untitled post");
   const surface = isDark
     ? "border-white/[0.09] bg-[#151518] text-neutral-100"
@@ -317,6 +335,52 @@ export default function WorkspacePostModal({
               </select>
             </div>
 
+            {approvalStatus === "pending" && (
+              <div className={`rounded-xl border p-3 ${isDark ? "border-white/[0.08] bg-white/[0.025]" : "border-black/[0.07] bg-black/[0.015]"}`}>
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-semibold">{c.teamApproval}</p>
+                    <p className={`mt-0.5 text-[11px] ${muted}`}>{c.approvalProgress(approvalCount, approvalTotal)}</p>
+                  </div>
+                  {details?.has_approved ? (
+                    <span className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-semibold text-emerald-600">
+                      <Check className="h-3.5 w-3.5" />
+                      {c.youAccepted}
+                    </span>
+                  ) : canVote ? (
+                    <button
+                      type="button"
+                      onClick={() => void runAction("approve")}
+                      disabled={busy || loading || !details}
+                      className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-[11px] font-semibold text-white transition-colors hover:bg-emerald-700 disabled:cursor-wait disabled:opacity-50"
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                      {c.accept}
+                    </button>
+                  ) : null}
+                </div>
+                <div className="flex flex-col gap-2">
+                  {members.filter((member) => !member.pending).map((member) => {
+                    const accepted = Boolean(details?.approvals?.some((vote) => vote.user_id === member.id));
+                    return (
+                      <div key={member.id} className="flex items-center gap-2">
+                        <span className={`grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full ${isDark ? "bg-white/[0.07]" : "bg-black/[0.05]"}`}>
+                          {member.avatar_url
+                            ? <img src={member.avatar_url} alt="" className="h-full w-full object-cover" />
+                            : <UserRound className={`h-3.5 w-3.5 ${muted}`} />}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-[11px] font-medium">{member.name}</span>
+                        <span className={`inline-flex shrink-0 items-center gap-1 text-[10px] ${accepted ? "text-emerald-600" : muted}`}>
+                          {accepted && <Check className="h-3 w-3" />}
+                          {accepted ? c.accepted : c.waiting}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <div className="flex flex-wrap gap-2">
               {canEdit && approvalStatus !== "pending" && approvalStatus !== "approved" && (
                 <button type="button" onClick={() => void runAction("request_approval")} disabled={busy || loading} className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl border px-3 text-[11px] font-semibold transition-colors disabled:cursor-wait disabled:opacity-50 ${quietButton}`}>
@@ -324,16 +388,10 @@ export default function WorkspacePostModal({
                   {c.requestApproval}
                 </button>
               )}
-              {canApprove && approvalStatus === "pending" && (
-                <>
-                  <button type="button" onClick={() => void runAction("approve")} disabled={busy || loading} className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl bg-emerald-600 px-3 text-[11px] font-semibold text-white transition-colors hover:bg-emerald-700 disabled:cursor-wait disabled:opacity-50">
-                    <Check className="h-3.5 w-3.5" />
-                    {c.approve}
-                  </button>
-                  <button type="button" onClick={() => void runAction("request_changes")} disabled={busy || loading} className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl border border-rose-500/20 px-3 text-[11px] font-semibold text-rose-600 transition-colors hover:bg-rose-500/[0.06] disabled:cursor-wait disabled:opacity-50">
-                    {c.requestChanges}
-                  </button>
-                </>
+              {canRequestChanges && approvalStatus === "pending" && (
+                <button type="button" onClick={() => void runAction("request_changes")} disabled={busy || loading} className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl border border-rose-500/20 px-3 text-[11px] font-semibold text-rose-600 transition-colors hover:bg-rose-500/[0.06] disabled:cursor-wait disabled:opacity-50">
+                  {c.requestChanges}
+                </button>
               )}
             </div>
           </section>
