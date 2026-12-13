@@ -19,6 +19,7 @@ export type CalendarPost = {
   network: SocialNetworkId;
   channelKey?: string;
   title?: string;
+  videoTitle?: string;
   content: string;
   scheduledAt: string;
   status: CalendarPostStatus;
@@ -83,12 +84,20 @@ function normalizePost(raw: RawPost): CalendarPost | null {
 
   const tagIds = (raw.tagIds ?? raw.tag_ids) as unknown;
   const channelKey = (raw.channelKey ?? raw.channel_key) as string | null | undefined;
+  let options = raw.options;
+  if (typeof options === "string") {
+    try { options = JSON.parse(options); } catch { options = null; }
+  }
+  const youtubeOptions = options && typeof options === "object"
+    ? options as Record<string, unknown>
+    : null;
 
   return {
     id: String(raw.id),
     network: raw.network as SocialNetworkId,
     channelKey: channelKey ?? undefined,
     title: typeof raw.title === "string" ? raw.title : undefined,
+    videoTitle: typeof youtubeOptions?.title === "string" ? youtubeOptions.title : undefined,
     content: typeof raw.content === "string" ? raw.content : "",
     scheduledAt: scheduledAt || new Date().toISOString(), // Fallback pour les posts immédiats
     status: (raw.status as CalendarPostStatus) ?? "scheduled",
