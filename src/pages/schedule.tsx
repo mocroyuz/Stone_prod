@@ -4339,6 +4339,7 @@ export default function Schedule() {
         lang={lang}
         members={activeWorkspace?.members || []}
         currentRole={activeWorkspace?.role || "Viewer"}
+        teamWorkspace={activeWorkspace?.kind === "shared"}
         onClose={() => setCollaborationPost(null)}
         onChanged={() => setPostsTick((n) => n + 1)}
       />
