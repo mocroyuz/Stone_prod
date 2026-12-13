@@ -248,3 +248,34 @@ export async function acceptIncomingWorkspaceInvitation(invitationId: string): P
   );
   return result.workspace_id;
 }
+
+export type WorkspaceCalendarChange = {
+  id: string;
+  post_id: string;
+  action: "post_created" | "post_rescheduled";
+  actor_id: string;
+  actor_name: string;
+  actor_avatar_url: string | null;
+  network: string;
+  title: string;
+  scheduled_at: string;
+  changed_at: string;
+};
+
+export async function fetchWorkspaceCalendarChanges(
+  workspaceId: string
+): Promise<WorkspaceCalendarChange[]> {
+  const result = await apiRequest<{
+    success: boolean;
+    workspace_id: string;
+    changes: WorkspaceCalendarChange[];
+  }>(
+    `/api/workspaces/calendar-changes?workspace_id=${encodeURIComponent(workspaceId)}&limit=100`,
+    { method: "GET" }
+  );
+  if (result.workspace_id !== workspaceId) {
+    throw new Error("Calendar changes belong to a different workspace.");
+  }
+  return Array.isArray(result.changes) ? result.changes : [];
+}
+
