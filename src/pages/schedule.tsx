@@ -1123,7 +1123,6 @@ function OffScreenPostStack({
 type TeamChangeIndicator = {
   change: WorkspaceCalendarChange;
   direction: "left" | "right" | "up" | "down";
-  dayIndex: number;
   post: CalendarPost | undefined;
 };
 
