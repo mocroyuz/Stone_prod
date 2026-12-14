@@ -59,7 +59,10 @@ const memoryCache = new Map<string, CachedProfile>();
  * indexé par utilisateur ET par workspace, sinon la Home d'un workspace
  * afficherait les canaux de celui qu'on vient de quitter.
  */
-function workspaceScope(): string {
+function workspaceScope(explicitWorkspaceId?: string | null): string {
+  if (explicitWorkspaceId !== undefined) {
+    return explicitWorkspaceId ? `:${explicitWorkspaceId}` : "";
+  }
   if (typeof window === "undefined") return "";
   try {
     const id = readActiveWorkspaceId();
@@ -69,23 +72,28 @@ function workspaceScope(): string {
   }
 }
 
-const memoryKey = (p: CacheProvider, u: string) => `${p}:${u}${workspaceScope()}`;
-const storageKey = (p: CacheProvider, u: string) =>
-  CACHE_PREFIXES[p] + u + workspaceScope();
+const memoryKey = (p: CacheProvider, u: string, workspaceId?: string | null) =>
+  `${p}:${u}${workspaceScope(workspaceId)}`;
+const storageKey = (p: CacheProvider, u: string, workspaceId?: string | null) =>
+  CACHE_PREFIXES[p] + u + workspaceScope(workspaceId);
 
 function notifyChange(): void {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new Event(CHANNELS_CHANGED_EVENT));
 }
 
-export function readCache(userId: string, provider: CacheProvider = "tiktok"): CachedProfile | null {
-  const inMemory = memoryCache.get(memoryKey(provider, userId));
+export function readCache(
+  userId: string,
+  provider: CacheProvider = "tiktok",
+  workspaceId?: string | null
+): CachedProfile | null {
+  const inMemory = memoryCache.get(memoryKey(provider, userId, workspaceId));
   if (inMemory) return inMemory;
   try {
-    const raw = localStorage.getItem(storageKey(provider, userId));
+    const raw = localStorage.getItem(storageKey(provider, userId, workspaceId));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as CachedProfile;
-    memoryCache.set(memoryKey(provider, userId), parsed);
+    memoryCache.set(memoryKey(provider, userId, workspaceId), parsed);
     return parsed;
   } catch {
     return null;
@@ -95,7 +103,8 @@ export function readCache(userId: string, provider: CacheProvider = "tiktok"): C
 export function writeCache(
   userId: string,
   connection: Connection,
-  provider: CacheProvider = "tiktok"
+  provider: CacheProvider = "tiktok",
+  workspaceId?: string | null
 ): void {
   const persistable: Connection = {
     connected: connection.connected,
@@ -103,7 +112,7 @@ export function writeCache(
     avatarUrl: connection.avatarUrl,
   };
   const entry: CachedProfile = { connection: persistable, savedAt: Date.now() };
-  memoryCache.set(memoryKey(provider, userId), entry);
+  memoryCache.set(memoryKey(provider, userId, workspaceId), entry);
   // LinkedIn reste en mémoire seulement : un ancien nom ou une ancienne photo
   // gardés par le navigateur passeraient pour le compte connecté.
   if (provider === "linkedin") {
@@ -111,17 +120,21 @@ export function writeCache(
     return;
   }
   try {
-    localStorage.setItem(storageKey(provider, userId), JSON.stringify(entry));
+    localStorage.setItem(storageKey(provider, userId, workspaceId), JSON.stringify(entry));
   } catch {
     // ignore
   }
   notifyChange();
 }
 
-export function clearCache(userId: string, provider: CacheProvider = "tiktok"): void {
-  memoryCache.delete(memoryKey(provider, userId));
+export function clearCache(
+  userId: string,
+  provider: CacheProvider = "tiktok",
+  workspaceId?: string | null
+): void {
+  memoryCache.delete(memoryKey(provider, userId, workspaceId));
   try {
-    localStorage.removeItem(storageKey(provider, userId));
+    localStorage.removeItem(storageKey(provider, userId, workspaceId));
   } catch {
     // ignore
   }
