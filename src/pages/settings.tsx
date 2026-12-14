@@ -5990,8 +5990,8 @@ function ChannelsSection({
             : { connected: false };
           nextConnections[provider as ChannelKey] = connection;
 
-          if (connection.connected) writeCache(userId, connection, provider);
-          else clearCache(userId, provider);
+          if (connection.connected) writeCache(userId, connection, provider, workspaceId);
+          else clearCache(userId, provider, workspaceId);
 
           if (provider === "linkedin" && connection.connected && !connection.avatarUrl) {
             console.warn("[Stone] LinkedIn is connected but the API returned no avatar_url.");
@@ -6025,7 +6025,7 @@ function ChannelsSection({
         const cached = Object.fromEntries(
           CACHE_PROVIDERS.map((provider) => [
             provider,
-            readCache(userId, provider)?.connection ?? { connected: false },
+            readCache(userId, provider, workspaceId)?.connection ?? { connected: false },
           ])
         ) as Partial<ConnectionState>;
         return { ...current, ...cached };
