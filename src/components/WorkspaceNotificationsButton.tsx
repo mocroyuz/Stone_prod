@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bell, CheckCheck } from "lucide-react";
 import { navigate } from "../hooks/useHashRoute";
+import { useDismiss } from "../hooks/useDismiss";
+import { usePresence } from "../hooks/usePresence";
 import {
   fetchWorkspaceNotifications,
   markWorkspaceNotificationsRead,
@@ -70,11 +72,15 @@ function timeLabel(value: string, lang: Lang): string {
 
 export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang }: Props) {
   const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const panel = usePresence(open);
+  const closePanel = useCallback(() => setOpen(false), []);
+  useDismiss(open, rootRef, closePanel);
   const [notifications, setNotifications] = useState<WorkspaceNotification[]>([]);
   const [loading, setLoading] = useState(false);
   const copy = lang === "fr"
-    ? { title: "Notifications", empty: "Aucune notification.", allRead: "Tout marquer comme lu", close: "Fermer les notifications" }
-    : { title: "Notifications", empty: "No notifications.", allRead: "Mark all as read", close: "Close notifications" };
+    ? { title: "Notifications", empty: "Aucune notification.", allRead: "Tout marquer comme lu" }
+    : { title: "Notifications", empty: "No notifications.", allRead: "Mark all as read" };
 
   const refresh = useCallback(async () => {
     if (!workspaceId) {
@@ -150,15 +156,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
   if (!workspaceId) return null;
 
   return (
-    <div className="relative">
-      {open && (
-        <button
-          type="button"
-          aria-label={copy.close}
-          onClick={() => setOpen(false)}
-          className="fixed inset-0 z-30 cursor-default"
-        />
-      )}
+    <div ref={rootRef} className="relative">
       <button
         type="button"
         aria-label={copy.title}
@@ -185,12 +183,14 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
         )}
       </button>
 
-      {open && (
+      {panel.mounted && (
         <section
+          inert={panel.closing}
           role="dialog"
           aria-label={copy.title}
           className={[
             "bb-anim bb-pop pointer-events-auto absolute bottom-full left-0 z-40 mb-4 w-[min(320px,calc(100vw-32px))] overflow-hidden rounded-[18px] border p-1.5 backdrop-blur-xl",
+            panel.closing ? "bb-closing" : "",
             isDark
               ? "border-white/10 bg-[#1c1c1e]/95 text-neutral-100 shadow-[0_20px_50px_-10px_rgba(0,0,0,0.7)]"
               : "border-black/[0.06] bg-white/95 text-neutral-900 shadow-[0_20px_50px_-10px_rgba(0,0,0,0.25)]",

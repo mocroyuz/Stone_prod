@@ -4,12 +4,15 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
 import { LogOut, Plus, Settings2, Trash2, UserRound, Users, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useDialog } from "../hooks/useDialog";
+import { useDismiss } from "../hooks/useDismiss";
+import { usePresence } from "../hooks/usePresence";
 import NewIdeaModal, { type NewIdeaValues } from "./Newideamodal";
 import InviteMembersModal, { type WorkspaceMember } from "./InviteMembersModal";
 import WorkspaceSettingsModal from "./WorkspaceSettingsModal";
@@ -236,22 +239,35 @@ const ANIMATION_KEYFRAMES = `
 /* translate / scale / rotate (et non transform) : pas de conflit avec les keyframes. */
 .bb-motion {
   transition:
-    translate 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    scale 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    rotate 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 220ms ease-out,
-    border-color 220ms ease-out,
-    color 220ms ease-out;
+    translate 420ms cubic-bezier(0.25, 1.2, 0.4, 1),
+    scale 420ms cubic-bezier(0.25, 1.2, 0.4, 1),
+    rotate 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 260ms ease-out,
+    border-color 260ms ease-out,
+    color 260ms ease-out;
 }
-.bb-bar-in { animation: bbBarIn 460ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.bb-bar-in { animation: bbBarIn 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .bb-pop {
   transform-origin: bottom left;
-  animation: bbPopIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: bbPopIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+/* Les lignes d'un menu arrivent l'une après l'autre. */
+.bb-pop .bb-stagger {
+  animation: addItemIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 35ms + 40ms);
+}
+@keyframes bbPopOut {
+  to { opacity: 0; transform: translateY(6px) scale(0.98); }
+}
+@keyframes bbFadeOut {
+  to { opacity: 0; }
+}
+.bb-closing { animation: bbPopOut 180ms cubic-bezier(0.4, 0, 1, 1) both !important; pointer-events: none !important; }
+.bb-scrim-closing { animation: bbFadeOut 180ms ease-in both !important; }
 .bb-plus-open { rotate: 45deg; }
 @media (hover: hover) {
-  .bb-btn:hover:not(:disabled) { translate: 0 -3px; scale: 1.05; }
+  .bb-btn:hover:not(:disabled) { translate: 0 -2px; scale: 1.04; box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.22); }
   .bb-btn:hover:not(:disabled) .bb-icon { scale: 1.12; }
   .bb-btn:hover:not(:disabled) .bb-plus { rotate: 90deg; }
   .bb-btn:hover:not(:disabled) .bb-plus-open { rotate: 135deg; }
@@ -267,7 +283,8 @@ const ANIMATION_KEYFRAMES = `
   transition-duration: 90ms;
 }
 @media (prefers-reduced-motion: reduce) {
-  .bb-anim, .bb-bar-in, .bb-pop, .bb-bell { animation: none !important; }
+  .bb-anim, .bb-bar-in, .bb-pop, .bb-pop .bb-stagger, .bb-bell { animation: none !important; }
+  .bb-closing, .bb-scrim-closing { animation: none !important; opacity: 0; }
   .bb-motion { transition: none !important; }
   .bb-btn, .bb-action, .bb-icon, .bb-row-avatar, .bb-row-text {
     translate: none !important;
@@ -366,6 +383,10 @@ export default function BottomBar({
 
   const addButtonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const addItemRef = useRef<HTMLLIElement>(null);
+  const workspaceItemRef = useRef<HTMLLIElement>(null);
+  const addMenu = usePresence(isAddMenuOpen);
+  const workspaceMenu = usePresence(isWorkspaceMenuOpen);
 
   /** La modale « idée » est toujours disponible via le menu. */
   const hasIdea = canCreateContent;
@@ -377,6 +398,10 @@ export default function BottomBar({
     setIsAddMenuOpen(false);
     if (restoreFocus) addButtonRef.current?.focus();
   }, []);
+
+  const closeWorkspaceMenu = useCallback(() => setIsWorkspaceMenuOpen(false), []);
+  useDismiss(isWorkspaceMenuOpen, workspaceItemRef, closeWorkspaceMenu);
+  useDismiss(isAddMenuOpen, addItemRef, closeMenu);
 
   const handleCollaboratorsClick = useCallback(() => {
     setIsAddMenuOpen(false);
@@ -596,13 +621,15 @@ export default function BottomBar({
       <style>{ANIMATION_KEYFRAMES}</style>
 
       {/* Voile derrière le menu */}
-      {isAddMenuOpen && (
+      {addMenu.mounted && (
         <div
           aria-hidden
+          data-bb-scrim
           onClick={() => closeMenu()}
           className={[
             "bb-anim fixed inset-0 z-20 cursor-pointer backdrop-blur-[3px]",
             "animate-[scrimIn_280ms_ease-out_both]",
+            addMenu.closing ? "bb-scrim-closing" : "",
             isDark ? "bg-black/55" : "bg-black/25",
           ].join(" ")}
         />
@@ -629,7 +656,7 @@ export default function BottomBar({
             ].join(" ")}
           >
             {/* Le sélecteur apparaît dès qu'une team existe, même sans autre membre. */}
-            {(hasSharedWorkspace || activeWorkspace?.kind === "shared") && <li className="relative">
+            {(hasSharedWorkspace || activeWorkspace?.kind === "shared") && <li ref={workspaceItemRef} className="relative">
               <button
                 type="button"
                 aria-label={activeWorkspace?.name || "Switch workspace"}
@@ -675,20 +702,23 @@ export default function BottomBar({
                 </span>
 
               </button>
-              {isWorkspaceMenuOpen && (
+              {workspaceMenu.mounted && (
                 <div
+                  inert={workspaceMenu.closing}
                   role="menu"
                   aria-label="Workspaces"
                   className={[
                     "bb-anim bb-pop pointer-events-auto absolute bottom-full left-0 mb-4 w-[min(300px,calc(100vw-32px))] rounded-[18px] border p-1.5 backdrop-blur-xl",
+                    workspaceMenu.closing ? "bb-closing" : "",
                     menuTone,
                   ].join(" ")}
                 >
-                  {workspaces.map((workspace) => (
+                  {workspaces.map((workspace, index) => (
                     <div
                       key={workspace.id}
+                      style={{ "--i": index } as CSSProperties}
                       className={[
-                        "bb-row group flex items-center gap-1 rounded-[12px] transition-colors duration-200 ease-out",
+                        "bb-row bb-stagger group flex items-center gap-1 rounded-[12px] transition-colors duration-200 ease-out",
                         activeWorkspace?.id === workspace.id
                           ? isDark ? "bg-white/[0.1]" : "bg-black/[0.05]"
                           : isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.035]",
@@ -860,10 +890,11 @@ export default function BottomBar({
             )}
 
             {/* « + » */}
-            <li>
-              {isAddMenuOpen && (
+            <li ref={addItemRef}>
+              {addMenu.mounted && (
                 <div
                   ref={menuRef}
+                  inert={addMenu.closing}
                   id="bottombar-add-menu"
                   role="menu"
                   aria-label={resolvedAddLabel}
@@ -872,7 +903,8 @@ export default function BottomBar({
                   className={[
                     "bb-anim pointer-events-auto absolute bottom-full left-0 right-0 mx-auto mb-5 origin-bottom",
                     "w-[min(300px,calc(100vw-32px))] rounded-[22px] p-1.5 backdrop-blur-xl",
-                    "animate-[addMenuIn_360ms_cubic-bezier(0.4,0,0.2,1)_both]",
+                    "animate-[addMenuIn_360ms_cubic-bezier(0.22,1,0.36,1)_both]",
+                    addMenu.closing ? "bb-closing" : "",
                     menuTone,
                   ].join(" ")}
                 >
