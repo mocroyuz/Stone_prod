@@ -37,31 +37,26 @@ import {
   type InstagramAccountType,
 } from "../components/OnboardingModals";
 import {
-  getTikTokStatus,
   startTikTokLogin,
   disconnectTikTok,
 } from "../services/tiktok";
 import {
-  getPinterestStatus,
   startPinterestLogin,
   disconnectPinterest,
   connectPinterestWithToken,
 } from "../services/pinterest";
 import {
-  getYouTubeStatus,
   startYouTubeLogin,
   disconnectYouTube,
 } from "../services/youtube";
 import {
-  getInstagramStatus,
   startInstagramLogin,
   disconnectInstagram,
 } from "../services/instagram";
-import { getThreadsStatus, startThreadsLogin, disconnectThreads } from "../services/threads";
+import { startThreadsLogin, disconnectThreads } from "../services/threads";
 import {
   connectBluesky,
   disconnectSocial,
-  getSocialStatus,
   startSocialLogin,
   type SocialProvider,
 } from "../services/socialChannels";
@@ -5926,11 +5921,11 @@ function ChannelsSection({
       setErrorMessage(c.channels.oauthError(labels[provider] || provider, error));
     }
 
-    if (returned.tiktok) clearCache(userId, "tiktok");
-    if (returned.pinterest) clearCache(userId, "pinterest");
-    if (returned.youtube) clearCache(userId, "youtube");
-    if (returned.instagram) clearCache(userId, "instagram");
-    if (returned.threads) clearCache(userId, "threads");
+    if (returned.tiktok) clearCache(userId, "tiktok", workspaceId);
+    if (returned.pinterest) clearCache(userId, "pinterest", workspaceId);
+    if (returned.youtube) clearCache(userId, "youtube", workspaceId);
+    if (returned.instagram) clearCache(userId, "instagram", workspaceId);
+    if (returned.threads) clearCache(userId, "threads", workspaceId);
 
     if (Object.values(fromUrl).some(Boolean)) {
       [
@@ -6049,7 +6044,7 @@ function ChannelsSection({
     try {
       if (connections.tiktok.connected) {
         await disconnectTikTok();
-        if (userId) clearCache(userId, "tiktok");
+        if (userId) clearCache(userId, "tiktok", workspaceId);
         setConnections((current) => ({
           ...current,
           tiktok: { connected: false },
@@ -6081,7 +6076,7 @@ function ChannelsSection({
     try {
       if (connections.pinterest.connected) {
         await disconnectPinterest();
-        if (userId) clearCache(userId, "pinterest");
+        if (userId) clearCache(userId, "pinterest", workspaceId);
         setConnections((current) => ({
           ...current,
           pinterest: { connected: false },
@@ -6130,7 +6125,7 @@ function ChannelsSection({
     try {
       if (connections.youtube.connected) {
         await disconnectYouTube();
-        if (userId) clearCache(userId, "youtube");
+        if (userId) clearCache(userId, "youtube", workspaceId);
         setConnections((current) => ({
           ...current,
           youtube: { connected: false },
@@ -6171,7 +6166,7 @@ function ChannelsSection({
     try {
       if (connections.instagram.connected) {
         await disconnectInstagram();
-        if (userId) clearCache(userId, "instagram");
+        if (userId) clearCache(userId, "instagram", workspaceId);
         setConnections((current) => ({
           ...current,
           instagram: { connected: false },
@@ -6244,7 +6239,7 @@ function ChannelsSection({
     try {
       if (connections.threads.connected) {
         await disconnectThreads();
-        if (userId) clearCache(userId, "threads");
+        if (userId) clearCache(userId, "threads", workspaceId);
         setConnections((current) => ({ ...current, threads: { connected: false } }));
         if (!isReconnect) {
           notify(c.channels.disconnectedToast("Threads"), "success");
@@ -6330,7 +6325,7 @@ function ChannelsSection({
       });
       const connection = toConnection(result);
       if (!connection.connected) throw new Error("Bluesky did not confirm the connection.");
-      if (userId) writeCache(userId, connection, "bluesky");
+      if (userId) writeCache(userId, connection, "bluesky", workspaceId);
       setConnections((current) => ({ ...current, bluesky: connection }));
       setBlueskySetupOpen(false);
       setBlueskyIdentifier("");
