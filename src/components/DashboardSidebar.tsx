@@ -106,6 +106,7 @@ type Copy = {
     invites: string;
     workspaceSettings: string;
     channels: string;
+    plansBilling: string;
     helpSupport: string;
     integrations: string;
     betaFeatures: string;
@@ -178,6 +179,7 @@ const COPY: Record<Lang, Copy> = {
       invites: "Invites",
       workspaceSettings: "Workspace",
       channels: "Channels",
+      plansBilling: "Plans and Billing",
       helpSupport: "Help & Support",
       integrations: "Integrations",
       betaFeatures: "Beta Features",
@@ -249,6 +251,7 @@ const COPY: Record<Lang, Copy> = {
       invites: "Invites",
       workspaceSettings: "Workspace",
       channels: "Canaux",
+      plansBilling: "Plans et facturation",
       helpSupport: "Aide et support",
       integrations: "Intégrations",
       betaFeatures: "Fonctionnalités bêta",
@@ -630,6 +633,12 @@ const ChannelsIcon = (p: IconProps) => (
     <circle cx="16.5" cy="16.5" r="2.5" />
   </Svg>
 );
+const BillingIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M14.7 9.2c-.6-.7-1.5-1.1-2.7-1.1-1.4 0-2.4.7-2.4 1.8 0 2.8 5.2 1.1 5.2 4 0 1.2-1.1 2-2.7 2-1.2 0-2.3-.4-3-1.2M12 6.7v10.6" />
+  </Svg>
+);
 const HelpIcon = (p: IconProps) => (
   <Svg {...p}>
     <circle cx="12" cy="12" r="8.5" />
@@ -883,9 +892,12 @@ function buildExtraFavoritable(c: Copy): NavItem[] {
   ];
 }
 
-function buildMenuGroups(c: Copy, invitationCount: number): MenuItem[][] {
-  // The account menu stays identical in Personal and Collaborators workspaces.
-  // Workspace-specific controls live in the main navigation and Workspace settings.
+function buildMenuGroups(
+  c: Copy,
+  invitationCount: number,
+  isSharedWorkspace: boolean
+): MenuItem[][] {
+  // Billing belongs to the personal account, not to a shared workspace.
   return [
     [
       { label: c.menu.settings, icon: SettingsIcon, route: "settings" },
@@ -896,6 +908,9 @@ function buildMenuGroups(c: Copy, invitationCount: number): MenuItem[][] {
         notificationCount: invitationCount,
       },
       { label: c.menu.channels, icon: ChannelsIcon, route: "channels" },
+      ...(!isSharedWorkspace
+        ? [{ label: c.menu.plansBilling, icon: BillingIcon, route: "pricing" }]
+        : []),
       { label: c.menu.helpSupport, icon: HelpIcon, route: "faq" },
     ],
     [
@@ -3177,8 +3192,8 @@ export default function DashboardSidebar({
     [navItems, extraFavoritable]
   );
   const menuGroups = useMemo(
-    () => buildMenuGroups(c, incomingInvitationCount),
-    [c, incomingInvitationCount]
+    () => buildMenuGroups(c, incomingInvitationCount, isSharedWorkspace),
+    [c, incomingInvitationCount, isSharedWorkspace]
   );
 
   const visibleNavItems = useMemo(() => {
