@@ -6098,7 +6098,7 @@ function ChannelsSection({
           handle: account?.display_name ?? undefined,
           avatarUrl: account?.avatar_url ?? undefined,
         };
-        if (userId) writeCache(userId, connection, "pinterest");
+        if (userId) writeCache(userId, connection, "pinterest", workspaceId);
         setConnections((current) => ({ ...current, pinterest: connection }));
         startOnboarding("pinterest", connection);
       } else {
@@ -6266,7 +6266,7 @@ function ChannelsSection({
       setPendingKey(provider);
       try {
         await disconnectSocial(provider);
-        if (userId) clearCache(userId, provider);
+        if (userId) clearCache(userId, provider, workspaceId);
         setConnections((current) => ({ ...current, [provider]: { connected: false } }));
       } catch (error) {
         console.error(provider + " disconnect error:", error);
@@ -6297,7 +6297,7 @@ function ChannelsSection({
       // attempt. The authoritative connected account remains on the backend
       // until LinkedIn successfully returns a replacement account.
       if (provider === "linkedin" && userId) {
-        clearCache(userId, "linkedin");
+        clearCache(userId, "linkedin", workspaceId);
       }
       markReturning(provider);
       await startSocialLogin(provider, options);
@@ -7287,7 +7287,7 @@ function DangerSection({
       notify(message, warnings.length ? "error" : "success");
       if (userId) {
         for (const provider of ["tiktok", "pinterest", "youtube", "instagram", "threads"] as const) {
-          clearCache(userId, provider);
+          clearCache(userId, provider, workspaceId);
         }
       }
       window.setTimeout(() => clearSession(), 900);
