@@ -901,6 +901,9 @@ function buildMenuGroups(
   return [
     [
       { label: c.menu.settings, icon: SettingsIcon, route: "settings" },
+      ...(!isSharedWorkspace
+        ? [{ label: c.menu.plansBilling, icon: BillingIcon, route: "pricing" }]
+        : []),
       {
         label: c.menu.invites,
         icon: InviteIcon,
@@ -908,9 +911,6 @@ function buildMenuGroups(
         notificationCount: invitationCount,
       },
       { label: c.menu.channels, icon: ChannelsIcon, route: "channels" },
-      ...(!isSharedWorkspace
-        ? [{ label: c.menu.plansBilling, icon: BillingIcon, route: "pricing" }]
-        : []),
       { label: c.menu.helpSupport, icon: HelpIcon, route: "faq" },
     ],
     [
