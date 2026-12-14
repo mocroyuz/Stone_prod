@@ -3816,11 +3816,11 @@ export default function DashboardSidebar({
                       "rounded-xl border text-[15px] font-semibold",
                       "transition-[background-color,transform] duration-150 active:scale-[0.98]",
                       focus,
-                      planFull ? t.accentSolid : t.upgrade,
+                      (isSharedWorkspace && planFull) ? t.accentSolid : t.upgrade,
                     ].join(" ")}
                   >
                     <BoltIcon className="h-[18px] w-[18px]" />
-                    {planFull
+                    {isSharedWorkspace && planFull
                       ? c.actions.upgradeAddMore
                       : c.actions.upgradePlan}
                   </button>
@@ -4103,7 +4103,7 @@ export default function DashboardSidebar({
                             className={[
                               "h-full rounded-full",
                               "transition-[width] duration-500 motion-reduce:transition-none",
-                              planFull ? t.accent : "bg-current opacity-60",
+                              (isSharedWorkspace && planFull) ? t.accent : "bg-current opacity-60",
                             ].join(" ")}
                             style={{ width: `${planPct}%` }}
                           />
@@ -4124,11 +4124,11 @@ export default function DashboardSidebar({
                           "transition-[background-color,border-color,transform] duration-150",
                           "active:scale-[0.98] motion-reduce:transition-none",
                           focus,
-                          planFull ? t.accentSolid : t.upgrade,
+                          (isSharedWorkspace && planFull) ? t.accentSolid : t.upgrade,
                         ].join(" ")}
                       >
                         <BoltIcon className="h-4 w-4" />
-                        {planFull ? c.actions.upgradeAddMore : c.actions.upgradePlan}
+                        {isSharedWorkspace && planFull ? c.actions.upgradeAddMore : c.actions.upgradePlan}
                       </button>
                     )}
                 </>
