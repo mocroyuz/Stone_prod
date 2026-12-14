@@ -1,7 +1,7 @@
 /**
- * Les comptes connectés appartiennent au workspace, pas au navigateur : on les
- * demande au serveur, pour qu'un membre voie ceux de son équipe sans les avoir
- * connectés lui-même.
+ * Synchronise uniquement les canaux du workspace explicitement demandé.
+ * Le serveur vérifie l'appartenance au workspace et filtre chaque table par
+ * workspace_id ; aucun statut personnel ne sert de solution de repli.
  */
 import { readActiveWorkspaceId } from "../utils/activeWorkspace";
 import {
@@ -11,60 +11,61 @@ import {
   writeCache,
   type CacheProvider,
 } from "./channelsCache";
-import { getInstagramStatus } from "./instagram";
-import { getPinterestStatus } from "./pinterest";
-import { getSocialStatus } from "./socialChannels";
-import { getThreadsStatus } from "./threads";
-import { getTikTokStatus } from "./tiktok";
-import { getYouTubeStatus } from "./youtube";
+import { apiRequest } from "./supabase";
 
-type ChannelStatus = {
-  connected: boolean;
-  account?: { display_name?: string | null; avatar_url?: string | null } | null;
+type WorkspaceChannelRow = {
+  key: string;
+  handle?: string | null;
+  avatarUrl?: string | null;
 };
 
-const STATUS: Record<CacheProvider, () => Promise<ChannelStatus>> = {
-  tiktok: () => getTikTokStatus(),
-  youtube: () => getYouTubeStatus(),
-  pinterest: () => getPinterestStatus(),
-  instagram: () => getInstagramStatus(),
-  threads: () => getThreadsStatus(),
-  facebook: () => getSocialStatus("facebook"),
-  linkedin: () => getSocialStatus("linkedin"),
-  x: () => getSocialStatus("x"),
-  bluesky: () => getSocialStatus("bluesky"),
-  mastodon: () => getSocialStatus("mastodon"),
+type WorkspaceChannelsResponse = {
+  success: boolean;
+  workspace_id: string;
+  channels?: WorkspaceChannelRow[];
 };
 
 export async function syncWorkspaceChannels(userId: string, workspaceId: string): Promise<void> {
-  await Promise.all(
-    CACHE_PROVIDERS.map(async (provider) => {
-      const startedAt = Date.now();
-      let status: ChannelStatus;
-      try {
-        status = await STATUS[provider]();
-      } catch {
-        return; // Panne passagère : on garde ce qu'on sait.
-      }
-      // Le cache est rangé sous le workspace actif : si on en a changé pendant
-      // la requête, cette réponse ne doit pas y être écrite.
-      if (readActiveWorkspaceId() !== workspaceId) return;
-      const cached = readCache(userId, provider);
-      if (cached && cached.savedAt > startedAt) return;
+  if (!userId || !workspaceId || readActiveWorkspaceId() !== workspaceId) return;
 
-      if (status.connected) {
-        writeCache(
-          userId,
-          {
-            connected: true,
-            handle: status.account?.display_name ?? undefined,
-            avatarUrl: status.account?.avatar_url ?? undefined,
-          },
-          provider
-        );
-      } else if (cached) {
+  const startedAt = Date.now();
+  try {
+    const result = await apiRequest<WorkspaceChannelsResponse>(
+      `/api/workspaces/channels?workspace_id=${encodeURIComponent(workspaceId)}`,
+      { method: "GET" }
+    );
+
+    // A response for another workspace must never enter this workspace's cache.
+    if (
+      result.workspace_id !== workspaceId ||
+      readActiveWorkspaceId() !== workspaceId
+    ) return;
+
+    const connected = new Map<CacheProvider, WorkspaceChannelRow>();
+    for (const row of Array.isArray(result.channels) ? result.channels : []) {
+      if (row && CACHE_PROVIDERS.includes(row.key as CacheProvider)) {
+        connected.set(row.key as CacheProvider, row);
+      }
+    }
+
+    for (const provider of CACHE_PROVIDERS) {
+      // Do not overwrite a newer update produced by a connect/disconnect action.
+      const cached = readCache(userId, provider);
+      if (cached && cached.savedAt > startedAt) continue;
+
+      const row = connected.get(provider);
+      if (row) {
+        writeCache(userId, {
+          connected: true,
+          handle: typeof row.handle === "string" ? row.handle : undefined,
+          avatarUrl: typeof row.avatarUrl === "string" ? row.avatarUrl : undefined,
+        }, provider);
+      } else {
         clearCache(userId, provider);
       }
-    })
-  );
+    }
+  } catch (error) {
+    // A temporary API failure must not erase a valid snapshot.
+    console.warn("[Stone] Could not sync active workspace channels:", error);
+  }
 }
