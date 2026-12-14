@@ -170,14 +170,14 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
           if (!open) void refresh();
         }}
         className={[
-          "bb-motion relative grid h-12 w-12 cursor-pointer place-items-center rounded-full",
+          "bb-motion bb-btn relative grid h-12 w-12 cursor-pointer place-items-center rounded-full",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500",
           isDark
             ? "border border-white/10 bg-[#141416] text-neutral-300 hover:bg-white/[0.035] hover:text-neutral-200"
             : "border border-black/10 bg-white text-black/70 hover:bg-black/[0.025] hover:text-black/80",
         ].join(" ")}
       >
-        <Bell className="h-4 w-4" strokeWidth={1.8} />
+        <Bell className="bb-bell h-4 w-4 origin-top" strokeWidth={1.8} />
         {unreadCount > 0 && (
           <span className="absolute -right-0.5 -top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full border-2 border-[#faf9f6] bg-rose-500 px-1 text-[9px] font-bold leading-none text-white dark:border-[#1c1c1e]">
             {unreadCount > 9 ? "9+" : unreadCount}
@@ -190,7 +190,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
           role="dialog"
           aria-label={copy.title}
           className={[
-            "bb-anim pointer-events-auto absolute bottom-full left-0 z-40 mb-4 w-[min(320px,calc(100vw-32px))] overflow-hidden rounded-[18px] border p-1.5 backdrop-blur-xl",
+            "bb-anim bb-pop pointer-events-auto absolute bottom-full left-0 z-40 mb-4 w-[min(320px,calc(100vw-32px))] overflow-hidden rounded-[18px] border p-1.5 backdrop-blur-xl",
             isDark
               ? "border-white/10 bg-[#1c1c1e]/95 text-neutral-100 shadow-[0_20px_50px_-10px_rgba(0,0,0,0.7)]"
               : "border-black/[0.06] bg-white/95 text-neutral-900 shadow-[0_20px_50px_-10px_rgba(0,0,0,0.25)]",

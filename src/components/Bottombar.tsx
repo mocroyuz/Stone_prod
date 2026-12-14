@@ -218,16 +218,61 @@ const ANIMATION_KEYFRAMES = `
   0%   { opacity: 0; }
   100% { opacity: 1; }
 }
+@keyframes bbBarIn {
+  0%   { opacity: 0; transform: translateY(18px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes bbPopIn {
+  0%   { opacity: 0; transform: translateY(8px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes bbRing {
+  0%, 100% { rotate: 0deg; }
+  20% { rotate: 14deg; }
+  40% { rotate: -11deg; }
+  60% { rotate: 7deg; }
+  80% { rotate: -4deg; }
+}
+/* translate / scale / rotate (et non transform) : pas de conflit avec les keyframes. */
 .bb-motion {
   transition:
+    translate 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    scale 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    rotate 320ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 220ms ease-out,
     border-color 220ms ease-out,
     color 220ms ease-out;
 }
+.bb-bar-in { animation: bbBarIn 460ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.bb-pop {
+  transform-origin: bottom left;
+  animation: bbPopIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.bb-plus-open { rotate: 45deg; }
+@media (hover: hover) {
+  .bb-btn:hover:not(:disabled) { translate: 0 -3px; scale: 1.05; }
+  .bb-btn:hover:not(:disabled) .bb-icon { scale: 1.12; }
+  .bb-btn:hover:not(:disabled) .bb-plus { rotate: 90deg; }
+  .bb-btn:hover:not(:disabled) .bb-plus-open { rotate: 135deg; }
+  .bb-btn:hover .bb-bell { animation: bbRing 620ms ease-in-out; }
+  .bb-row:hover .bb-row-avatar { scale: 1.08; }
+  .bb-row:hover .bb-row-text { translate: 2px 0; }
+  .bb-action:hover:not(:disabled) { scale: 1.08; }
+  .bb-action:hover .bb-gear { rotate: 60deg; }
+}
+.bb-btn:active:not(:disabled), .bb-action:active:not(:disabled) {
+  translate: 0 0;
+  scale: 0.93;
+  transition-duration: 90ms;
+}
 @media (prefers-reduced-motion: reduce) {
-  .bb-anim { animation: none !important; }
+  .bb-anim, .bb-bar-in, .bb-pop, .bb-bell { animation: none !important; }
   .bb-motion { transition: none !important; }
+  .bb-btn, .bb-action, .bb-icon, .bb-row-avatar, .bb-row-text {
+    translate: none !important;
+    scale: 1 !important;
+  }
 }
 `;
 
@@ -235,6 +280,9 @@ const ANIMATION_KEYFRAMES = `
 /* ─────────────────────────────────────────────────────────
  * Composant
  * ───────────────────────────────────────────────────────── */
+
+// Chaque page monte sa propre barre : l'entrée ne se joue qu'au premier affichage.
+let hasBarEntered = false;
 
 export default function BottomBar({
   isDark = false,
@@ -246,6 +294,8 @@ export default function BottomBar({
 }: BottomBarProps) {
   const lang = useLanguage();
   const c = COPY[lang];
+  const [playEntrance] = useState(() => !hasBarEntered);
+  useEffect(() => { hasBarEntered = true; }, []);
   const { user } = useUser();
   const {
     workspaces,
@@ -574,6 +624,7 @@ export default function BottomBar({
             className={[
               "pointer-events-auto relative flex items-center gap-2 rounded-full p-2",
               "backdrop-blur-xl backdrop-saturate-150",
+              playEntrance ? "bb-bar-in" : "",
               barTone,
             ].join(" ")}
           >
@@ -590,14 +641,14 @@ export default function BottomBar({
                   setIsWorkspaceMenuOpen((open) => !open);
                 }}
                 className={[
-                  "bb-motion flex h-12 cursor-pointer items-center justify-center rounded-full border px-2.5 ",
+                  "bb-motion bb-btn flex h-12 cursor-pointer items-center justify-center rounded-full border px-2.5 ",
                   focusRing,
                   isDark
                     ? "border-white/10 bg-[#141416] text-neutral-200 hover:bg-white/[0.06]"
                     : "border-black/10 bg-white text-neutral-700 hover:bg-black/[0.03]",
                 ].join(" ")}
               >
-                <span className="flex shrink-0 items-center pl-1" aria-hidden="true">
+                <span className="bb-motion bb-icon flex shrink-0 items-center pl-1" aria-hidden="true">
                   {activeWorkspace?.kind === "shared" ? (
                     <span
                       className="grid h-7 w-7 place-items-center overflow-hidden rounded-full border-2 border-white text-white dark:border-[#1c1c1e]"
@@ -629,7 +680,7 @@ export default function BottomBar({
                   role="menu"
                   aria-label="Workspaces"
                   className={[
-                    "bb-anim pointer-events-auto absolute bottom-full left-0 mb-4 w-[min(300px,calc(100vw-32px))] rounded-[18px] border p-1.5 backdrop-blur-xl",
+                    "bb-anim bb-pop pointer-events-auto absolute bottom-full left-0 mb-4 w-[min(300px,calc(100vw-32px))] rounded-[18px] border p-1.5 backdrop-blur-xl",
                     menuTone,
                   ].join(" ")}
                 >
@@ -637,7 +688,7 @@ export default function BottomBar({
                     <div
                       key={workspace.id}
                       className={[
-                        "group flex items-center gap-1 rounded-[12px] transition-colors duration-200 ease-out",
+                        "bb-row group flex items-center gap-1 rounded-[12px] transition-colors duration-200 ease-out",
                         activeWorkspace?.id === workspace.id
                           ? isDark ? "bg-white/[0.1]" : "bg-black/[0.05]"
                           : isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.035]",
@@ -660,7 +711,7 @@ export default function BottomBar({
                       >
                         <span
                           className={[
-                            "grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full text-[11px] font-semibold",
+                            "bb-motion bb-row-avatar grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full text-[11px] font-semibold",
                             workspace.kind === "shared" && !workspace.avatar_url
                               ? ""
                               : "bg-gradient-to-br from-zinc-300 to-zinc-500 text-white",
@@ -681,7 +732,7 @@ export default function BottomBar({
                             (user?.first_name || user?.email || "P").charAt(0).toUpperCase()
                           )}
                         </span>
-                        <span className="min-w-0 flex-1">
+                        <span className="bb-motion bb-row-text min-w-0 flex-1">
                           <span className="block truncate text-[12px] font-semibold">{workspace.name}</span>
                           <span className={["block text-[10px]", isDark ? "text-zinc-400" : "text-zinc-500"].join(" ")}>
                             {workspace.kind === "personal" ? "Personal workspace" : "Shared workspace"}
@@ -703,12 +754,12 @@ export default function BottomBar({
                             setIsSettingsOpen(true);
                           }}
                           className={[
-                            "grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-[10px] transition-colors duration-200 ease-out",
-                            isDark ? "text-neutral-300" : "text-neutral-500",
+                            "bb-motion bb-action grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-[10px]",
+                            isDark ? "text-neutral-300 hover:bg-white/[0.08]" : "text-neutral-500 hover:bg-black/[0.05]",
                             focusRing,
                           ].join(" ")}
                         >
-                          <Settings2 className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
+                          <Settings2 className="bb-motion bb-gear h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
                         </button>
                       )}
                       {workspace.kind === "shared" && workspace.role === "Owner" && workspace.owner_id === user?.id && (
@@ -719,7 +770,7 @@ export default function BottomBar({
                           title={c.deleteWorkspace}
                           onClick={() => void handleDeleteWorkspace(workspace)}
                           className={[
-                            "grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-[10px] transition-colors duration-200 ease-out",
+                            "bb-motion bb-action grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-[10px]",
                             "text-rose-500 hover:bg-rose-500/10 hover:text-rose-600",
                             "disabled:cursor-wait disabled:opacity-50",
                             focusRing,
@@ -737,7 +788,7 @@ export default function BottomBar({
                           disabled={leavingWorkspaceId === workspace.id}
                           onClick={() => void handleLeaveWorkspace(workspace)}
                           className={[
-                            "grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-[10px] transition-colors duration-200 ease-out",
+                            "bb-motion bb-action grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-[10px]",
                             "text-red-500 hover:bg-red-500/10 hover:text-red-600",
                             "disabled:cursor-wait disabled:opacity-50",
                             focusRing,
@@ -798,12 +849,12 @@ export default function BottomBar({
                   aria-controls="stone-invite-members-dialog"
                   onClick={handleCollaboratorsClick}
                   className={[
-                    "bb-motion relative flex h-12 w-12 cursor-pointer items-center justify-center rounded-full ",
+                    "bb-motion bb-btn relative flex h-12 w-12 cursor-pointer items-center justify-center rounded-full ",
                     focusRing,
                     collaboratorsTone,
                   ].join(" ")}
                 >
-                  {CollaboratorsIcon}
+                  <span className="bb-motion bb-icon flex">{CollaboratorsIcon}</span>
                 </button>
               </li>
             )}
@@ -863,15 +914,15 @@ export default function BottomBar({
                 disabled={!canCreateContent}
                 title={!canCreateContent ? (lang === "fr" ? "Consultation uniquement" : "View only") : resolvedAddLabel}
                 className={[
-                  "bb-motion flex h-12 w-12 cursor-pointer items-center justify-center rounded-full ",
+                  "bb-motion bb-btn flex h-12 w-12 cursor-pointer items-center justify-center rounded-full",
                   focusRing,
                   addTone,
                 ].join(" ")}
               >
                 <span
                   className={[
-                    "bb-motion flex items-center justify-center",
-                    "",
+                    "bb-motion bb-plus flex items-center justify-center",
+                    isAddMenuOpen ? "bb-plus-open" : "",
                   ].join(" ")}
                 >
                   {PlusIcon}
@@ -993,7 +1044,7 @@ function MenuItem({
       onClick={onClick}
       style={{ animationDelay: `${delay}ms` }}
       className={[
-        "bb-anim bb-motion group flex w-full cursor-pointer items-center gap-3 rounded-[16px] p-2 text-left",
+        "bb-anim bb-motion bb-row group flex w-full cursor-pointer items-center gap-3 rounded-[16px] p-2 text-left",
         "outline-none",
         "animate-[addItemIn_320ms_cubic-bezier(0.4,0,0.2,1)_both]",
         isDark
@@ -1004,14 +1055,14 @@ function MenuItem({
       <span
         className={[
           "flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px]",
-          "bb-motion",
+          "bb-motion bb-row-avatar",
           isDark ? "bg-white/10 text-white" : "bg-black/[0.05] text-black",
         ].join(" ")}
       >
         {icon}
       </span>
 
-      <span className="min-w-0 flex-1">
+      <span className="bb-motion bb-row-text min-w-0 flex-1">
         <span className="block text-[15px] font-semibold leading-tight">
           {title}
         </span>
