@@ -5952,58 +5952,66 @@ function ChannelsSection({
       );
     }
     let cancelled = false;
-    const sync = (
-      provider: CacheProvider,
-      justReturned: boolean,
-      fetchStatus: () => Promise<StatusResponse>
-    ) => {
-      // Always ask the server for this workspace's account status. A member's
-      // Personal Workspace cache must never determine a Team connection state.
-      void (async () => {
-        try {
-          const status = await fetchStatus();
-          if (cancelled) return;
-          if (justReturned) {
-            writeReturned(readReturned().filter((p) => p !== provider));
+    void (async () => {
+      try {
+        // Use the explicitly selected workspace as the single source of truth.
+        // Individual /status endpoints depend on ambient request context and can
+        // otherwise briefly expose the previous workspace during a fast switch.
+        const result = await apiRequest<{
+          success: boolean;
+          workspace_id: string;
+          channels?: Array<{
+            key: string;
+            handle?: string | null;
+            avatarUrl?: string | null;
+          }>;
+        }>(
+          `/api/workspaces/channels?workspace_id=${encodeURIComponent(workspaceId)}`,
+          { method: "GET" }
+        );
+        if (cancelled || result.workspace_id !== workspaceId) return;
+
+        const rows = new Map<CacheProvider, { handle?: string | null; avatarUrl?: string | null }>();
+        for (const row of Array.isArray(result.channels) ? result.channels : []) {
+          if (row && CACHE_PROVIDERS.includes(row.key as CacheProvider)) {
+            rows.set(row.key as CacheProvider, row);
           }
-          const connection = toConnection(status);
+        }
+
+        const nextConnections = { ...initialConnections };
+        for (const provider of CACHE_PROVIDERS) {
+          const row = rows.get(provider);
+          const connection: Connection = row
+            ? {
+                connected: true,
+                handle: typeof row.handle === "string" ? row.handle : undefined,
+                avatarUrl: typeof row.avatarUrl === "string" ? row.avatarUrl : undefined,
+              }
+            : { connected: false };
+          nextConnections[provider as ChannelKey] = connection;
+
+          if (connection.connected) writeCache(userId, connection, provider);
+          else clearCache(userId, provider);
+
           if (provider === "linkedin" && connection.connected && !connection.avatarUrl) {
             console.warn("[Stone] LinkedIn is connected but the API returned no avatar_url.");
           }
-          // LinkedIn is always checked against the backend; writeCache keeps its
-          // profile in memory only, never in browser storage.
-          if (connection.connected) {
-            writeCache(userId, connection, provider);
-          } else {
-            clearCache(userId, provider);
-          }
-          setConnections((current) => ({
-            ...current,
-            [provider]: connection,
-          }));
-          if (justReturned && connection.connected) {
-            startOnboarding(provider, connection);
-          }
-        } catch (error) {
-          console.warn(`Could not load ${provider} status:`, error);
-          if (justReturned && !cancelled) {
-            setErrorMessage(c.channels.verifyFailed(provider));
+          if (returned[provider]) {
+            writeReturned(readReturned().filter((p) => p !== provider));
+            if (connection.connected) startOnboarding(provider as OnboardingChannelKey, connection);
+            else setErrorMessage(c.channels.verifyFailed(provider));
           }
         }
-      })();
-    };
-    if (returned.tiktok) sync("tiktok", true, getTikTokStatus);
-    if (returned.pinterest) sync("pinterest", true, getPinterestStatus);
-    if (returned.youtube) sync("youtube", true, getYouTubeStatus);
-    // Toujours revalider Instagram : le cache local peut être absent sur un nouvel appareil
-    // même si le compte est déjà lié côté backend.
-    sync("instagram", returned.instagram, getInstagramStatus);
-    sync("threads", returned.threads, getThreadsStatus);
-    sync("facebook", returned.facebook, () => getSocialStatus("facebook"));
-    sync("linkedin", returned.linkedin, () => getSocialStatus("linkedin"));
-    sync("x", returned.x, () => getSocialStatus("x"));
-    sync("bluesky", false, () => getSocialStatus("bluesky"));
-    sync("mastodon", returned.mastodon, () => getSocialStatus("mastodon"));
+
+        if (!cancelled) setConnections(nextConnections);
+      } catch (error) {
+        console.warn("[Stone] Could not load active workspace channels:", error);
+        if (!cancelled && providers.some((provider) => returned[provider])) {
+          const failedProvider = providers.find((provider) => returned[provider]);
+          if (failedProvider) setErrorMessage(c.channels.verifyFailed(failedProvider));
+        }
+      }
+    })();
     return () => {
       cancelled = true;
     };
