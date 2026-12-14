@@ -50,7 +50,7 @@ export async function syncWorkspaceChannels(userId: string, workspaceId: string)
 
     for (const provider of CACHE_PROVIDERS) {
       // Do not overwrite a newer update produced by a connect/disconnect action.
-      const cached = readCache(userId, provider);
+      const cached = readCache(userId, provider, workspaceId);
       if (cached && cached.savedAt > startedAt) continue;
 
       const row = connected.get(provider);
@@ -59,9 +59,9 @@ export async function syncWorkspaceChannels(userId: string, workspaceId: string)
           connected: true,
           handle: typeof row.handle === "string" ? row.handle : undefined,
           avatarUrl: typeof row.avatarUrl === "string" ? row.avatarUrl : undefined,
-        }, provider);
+        }, provider, workspaceId);
       } else {
-        clearCache(userId, provider);
+        clearCache(userId, provider, workspaceId);
       }
     }
   } catch (error) {
