@@ -20,7 +20,6 @@ export type Workspace = {
   kind: "personal" | "shared";
   owner_id: string;
   avatar_url?: string | null;
-  require_post_approval?: boolean;
   role: WorkspaceRole;
   members: WorkspaceMember[];
   created_at?: string;
@@ -104,16 +103,6 @@ export async function renameWorkspace(workspaceId: string, name: string): Promis
     { method: "PATCH", body: JSON.stringify({ workspace_id: workspaceId, name }) }
   );
   return result.workspace;
-}
-
-export async function updateWorkspaceApprovalSetting(
-  workspaceId: string,
-  requirePostApproval: boolean
-): Promise<void> {
-  await apiRequest<{ success: boolean; require_post_approval: boolean }>("/api/workspaces/settings", {
-    method: "PATCH",
-    body: JSON.stringify({ workspace_id: workspaceId, require_post_approval: requirePostApproval }),
-  });
 }
 
 export async function uploadWorkspaceAvatar(workspaceId: string, file: File): Promise<string> {
