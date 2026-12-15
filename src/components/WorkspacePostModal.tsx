@@ -38,11 +38,11 @@ const COPY = {
     notRequired: "Pas de validation requise",
     pending: "REQUEST",
     approved: "Approuvée",
-    teamApproval: "Validation de l'équipe",
-    approvalProgress: (done: number, total: number) => `${done}/${total} membres ont accepté`,
+    teamApproval: "Validation Owner/Admin",
+    approvalProgress: (done: number, total: number) => `${done}/${total} approbateur(s) ont validé`,
     accepted: "A accepté",
     waiting: "En attente",
-    accept: "Accepter",
+    accept: "Approuver",
     youAccepted: "Vous avez accepté",
     changes: "Modifications demandées",
     requestApproval: "Envoyer pour validation",
@@ -77,11 +77,11 @@ const COPY = {
     notRequired: "No approval required",
     pending: "REQUEST",
     approved: "Approved",
-    teamApproval: "Team approval",
-    approvalProgress: (done: number, total: number) => `${done}/${total} members approved`,
+    teamApproval: "Owner/Admin approval",
+    approvalProgress: (done: number, total: number) => `${done}/${total} approvers approved`,
     accepted: "Accepted",
     waiting: "Waiting",
-    accept: "Accept",
+    accept: "Approve",
     youAccepted: "You accepted",
     changes: "Changes requested",
     requestApproval: "Request approval",
@@ -191,10 +191,13 @@ export default function WorkspacePostModal({
 
   const canEdit = currentRole === "Owner" || currentRole === "Admin" || currentRole === "Editor";
   const canRequestChanges = currentRole === "Owner" || currentRole === "Admin";
-  const canVote = teamWorkspace && Boolean(currentRole);
+  const canVote = teamWorkspace && (currentRole === "Owner" || currentRole === "Admin");
   const approvalStatus = details?.approval_status || post.approvalStatus || "not_required";
   const approvalCount = details?.approval_count ?? 0;
-  const approvalTotal = details?.approval_total ?? members.filter((member) => !member.pending).length;
+  const approvalTotal = details?.approval_total ?? 1;
+  const approvalMembers = members.filter(
+    (member) => !member.pending && (member.role === "Owner" || member.role === "Admin")
+  );
   const title = (post.network === "youtube" ? post.videoTitle?.trim() : "") || post.title?.trim() || post.content.slice(0, 72) || (lang === "fr" ? "Publication sans titre" : "Untitled post");
   const creatorId = details?.created_by || post.createdBy;
   const creatorMember = members.find((member) => member.id === creatorId);
@@ -382,7 +385,7 @@ export default function WorkspacePostModal({
                   ) : null}
                 </div>
                 <div className="flex flex-col gap-2">
-                  {members.filter((member) => !member.pending).map((member) => {
+                  {approvalMembers.map((member) => {
                     const accepted = Boolean(details?.approvals?.some((vote) => vote.user_id === member.id));
                     return (
                       <div key={member.id} className="flex items-center gap-2">
