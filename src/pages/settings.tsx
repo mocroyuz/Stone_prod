@@ -2776,7 +2776,6 @@ function WorkspaceSection({
     updateMemberRole,
     removeWorkspaceMember,
     transferOwnership,
-    updateRequirePostApproval,
     deleteWorkspace,
   } = useWorkspace();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -2815,10 +2814,6 @@ function WorkspaceSection({
         team: "Équipe et permissions",
         teamDescription: "Les personnes qui partagent les publications, les canaux et le calendrier de cet espace.",
         pending: "Invitation en attente",
-        approval: "Validation des publications",
-        approvalOn: "La validation est activée",
-        approvalOff: "La validation est désactivée",
-        approvalHint: "Les éditeurs peuvent envoyer leurs publications pour approbation par un Owner ou un Admin.",
       }
     : {
         description: "Manage the settings and access for this collaborative workspace.",
@@ -2830,10 +2825,6 @@ function WorkspaceSection({
         team: "Team and permissions",
         teamDescription: "People who share this workspace’s posts, channels and calendar.",
         pending: "Invitation pending",
-        approval: "Post approval",
-        approvalOn: "Approval is enabled",
-        approvalOff: "Approval is disabled",
-        approvalHint: "Editors can submit posts for review by an Owner or Admin.",
       };
 
   const toServiceMember = (member: InviteWorkspaceMember) => ({
@@ -2922,26 +2913,6 @@ function WorkspaceSection({
         </div>
       </SectionCard>
 
-      <SectionCard
-        title={copy.approval}
-        description={copy.approvalHint}
-        tokens={tokens}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3 py-1">
-          <div className="flex items-center gap-2">
-            <span className={cx("h-2 w-2 rounded-full", activeWorkspace.require_post_approval ? "bg-emerald-500" : "bg-neutral-400")} />
-            <span className={cx("text-[12px] font-medium", tokens.body)}>
-              {activeWorkspace.require_post_approval ? copy.approvalOn : copy.approvalOff}
-            </span>
-          </div>
-          {canManage && (
-            <Button tokens={tokens} variant="secondary" onClick={() => setSettingsOpen(true)}>
-              {copy.manage}
-            </Button>
-          )}
-        </div>
-      </SectionCard>
-
       <WorkspaceSettingsModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
@@ -2961,8 +2932,6 @@ function WorkspaceSection({
         onAvatarChange={canManage ? updateWorkspaceAvatar : undefined}
         onRemoveMember={canManage ? removeWorkspaceMember : undefined}
         onTransferOwnership={isOwner ? transferOwnership : undefined}
-        requirePostApproval={activeWorkspace.require_post_approval ?? false}
-        onRequirePostApprovalChange={canManage ? updateRequirePostApproval : undefined}
         canDelete={isOwner}
         onDelete={() => deleteWorkspace(activeWorkspace.id)}
         onMemberRoleChange={(member, role) => updateMemberRole(toServiceMember(member), role)}
