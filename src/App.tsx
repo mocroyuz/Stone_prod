@@ -6,6 +6,7 @@ import CheckoutReturnModal from "./components/CheckoutReturnModal";
 import { sectionFromSlug } from "./utils/settingsRoute";
 
 const Signup = lazy(() => import("./pages/signup"));
+const McpOAuthConsent = lazy(() => import("./pages/McpOAuthConsent"));
 const Signin = lazy(() => import("./pages/signin"));
 const TwoFactor = lazy(() => import("./pages/twofactor"));
 const ForgotPassword = lazy(() => import("./pages/forgotpassword"));
@@ -85,6 +86,7 @@ function isCanvaReturnPage(): boolean {
 }
 
 const OAUTH_CALLBACK_ROUTES = new Set([
+  "oauth/consent",
   "tiktok-callback",
   "pinterest-callback",
   "youtube-callback",
@@ -360,6 +362,7 @@ function Navigate({ to }: { to: string }) {
    ────────────────────────────────────────────────────────────── */
 
 const PROTECTED_ROUTES = new Set([
+  "oauth/consent",
   "home",
   "template",
   "billing",
@@ -679,6 +682,14 @@ function AppContentInner({ route: rawRoute }: AppContentProps) {
   if (!user && isProtected) return null;
 
   if (user && (isAuth || isLanding)) return null;
+
+  if (route === "oauth/consent") {
+    return (
+      <div className="relative min-h-screen w-full overflow-x-hidden font-sans">
+        <McpOAuthConsent />
+      </div>
+    );
+  }
 
   if (isAuth) {
     return (
