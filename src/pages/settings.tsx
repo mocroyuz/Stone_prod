@@ -2745,7 +2745,13 @@ export default function Settings(_props: SettingsProps) {
               )}
               {active === "invites" && <IncomingInvitationsSection tokens={tokens} lang={lang} notify={notify} />}
               {active === "danger" && (
-                <DangerSection tokens={tokens} notify={notify} c={c} userId={user?.id ?? null} />
+                <DangerSection
+                  tokens={tokens}
+                  notify={notify}
+                  c={c}
+                  userId={user?.id ?? null}
+                  workspaceId={activeWorkspace?.id ?? null}
+                />
               )}
             </div>
           </div>
@@ -7181,11 +7187,13 @@ function DangerSection({
   notify,
   c,
   userId,
+  workspaceId,
 }: {
   tokens: Tokens;
   notify: Notify;
   c: Copy;
   userId: string | null;
+  workspaceId: string | null;
 }) {
   const [exporting, setExporting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState("");
