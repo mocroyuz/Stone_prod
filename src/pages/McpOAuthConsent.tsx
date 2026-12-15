@@ -9,10 +9,21 @@ type AuthorizationDetails = {
 };
 
 export default function McpOAuthConsent() {
-  const authorizationId = useMemo(
-    () => new URLSearchParams(window.location.search).get("authorization_id") || "",
-    []
-  );
+  const authorizationId = useMemo(() => {
+    // OAuth providers may return parameters before the hash (path routing)
+    // or inside it (hash routing). Read both formats before declaring the
+    // authorization request incomplete.
+    const candidates = [window.location.search, window.location.hash];
+    for (const candidate of candidates) {
+      const questionMark = candidate.indexOf("?");
+      const query = questionMark >= 0
+        ? candidate.slice(questionMark + 1).split("#", 1)[0]
+        : candidate.replace(/^#/, "");
+      const value = new URLSearchParams(query).get("authorization_id")?.trim();
+      if (value) return value;
+    }
+    return "";
+  }, []);
   const [authorization, setAuthorization] = useState<AuthorizationDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
