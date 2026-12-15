@@ -33,7 +33,6 @@ import {
   sendWorkspacePresence,
   leaveSharedWorkspace,
   deleteSharedWorkspace,
-  updateWorkspaceApprovalSetting,
   removeWorkspaceMember,
   revokeWorkspaceInvitation,
   transferWorkspaceOwnership,
@@ -51,7 +50,6 @@ type WorkspaceContextValue = {
   leaveWorkspace: (workspaceId: string) => Promise<void>;
   deleteWorkspace: (workspaceId: string) => Promise<void>;
   createShared: (name?: string) => Promise<Workspace>;
-  updateRequirePostApproval: (enabled: boolean) => Promise<void>;
   renameActiveWorkspace: (name: string) => Promise<void>;
   updateWorkspaceAvatar: (file: File) => Promise<void>;
   inviteMembers: (emails: string[], role: Exclude<WorkspaceRole, "Owner">, access: "anyone" | "invited") => Promise<WorkspaceInviteResult>;
@@ -370,12 +368,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     return resolved;
   }, [refreshWorkspaces, activateWorkspace]);
 
-  const updateRequirePostApproval = useCallback(async (enabled: boolean) => {
-    if (!activeWorkspaceId) throw new Error("No active workspace.");
-    await updateWorkspaceApprovalSetting(activeWorkspaceId, enabled);
-    await refreshWorkspaces();
-  }, [activeWorkspaceId, refreshWorkspaces]);
-
   const renameActiveWorkspace = useCallback(async (name: string) => {
     if (!activeWorkspaceId) throw new Error("No active workspace.");
     await renameWorkspace(activeWorkspaceId, name);
@@ -465,7 +457,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     leaveWorkspace,
     deleteWorkspace,
     createShared,
-    updateRequirePostApproval,
     renameActiveWorkspace,
     updateWorkspaceAvatar,
     inviteMembers,
@@ -475,7 +466,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     acceptInvitation,
   }), [
     workspaces, activeWorkspace, loading, inviteLink, onlineMemberIds, refreshWorkspaces,
-    switchWorkspace, leaveWorkspace, deleteWorkspace, createShared, updateRequirePostApproval, renameActiveWorkspace, updateWorkspaceAvatar, inviteMembers, updateMemberRole, removeWorkspaceMemberFromTeam, transferOwnership, acceptInvitation,
+    switchWorkspace, leaveWorkspace, deleteWorkspace, createShared, renameActiveWorkspace, updateWorkspaceAvatar, inviteMembers, updateMemberRole, removeWorkspaceMemberFromTeam, transferOwnership, acceptInvitation,
   ]);
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
