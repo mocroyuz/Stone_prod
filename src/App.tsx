@@ -86,7 +86,7 @@ function isCanvaReturnPage(): boolean {
 }
 
 const OAUTH_CALLBACK_ROUTES = new Set([
-  "oauth/consent",
+  "oauth",
   "tiktok-callback",
   "pinterest-callback",
   "youtube-callback",
@@ -362,7 +362,7 @@ function Navigate({ to }: { to: string }) {
    ────────────────────────────────────────────────────────────── */
 
 const PROTECTED_ROUTES = new Set([
-  "oauth/consent",
+  "oauth",
   "home",
   "template",
   "billing",
@@ -595,7 +595,17 @@ function AppContentInner({ route: rawRoute }: AppContentProps) {
     }
 
     if (!user && isProtected) {
-      if (OAUTH_CALLBACK_ROUTES.has(route)) {
+      if (route === "oauth") {
+        try {
+          // Preserve the MCP OAuth request while the user signs in.
+          sessionStorage.setItem(
+            POST_LOGIN_ROUTE_KEY,
+            "oauth/consent" + window.location.search
+          );
+        } catch {
+          // ignore
+        }
+      } else if (OAUTH_CALLBACK_ROUTES.has(route)) {
         try {
           sessionStorage.setItem(POST_LOGIN_ROUTE_KEY, route);
         } catch {
@@ -683,7 +693,7 @@ function AppContentInner({ route: rawRoute }: AppContentProps) {
 
   if (user && (isAuth || isLanding)) return null;
 
-  if (route === "oauth/consent") {
+  if (route === "oauth") {
     return (
       <div className="relative min-h-screen w-full overflow-x-hidden font-sans">
         <McpOAuthConsent />
