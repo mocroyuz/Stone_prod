@@ -321,7 +321,6 @@ export default function BottomBar({
     leaveWorkspace,
     deleteWorkspace,
     createShared,
-    updateRequirePostApproval,
     removeWorkspaceMember,
     transferOwnership,
     inviteMembers,
@@ -1028,8 +1027,6 @@ export default function BottomBar({
         onAvatarChange={activeWorkspace?.role === "Owner" || activeWorkspace?.role === "Admin" ? updateWorkspaceAvatar : undefined}
         onRemoveMember={removeWorkspaceMember}
         onTransferOwnership={activeWorkspace?.role === "Owner" && activeWorkspace?.owner_id === user?.id ? transferOwnership : undefined}
-        requirePostApproval={activeWorkspace?.require_post_approval ?? false}
-        onRequirePostApprovalChange={updateRequirePostApproval}
         canDelete={activeWorkspace?.kind === "shared" && activeWorkspace?.role === "Owner" && activeWorkspace?.owner_id === user?.id}
         onDelete={() => activeWorkspace ? deleteWorkspace(activeWorkspace.id) : Promise.reject(new Error("No active workspace."))}
         onMemberRoleChange={(member, role) => updateMemberRole({
