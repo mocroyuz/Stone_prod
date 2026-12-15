@@ -71,7 +71,7 @@ export default function McpOAuthConsent() {
   }
 
   const clientName = authorization?.client?.name || "Application externe";
-  const scopes = (authorization?.scope || "").split(/\\s+/).filter(Boolean);
+  const scopes = (authorization?.scope || "").split(/\s+/).filter(Boolean);
 
   return (
     <main className="min-h-screen bg-[#f7f7f5] px-5 py-12 text-[#171717] dark:bg-[#080808] dark:text-white">
