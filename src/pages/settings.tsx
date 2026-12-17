@@ -14,12 +14,12 @@ import { settingsPath, sectionFromSlug, type SectionKey } from "../utils/setting
 import { useTheme, type Theme } from "../hooks/useTheme";
 import { useUser, USER_PROFILE_UPDATED_EVENT } from "../contexts/UserContext";
 import { useWorkspace } from "../contexts/WorkspaceContext";
-import WorkspaceSettingsModal from "../components/WorkspaceSettingsModal";
+import type { Workspace } from "../services/workspaces";
 import InviteMembersModal, { type WorkspaceMember as InviteWorkspaceMember } from "../components/InviteMembersModal";
 import { fetchIncomingWorkspaceInvitations, acceptIncomingWorkspaceInvitation, declineIncomingWorkspaceInvitation, type IncomingWorkspaceInvitation } from "../services/workspaces";
 import { INCOMING_INVITATIONS_CHANGED_EVENT, useIncomingInvitationCount } from "../hooks/useIncomingInvitationCount";
 import { notifyMfaStatusChanged, useMfaNudge } from "../hooks/useMfaNudge";
-import { CalendarClock, CheckCircle2, X, Users as UsersLucide } from "lucide-react";
+import { CalendarClock, CheckCircle2, X, Users as UsersLucide, Crown as CrownLucide, Trash2 as TrashLucide } from "lucide-react";
 import {
   CHANNELS,
   type Channel,
@@ -2664,7 +2664,7 @@ export default function Settings(_props: SettingsProps) {
             </h1>
             <div className="flex flex-col gap-5">
               {active === "workspace" && (
-                <WorkspaceSection tokens={tokens} isDark={isDark} lang={lang} />
+                <WorkspaceSection tokens={tokens} isDark={isDark} lang={lang} notify={notify} />
               )}
               {active === "profile" && (
                 <ProfileSection tokens={tokens} notify={notify} c={c} />
@@ -2763,18 +2763,37 @@ export default function Settings(_props: SettingsProps) {
   );
 }
 
-function WorkspaceSection({
-  tokens,
-  isDark,
-  lang,
-}: {
+function WorkspaceSection(props: {
   tokens: Tokens;
   isDark: boolean;
   lang: Lang;
+  notify: Notify;
+}) {
+  const { activeWorkspace } = useWorkspace();
+  if (!activeWorkspace || activeWorkspace.kind !== "shared") return null;
+  // `key` : changer d'espace remet à zéro brouillons et confirmations.
+  return <WorkspaceSectionContent key={activeWorkspace.id} workspace={activeWorkspace} {...props} />;
+}
+
+type WorkspaceConfirm =
+  | { kind: "remove" | "transfer"; member: InviteWorkspaceMember }
+  | { kind: "leave" | "delete" };
+
+function WorkspaceSectionContent({
+  workspace,
+  tokens,
+  isDark,
+  lang,
+  notify,
+}: {
+  workspace: Workspace;
+  tokens: Tokens;
+  isDark: boolean;
+  lang: Lang;
+  notify: Notify;
 }) {
   const { user } = useUser();
   const {
-    activeWorkspace,
     inviteLink,
     inviteMembers,
     renameActiveWorkspace,
@@ -2782,14 +2801,24 @@ function WorkspaceSection({
     updateMemberRole,
     removeWorkspaceMember,
     transferOwnership,
+    leaveWorkspace,
     deleteWorkspace,
   } = useWorkspace();
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [draftName, setDraftName] = useState<string | null>(null);
+  const [savingName, setSavingName] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [query, setQuery] = useState("");
+  const [busyMemberId, setBusyMemberId] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<WorkspaceConfirm | null>(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
+  const [deleteText, setDeleteText] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
   const french = lang === "fr";
+  const t = (fr: string, en: string) => (french ? fr : en);
 
   const members = useMemo<InviteWorkspaceMember[]>(
-    () => (activeWorkspace?.members || []).map((member) => ({
+    () => (workspace.members || []).map((member) => ({
       id: member.id,
       name: member.name,
       email: member.email || "",
@@ -2800,38 +2829,24 @@ function WorkspaceSection({
       invited_at: member.invited_at,
       you: member.id === user?.id,
     })),
-    [activeWorkspace?.members, user?.id]
+    [workspace.members, user?.id]
   );
 
-  if (!activeWorkspace || activeWorkspace.kind !== "shared") return null;
+  const canManage = workspace.role === "Owner" || workspace.role === "Admin";
+  const canAssignAdmin = workspace.role === "Owner";
+  const isOwner = workspace.role === "Owner" && workspace.owner_id === user?.id;
+  const joinedCount = members.filter((member) => !member.pending).length;
+  const roleLabels: Record<InviteWorkspaceMember["role"], string> = {
+    Owner: t("Propriétaire", "Owner"),
+    Admin: "Admin",
+    Editor: t("Éditeur", "Editor"),
+    Viewer: t("Lecteur", "Viewer"),
+  };
 
-  const canManage = activeWorkspace.role === "Owner" || activeWorkspace.role === "Admin";
-  const canAssignAdmin = activeWorkspace.role === "Owner";
-  const isOwner = activeWorkspace.role === "Owner" && activeWorkspace.owner_id === user?.id;
-  const joinedMembers = members.filter((member) => !member.pending);
-  const copy = french
-    ? {
-        description: "Gérez les paramètres et les accès de cet espace collaboratif.",
-        overview: "Espace de travail",
-        memberCount: "membres",
-        role: "Votre rôle",
-        manage: "Paramètres de l’espace",
-        invite: "Inviter des membres",
-        team: "Équipe et permissions",
-        teamDescription: "Les personnes qui partagent les publications, les canaux et le calendrier de cet espace.",
-        pending: "Invitation en attente",
-      }
-    : {
-        description: "Manage the settings and access for this collaborative workspace.",
-        overview: "Workspace",
-        memberCount: "members",
-        role: "Your role",
-        manage: "Workspace",
-        invite: "Invite members",
-        team: "Team and permissions",
-        teamDescription: "People who share this workspace’s posts, channels and calendar.",
-        pending: "Invitation pending",
-      };
+  const search = query.trim().toLowerCase();
+  const visibleMembers = search
+    ? members.filter((m) => `${m.name} ${m.email}`.toLowerCase().includes(search))
+    : members;
 
   const toServiceMember = (member: InviteWorkspaceMember) => ({
     id: member.id,
@@ -2843,115 +2858,310 @@ function WorkspaceSection({
     invitation_id: member.invitation_id,
   });
 
+  const name = draftName ?? workspace.name;
+  const nameDirty = name.trim() !== workspace.name;
+
+  const saveName = async () => {
+    const next = name.trim();
+    if (!canManage || !next || !nameDirty || savingName) return;
+    setSavingName(true);
+    try {
+      await renameActiveWorkspace(next);
+      setDraftName(null);
+      notify(t("Nom enregistré.", "Name saved."), "success");
+    } catch (e) {
+      console.error("[Stone] Could not rename shared workspace:", e);
+      notify(t("Impossible d’enregistrer le nom.", "Could not save the name."), "error");
+    } finally {
+      setSavingName(false);
+    }
+  };
+
+  const changePhoto = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || !canManage) return;
+    const accepted = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+    if (!accepted.includes(file.type) || file.size > 2 * 1024 * 1024) {
+      notify(t("Utilisez une image PNG, JPEG, WebP ou GIF de moins de 2 Mo.", "Use a PNG, JPEG, WebP or GIF image under 2 MB."), "error");
+      return;
+    }
+    setUploading(true);
+    try {
+      await updateWorkspaceAvatar(file);
+      notify(t("Photo mise à jour.", "Photo updated."), "success");
+    } catch (e) {
+      console.error("[Stone] Could not update workspace avatar:", e);
+      notify(t("Impossible de modifier la photo.", "Could not update the photo."), "error");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const changeRole = async (member: InviteWorkspaceMember, role: Exclude<InviteWorkspaceMember["role"], "Owner">) => {
+    if (busyMemberId) return;
+    setBusyMemberId(member.id);
+    try {
+      await updateMemberRole(toServiceMember(member), role);
+      notify(t("Rôle mis à jour.", "Role updated."), "success");
+    } catch (e) {
+      console.error("[Stone] Could not update workspace role:", e);
+      notify(t("Impossible de modifier ce rôle.", "Could not update this role."), "error");
+    } finally {
+      setBusyMemberId(null);
+    }
+  };
+
+  const closeConfirm = () => {
+    if (confirmBusy) return;
+    setConfirm(null);
+    setDeleteText("");
+  };
+
+  const runConfirm = async () => {
+    if (!confirm || confirmBusy) return;
+    if (confirm.kind === "delete" && deleteText.trim() !== workspace.name) return;
+    setConfirmBusy(true);
+    try {
+      if (confirm.kind === "remove") await removeWorkspaceMember(toServiceMember(confirm.member));
+      else if (confirm.kind === "transfer") await transferOwnership(toServiceMember(confirm.member));
+      else if (confirm.kind === "leave") await leaveWorkspace(workspace.id);
+      else await deleteWorkspace(workspace.id);
+      setConfirm(null);
+      setDeleteText("");
+    } catch (e) {
+      console.error(`[Stone] Workspace action "${confirm.kind}" failed:`, e);
+      notify(t("L’action a échoué. Réessayez.", "The action failed. Try again."), "error");
+    } finally {
+      setConfirmBusy(false);
+    }
+  };
+
+  const confirmCopy = !confirm ? null
+    : confirm.kind === "remove" ? {
+        title: confirm.member.pending ? t("Annuler l’invitation", "Cancel invitation") : t("Retirer ce membre", "Remove member"),
+        description: confirm.member.pending
+          ? t(`L’invitation de ${confirm.member.name} ne sera plus valable.`, `${confirm.member.name}’s invitation will no longer work.`)
+          : t(`${confirm.member.name} n’aura plus accès à « ${workspace.name} ».`, `${confirm.member.name} will lose access to “${workspace.name}”.`),
+        action: t("Confirmer", "Confirm"),
+      }
+    : confirm.kind === "transfer" ? {
+        title: t("Transférer la propriété", "Transfer ownership"),
+        description: t(`${confirm.member.name} deviendra propriétaire de « ${workspace.name} » et vous deviendrez Admin.`, `${confirm.member.name} will own “${workspace.name}” and you will become an Admin.`),
+        action: t("Transférer", "Transfer"),
+      }
+    : confirm.kind === "leave" ? {
+        title: t("Quitter l’espace", "Leave workspace"),
+        description: t(`Vous n’aurez plus accès à « ${workspace.name} » tant que personne ne vous réinvite.`, `You will lose access to “${workspace.name}” until someone invites you again.`),
+        action: t("Quitter", "Leave"),
+      }
+    : {
+        title: t("Supprimer l’espace", "Delete workspace"),
+        description: t("Tous ses membres et contenus associés seront supprimés. Cette action est irréversible.", "All members and associated content will be removed. This cannot be undone."),
+        action: t("Supprimer définitivement", "Delete permanently"),
+      };
+
+  const inputClass = cx(
+    "h-10 min-w-0 rounded-xl border px-3 text-[13px] outline-none transition disabled:cursor-not-allowed disabled:opacity-60",
+    tokens.inputBg, tokens.inputBorder, tokens.inputText, tokens.placeholder, tokens.inputFocus
+  );
+  const rowButton = cx(
+    "grid h-10 w-10 shrink-0 place-items-center rounded-xl border transition disabled:cursor-not-allowed disabled:opacity-40",
+    tokens.cardBorder, tokens.item, tokens.itemHover, tokens.ring
+  );
+
   return (
     <>
       <SectionCard
-        title={copy.overview}
-        description={copy.description}
+        title={t("Identité de l’espace", "Workspace identity")}
+        description={canManage
+          ? t("Le nom et la photo que voient tous les membres.", "The name and photo every member sees.")
+          : t("Seuls le propriétaire et les admins peuvent modifier ces informations.", "Only the owner and admins can edit these details.")}
         tokens={tokens}
       >
-        <div className="flex flex-wrap items-center gap-4 py-1">
-          <div
-            className={cx(
-              "grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl border text-[18px] font-semibold",
-              tokens.cardBorder,
-              tokens.item
-            )}
-          >
-            {activeWorkspace.avatar_url ? (
-              <img src={activeWorkspace.avatar_url} alt="" className="h-full w-full object-cover" />
+        <div className="flex flex-wrap items-center gap-4 pb-5">
+          <div className={cx("relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl border text-[20px] font-semibold shadow-sm", tokens.cardBorder, tokens.muted, tokens.item)}>
+            {workspace.avatar_url ? (
+              <img src={workspace.avatar_url} alt="" className="h-full w-full object-cover" />
             ) : (
-              activeWorkspace.name.slice(0, 1).toUpperCase()
+              workspace.name.slice(0, 1).toUpperCase()
             )}
           </div>
-          <div className="min-w-0 flex-1">
-            <p className={cx("truncate text-[15px] font-semibold", tokens.heading)}>
-              {activeWorkspace.name}
-            </p>
-            <p className={cx("mt-1 text-[12px]", tokens.body)}>
-              {copy.role}: {activeWorkspace.role}
-            </p>
-            <p className={cx("mt-0.5 text-[11px]", tokens.subtle)}>
-              {joinedMembers.length} {copy.memberCount}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="min-w-0">
             {canManage && (
-              <Button tokens={tokens} variant="secondary" onClick={() => setSettingsOpen(true)}>
-                {copy.manage}
+              <Button tokens={tokens} variant="secondary" type="button" disabled={uploading} onClick={() => fileRef.current?.click()}>
+                {uploading ? t("Envoi…", "Uploading…") : t("Changer la photo", "Change photo")}
               </Button>
             )}
-            {canManage && (
-              <Button tokens={tokens} onClick={() => setInviteOpen(true)}>
-                {copy.invite}
-              </Button>
-            )}
+            <p className={cx("text-[12px]", canManage && "mt-1.5", tokens.subtle)}>
+              {canManage ? t("PNG, JPEG, WebP ou GIF, 2 Mo max.", "PNG, JPEG, WebP or GIF, 2 MB max.") : workspace.name}
+            </p>
+            <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={(event) => void changePhoto(event)} />
           </div>
         </div>
+
+        <form className="mt-5 pt-5" onSubmit={(event) => { event.preventDefault(); void saveName(); }}>
+          <label htmlFor="workspace-name" className={cx("mb-1.5 block text-[12px] font-medium", tokens.label)}>
+            {t("Nom de l’espace", "Workspace name")}
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <input
+              id="workspace-name"
+              className={cx(inputClass, "flex-1 basis-52")}
+              value={name}
+              maxLength={80}
+              disabled={!canManage || savingName}
+              onChange={(event) => setDraftName(event.target.value)}
+            />
+            {canManage && nameDirty && (
+              <>
+                <Button tokens={tokens} type="submit" disabled={savingName || !name.trim()}>
+                  {savingName ? t("Enregistrement…", "Saving…") : t("Enregistrer", "Save")}
+                </Button>
+                <Button tokens={tokens} variant="secondary" type="button" disabled={savingName} onClick={() => setDraftName(null)}>
+                  {t("Annuler", "Cancel")}
+                </Button>
+              </>
+            )}
+          </div>
+        </form>
       </SectionCard>
 
       <SectionCard
-        title={copy.team}
-        description={copy.teamDescription}
+        title={t("Membres et permissions", "Members and permissions")}
+        description={t(
+          `${joinedCount} membre${joinedCount > 1 ? "s" : ""} · Votre rôle : ${roleLabels[workspace.role]}`,
+          `${joinedCount} member${joinedCount === 1 ? "" : "s"} · Your role: ${roleLabels[workspace.role]}`
+        )}
         tokens={tokens}
       >
-        <div className="divide-y">
-          {members.map((member) => (
-            <div key={member.id} className="flex min-w-0 items-center gap-3 py-3">
-              <div className={cx("grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full border text-[11px] font-semibold", tokens.cardBorder, tokens.item)}>
-                {member.avatar ? (
-                  <img src={member.avatar} alt="" className="h-full w-full object-cover" />
+        {(canManage || members.length > 5) && (
+          <div className="mb-2 flex flex-wrap gap-2">
+            {members.length > 5 && (
+              <input
+                type="search"
+                className={cx(inputClass, "flex-1 basis-52")}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t("Rechercher un membre", "Search members")}
+                aria-label={t("Rechercher un membre", "Search members")}
+              />
+            )}
+            {canManage && (
+              <Button tokens={tokens} type="button" onClick={() => setInviteOpen(true)}>
+                {t("Inviter des membres", "Invite members")}
+              </Button>
+            )}
+          </div>
+        )}
+
+        <ul className={cx("divide-y", tokens.divide)}>
+          {visibleMembers.map((member) => {
+            const editable = canManage && member.role !== "Owner" && !member.you && (member.role !== "Admin" || canAssignAdmin);
+            const busy = busyMemberId === member.id;
+            return (
+              <li key={member.id} className="flex min-w-0 flex-wrap items-center gap-3 py-3">
+                <div aria-hidden="true" className={cx("grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border text-[12px] font-semibold", tokens.cardBorder, tokens.muted, tokens.item)}>
+                  {member.avatar ? (
+                    <img src={member.avatar} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    member.name.trim().slice(0, 1).toUpperCase() || "?"
+                  )}
+                </div>
+                <div className="min-w-0 flex-1 basis-36">
+                  <p className={cx("truncate text-[13px] font-medium", tokens.heading)}>
+                    {member.name}
+                    {member.you && <span className={cx("ml-1.5 font-normal", tokens.subtle)}>{t("(vous)", "(you)")}</span>}
+                  </p>
+                  <p className={cx("truncate text-[12px]", tokens.subtle)}>
+                    {member.pending ? t("Invitation en attente", "Invitation pending") : member.email}
+                  </p>
+                </div>
+                {editable ? (
+                  <div className="ml-auto flex items-center gap-2">
+                    <select
+                      className={cx(inputClass, "cursor-pointer pr-2")}
+                      value={member.role}
+                      disabled={!!busyMemberId}
+                      aria-label={t(`Rôle de ${member.name}`, `Role of ${member.name}`)}
+                      onChange={(event) => void changeRole(member, event.target.value as "Admin" | "Editor" | "Viewer")}
+                    >
+                      <option value="Viewer">{roleLabels.Viewer}</option>
+                      <option value="Editor">{roleLabels.Editor}</option>
+                      {canAssignAdmin && <option value="Admin">{roleLabels.Admin}</option>}
+                    </select>
+                    {isOwner && !member.pending && (
+                      <button type="button" className={rowButton} disabled={busy} title={t("Transférer la propriété", "Transfer ownership")} aria-label={t(`Transférer la propriété à ${member.name}`, `Transfer ownership to ${member.name}`)} onClick={() => setConfirm({ kind: "transfer", member })}>
+                        <CrownLucide className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    )}
+                    <button type="button" className={rowButton} disabled={busy} title={member.pending ? t("Annuler l’invitation", "Cancel invitation") : t("Retirer", "Remove")} aria-label={member.pending ? t(`Annuler l’invitation de ${member.name}`, `Cancel ${member.name}’s invitation`) : t(`Retirer ${member.name}`, `Remove ${member.name}`)} onClick={() => setConfirm({ kind: "remove", member })}>
+                      <TrashLucide className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
                 ) : (
-                  member.name.trim().slice(0, 1).toUpperCase() || "?"
+                  <span className={cx("ml-auto shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-medium", tokens.cardBorder, tokens.muted, tokens.item)}>
+                    {roleLabels[member.role]}
+                  </span>
                 )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className={cx("truncate text-[12px] font-medium", tokens.heading)}>{member.name}</p>
-                <p className={cx("truncate text-[10px]", tokens.subtle)}>
-                  {member.pending ? copy.pending : member.email}
-                </p>
-              </div>
-              <span className={cx("shrink-0 rounded-full px-2.5 py-1 text-[10px] font-medium", tokens.item)}>
-                {member.role}
-              </span>
-            </div>
-          ))}
-        </div>
+              </li>
+            );
+          })}
+        </ul>
+        {visibleMembers.length === 0 && (
+          <p role="status" className={cx("py-6 text-center text-[13px]", tokens.subtle)}>
+            {t("Aucun membre trouvé.", "No members found.")}
+          </p>
+        )}
       </SectionCard>
 
-      <WorkspaceSettingsModal
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        isDark={isDark}
-        lang={lang}
-        workspaceId={activeWorkspace.id}
-        workspaceName={activeWorkspace.name}
-        workspaceAvatarUrl={activeWorkspace.avatar_url}
-        members={members}
-        canManage={canManage}
-        canAssignAdmin={canAssignAdmin}
-        onInviteMembers={() => {
-          setSettingsOpen(false);
-          setInviteOpen(true);
-        }}
-        onRename={renameActiveWorkspace}
-        onAvatarChange={canManage ? updateWorkspaceAvatar : undefined}
-        onRemoveMember={canManage ? removeWorkspaceMember : undefined}
-        onTransferOwnership={isOwner ? transferOwnership : undefined}
-        canDelete={isOwner}
-        onDelete={() => deleteWorkspace(activeWorkspace.id)}
-        onMemberRoleChange={(member, role) => updateMemberRole(toServiceMember(member), role)}
-      />
+      <SectionCard
+        title={isOwner ? t("Supprimer l’espace", "Delete workspace") : t("Quitter l’espace", "Leave workspace")}
+        description={isOwner
+          ? t("Action définitive. Pour partir sans supprimer l’espace, transférez d’abord la propriété à un membre.", "This is permanent. To leave without deleting the workspace, transfer ownership to a member first.")
+          : t("Vous perdrez l’accès à ses publications, ses canaux et son calendrier.", "You will lose access to its posts, channels and calendar.")}
+        tokens={tokens}
+        danger
+      >
+        <Button tokens={tokens} type="button" variant="danger" onClick={() => setConfirm({ kind: isOwner ? "delete" : "leave" })}>
+          {isOwner ? t("Supprimer cet espace", "Delete this workspace") : t("Quitter cet espace", "Leave this workspace")}
+        </Button>
+      </SectionCard>
+
+      <Modal
+        open={!!confirm}
+        onClose={closeConfirm}
+        dark={isDark}
+        title={confirmCopy?.title ?? ""}
+        description={confirmCopy?.description}
+      >
+        {confirm?.kind === "delete" && (
+          <label className="mb-5 block">
+            <span className={cx("mb-1.5 block text-[12px] font-medium", tokens.label)}>
+              {t(`Saisissez « ${workspace.name} » pour confirmer`, `Type “${workspace.name}” to confirm`)}
+            </span>
+            <input className={cx(inputClass, "w-full")} value={deleteText} autoComplete="off" spellCheck={false} onChange={(event) => setDeleteText(event.target.value)} />
+          </label>
+        )}
+        <div className="flex justify-end gap-2">
+          <Button tokens={tokens} type="button" variant="secondary" disabled={confirmBusy} onClick={closeConfirm}>
+            {t("Annuler", "Cancel")}
+          </Button>
+          <Button tokens={tokens} type="button" variant={confirm?.kind === "transfer" ? "primary" : "danger"} disabled={confirmBusy || (confirm?.kind === "delete" && deleteText.trim() !== workspace.name)} onClick={() => void runConfirm()}>
+            {confirmBusy ? "…" : confirmCopy?.action}
+          </Button>
+        </div>
+      </Modal>
 
       <InviteMembersModal
         open={inviteOpen}
         onClose={() => setInviteOpen(false)}
         isDark={isDark}
         lang={lang}
-        workspace={activeWorkspace.name}
-        workspaceId={activeWorkspace.id}
+        workspace={workspace.name}
+        workspaceId={workspace.id}
         workspaceKind="shared"
-        workspaceAvatarUrl={activeWorkspace.avatar_url || undefined}
+        workspaceAvatarUrl={workspace.avatar_url || undefined}
         members={members}
         inviteLink={inviteLink || undefined}
         onInvite={inviteMembers}

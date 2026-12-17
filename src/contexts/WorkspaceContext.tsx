@@ -373,7 +373,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     await renameWorkspace(activeWorkspaceId, name);
     const next = await refreshWorkspaces();
     const renamed = next.find((workspace) => workspace.id === activeWorkspaceId);
-    if (renamed) activateWorkspace(renamed, next, true);
+    // Seule une URL Home contient le nom : ailleurs (Settings…), on reste sur place.
+    if (renamed && (readWorkspaceSlugFromPath() || isWorkspaceHomeRoot())) activateWorkspace(renamed, next, true);
   }, [activeWorkspaceId, refreshWorkspaces, activateWorkspace]);
 
   const updateWorkspaceAvatar = useCallback(async (file: File) => {
