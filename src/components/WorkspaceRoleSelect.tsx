@@ -87,8 +87,8 @@ export default function WorkspaceRoleSelect({
       const anchor = triggerRef.current?.getBoundingClientRect();
       if (!anchor) return;
 
-      const width = Math.min(300, window.innerWidth - 24);
-      const estimatedHeight = 92 + options.length * 48;
+      const width = Math.min(248, window.innerWidth - 24);
+      const estimatedHeight = 76 + options.length * 40;
       const gap = 8;
       const margin = 12;
       const roomBelow = window.innerHeight - anchor.bottom - margin;
@@ -176,7 +176,7 @@ export default function WorkspaceRoleSelect({
             role="menu"
             aria-label={lang === "fr" ? "Choisir un rôle" : "Choose a role"}
             className={[
-              "fixed z-[9999] max-h-[min(360px,calc(100dvh-24px))] overflow-hidden rounded-[18px] border p-1.5",
+              "fixed z-[9999] max-h-[min(300px,calc(100dvh-24px))] overflow-hidden rounded-[16px] border p-1",
               "origin-top-right backdrop-blur-xl",
               menuSurface,
             ].join(" ")}
@@ -187,10 +187,10 @@ export default function WorkspaceRoleSelect({
             }}
           >
             <div className={[
-              "flex h-[54px] items-center gap-3 border-b px-3",
+              "flex h-[44px] items-center gap-2.5 border-b px-2.5",
               isDark ? "border-white/[0.08]" : "border-black/[0.07]",
             ].join(" ")}>
-              <Search className={["h-[17px] w-[17px] shrink-0", isDark ? "text-neutral-500" : "text-neutral-400"].join(" ")} />
+              <Search className={["h-4 w-4 shrink-0", isDark ? "text-neutral-500" : "text-neutral-400"].join(" ")} />
               <input
                 ref={searchRef}
                 type="text"
@@ -199,7 +199,7 @@ export default function WorkspaceRoleSelect({
                 placeholder={lang === "fr" ? "Rechercher un rôle..." : "Search roles..."}
                 aria-label={lang === "fr" ? "Rechercher un rôle" : "Search roles"}
                 className={[
-                  "h-full min-w-0 flex-1 bg-transparent text-[14px] font-medium outline-none",
+                  "h-full min-w-0 flex-1 bg-transparent text-[13px] font-medium outline-none",
                   isDark
                     ? "text-neutral-100 placeholder:text-neutral-500"
                     : "text-neutral-900 placeholder:text-neutral-400",
@@ -207,7 +207,7 @@ export default function WorkspaceRoleSelect({
               />
             </div>
 
-            <div className="max-h-[min(290px,calc(100dvh-96px))] overflow-y-auto py-1.5">
+            <div className="max-h-[min(240px,calc(100dvh-84px))] overflow-y-auto py-1">
               {filteredOptions.length > 0 ? filteredOptions.map((option) => {
                 const item = ROLE_COPY[option][lang];
                 const active = option === role;
@@ -229,7 +229,7 @@ export default function WorkspaceRoleSelect({
                       if (!active) void onChange(option);
                     }}
                     className={[
-                      "flex h-12 w-full items-center gap-3 rounded-xl px-3 text-left transition-colors duration-150",
+                      "flex h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left transition-colors duration-150",
                       isDark
                         ? active
                           ? "bg-white/[0.09] text-white"
@@ -240,13 +240,13 @@ export default function WorkspaceRoleSelect({
                     ].join(" ")}
                   >
                     <RoleIcon className={[
-                      "h-[18px] w-[18px] shrink-0",
+                      "h-4 w-4 shrink-0",
                       isDark ? "text-neutral-400" : "text-neutral-500",
                     ].join(" ")} strokeWidth={2} />
-                    <span className="min-w-0 flex-1 truncate text-[14px] font-medium">
+                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
                       {item.title}
                     </span>
-                    {active && <Check className="h-[18px] w-[18px] shrink-0" strokeWidth={2.2} />}
+                    {active && <Check className="h-4 w-4 shrink-0" strokeWidth={2.2} />}
                   </button>
                 );
               }) : (
