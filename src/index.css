@@ -338,7 +338,11 @@ img,
   }
 
   .compact-window .settings-sidebar {
-    width: 196px !important;
+    width: 216px !important;
+  }
+
+  .compact-window .settings-sidebar nav button {
+    font-size: 13px;
   }
 
   .compact-window .settings-sidebar[data-rail="true"] {
