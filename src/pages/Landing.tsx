@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { Icon } from "@iconify/react";
 import Lenis from "lenis";
 import { useLandingMotion } from "../hooks/useLandingMotion";
+import { useLanguage } from "../hooks/useLanguage";
 import BestTimeCard from "../components/insights/BestTimeCard";
 import TrendCard from "../components/insights/TrendCard";
 import { COPY } from "../components/insights/copy";
@@ -29,8 +30,7 @@ const NAV = [
   { label: "How we work", href: "/how-we-works" },
 ];
 
-const BODY =
-  "The Stacks series of products: Stacks: Landing Page Kit, Stacks: Portfolio Kit,  Stacks: eCommerce Kit. “Stacks is a production-ready library of stackable content";
+const BODY = "Plan, create and publish your social content from one clear, organised workspace.";
 
 const FOOTER_COLS = [
   {
@@ -115,27 +115,29 @@ function InlineIcon({ children }: { children: ReactNode }) {
 }
 
 function PlanHeading() {
+  const isFrench = useLanguage() === "fr";
   return (
     <h2 data-reveal="left"
       className="text-center text-[34px] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[48px]"
       style={{ ...FONT, color: INK }}
     >
-      No more
+      {isFrench ? "Fini les" : "No more"}
       <InlineIcon>
         <TrendingUp className="text-[#239B68]" />
       </InlineIcon>
-      posts
+      {isFrench ? "publications" : "posts"}
       <br />
-      published
+      {isFrench ? "improvisées" : "published"}
       <InlineIcon>
         <Cloud className="text-[#4A9FE3]" />
       </InlineIcon>
-      randomly
+      {isFrench ? "au hasard" : "randomly"}
     </h2>
   );
 }
 
 function FeatureText({ title, reveal = "right" }: { title: ReactNode; reveal?: "left" | "right" }) {
+  const isFrench = useLanguage() === "fr";
   return (
     <div data-reveal={reveal}>
       <h3
@@ -144,9 +146,9 @@ function FeatureText({ title, reveal = "right" }: { title: ReactNode; reveal?: "
       >
         {title}
       </h3>
-      <p className="mt-5 max-w-[420px] text-[14.5px] leading-[1.6] text-[#6b6f7b]">{BODY}</p>
+      <p className="mt-5 max-w-[420px] text-[14.5px] leading-[1.6] text-[#6b6f7b]">{isFrench ? "Centralisez votre contenu, organisez votre calendrier et gardez une vue claire sur vos réseaux sociaux." : BODY}</p>
       <div className="mt-6">
-        <OutlineButton href="/signup">Learn More</OutlineButton>
+        <OutlineButton href="/signup">{isFrench ? "En savoir plus" : "Learn more"}</OutlineButton>
       </div>
     </div>
   );
@@ -157,6 +159,7 @@ function FeatureText({ title, reveal = "right" }: { title: ReactNode; reveal?: "
 ============================================================ */
 
 export function Nav() {
+  const isFrench = useLanguage() === "fr";
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-black/[0.04] bg-transparent backdrop-blur-xl backdrop-saturate-150">
       <Container className="flex h-[76px] items-center justify-between">
@@ -165,14 +168,14 @@ export function Nav() {
           <span className="font-display select-none text-[19px] font-semibold leading-none tracking-[-0.03em]">{BRAND}</span>
         </a>
         <nav className="hidden items-center gap-8 md:flex">
-          {NAV.map(({ label, href }) => (
+          {NAV.map(({ label, href }, index) => (
             <a key={label} href={href}
               className="rounded-lg px-2 py-2 text-[13px] font-extrabold text-black transition-colors hover:text-black">
               {label}
             </a>
           ))}
         </nav>
-        <a href="/signup" className="inline-flex h-10 items-center rounded-full px-7 text-[12.5px] font-semibold text-white" style={{ background: INK }}>Get started</a>
+        <a href="/signup" className="inline-flex h-10 items-center rounded-full px-7 text-[12.5px] font-semibold text-white" style={{ background: INK }}>{isFrench ? "Commencer" : "Get started"}</a>
       </Container>
     </header>
   );
@@ -209,6 +212,7 @@ function MarqueeRow() {
 }
 
 function Hero() {
+  const isFrench = useLanguage() === "fr";
   return (
     <section className="relative overflow-hidden">
       {/* fond dégradé flou */}
@@ -230,31 +234,31 @@ function Hero() {
       <Container className="relative z-10 pb-14 pt-[116px] text-center sm:pt-[132px]">
         <span data-reveal="left" className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-[#fafaf9]/60 px-3.5 py-1.5 text-[11px] font-medium text-[#1c2233] shadow-[0_1px_8px_rgba(160,140,220,0.18)] backdrop-blur">
           <Sparkles className="h-3.5 w-3.5 text-[#9A78D0]" fill="currentColor" />
-          Supported by many international
+          {isFrench ? "Tous vos réseaux sociaux au même endroit" : "Supported by many social platforms"}
         </span>
 
         <h1 data-reveal="right"
           className="mx-auto mt-6 max-w-[820px] text-[40px] font-semibold leading-[1.06] tracking-[-0.04em] sm:text-[56px]"
           style={{ ...FONT, color: INK }}
         >
-          Don’t worry
+          {isFrench ? "Gardez le contrôle" : "Don’t worry"}
           <InlineIcon>
             <TrendingUp className="text-rose-300" />
           </InlineIcon>
-          about
+          {isFrench ? "de" : "about"}
           <br />
-          your posts
+          {isFrench ? "vos publications" : "your posts"}
           <InlineIcon>
             <Cloud className="text-sky-300" />
           </InlineIcon>
-          anymore.
+          {isFrench ? "sans effort." : "anymore."}
         </h1>
 
-        <p data-reveal="left" className="mx-auto mt-6 max-w-[520px] text-[13.5px] leading-[1.7] text-[#5d6170]">{BODY}</p>
+        <p data-reveal="left" className="mx-auto mt-6 max-w-[520px] text-[13.5px] leading-[1.7] text-[#5d6170]">{isFrench ? "Planifiez, créez et publiez vos contenus sur tous vos réseaux depuis un espace de travail unique." : BODY}</p>
 
         <div data-reveal="right" className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <PrimaryButton>Get Started</PrimaryButton>
-          <OutlineButton href="/how-we-works">How it works</OutlineButton>
+          <PrimaryButton>{isFrench ? "Commencer" : "Get started"}</PrimaryButton>
+          <OutlineButton href="/how-we-works">{isFrench ? "Comment ça marche" : "How it works"}</OutlineButton>
         </div>
 
         <div data-reveal="left" className="mx-auto mt-12 w-full max-w-[1200px]">
@@ -285,7 +289,8 @@ const positions = [
 ];
 
 function HowItWorks() {
-  return <section id="features" className="relative overflow-hidden bg-white py-16 sm:py-20 px-5">
+  const isFrench = useLanguage() === "fr";
+  const visibleSteps = isFrench ? [\n    { title: "Connectez vos réseaux", description: "Rassemblez vos comptes sociaux au même endroit.", color: "#e8f4ec" },\n    { title: "Planifiez vos contenus", description: "Organisez vos idées et créez un calendrier régulier.", color: "#eee9f8" },\n    { title: "Planifiez et publiez", description: "Publiez vos contenus au bon moment sur vos réseaux.", color: "#f8ece4" },\n    { title: "Suivez vos résultats", description: "Comprenez ce qui fonctionne grâce aux statistiques.", color: "#e7f0f8" },\n  ] : steps;\n  return <section id="features" className="relative overflow-hidden bg-white py-16 sm:py-20 px-5">
     <div className="relative mx-auto max-w-6xl">
       <div className="relative mx-auto h-auto max-w-[1000px] md:h-[850px]">
         {/* Fine dashed connector behind the cards; no background grid. */}
@@ -293,7 +298,7 @@ function HowItWorks() {
           <path className="stone-card-connector" d="M 300 110 C 450 130, 570 160, 700 245 S 550 430, 300 520 S 550 600, 700 680" fill="none" stroke="#c7c7c7" strokeWidth="1.5" strokeDasharray="7 7" strokeLinecap="round" />
         </svg>
         <div className="relative z-10">
-          {steps.map((step,i)=><div key={step.title} data-reveal={i % 2 === 0 ? "left" : "right"} className={`relative mx-auto mb-8 w-full max-w-[250px] transition-transform duration-300 hover:z-30 hover:scale-105 md:absolute md:mb-0 ${positions[i]}`} style={{rotate: i%2===0?"3deg":"-3deg"}}>
+          {visibleSteps.map((step,i)=><div key={step.title} data-reveal={i % 2 === 0 ? "left" : "right"} className={`relative mx-auto mb-8 w-full max-w-[250px] transition-transform duration-300 hover:z-30 hover:scale-105 md:absolute md:mb-0 ${positions[i]}`} style={{rotate: i%2===0?"3deg":"-3deg"}}>
             <div className="rounded-[22px] border border-neutral-100 bg-white p-2 shadow-[0px_10px_20px_0px_#D3D3D3]">
               <Pin className="mx-auto mb-4 h-7 w-7 text-neutral-500" />
               <div className="relative flex h-[185px] flex-col overflow-hidden rounded-[15px] border border-neutral-200 p-[13px]" style={{background:step.color}}>
@@ -331,6 +336,7 @@ function BestTimePreview({ compact = false }: { compact?: boolean }) {
 }
 
 function ActivityByDayPreview() {
+  const isFrench = useLanguage() === "fr";
   const chartRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -347,45 +353,43 @@ function ActivityByDayPreview() {
   const comments = [25, 40, 52, 30, 44, 20, 34];
   return <div ref={chartRef} className="mt-5">
     <div className="flex items-end justify-between gap-2">
-      {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((day,i) => <div key={day} className="flex flex-1 flex-col items-center gap-2">
+      {(isFrench ? ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"] : ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]).map((day,i) => <div key={day} className="flex flex-1 flex-col items-center gap-2">
         <div className="flex h-[170px] w-full items-end justify-center gap-[3px]">
           <span className="w-full max-w-[18px] rounded-t-[4px] bg-[#111] transition-[height] duration-700 ease-out" style={{height: visible ? values[i]+"%" : "0%", transitionDelay: i*70+"ms"}} />
           <span className="w-full max-w-[18px] rounded-t-[4px] bg-[#999] transition-[height] duration-700 ease-out" style={{height: visible ? comments[i]+"%" : "0%", transitionDelay: (i*70+100)+"ms"}} />
         </div><span className="text-[10px] font-medium text-[#777]">{day}</span>
       </div>)}
     </div>
-    <div className="mt-4 flex flex-wrap items-center justify-start gap-x-2 gap-y-2 border-t border-[#eee] pt-3 text-[11px] text-[#777]"><span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[3px] bg-[#111]"/>Reactions</span><span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[3px] bg-[#999]"/>Comments</span></div>
-    <div className="mt-3 rounded-xl bg-[#f7f7f7] px-3 py-2.5"><p className="text-[10px] text-[#777]">Most active day</p><p className="mt-1 text-[14px] font-semibold text-[#171717]">Wednesday</p></div>
+    <div className="mt-4 flex flex-wrap items-center justify-start gap-x-2 gap-y-2 border-t border-[#eee] pt-3 text-[11px] text-[#777]"><span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[3px] bg-[#111]"/>{isFrench ? "Réactions" : "Reactions"}</span><span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[3px] bg-[#999]"/>{isFrench ? "Commentaires" : "Comments"}</span></div>
+    <div className="mt-3 rounded-xl bg-[#f7f7f7] px-3 py-2.5"><p className="text-[10px] text-[#777]">{isFrench ? "Jour le plus actif" : "Most active day"}</p><p className="mt-1 text-[14px] font-semibold text-[#171717]">{isFrench ? "Mercredi" : "Wednesday"}</p></div>
   </div>;
 }
 
 
-function TrendsPreview() {
-  const [metric, setMetric] = useState<"reactions" | "comments" | "posts">("reactions");
+function TrendsPreview() {\n  const lang = useLanguage();\n  const isFrench = lang === "fr";\n  const [metric, setMetric] = useState<"reactions" | "comments" | "posts">("reactions");
   const [compare, setCompare] = useState(true);
-  const metrics = [{ key: "reactions" as const, label: "Reactions" }, { key: "comments" as const, label: "Comments" }, { key: "posts" as const, label: "Posts" }];
+  const metrics = [{ key: "reactions" as const, label: isFrench ? "Réactions" : "Reactions" }, { key: "comments" as const, label: isFrench ? "Commentaires" : "Comments" }, { key: "posts" as const, label: isFrench ? "Publications" : "Posts" }];
   const values = metric === "reactions" ? [24,38,31,55,42,68,61,83,72,96,88,112] : metric === "comments" ? [8,12,10,18,15,23,19,28,24,32,29,38] : [2,3,2,4,3,5,4,6,5,7,6,8];
   const chartData = values.map((value, i) => ({ label: String(i * 2 + 1), full: "Nov " + (i * 2 + 1), value, prev: Math.round(value * (0.65 + (i % 3) * 0.1)) }));
   const ink = insightInk(false);
-  return <TrendCard title="Trends" subtitle="Day-by-day performance · Last 30 days" metrics={metrics} metric={metric} onMetric={setMetric} metricAria="Metric to display" compare={compare} onCompare={setCompare} compareLabel="Compare" data={chartData} seriesLabel={metrics.find(m => m.key === metric)?.label ?? "Reactions"} prevLabel="Previous" ink={ink} isDark={false} locale="en-US" />;
+  return <TrendCard title={isFrench ? "Tendances" : "Trends"} subtitle={isFrench ? "Évolution quotidienne · 30 derniers jours" : "Day-by-day performance · Last 30 days"} metrics={metrics} metric={metric} onMetric={setMetric} metricAria={isFrench ? "Indicateur à afficher" : "Metric to display"} compare={compare} onCompare={setCompare} compareLabel={isFrench ? "Comparer" : "Compare"} data={chartData} seriesLabel={metrics.find(m => m.key === metric)?.label ?? (isFrench ? "Réactions" : "Reactions")} prevLabel={isFrench ? "Précédent" : "Previous"} ink={ink} isDark={false} locale={isFrench ? "fr-FR" : "en-US"} />;
 }
 
-function Features() {
-  return (
+function Features() {\n  const isFrench = useLanguage() === "fr";\n  return (
     <section className="pt-20 sm:pt-24">
       <Container className="!max-w-[1400px] space-y-20 sm:space-y-24">
         <div className="grid items-center gap-10 md:grid-cols-[minmax(0,3fr)_minmax(240px,0.55fr)] md:gap-10">
           <div data-reveal="left" className="min-w-0 overflow-hidden rounded-[22px] border border-[#e5e5e5] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)]">
             <BestTimePreview compact />
           </div>
-          <FeatureText title={<>Find your best time to post</>} />
+          <FeatureText title={<> {useLanguage() === "fr" ? "Trouvez le meilleur moment pour publier" : "Find your best time to post"} </>} />
         </div>
 
         <div className="grid items-center gap-10 md:grid-cols-[minmax(240px,0.55fr)_minmax(0,3fr)] md:gap-12">
-          <div className="order-2 md:order-1"><FeatureText title={<>Understand your activity by day</>} reveal="left" /></div>
+          <div className="order-2 md:order-1"><FeatureText title={<> {useLanguage() === "fr" ? "Comprenez votre activité au quotidien" : "Understand your activity by day"} </>} reveal="left" /></div>
           <div data-reveal="right" className="order-1 md:order-2 min-w-0 overflow-hidden">
             <div className="rounded-[22px] border border-[#e5e5e5] bg-white p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)] sm:p-6">
-              <div className="flex items-start justify-between"><div><p className="text-[13px] font-semibold text-[#171717]">Activity by Day</p><p className="mt-1 text-[11px] text-[#777]">Engagement this week</p></div><span className="text-[11px] text-[#777]">Last 7 days</span></div>
+              <div className="flex items-start justify-between"><div><p className="text-[13px] font-semibold text-[#171717]">{isFrench ? "Activité par jour" : "Activity by Day"}</p><p className="mt-1 text-[11px] text-[#777]">Engagement this week</p></div><span className="text-[11px] text-[#777]">Last 7 days</span></div>
               <ActivityByDayPreview />
             </div>
           </div>
@@ -395,7 +399,7 @@ function Features() {
           <div data-reveal="left" className="min-w-0 overflow-hidden rounded-[22px] border border-[#e5e5e5] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)]">
             <TrendsPreview />
           </div>
-          <FeatureText title={<>Trends</>} />
+          <FeatureText title={<> {useLanguage() === "fr" ? "Tendances" : "Trends"} </>} />
         </div>
 
         <div className="h-px w-full bg-[#e0e0dd]" />
@@ -404,18 +408,17 @@ function Features() {
   );
 }
 
-function Testimonials() {
-  return (
+function Testimonials() {\n  const isFrench = useLanguage() === "fr";\n  return (
     <section className="pt-24 sm:pt-32">
       <Container className="!max-w-[1400px]">
         <div className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div data-reveal="left" className="max-w-[620px]">
             <h2 className="text-[34px] font-semibold leading-tight tracking-[-0.04em] text-[#171717] sm:text-[44px]">
-              Your entire week,
-              <br className="hidden sm:block" /> at a glance.
+              {isFrench ? "Toute votre semaine," : "Your entire week,"}
+              <br className="hidden sm:block" /> {isFrench ? "en un coup d’œil." : "at a glance."}
             </h2>
             <p className="mt-4 max-w-[500px] text-[14px] leading-6 text-neutral-500">
-              Keep every channel organized. Plan ahead, spot gaps and make your publishing workflow feel effortless.
+              {isFrench ? "Gardez chaque réseau organisé. Anticipez, repérez les créneaux libres et simplifiez votre rythme de publication." : "Keep every channel organised. Plan ahead, spot gaps and make your publishing workflow feel effortless."}
             </p>
           </div>
         </div>
@@ -427,8 +430,7 @@ function Testimonials() {
   );
 }
 
-function Cta() {
-  return (
+function Cta() {\n  const isFrench = useLanguage() === "fr";\n  return (
     <section
       className="relative mx-auto w-full max-w-[1176px] overflow-hidden rounded-[28px] px-6 pb-24 pt-20 text-center sm:rounded-[36px] sm:pb-[120px] sm:pt-[104px]"
       style={{
@@ -442,20 +444,20 @@ function Cta() {
         className="mx-auto max-w-[820px] text-[clamp(28px,3vw,36px)] font-medium leading-[1.1] tracking-[-0.035em] text-white"
         style={FONT}
       >
-        Ready to take control of your social media?
+        {isFrench ? "Prêt à reprendre le contrôle de vos réseaux sociaux ?" : "Ready to take control of your social media?"}
       </h2>
       <p
         data-reveal="right"
         className="mx-auto mt-4 max-w-[430px] text-[14px] leading-[1.6] text-[#8a8f96] sm:text-[15px]"
       >
-        Plan, create and publish across every channel — all from one clear workspace.
+        {isFrench ? "Planifiez, créez et publiez sur tous vos réseaux depuis un espace unique." : "Plan, create and publish across every channel — all from one clear workspace."}
       </p>
       <div data-reveal="left" className="mt-8 flex justify-center">
         <a
           href="/signup"
           className="inline-flex h-[40px] items-center justify-center rounded-[10px] bg-white px-5 text-[14px] font-medium text-[#111111] transition-transform hover:-translate-y-0.5"
         >
-          Start for free
+          {isFrench ? "Commencer gratuitement" : "Start for free"}
         </a>
       </div>
     </section>
@@ -522,7 +524,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col-reverse gap-5 border-t border-[#e0e0dd] pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <span className="text-[12px] text-[#777]">© {new Date().getFullYear()} {BRAND_COPY}. All rights reserved.</span>
+          <span className="text-[12px] text-[#777]">© {new Date().getFullYear()} {BRAND_COPY}. {isFrench ? "Tous droits réservés." : "All rights reserved."}</span>
           <div className="flex items-center gap-5">
             {FOOTER_SOCIALS.map((s) => (
               <a
@@ -544,8 +546,7 @@ export function Footer() {
 }
 
 
-function LandingFooter() {
-  const columns = [
+function LandingFooter() {\n  const isFrench = useLanguage() === "fr";\n  const columns = isFrench ? [\n    { title: "Produit", links: [{ label: "Fonctionnalités", href: "#features" }, { label: "Comment ça marche", href: "/how-we-works" }, { label: "Tarifs", href: "/pricing" }] },\n    { title: "Assistance", links: [{ label: "FAQ", href: "/faq" }, { label: "Connexion", href: "/signin" }, { label: "Commencer", href: "/signup" }] },\n  ] : [
     {
       title: "Product",
       links: [
@@ -610,7 +611,7 @@ function LandingFooter() {
         <span className="text-[12.5px] text-[#6b7078]">
           © {new Date().getFullYear()} {BRAND_COPY}. All rights reserved.
         </span>
-        <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-2">
+        <nav aria-label={isFrench ? "Mentions légales" : "Legal"} className="flex flex-wrap gap-x-6 gap-y-2">
           {legal.map((link) => (
             <a
               key={link.label}
