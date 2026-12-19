@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
-import { Icon as IconifyIcon } from "@iconify/react";
 import { useDialog } from "../hooks/useDialog";
 import { createPortal } from "react-dom";
 import { useTheme } from "../hooks/useTheme";
@@ -14,27 +13,15 @@ import NewPostModal, {
 } from "../components/Newpostmodal";
 import HelpChatButton from "../components/Helpchatbutton";
 import {
-  ZapierIcon,
   ClaudeIcon,
   ChatGPTIcon,
   GrokIcon,
   PerplexityIcon,
-  NotionIcon,
   GoogleIcon,
-  N8nIcon,
   DropboxIcon,
   GoogleDriveIcon,
-  GoogleCalendarIcon,
   CanvaIcon,
-  FacebookIcon,
-  TikTokIcon,
-  LinkedInIcon,
-  SlackIcon,
-  MicrosoftIcon,
-  FigmaIcon,
-  MCPIcon,
 } from "../components/IntegrationIcons";
-import { navigateToSettingsSection } from "../utils/settingsNavigation";
 import {
   getCanvaAuthUrl,
   getCanvaStatus,
@@ -408,7 +395,7 @@ function GooglePhotosIcon({ className }: { className?: string }) {
    DATA
 ============================================================ */
 
-type IntegrationKind = "native" | "channels" | "mcp" | "coming";
+type IntegrationKind = "native" | "mcp";
 
 type IntegrationCardData = {
   title: string;
@@ -420,9 +407,6 @@ type IntegrationCardData = {
 const INTEGRATION_CATEGORIES = [
   "IA & assistants",
   "Création & médias",
-  "Analytics & commerce",
-  "Productivité & équipe",
-  "Automatisation & contenu",
 ] as const;
 
 const INTEGRATIONS: IntegrationCardData[] = [
@@ -435,74 +419,19 @@ const INTEGRATIONS: IntegrationCardData[] = [
   { title: "Google Drive", category: "Création & médias", kind: "native", body: "Retrouvez vos fichiers et médias Drive dans votre bibliothèque." },
   { title: "Google Photos", category: "Création & médias", kind: "native", body: "Importez vos photos et vidéos depuis votre photothèque Google." },
   { title: "Dropbox", category: "Création & médias", kind: "native", body: "Accédez à vos médias Dropbox sans quitter Stone." },
-  { title: "Adobe Express", category: "Création & médias", kind: "coming", body: "Retrouvez vos créations Adobe Express dans votre calendrier éditorial." },
-  { title: "OneDrive", category: "Création & médias", kind: "coming", body: "Synchronisez les fichiers de votre espace Microsoft." },
-  { title: "SharePoint", category: "Création & médias", kind: "coming", body: "Partagez les bibliothèques et médias de votre organisation." },
-  { title: "Figma", category: "Création & médias", kind: "coming", body: "Récupérez les visuels et ressources de vos projets design." },
-  { title: "Google Analytics 4", category: "Analytics & commerce", kind: "coming", body: "Reliez les publications aux visites et conversions de votre site." },
-  { title: "Shopify", category: "Analytics & commerce", kind: "coming", body: "Mesurez les ventes et campagnes liées à vos contenus sociaux." },
-  { title: "WooCommerce", category: "Analytics & commerce", kind: "coming", body: "Suivez les conversions de votre boutique WordPress." },
-  { title: "Bitly", category: "Analytics & commerce", kind: "coming", body: "Suivez les clics et performances des liens partagés." },
-  { title: "HubSpot", category: "Analytics & commerce", kind: "coming", body: "Reliez vos contenus aux leads et au parcours client." },
-  { title: "Meta Ads", category: "Analytics & commerce", kind: "coming", body: "Rapprochez les résultats organiques et publicitaires Meta." },
-  { title: "TikTok Ads", category: "Analytics & commerce", kind: "coming", body: "Comparez les performances organiques et sponsorisées TikTok." },
-  { title: "LinkedIn Campaign Manager", category: "Analytics & commerce", kind: "coming", body: "Suivez les résultats de vos campagnes LinkedIn." },
-  { title: "Notion", category: "Productivité & équipe", kind: "coming", body: "Transformez vos pages et calendriers éditoriaux en idées Stone." },
-  { title: "Slack", category: "Productivité & équipe", kind: "coming", body: "Recevez les alertes, validations et rapports dans vos canaux d'équipe." },
-  { title: "Microsoft Teams", category: "Productivité & équipe", kind: "coming", body: "Partagez les notifications et validations avec vos collaborateurs." },
-  { title: "Google Calendar", category: "Productivité & équipe", kind: "coming", body: "Synchronisez votre calendrier éditorial avec vos rendez-vous." },
-  { title: "Outlook Calendar", category: "Productivité & équipe", kind: "coming", body: "Retrouvez votre planning Stone dans Microsoft 365." },
-  { title: "Zapier", category: "Automatisation & contenu", kind: "coming", body: "Déclenchez des automatisations Stone dans des milliers d'applications." },
-  { title: "Make", category: "Automatisation & contenu", kind: "coming", body: "Construisez des scénarios visuels entre Stone et vos outils." },
-  { title: "n8n", category: "Automatisation & contenu", kind: "coming", body: "Orchestrez des workflows avancés avec vos propres automatisations." },
-  { title: "WordPress", category: "Automatisation & contenu", kind: "coming", body: "Transformez vos nouveaux articles en contenus sociaux." },
-  { title: "RSS", category: "Automatisation & contenu", kind: "coming", body: "Surveillez vos flux et détectez automatiquement les nouveaux articles." },
-  { title: "Mailchimp", category: "Automatisation & contenu", kind: "coming", body: "Coordonnez vos publications sociales et newsletters." },
-  { title: "Brevo", category: "Automatisation & contenu", kind: "coming", body: "Reliez vos campagnes sociales à vos campagnes email." },
-  { title: "API & Webhooks", category: "Automatisation & contenu", kind: "coming", body: "Connectez vos propres outils et déclenchez des événements Stone." },
 ];
 
 const ICONS: Record<string, (props: { className?: string }) => ReactElement | null> = {
-  Zapier: ZapierIcon,
   Claude: ClaudeIcon,
   ChatGPT: ChatGPTIcon,
   Grok: GrokIcon,
   Perplexity: PerplexityIcon,
-  Notion: NotionIcon,
-  Google: GoogleIcon,
-  n8n: N8nIcon,
   Dropbox: DropboxIcon,
   Canva: CanvaIcon,
   "Google Drive": GoogleDriveIcon,
   "Google Photos": GooglePhotosIcon,
-  "Google Calendar": GoogleCalendarIcon,
-  "Meta Ads": FacebookIcon,
-  "TikTok Ads": TikTokIcon,
-  "LinkedIn Campaign Manager": LinkedInIcon,
-  Slack: SlackIcon,
-  "Microsoft Teams": MicrosoftIcon,
-  Figma: FigmaIcon,
   Gemini: GoogleIcon,
-  "API & Webhooks": MCPIcon,
 };
-
-const ICONIFY_ICONS: Record<string, string> = {
-  "Adobe Express": "logos:adobe-express",
-  OneDrive: "logos:microsoft-onedrive",
-  SharePoint: "logos:microsoft-sharepoint",
-  "Google Analytics 4": "logos:google-analytics",
-  Shopify: "logos:shopify",
-  WooCommerce: "logos:woocommerce-icon",
-  Bitly: "logos:bitly",
-  HubSpot: "logos:hubspot",
-  "Outlook Calendar": "logos:microsoft-outlook",
-  Make: "simple-icons:make",
-  WordPress: "logos:wordpress-icon",
-  RSS: "lucide:rss",
-  Mailchimp: "logos:mailchimp",
-  Brevo: "simple-icons:brevo",
-};
-
 type View = "connected" | "catalog";
 const MCP_ENDPOINT = "https://stone-mcp.onrender.com/mcp";
 
@@ -586,11 +515,7 @@ function IntegrationCard({
         {Icon ? (
           <Icon className={isConnectedRow ? "h-6 w-6 sm:h-7 sm:w-7" : "h-6 w-6"} />
         ) : (
-          <IconifyIcon
-            icon={ICONIFY_ICONS[data.title] || "lucide:plug"}
-            className={isConnectedRow ? "h-6 w-6 sm:h-7 sm:w-7" : "h-6 w-6"}
-            aria-hidden="true"
-          />
+          <PlugIcon />
         )}
       </div>
 
@@ -734,11 +659,9 @@ function IntegrationCard({
           aria-label={
             service?.onConnect
               ? `Connecter ${data.title}`
-              : data.kind === "channels"
-                ? `Gérer ${data.title} dans Canaux`
-                : data.kind === "mcp"
-                  ? "Copier l'adresse MCP de Stone"
-                  : `${data.title} bientôt disponible`
+              : data.kind === "mcp"
+                ? "Copier l'adresse MCP de Stone"
+                : `Connecter ${data.title}`
           }
           className={[
             "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors disabled:cursor-default active:scale-90",
@@ -1198,11 +1121,6 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
   const installed = INTEGRATIONS.filter(
     (item) => isServiceConnected(item)
   );
-  // Les actions de catalogue réutilisent la navigation et les connexions existantes.
-  const handleManageChannels = useCallback(
-    () => navigateToSettingsSection("channels"),
-    []
-  );
   const handleCopyMcpUrl = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(MCP_ENDPOINT);
@@ -1210,11 +1128,8 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       console.error("Unable to copy the Stone MCP URL:", error);
     }
   }, []);
-  const getCatalogAction = (item: IntegrationCardData) => {
-    if (item.kind === "channels") return handleManageChannels;
-    if (item.kind === "mcp") return handleCopyMcpUrl;
-    return undefined;
-  };
+  const getCatalogAction = (item: IntegrationCardData) =>
+    item.kind === "mcp" ? handleCopyMcpUrl : undefined;
 
   const catalogCategories = INTEGRATION_CATEGORIES.map((category) => ({
     category,
