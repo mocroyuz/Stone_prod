@@ -404,11 +404,6 @@ type IntegrationCardData = {
   kind: IntegrationKind;
 };
 
-const INTEGRATION_CATEGORIES = [
-  "IA & assistants",
-  "Création & médias",
-] as const;
-
 const INTEGRATIONS: IntegrationCardData[] = [
   { title: "ChatGPT", category: "IA & assistants", kind: "mcp", body: "Accédez à vos workspaces Stone depuis un assistant compatible MCP." },
   { title: "Claude", category: "IA & assistants", kind: "mcp", body: "Analysez vos contenus et pilotez Stone depuis Claude via MCP." },
@@ -432,11 +427,8 @@ const ICONS: Record<string, (props: { className?: string }) => ReactElement | nu
   "Google Photos": GooglePhotosIcon,
   Gemini: GoogleIcon,
 };
-type View = "connected" | "catalog";
 const MCP_ENDPOINT = "https://stone-mcp.onrender.com/mcp";
 
-/** Nombre de services dont l'état de connexion est vérifié au chargement. */
-const STATUS_CHECK_COUNT = 4;
 
 /* ============================================================
    CARD
@@ -704,10 +696,6 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
   const { isFavorite, toggle: toggleFavorite } = useFavorites();
   const saved = isFavorite(PAGE_ROUTE);
 
-  const [query, setQuery] = useState("");
-  // Choix explicite de l'utilisateur ; sinon la vue dépend des apps connectées.
-  const [chosenView, setChosenView] = useState<View | null>(null);
-  const [settledChecks, setSettledChecks] = useState(0);
 
   const [isNewPostOpen, setIsNewPostOpen] = useState(false);
 
@@ -748,9 +736,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
           );
         }
       })
-      .finally(() => {
-        if (active) setSettledChecks((count) => count + 1);
-      });
+;
 
     return () => {
       active = false;
@@ -774,9 +760,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
           );
         }
       })
-      .finally(() => {
-        if (active) setSettledChecks((count) => count + 1);
-      });
+;
 
     return () => {
       active = false;
@@ -799,9 +783,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
           );
         }
       })
-      .finally(() => {
-        if (active) setSettledChecks((count) => count + 1);
-      });
+;
 
     return () => {
       active = false;
@@ -824,31 +806,13 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
           );
         }
       })
-      .finally(() => {
-        if (active) setSettledChecks((count) => count + 1);
-      });
+;
 
     return () => {
       active = false;
     };
   }, []);
 
-  const needle = query.trim().toLowerCase();
-  const connectionState: Record<string, boolean> = {
-    Canva: canvaConnected,
-    Dropbox: dropboxConnected,
-    "Google Drive": gdriveConnected,
-    "Google Photos": gphotosConnected,
-  };
-
-  const matchesSearch = (item: IntegrationCardData): boolean =>
-    needle.length === 0 ||
-    `${item.title} ${item.category} ${item.body}`.toLowerCase().includes(needle);
-
-  const visible = INTEGRATIONS.filter(matchesSearch);
-  const hasActiveSearch = needle.length > 0;
-
-  const resetSearch = () => setQuery("");
 
   const handleBottomBarChange = (id: BottomBarTab) => {
     switch (id) {
@@ -1125,12 +1089,6 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
     },
   };
 
-  const isServiceConnected = (item: IntegrationCardData): boolean =>
-    connectionState[item.title] === true;
-
-  const installed = INTEGRATIONS.filter(
-    (item) => isServiceConnected(item)
-  );
   const handleCopyMcpUrl = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(MCP_ENDPOINT);
@@ -1140,24 +1098,6 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
   }, []);
   const getCatalogAction = (item: IntegrationCardData) =>
     item.kind === "mcp" ? handleCopyMcpUrl : undefined;
-
-  const catalogCategories = INTEGRATION_CATEGORIES.map((category) => ({
-    category,
-    items: visible.filter((item) => item.category === category),
-  })).filter((group) => group.items.length > 0);
-
-  // Vue affichée : apps connectées s'il y en a, sinon le catalogue.
-  // Tant que l'état de connexion n'est pas connu, on n'affiche rien de trompeur.
-  const checksDone = settledChecks >= STATUS_CHECK_COUNT;
-  const hasConnected = installed.length > 0;
-  const view: View | null =
-    chosenView === "catalog"
-      ? "catalog"
-      : !checksDone && chosenView === null
-        ? null
-        : hasConnected
-          ? "connected"
-          : "catalog";
 
   const PageContainer = embedded ? "div" : "main";
 
@@ -1211,245 +1151,90 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                   ].join(" "),
             ].join(" ")}
           >
-            {!embedded && (
-              <header className="flex min-w-0 shrink-0 items-center justify-between gap-3">
-              <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-2.5">
-                <span
-                  className={[
-                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border sm:h-9 sm:w-9",
-                    isDark
-                      ? "border-white/[0.07] bg-white/[0.04] text-neutral-400"
-                      : "border-black/[0.06] bg-white text-neutral-500",
-                  ].join(" ")}                >
-                  <PlugIcon />
-                </span>
-                <div className="min-w-0">
-                  <h1
+            <section
+              aria-hidden="true"
+              className={[
+                "relative mb-9 h-[176px] overflow-hidden rounded-[24px] border sm:mb-10 sm:h-[210px]",
+                isDark
+                  ? "border-white/[0.08] bg-gradient-to-br from-[#1f3854] via-[#263e5a] to-[#182b40]"
+                  : "border-[#d7e6f5] bg-gradient-to-br from-[#d6e8fa] via-[#b9d5f1] to-[#e8f2fc]",
+              ].join(" ")}
+            >
+              <div className="pointer-events-none absolute -left-16 -top-20 h-64 w-64 rounded-full bg-white/25 blur-3xl" />
+              <div className="pointer-events-none absolute -right-10 -bottom-24 h-64 w-64 rounded-full bg-sky-300/25 blur-3xl" />
+              <div className="relative flex h-full flex-col justify-center gap-4 overflow-hidden py-5">
+                {[
+                  ["Canva", "Dropbox", "Google Drive", "Gemini", "Claude", "Perplexity", "Grok", "ChatGPT", "Google Photos"],
+                  ["ChatGPT", "Claude", "Canva", "Google Photos", "Dropbox", "Gemini", "Google Drive", "Grok", "Perplexity"],
+                ].map((row, rowIndex) => (
+                  <div
+                    key={rowIndex}
                     className={[
-                      "truncate text-[19px] font-semibold tracking-[-0.03em] sm:text-[16px]",
-                      strongClass(isDark),
+                      "flex w-max items-center gap-4 sm:gap-5",
+                      rowIndex === 1 ? "translate-x-8 sm:translate-x-12" : "-translate-x-5",
                     ].join(" ")}
                   >
-                    Integrations
-                  </h1>
-                  <p
-                    className={[
-                      "mt-0.5 truncate text-[12px] sm:text-[11px]",
-                      mutedClass(isDark),
-                    ].join(" ")}
-                  >
-                    Connect your favorite tools and services.
-                  </p>
-                </div>
+                    {row.map((name, index) => {
+                      const Icon = ICONS[name];
+                      return (
+                        <div
+                          key={`${name}-${rowIndex}-${index}`}
+                          className={[
+                            "flex h-12 w-12 shrink-0 items-center justify-center rounded-[13px] border shadow-[0_2px_6px_rgba(15,23,42,0.07)] sm:h-[58px] sm:w-[58px]",
+                            isDark ? "border-white/20 bg-white/[0.92]" : "border-white/90 bg-white/95",
+                          ].join(" ")}
+                        >
+                          {Icon && <Icon className="h-7 w-7 sm:h-8 sm:w-8" />}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
               </div>
+            </section>
 
-              <button
-                type="button"
-                aria-label={saved ? "Remove from favorites" : "Add to favorites"}
-                aria-pressed={saved}
-                title={saved ? "Remove from favorites" : "Add to favorites"}
-                onClick={() => toggleFavorite(PAGE_ROUTE)}
-                className={[
-                  "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors motion-reduce:transition-none sm:h-9 sm:w-9",
-                  focusRingClass(isDark),
-                  mutedClass(isDark),
-                  isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.04]",
-                ].join(" ")}
-              >
-                <BookmarkIcon className="h-5 w-5" filled={saved} />
-              </button>
+            <header className="flex min-w-0 items-start justify-between gap-4">
+              <div className="min-w-0">
+                <h1 className={["text-[20px] font-semibold tracking-[-0.035em] sm:text-[22px]", strongClass(isDark)].join(" ")}>
+                  Browse integrations
+                </h1>
+                <p className={["mt-2 max-w-[850px] text-[14px] leading-6 sm:text-[15px] sm:leading-7", mutedClass(isDark)].join(" ")}>
+                  Connect the tools you use to create and import content into Stone. Your connected apps will appear here.
+                </p>
+              </div>
+              {!embedded && (
+                <button
+                  type="button"
+                  aria-label={saved ? "Remove from favorites" : "Add to favorites"}
+                  aria-pressed={saved}
+                  title={saved ? "Remove from favorites" : "Add to favorites"}
+                  onClick={() => toggleFavorite(PAGE_ROUTE)}
+                  className={[
+                    "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors motion-reduce:transition-none",
+                    focusRingClass(isDark),
+                    mutedClass(isDark),
+                    isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.04]",
+                  ].join(" ")}
+                >
+                  <BookmarkIcon className="h-[18px] w-[18px]" filled={saved} />
+                </button>
+              )}
             </header>
 
-            )}
-
-            {/* CHARGEMENT — état de connexion en cours de vérification */}
-            {view === null && (
-              <p
-                role="status"
-                className={["mt-6 text-[13px]", mutedClass(isDark)].join(" ")}
-              >
-                Chargement des intégrations…
-              </p>
-            )}
-
-            {/* APPS CONNECTÉES — vue par défaut quand au moins une app est connectée */}
-            {view === "connected" && (
-              <section className={embedded ? "mt-0" : "mt-6"}>
-                <div className="mb-2 flex items-center justify-between gap-3">
-                  <p className={["text-[13px]", mutedClass(isDark)].join(" ")}>
-                    {installed.length === 1
-                      ? "1 app connectée"
-                      : `${installed.length} apps connectées`}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setChosenView("catalog")}
-                    className={[
-                      "inline-flex h-8 items-center gap-1 rounded-full border px-3 text-[12px] font-medium transition-colors",
-                      focusRingClass(isDark),
-                      isDark
-                        ? "border-white/[0.12] text-neutral-200 hover:bg-white/[0.06]"
-                        : "border-black/[0.1] bg-white text-neutral-800 hover:bg-black/[0.03]",
-                    ].join(" ")}
-                  >
-                    Catalogue
-                    <ChevronRightIcon className="h-4 w-4" />
-                  </button>
-                </div>
-                <div>
-                  {installed.map((card) => (
-                    <IntegrationCard
-                      key={card.title}
-                      data={card}
-                      isDark={isDark}
-                      service={services[card.title]}
-                      variant="connected"
-                    />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* CATALOGUE — affiché quand aucune app n'est connectée, ou sur demande */}
-            {view === "catalog" && (
-              <>
-                {/* SEARCH — largeur complète */}
-                <div className={embedded ? "mt-0" : "mt-7 sm:mt-8"}>
-                  <label
-                    className={[
-                      "flex h-11 w-full items-center gap-3 rounded-full border px-4 transition",
-                      "focus-within:ring-2",
-                      isDark
-                        ? "border-white/[0.12] bg-white/[0.035] text-neutral-400 focus-within:ring-white/20"
-                        : "border-black/[0.12] bg-white text-neutral-500 focus-within:ring-black/10",
-                    ].join(" ")}
-                  >
-                    <SearchIcon />
-                    <input
-                      type="search"
-                      value={query}
-                      onChange={(event) => setQuery(event.target.value)}
-                      placeholder="Rechercher des intégrations"
-                      aria-label="Rechercher des intégrations"
-                      className={[
-                        "w-full min-w-0 bg-transparent text-[14px] outline-none placeholder:text-inherit",
-                        "[&::-webkit-search-cancel-button]:appearance-none",
-                        isDark ? "text-white" : "text-neutral-900",
-                      ].join(" ")}
-                    />
-                  </label>
-                </div>
-
-                {/* INSTALLÉS */}
-                <section className="mt-7 sm:mt-8">
-                  <div className="mb-4 flex items-center justify-between gap-3 sm:mb-5">
-                    <h2 className={["flex items-center gap-1.5 text-[16px] font-semibold tracking-[-0.025em] sm:text-[17px]", strongClass(isDark)].join(" ")}>
-                      Installés
-                      <span className={mutedClass(isDark)}><ChevronRightIcon /></span>
-                    </h2>
-                    {hasConnected && (
-                      <button
-                        type="button"
-                        onClick={() => setChosenView("connected")}
-                        className={[
-                          "inline-flex h-8 items-center gap-1 rounded-full px-3 text-[12px] font-medium transition-colors",
-                          focusRingClass(isDark),
-                          isDark
-                            ? "text-neutral-300 hover:bg-white/[0.07]"
-                            : "text-neutral-600 hover:bg-black/[0.05]",
-                        ].join(" ")}
-                      >
-                        Gérer les apps connectées
-                        <ChevronRightIcon className="h-4 w-4" />
-                      </button>
-                    )}
-                  </div>
-                  {hasConnected ? (
-                    <div className="flex flex-wrap items-center gap-2.5 pb-6 sm:gap-3">
-                      {installed.map((item) => {
-                        const Icon = ICONS[item.title];
-                        return (
-                          <div
-                            key={item.title}
-                            tabIndex={0}
-                            aria-label={item.title}
-                            className="group relative outline-none"
-                          >
-                            <div
-                              className={[
-                                "flex h-11 w-11 items-center justify-center rounded-xl transition-all duration-200 ease-out group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5",
-                                isDark
-                                  ? "bg-[#202024] group-hover:bg-[#2a2a2f]"
-                                  : "bg-neutral-100 group-hover:bg-neutral-200/70",
-                              ].join(" ")}
-                            >
-                              {Icon && <Icon className="h-6 w-6" />}
-                            </div>
-                            <span
-                              className={[
-                                "pointer-events-none absolute left-1/2 top-full z-10 mt-1.5 -translate-x-1/2 translate-y-[-3px] whitespace-nowrap text-[13px] font-bold tracking-[-0.01em] opacity-0 transition-all duration-200 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100",
-                                strongClass(isDark),
-                              ].join(" ")}
-                            >
-                              {item.title}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <p className={["text-[13px]", mutedClass(isDark)].join(" ")}>
-                      Vos apps connectées apparaîtront ici.
-                    </p>
-                  )}
-                </section>
-
-                {catalogCategories.map(({ category, items }) => (
-                  <section key={category} className="mt-7 sm:mt-8">
-                    <h2 className={["mb-2.5 flex items-center gap-1 text-[16px] font-semibold tracking-[-0.025em] sm:text-[17px]", strongClass(isDark)].join(" ")}>
-                      {category}
-                      <span className={mutedClass(isDark)}><ChevronRightIcon /></span>
-                    </h2>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:gap-6">
-                      {items.map((card) => (
-                        <IntegrationCard
-                          key={card.title}
-                          data={card}
-                          isDark={isDark}
-                          service={services[card.title]}
-                          onAction={getCatalogAction(card)}
-                        />
-                      ))}
-                    </div>
-                  </section>
+            <section className="mt-7 sm:mt-8">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:gap-6">
+                {INTEGRATIONS.map((card) => (
+                  <IntegrationCard
+                    key={card.title}
+                    data={card}
+                    isDark={isDark}
+                    service={services[card.title]}
+                    onAction={getCatalogAction(card)}
+                  />
                 ))}
-
-                {visible.length === 0 && (
-                  <div className={[
-                    "mt-8 flex min-h-[180px] flex-col items-center justify-center gap-3 rounded-2xl border px-4 py-10 text-center",
-                    panelSurfaceClass(isDark),
-                  ].join(" ")}>
-                    <p className={["text-[13px]", mutedClass(isDark)].join(" ")}>
-                      Aucune intégration ne correspond à votre recherche.
-                    </p>
-                    {hasActiveSearch && (
-                      <button
-                        type="button"
-                        onClick={resetSearch}
-                        className={[
-                          "rounded-full border px-4 py-2 text-[12px] font-semibold transition",
-                          focusRingClass(isDark),
-                          isDark ? "border-white/10 text-white hover:bg-white/[0.07]" : "border-black/10 text-neutral-900 hover:bg-neutral-100",
-                        ].join(" ")}
-                      >
-                        Effacer la recherche
-                      </button>
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-          </div>
+              </div>
+            </section>
+          </div>          </div>
         </div>
       </div>
 
