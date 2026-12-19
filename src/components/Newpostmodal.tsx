@@ -5150,7 +5150,7 @@ export default function NewPostModal({
                     setShowActionMenu((v) => !v);
                   }
                 }}
-                className={["flex items-center gap-2 px-4 py-2.5 text-[13.5px] font-semibold transition", textPrimary, isDark ? "hover:bg-white/5" : "hover:bg-black/5"].join(" ")}
+                className={["flex cursor-pointer items-center gap-2 px-4 py-2.5 text-[13.5px] font-semibold transition", textPrimary, isDark ? "hover:bg-white/5" : "hover:bg-black/5"].join(" ")}
               >
                 <CalendarClock className={["h-4 w-4", textSecondary].join(" ")} />
                 <span>{footerLabel}</span>
@@ -5185,7 +5185,7 @@ export default function NewPostModal({
                       role="menuitemradio"
                       aria-checked={isSelected}
                       onClick={() => selectAction(id)}
-                      className={["flex w-full items-start gap-2 rounded-lg px-3 py-2.5 text-left transition", isSelected ? `${accentBg} ${accentText}` : isDark ? "text-neutral-200 hover:bg-white/5" : "text-neutral-700 hover:bg-black/[0.04]"].join(" ")}
+                      className={["flex w-full cursor-pointer items-start gap-2 rounded-lg px-3 py-2.5 text-left transition", isSelected ? `${accentBg} ${accentText}` : isDark ? "text-neutral-200 hover:bg-white/5" : "text-neutral-700 hover:bg-black/[0.04]"].join(" ")}
                     >
                       <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center">
                         {isSelected && <Check className={["h-4 w-4", accentCheck].join(" ")} strokeWidth={3} />}
