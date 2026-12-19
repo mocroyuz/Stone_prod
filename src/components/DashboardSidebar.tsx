@@ -163,7 +163,7 @@ const COPY: Record<Lang, Copy> = {
       community: "Community",
       teamCommunity: "Team community",
       channels: "Channels",
-      insights: "Insights",
+      insights: "Statistiques",
       integrations: "Integrations",
     },
     badges: { new: "New", soon: "Soon" },
@@ -176,8 +176,8 @@ const COPY: Record<Lang, Copy> = {
     },
     menu: {
       settings: "Settings",
-      invites: "Invites",
-      workspaceSettings: "Espace de travail",
+      invites: "Invitations",
+      workspaceSettings: "Workspace",
       channels: "Channels",
       plansBilling: "Plans and Billing",
       helpSupport: "Help & Support",
@@ -229,7 +229,7 @@ const COPY: Record<Lang, Copy> = {
     nav: {
       home: "Accueil",
       workspace: "Espace d’équipe",
-      publish: "Calendar",
+      publish: "Calendrier",
       teamCalendar: "Calendrier d’équipe",
       create: "Créer",
       community: "Communauté",
