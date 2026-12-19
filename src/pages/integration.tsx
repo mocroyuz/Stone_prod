@@ -778,6 +778,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
         setCanvaConnected(status.connected);
       })
       .catch((error: unknown) => {
+        console.warn("[Stone] Could not check Canva connection:", error);
         if (active) {
           setCanvaError(
             lang === "fr" ? "Impossible de vérifier la connexion Canva." : "Could not check the Canva connection."
@@ -802,6 +803,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
         setDropboxConnected(status.connected);
       })
       .catch((error: unknown) => {
+        console.warn("[Stone] Could not check Dropbox connection:", error);
         if (active) {
           setDropboxError(
             lang === "fr" ? "Impossible de vérifier la connexion Dropbox." : "Could not check the Dropbox connection."
@@ -825,6 +827,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
         if (active) setGdriveConnected(status.connected);
       })
       .catch((error: unknown) => {
+        console.warn("[Stone] Could not check Google Drive connection:", error);
         if (active) {
           setGdriveError(
             lang === "fr" ? "Impossible de vérifier la connexion Google Drive." : "Could not check the Google Drive connection."
@@ -848,6 +851,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
         if (active) setGphotosConnected(status.connected);
       })
       .catch((error: unknown) => {
+        console.warn("[Stone] Could not check Google Photos connection:", error);
         if (active) {
           setGphotosError(
             lang === "fr" ? "Impossible de vérifier la connexion Google Photos." : "Could not check the Google Photos connection."
