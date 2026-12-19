@@ -1,5 +1,6 @@
 import { Building2, HandHelping, Search } from "lucide-react";
 import { Nav } from "./Landing";
+import { useLanguage } from "../hooks/useLanguage";
 
 /*
   Animation (cycle de 4 s) :
@@ -274,11 +275,11 @@ export default function HowWeWork() {
       <main className="how-page">
         <section className="how-canvas" aria-labelledby="how-we-work-title">
           <div className="how-content">
-            <h1 className="how-title" id="how-we-work-title">How it works?</h1>
+            <h1 className="how-title" id="how-we-work-title">{isFrench ? "Comment ça marche ?" : "How it works?"}</h1>
             <div className="how-process">
               <span className="how-track" aria-hidden="true" />
               <span className="how-dot" aria-hidden="true" />
-              {STEPS.map((step, index) => (
+              {steps.map((step, index) => (
                 <article className={`how-step how-step-${index + 1}`} key={step.title}>
                   <div className={`how-icon ${step.iconClass}`}>{step.icon}</div>
                   <h2 className="how-step-title">{step.title}</h2>
