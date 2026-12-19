@@ -74,6 +74,7 @@ function PasswordField({
   error?: string;
   onForgot: () => void;
 }) {
+  const isFrench = useLanguage() === "fr";
   return (
     <div className="block">
       <div className="mb-1.5 flex items-center justify-between">
