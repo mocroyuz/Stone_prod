@@ -10,7 +10,7 @@ export default function StoneLoading() {
     <main
       role="status"
       aria-live="polite"
-      aria-label="Chargement de Stone"
+      aria-label={isFrench ? "Chargement de Stone" : "Loading Stone"}
       className="fixed inset-0 z-[999999] flex items-center justify-center bg-[#050505]"
     >
       <div className="flex items-center justify-center">
