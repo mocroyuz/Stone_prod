@@ -54,7 +54,15 @@ const integrations: {
 
 export default function IntegrationsShowcase() {
   const isFrench = useLanguage() === "fr";
-  const descriptions = isFrench ? [\n    "Retrouvez vos créations et ressources visuelles dans votre flux de contenu.",\n    "Gardez vos idées et votre planification de contenu à portée de main.",\n    "Connectez votre flux de publication aux outils que vous utilisez déjà.",\n    "Explorez de nouvelles façons de travailler avec vos contenus et vos idées.",\n    "Rassemblez les fichiers utiles dans un espace de contenu organisé.",\n    "Accédez facilement à vos fichiers créatifs lors de la préparation de publications.",\n  ] : integrations.map((item) => item.description);\n  return (
+  const descriptions = isFrench ? [
+    "Retrouvez vos créations et ressources visuelles dans votre flux de contenu.",
+    "Gardez vos idées et votre planification de contenu à portée de main.",
+    "Connectez votre flux de publication aux outils que vous utilisez déjà.",
+    "Explorez de nouvelles façons de travailler avec vos contenus et vos idées.",
+    "Rassemblez les fichiers utiles dans un espace de contenu organisé.",
+    "Accédez facilement à vos fichiers créatifs lors de la préparation de publications.",
+  ] : integrations.map((item) => item.description);
+  return (
     <section
       aria-labelledby="landing-integrations-title"
       className="relative bg-white px-5 pb-24 pt-24 sm:px-6 sm:pb-32 sm:pt-28"
