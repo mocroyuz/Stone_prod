@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 import { useTheme } from "../hooks/useTheme";
+import { useLanguage } from "../hooks/useLanguage";
 import { completeGooglePhotosAuth } from "../services/googlephotos";
 
 const GOOGLE_PHOTOS_OAUTH_STORAGE_KEY = "google_photos_oauth_params";
@@ -37,6 +38,7 @@ function goToIntegrations(query = "") {
 }
 
 export default function GooglePhotosCallback() {
+  const isFrench = useLanguage() === "fr";
   const { theme } = useTheme();
   const isDark = theme === "dark";
 
@@ -46,7 +48,7 @@ export default function GooglePhotosCallback() {
     if (!params) {
       goToIntegrations(
         `?gphotos_error=${encodeURIComponent(
-          "Google Photos authorization data not found. Please try again."
+          isFrench ? "Les données d’autorisation Google Photos sont introuvables. Réessayez." : "Google Photos authorization data not found. Please try again."
         )}`
       );
       return;
@@ -64,7 +66,7 @@ export default function GooglePhotosCallback() {
     if (!code || !state) {
       goToIntegrations(
         `?gphotos_error=${encodeURIComponent(
-          "Missing authorization code from Google Photos."
+          isFrench ? "Code d’autorisation manquant pour Google Photos." : "Missing authorization code from Google Photos."
         )}`
       );
       return;
@@ -82,11 +84,11 @@ export default function GooglePhotosCallback() {
         console.error("[Stone] Google Photos callback error:", err);
         goToIntegrations(
           `?gphotos_error=${encodeURIComponent(
-            err instanceof Error ? err.message : "Something went wrong."
+            err instanceof Error ? err.message : (isFrench ? "Une erreur est survenue." : "Something went wrong.")
           )}`
         );
       });
-  }, []);
+  }, [isFrench]);
 
   return (
     <div
@@ -105,7 +107,7 @@ export default function GooglePhotosCallback() {
         ].join(" ")}
       />
       <p className="text-[14px] font-medium">
-        Connecting your Google Photos account...
+        {isFrench ? "Connexion à votre compte Google Photos…" : "Connecting your Google Photos account..."}
       </p>
     </div>
   );
