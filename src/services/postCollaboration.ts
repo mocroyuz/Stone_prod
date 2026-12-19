@@ -59,6 +59,7 @@ export type WorkspaceNotification = {
   notification_type: string;
   entity_type: string;
   entity_id?: string | null;
+  entity_title?: string | null;
   message: string;
   read_at?: string | null;
   created_at: string;
