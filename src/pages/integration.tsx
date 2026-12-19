@@ -842,8 +842,10 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
   const saved = isFavorite(PAGE_ROUTE);
 
   const [query, setQuery] = useState("");
-  // Choix explicite de l'utilisateur ; sinon la vue dépend des apps connectées.
-  const [chosenView, setChosenView] = useState<View | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string>("Toutes");
+  // Le catalogue est la vue d'accueil ; les connexions actives restent accessibles.
+  const [chosenView, setChosenView] = useState<View | null>("catalog");
+  const [mcpCopyState, setMcpCopyState] = useState<"idle" | "copied" | "error">("idle");
   const [settledChecks, setSettledChecks] = useState(0);
 
   const [isNewPostOpen, setIsNewPostOpen] = useState(false);
@@ -980,12 +982,30 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
 
   const matchesSearch = (item: IntegrationCardData): boolean =>
     needle.length === 0 ||
-    `${item.title} ${item.meta ?? ""}`.toLowerCase().includes(needle);
+    `${item.title} ${item.category} ${item.body}`.toLowerCase().includes(needle);
 
-  const visible = INTEGRATIONS.filter(matchesSearch);
+  const visible = INTEGRATIONS.filter((item) =>
+    matchesSearch(item) && (selectedCategory === "Toutes" || item.category === selectedCategory)
+  );
   const hasActiveSearch = needle.length > 0;
+  const displayCategories = selectedCategory === "Toutes"
+    ? INTEGRATION_CATEGORIES
+    : INTEGRATION_CATEGORIES.filter((category) => category === selectedCategory);
 
   const resetSearch = () => setQuery("");
+
+  const handleManageChannels = () => navigateToSettingsSection("channels");
+
+  const handleCopyMcpUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(MCP_ENDPOINT);
+      setMcpCopyState("copied");
+      window.setTimeout(() => setMcpCopyState("idle"), 1800);
+    } catch {
+      setMcpCopyState("error");
+      window.setTimeout(() => setMcpCopyState("idle"), 2200);
+    }
+  };
 
   const handleBottomBarChange = (id: BottomBarTab) => {
     switch (id) {
@@ -1268,15 +1288,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
   const installed = INTEGRATIONS.filter(
     (item) => isServiceConnected(item)
   );
-  const aiTools = visible.filter((item) => item.meta === "IA");
-  const nonAiVisible = visible.filter((item) => item.meta !== "IA");
-  const popularNames = ["Gmail", "Google Drive", "Canva", "Dropbox", "Google Photos", "Google Calendar"];
-  const popular = nonAiVisible.filter((item) => popularNames.includes(item.title));
-  const popularSet = new Set(popularNames);
-  const discoveries = nonAiVisible.filter((item) => !popularSet.has(item.title));
-
-  // Vue affichée : apps connectées s'il y en a, sinon le catalogue.
-  // Tant que l'état de connexion n'est pas connu, on n'affiche rien de trompeur.
+  // Le catalogue est ouvert par défaut ; la vue connectée est accessible depuis son bouton.
   const checksDone = settledChecks >= STATUS_CHECK_COUNT;
   const hasConnected = installed.length > 0;
   const view: View | null =
@@ -1359,7 +1371,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                       strongClass(isDark),
                     ].join(" ")}
                   >
-                    Integrations
+                    Intégrations
                   </h1>
                   <p
                     className={[
@@ -1367,7 +1379,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                       mutedClass(isDark),
                     ].join(" ")}
                   >
-                    Connect your favorite tools and services.
+                    Reliez vos réseaux, vos outils et vos assistants à Stone.
                   </p>
                 </div>
               </div>
