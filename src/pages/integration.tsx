@@ -506,7 +506,7 @@ function IntegrationCard({
               isDark ? "border-white/[0.07]" : "border-black/[0.07]",
             ].join(" ")
           : [
-              "min-h-[220px] flex-col items-start gap-5 rounded-[22px] border p-5 sm:p-6",
+              "min-h-[150px] flex-col items-start gap-4 rounded-2xl border p-4 sm:min-h-[158px] sm:p-[18px]",
               "shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(15,23,42,0.08)] motion-reduce:hover:translate-y-0",
               isDark
                 ? "border-white/[0.09] bg-[#141416] shadow-none hover:border-white/[0.16] hover:bg-[#19191c] hover:shadow-[0_14px_32px_rgba(0,0,0,0.22)]"
@@ -518,7 +518,7 @@ function IntegrationCard({
       <div
         className={[
           "flex shrink-0 items-center justify-center overflow-hidden rounded-xl border",
-          isConnectedRow ? "h-12 w-12 sm:h-[52px] sm:w-[52px]" : "h-14 w-14 rounded-[16px]",
+          isConnectedRow ? "h-12 w-12 sm:h-[52px] sm:w-[52px]" : "h-10 w-10 rounded-[11px] shadow-[0_1px_3px_rgba(15,23,42,0.08)]",
           isDark
             ? "border-white/[0.12] bg-[#202024] text-neutral-100"
             : "border-black/[0.07] bg-white text-neutral-800",
@@ -526,7 +526,7 @@ function IntegrationCard({
         ].join(" ")}
       >
         {Icon ? (
-          <Icon className={isConnectedRow ? "h-6 w-6 sm:h-7 sm:w-7" : "h-8 w-8"} />
+          <Icon className={isConnectedRow ? "h-6 w-6 sm:h-7 sm:w-7" : "h-6 w-6"} />
         ) : (
           <PlugIcon />
         )}
@@ -535,8 +535,7 @@ function IntegrationCard({
       <div className={isConnectedRow ? "min-w-0 flex-1" : "w-full min-w-0"}>
         <h3
           className={[
-            "truncate text-[14px] font-semibold leading-[1.3] tracking-[-0.02em] sm:text-[18px]",
-            !isConnectedRow ? "text-[17px]" : "",
+            "truncate text-[14px] font-medium leading-[1.3] tracking-[-0.01em] sm:text-[15px]",
             strongClass(isDark),
           ].join(" ")}
         >
@@ -544,8 +543,8 @@ function IntegrationCard({
         </h3>
         <p
           className={[
-            "mt-1.5 line-clamp-3 text-[13px] leading-[1.5] sm:text-[15px]",
-            isDark ? "text-neutral-400" : "text-neutral-600",
+            "mt-1 line-clamp-2 text-[13px] leading-[1.45] sm:text-[14px]",
+            isDark ? "text-neutral-400" : "text-neutral-500",
           ].join(" ")}
         >
           {data.body}
@@ -582,7 +581,7 @@ function IntegrationCard({
               "flex h-9 items-center justify-center transition-[background-color,color,opacity] duration-200 motion-reduce:transition-none",
               isConnectedRow
                 ? "gap-1.5 rounded-lg px-2 text-[13px] sm:px-2.5"
-                : "absolute right-4 top-4 z-10 w-9 rounded-lg opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100",
+                : "absolute right-3 top-3 z-10 w-9 rounded-lg opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100",
               focusRingClass(isDark),
               isDark
                 ? "text-neutral-400 hover:bg-white/[0.08] hover:text-white"
@@ -697,7 +696,7 @@ function IntegrationCard({
             isConnectedRow
               ? ""
               : [
-                  "absolute right-4 top-4 z-10 opacity-100",
+                  "absolute right-3 top-3 z-10 opacity-100",
                   service?.busy || copied
                     ? ""
                     : "md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 md:disabled:opacity-0",
@@ -1226,13 +1225,21 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
               aria-hidden="true"
               style={{ "--i": 0 } as React.CSSProperties}
               className={[
-                "integ-rise relative mb-9 h-[176px] overflow-hidden rounded-[24px] border shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_1px_2px_rgba(15,23,42,0.05)] sm:mb-10 sm:h-[210px]",
+                "integ-rise relative mb-7 h-[132px] overflow-hidden rounded-2xl border sm:mb-8 sm:h-[156px]",
                 isDark
-                  ? "border-white/[0.08] bg-[#1d3249] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-                  : "border-[#d3e3f3] bg-[#d9e8f7]",
+                  ? "border-white/[0.08] bg-gradient-to-b from-[#2a3f66] to-[#1c2b46] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                  : "border-[#c9d8f3] bg-gradient-to-b from-[#a9c0f3] to-[#dbe8fb] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_1px_2px_rgba(15,23,42,0.05)]",
               ].join(" ")}
             >
-              <div className="relative flex h-full flex-col justify-center gap-4 overflow-hidden py-5 [mask-image:linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)]">
+              <div
+                className={[
+                  "pointer-events-none absolute inset-0 bg-[size:28px_28px]",
+                  isDark
+                    ? "bg-[linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)]"
+                    : "bg-[linear-gradient(rgba(255,255,255,0.35)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.35)_1px,transparent_1px)]",
+                ].join(" ")}
+              />
+              <div className="relative flex h-full flex-col justify-center gap-3 overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)]">
                 {[
                   ["Canva", "Dropbox", "Google Drive", "Gemini", "Claude", "Perplexity", "Grok", "ChatGPT", "Google Photos"],
                   ["ChatGPT", "Claude", "Canva", "Google Photos", "Dropbox", "Gemini", "Google Drive", "Grok", "Perplexity"],
@@ -1246,7 +1253,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                     {[0, 1].map((copy) => (
                       <div
                         key={copy}
-                        className="flex shrink-0 items-center gap-4 pr-4 sm:gap-5 sm:pr-5"
+                        className="flex shrink-0 items-center gap-3 pr-3 sm:gap-[18px] sm:pr-[18px]"
                       >
                         {row.map((name) => {
                           const Icon = ICONS[name];
@@ -1254,11 +1261,11 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                             <div
                               key={`${name}-${rowIndex}-${copy}`}
                               className={[
-                                "flex h-12 w-12 shrink-0 items-center justify-center rounded-[13px] border shadow-[0_2px_6px_rgba(15,23,42,0.07)] sm:h-[58px] sm:w-[58px]",
+                                "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-[0_2px_6px_rgba(15,23,42,0.1)] sm:h-[46px] sm:w-[46px]",
                                 isDark ? "border-white/20 bg-white/[0.92]" : "border-white/90 bg-white/95",
                               ].join(" ")}
                             >
-                              {Icon && <Icon className="h-7 w-7 sm:h-8 sm:w-8" />}
+                              {Icon && <Icon className="h-6 w-6 sm:h-7 sm:w-7" />}
                             </div>
                           );
                         })}
@@ -1274,11 +1281,12 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
               className="integ-rise flex min-w-0 items-start justify-between gap-4"
             >
               <div className="min-w-0">
-                <h1 className={["text-[20px] font-semibold tracking-[-0.035em] sm:text-[22px]", strongClass(isDark)].join(" ")}>
+                <h1 className={["text-[16px] font-medium tracking-[-0.01em]", strongClass(isDark)].join(" ")}>
                   Browse integrations
                 </h1>
-                <p className={["mt-2 max-w-[850px] text-[14px] leading-6 sm:text-[15px] sm:leading-7", mutedClass(isDark)].join(" ")}>
-                  Connect the tools you use to create and import content into Stone. Your connected apps will appear here.
+                <p className={["mt-1.5 max-w-[640px] text-[14px] leading-[1.55]", mutedClass(isDark)].join(" ")}>
+                  Connect the tools you use to create and import content into Stone.
+                  <br className="hidden sm:block" /> Your connected apps will appear here.
                 </p>
               </div>
               {!embedded && (
@@ -1300,8 +1308,8 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
               )}
             </header>
 
-            <section className="mt-7 sm:mt-8">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:gap-6">
+            <section className="mt-5 sm:mt-6">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                 {INTEGRATIONS.map((card, index) => (
                   <IntegrationCard
                     key={card.title}
