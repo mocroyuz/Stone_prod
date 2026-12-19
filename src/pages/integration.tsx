@@ -22,10 +22,8 @@ import {
   NotionIcon,
   GoogleIcon,
   N8nIcon,
-  RaycastIcon,
   DropboxIcon,
   GoogleDriveIcon,
-  GmailIcon,
   GoogleCalendarIcon,
   CanvaIcon,
   InstagramIcon,
@@ -823,7 +821,7 @@ function IntegrationCard({
         ].join(" ")}>
           {data.kind === "mcp" ? "MCP" : "À venir"}
         </span>
-      )}}
+      )}
     </article>
   );
 }
