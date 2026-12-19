@@ -36,7 +36,7 @@ const COPY = {
     unassigned: "Personne",
     approval: "Validation",
     notRequired: "Pas de validation requise",
-    pending: "REQUEST",
+    pending: "À VALIDER",
     approved: "Approuvée",
     teamApproval: "Validation Owner/Admin",
     approvalProgress: (done: number, total: number) => `${done}/${total} approbateur(s) ont validé`,
