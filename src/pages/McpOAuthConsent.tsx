@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { apiRequest } from "../services/supabase";
+import { useLanguage } from "../hooks/useLanguage";
 
 type AuthorizationDetails = {
   authorization_id?: string;
@@ -9,6 +10,7 @@ type AuthorizationDetails = {
 };
 
 export default function McpOAuthConsent() {
+  const isFrench = useLanguage() === "fr";
   const authorizationId = useMemo(() => {
     // OAuth providers may return parameters before the hash (path routing)
     // or inside it (hash routing). Read both formats before declaring the
@@ -70,7 +72,7 @@ export default function McpOAuthConsent() {
     }
   }
 
-  const clientName = authorization?.client?.name || "Application externe";
+  const clientName = authorization?.client?.name || (isFrench ? "Application externe" : "External application");
   const scopes = (authorization?.scope || "").split(/\s+/).filter(Boolean);
 
   return (
@@ -80,34 +82,34 @@ export default function McpOAuthConsent() {
           <img src="/images/icon_nav.png" alt="Stone" className="h-10 w-10 object-contain" />
           <span className="text-xl font-semibold tracking-tight">Stone</span>
         </div>
-        <p className="text-xs font-semibold uppercase tracking-[.18em] text-neutral-500">Autorisation MCP</p>
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight">Connecter votre compte Stone</h1>
+        <p className="text-xs font-semibold uppercase tracking-[.18em] text-neutral-500">{isFrench ? "Autorisation MCP" : "MCP authorization"}</p>
+        <h1 className="mt-3 text-2xl font-semibold tracking-tight">{isFrench ? "Connecter votre compte Stone" : "Connect your Stone account"}</h1>
         {loading ? (
-          <p className="mt-6 text-sm text-neutral-500">Chargement de la demande…</p>
+          <p className="mt-6 text-sm text-neutral-500">{isFrench ? "Chargement de la demande…" : "Loading authorization request…"}</p>
         ) : error && !authorization ? (
           <div role="alert" className="mt-6 rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-600 dark:text-red-300">{error}</div>
         ) : (
           <>
             <p className="mt-4 text-sm leading-6 text-neutral-600 dark:text-neutral-300">
-              <strong className="font-semibold text-neutral-900 dark:text-white">{clientName}</strong> souhaite accéder à votre compte Stone pour utiliser les outils que vous autorisez.
+              <strong className="font-semibold text-neutral-900 dark:text-white">{clientName}</strong> {isFrench ? "souhaite accéder à votre compte Stone pour utiliser les outils que vous autorisez." : "wants to access your Stone account to use the tools you approve."}
             </p>
             <div className="mt-6 rounded-2xl border border-black/10 p-4 dark:border-white/10">
-              <p className="text-sm font-semibold">Informations demandées</p>
+              <p className="text-sm font-semibold">{isFrench ? "Informations demandées" : "Requested access"}</p>
               {scopes.length ? (
                 <ul className="mt-3 space-y-2 text-sm text-neutral-600 dark:text-neutral-300">
                   {scopes.map((scope) => <li key={scope} className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-neutral-400" />{scope}</li>)}
                 </ul>
               ) : (
-                <p className="mt-2 text-sm text-neutral-500">Accès aux outils Stone autorisés par vos permissions de compte et de workspace.</p>
+                <p className="mt-2 text-sm text-neutral-500">{isFrench ? "Accès aux outils Stone autorisés par les permissions de votre compte et de votre espace de travail." : "Access to Stone tools allowed by your account and workspace permissions."}</p>
               )}
             </div>
             <p className="mt-5 text-xs leading-5 text-neutral-500">
-              L'accès reste soumis aux rôles et aux permissions de chaque workspace. Vous pouvez interrompre cette connexion depuis votre application IA.
+              {isFrench ? "L’accès reste soumis aux rôles et aux autorisations de chaque espace de travail. Vous pouvez interrompre cette connexion depuis votre application IA." : "Access remains subject to each workspace’s roles and permissions. You can disconnect this connection from your AI application."}
             </p>
             {error && <p role="alert" className="mt-4 text-sm text-red-600 dark:text-red-300">{error}</p>}
             <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <button type="button" disabled={busy} onClick={() => void decide("deny")} className="rounded-xl border border-black/15 px-5 py-3 text-sm font-semibold transition hover:bg-black/5 disabled:opacity-50 dark:border-white/15 dark:hover:bg-white/5">Refuser</button>
-              <button type="button" disabled={busy} onClick={() => void decide("approve")} className="rounded-xl bg-[#171717] px-5 py-3 text-sm font-semibold text-white transition hover:bg-black/80 disabled:opacity-50 dark:bg-white dark:text-black dark:hover:bg-white/85">{busy ? "Traitement…" : "Autoriser Stone"}</button>
+              <button type="button" disabled={busy} onClick={() => void decide("deny")} className="rounded-xl border border-black/15 px-5 py-3 text-sm font-semibold transition hover:bg-black/5 disabled:opacity-50 dark:border-white/15 dark:hover:bg-white/5">{isFrench ? "Refuser" : "Deny"}</button>
+              <button type="button" disabled={busy} onClick={() => void decide("approve")} className="rounded-xl bg-[#171717] px-5 py-3 text-sm font-semibold text-white transition hover:bg-black/80 disabled:opacity-50 dark:bg-white dark:text-black dark:hover:bg-white/85">{busy ? (isFrench ? "Traitement…" : "Processing…") : (isFrench ? "Autoriser Stone" : "Allow Stone")}</button>
             </div>
           </>
         )}
