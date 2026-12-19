@@ -16,6 +16,7 @@ import {
   type MfaMethod,
 } from "../services/supabase";
 import { navigateAfterSignin } from "../utils/authNavigation";
+import { useLanguage } from "../hooks/useLanguage";
 
 const CODE_LENGTH = 6;
 const TOTP_RE = /^\d{6}$/;
@@ -163,6 +164,7 @@ function OtpInput({
   invalid: boolean;
   isDark: boolean;
 }) {
+  const isFrench = useLanguage() === "fr";
   const ui = tokens(isDark);
   const refs = useRef<Array<HTMLInputElement | null>>([]);
 
@@ -345,7 +347,7 @@ function MfaChallenge({
           setNow(Date.now());
         } else {
           setLoadError(
-            e instanceof Error ? e.message : "Could not start verification.",
+            e instanceof Error ? e.message : (isFrench ? "Impossible de démarrer la vérification." : "Could not start verification."),
           );
         }
       }
@@ -386,7 +388,7 @@ function MfaChallenge({
     if (busyRef.current || locked || !method) return;
 
     if (!TOTP_RE.test(code)) {
-      fail("Enter the 6-digit code.");
+      fail(isFrench ? "Saisissez le code à 6 chiffres." : "Enter the 6-digit code.");
       return;
     }
 
@@ -418,8 +420,8 @@ function MfaChallenge({
         fail(
           /invalid|code|expired/i.test(message)
             ? method === "email"
-              ? "Invalid or expired code. Check your email or request a new one."
-              : "Invalid code. Check your app and try again."
+              ? (isFrench ? "Code invalide ou expiré. Vérifiez votre e-mail ou demandez-en un nouveau." : "Invalid or expired code. Check your email or request a new one.")
+              : (isFrench ? "Code invalide. Vérifiez votre application et réessayez." : "Invalid code. Check your app and try again.")
             : message,
         );
       }
@@ -452,7 +454,7 @@ function MfaChallenge({
         setResendAt(Date.now() + e.retryAfterSeconds * 1000);
         setNow(Date.now());
       } else {
-        fail(e instanceof Error ? e.message : "Could not send a new code.");
+        fail(e instanceof Error ? e.message : (isFrench ? "Impossible d’envoyer un nouveau code." : "Could not send a new code."));
       }
     } finally {
       setResending(false);
@@ -462,12 +464,12 @@ function MfaChallenge({
   /* ----- textes --------------------------------------------------------------- */
   const isEmail = method === "email";
 
-  const title = isEmail ? "Check your email" : "Two-factor authentication";
+  const title = isEmail ? (isFrench ? "Vérifiez votre e-mail" : "Check your email") : (isFrench ? "Authentification à deux facteurs" : "Two-factor authentication");
   const description = isEmail
     ? sentTo
-      ? `We sent a 6-digit code to ${sentTo}. Enter it below.`
-      : "We sent a 6-digit code to your email address. Enter it below."
-    : "Open your authenticator app and enter the 6-digit code.";
+      ? (isFrench ? `Nous avons envoyé un code à 6 chiffres à ${sentTo}. Saisissez-le ci-dessous.` : `We sent a 6-digit code to ${sentTo}. Enter it below.`)
+      : (isFrench ? "Nous avons envoyé un code à 6 chiffres à votre adresse e-mail. Saisissez-le ci-dessous." : "We sent a 6-digit code to your email address. Enter it below.")
+    : (isFrench ? "Ouvrez votre application d’authentification et saisissez le code à 6 chiffres." : "Open your authenticator app and enter the 6-digit code.");
 
   const primaryClass = [
     "flex w-full cursor-pointer items-center justify-center gap-2 rounded-[11px] py-[clamp(11px,1vw,13px)] text-[clamp(13px,1vw,14.5px)] font-semibold transition",
@@ -534,12 +536,12 @@ function MfaChallenge({
       <h1
         className={`mt-5 text-center font-display text-[clamp(20px,1.7vw,26px)] font-semibold tracking-[-0.01em] ${ui.title}`}
       >
-        {method ? title : "Two-factor authentication"}
+        {method ? title : (isFrench ? "Authentification à deux facteurs" : "Two-factor authentication")}
       </h1>
       <p
         className={`mx-auto mt-2 max-w-[320px] text-center text-[clamp(12px,0.95vw,13.5px)] leading-relaxed ${ui.muted}`}
       >
-        {method ? description : "Loading your verification method…"}
+        {method ? description : (isFrench ? "Chargement de votre méthode de vérification…" : "Loading your verification method…")}
       </p>
 
       {/* Form ------------------------------------------------------------------- */}
@@ -568,7 +570,7 @@ function MfaChallenge({
               <span
                 className={`mb-1.5 block text-[12.5px] font-medium ${ui.label}`}
               >
-                Authenticator
+                {isFrench ? "Application d’authentification" : "Authenticator"}
               </span>
               <select
                 value={factorId}
@@ -604,15 +606,15 @@ function MfaChallenge({
               aria-live="polite"
             >
               {verified ? (
-                "Code verified"
+                (isFrench ? "Code vérifié" : "Code verified")
               ) : busy ? (
                 <>
-                  <Spinner className="h-3.5 w-3.5" /> Verifying…
+                  <Spinner className="h-3.5 w-3.5" /> {isFrench ? "Vérification…" : "Verifying…"}
                 </>
               ) : isEmail ? (
-                "The code expires in 10 minutes."
+                (isFrench ? "Le code expire dans 10 minutes." : "The code expires in 10 minutes.")
               ) : (
-                "The code refreshes every 30 seconds."
+                (isFrench ? "Le code est renouvelé toutes les 30 secondes." : "The code refreshes every 30 seconds.")
               )}
             </p>
           </div>
@@ -641,7 +643,7 @@ function MfaChallenge({
               <p
                 className={`text-[12.5px] ${isDark ? "text-amber-300" : "text-amber-800"}`}
               >
-                Too many attempts. Try again in{" "}
+                {isFrench ? "Trop de tentatives. Réessayez dans " : "Too many attempts. Try again in " }
                 <strong className="font-semibold tabular-nums">
                   {formatWait(waitLeft)}
                 </strong>
@@ -666,10 +668,10 @@ function MfaChallenge({
           >
             {busy ? (
               <>
-                <Spinner /> Verifying…
+                <Spinner /> {isFrench ? "Vérification…" : "Verifying…"}
               </>
             ) : (
-              "Verify & continue"
+              (isFrench ? "Vérifier et continuer" : "Verify & continue")
             )}
           </button>
         </form>
@@ -702,7 +704,7 @@ function MfaChallenge({
             <path d="M19 12H5" />
             <path d="m11 6-6 6 6 6" />
           </Icon>
-          Back to log in
+          {isFrench ? "Retour à la connexion" : "Back to log in"}
         </button>
       </div>
     </div>
@@ -714,6 +716,7 @@ function MfaChallenge({
 /* -------------------------------------------------------------------------- */
 
 export default function TwoFactor() {
+  const isFrench = useLanguage() === "fr";
   const { theme } = useTheme();
   const { refreshUser } = useUser();
   const isDark = theme === "dark";
@@ -728,7 +731,7 @@ export default function TwoFactor() {
     const user = await refreshUser();
     if (!user) {
       throw new Error(
-        "You are signed in, but your account could not be loaded. Please try again.",
+        (isFrench ? "Vous êtes connecté, mais votre compte n’a pas pu être chargé. Réessayez." : "You are signed in, but your account could not be loaded. Please try again."),
       );
     }
 
@@ -753,8 +756,8 @@ export default function TwoFactor() {
         <button
           type="button"
           onClick={() => navigate("")}
-          aria-label="Back to home"
-          title="Back to home"
+          aria-label={isFrench ? "Retour à l’accueil" : "Back to home"}
+          title={isFrench ? "Retour à l’accueil" : "Back to home"}
           className="back-button flex h-[clamp(36px,3.4vw,44px)] w-[clamp(36px,3.4vw,44px)] cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition-colors duration-200"
         >
           <svg
@@ -809,9 +812,9 @@ export default function TwoFactor() {
                   isDark ? "text-white" : "text-neutral-900",
                 ].join(" ")}
               >
-                Welcome
+                {isFrench ? "Bon" : "Welcome"}
                 <br />
-                back
+                {isFrench ? "retour" : "back"}
               </h1>
 
               <div className="mt-[clamp(24px,3.2vw,44px)] rounded-[clamp(12px,1.2vw,16px)] bg-white p-[clamp(12px,1.2vw,18px)] shadow-[0_12px_30px_-12px_rgba(0,0,0,0.6)]">
@@ -820,9 +823,9 @@ export default function TwoFactor() {
                 </span>
 
                 <p className="mt-[clamp(24px,2.6vw,38px)] text-[clamp(11.5px,1vw,14px)] leading-[1.35] font-medium text-neutral-900">
-                  Verify your
+                  {isFrench ? "Vérifiez votre" : "Verify your"}
                   <br />
-                  identity
+                  {isFrench ? "identité" : "identity"}
                 </p>
               </div>
             </div>
@@ -855,10 +858,10 @@ export default function TwoFactor() {
                   </svg>
                 </div>
                 <h1 className="mt-5 font-display text-[19px] font-semibold text-white">
-                  Welcome back!
+                  {isFrench ? "Bon retour !" : "Welcome back!"}
                 </h1>
                 <p className="mt-2 text-[12px] leading-relaxed text-neutral-400">
-                  You are now signed in to your account.
+                  {isFrench ? "Vous êtes maintenant connecté à votre compte." : "You are now signed in to your account."}
                 </p>
                 <button
                   type="button"
@@ -866,7 +869,7 @@ export default function TwoFactor() {
                   onClick={() => navigate("home")}
                   className="mt-6 w-full cursor-pointer rounded-[10px] bg-white py-[clamp(10px,0.95vw,13px)] text-[clamp(12.5px,1vw,14.5px)] font-semibold text-neutral-900 transition hover:bg-neutral-200"
                 >
-                  Continue to Dashboard
+                  {isFrench ? "Accéder au tableau de bord" : "Continue to Dashboard"}
                 </button>
               </div>
             ) : (
