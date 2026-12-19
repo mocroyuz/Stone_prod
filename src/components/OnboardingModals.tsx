@@ -60,7 +60,6 @@ const ICONS: Record<OnboardingChannelKey, IconComponent> = {
 };
 
 const QUEUE_KEY = "stone:onboarding:frequency";
-const LEGACY_GOAL_KEY = (key: string) => `stone:posting-goal:${key}`;
 const GOAL_KEY = (workspaceId: string, key: string) =>
   `stone:posting-goal:${workspaceId}:${key}`;
 
@@ -91,9 +90,11 @@ function clearQueued() {
 
 function saveGoal(key: string, postsPerWeek: number) {
   try {
+    // Un objectif appartient à un workspace précis : sans workspace actif on
+    // n'écrit rien plutôt que de créer une valeur globale lue par tous les espaces.
     const workspaceId = readActiveWorkspaceId();
-    const storageKey = workspaceId ? GOAL_KEY(workspaceId, key) : LEGACY_GOAL_KEY(key);
-    localStorage.setItem(storageKey, String(postsPerWeek));
+    if (!workspaceId) return;
+    localStorage.setItem(GOAL_KEY(workspaceId, key), String(postsPerWeek));
   } catch {
     /* noop */
   }
@@ -104,11 +105,10 @@ export function readPostingGoal(
   workspaceId: string | null = readActiveWorkspaceId()
 ): number | null {
   try {
-    const scopedValue = workspaceId
-      ? localStorage.getItem(GOAL_KEY(workspaceId, key))
-      : null;
-    const raw = scopedValue ?? localStorage.getItem(LEGACY_GOAL_KEY(key));
-    const n = Number(raw);
+    // Plus de repli sur l'ancienne clé globale `stone:posting-goal:<key>` :
+    // elle faisait apparaître l'objectif d'un espace dans tous les autres.
+    if (!workspaceId) return null;
+    const n = Number(localStorage.getItem(GOAL_KEY(workspaceId, key)));
     return Number.isFinite(n) && n > 0 ? n : null;
   } catch {
     return null;

@@ -435,13 +435,13 @@ const VIDEOS_FRESH_MS = 2 * 60_000;
 const COMMENTS_FRESH_MS = 30_000;
 
 const commentsCacheKey = (
-  workspaceId: string,
+  workspaceId: string | null,
   userId: string,
   channelKey: string,
   tab: Tab,
   filter: Filter,
   postId: string | null
-) => `${workspaceId}|${userId}|${channelKey}|${tab}|${filter}|${postId ?? "all"}`;
+) => `${workspaceId ?? "none"}|${userId}|${channelKey}|${tab}|${filter}|${postId ?? "all"}`;
 
 const pendingCommentRequests = new Map<
   string,
@@ -476,12 +476,19 @@ function useCommunity(
 ) {
   const { user } = useUser();
   const { activeWorkspace } = useWorkspace();
-  const workspaceId = activeWorkspace?.id ?? "personal";
+  // Pas de repli "personal" : tant que le workspace n'est pas résolu, aucune
+  // requête ni clé de cache (elles recevraient les données d'un autre espace).
+  const workspaceId = activeWorkspace?.id ?? null;
   const userId = user?.id ?? null;
   const isYouTube = Boolean(channelKey?.toLowerCase().startsWith("youtube"));
   const isCommentsTab =
-    Boolean(userId) && tab === "comments" && isYouTube && Boolean(channelKey);
-  const videoCacheKey = userId && channelKey ? `${workspaceId}|${userId}|${channelKey}` : "";
+    Boolean(userId) &&
+    Boolean(workspaceId) &&
+    tab === "comments" &&
+    isYouTube &&
+    Boolean(channelKey);
+  const videoCacheKey =
+    userId && workspaceId && channelKey ? `${workspaceId}|${userId}|${channelKey}` : "";
   const activeCommentsKey =
     userId && channelKey && isCommentsTab
       ? commentsCacheKey(workspaceId, userId, channelKey, tab, filter, postId)
@@ -523,7 +530,7 @@ function useCommunity(
     const forceReload = reloadKey !== lastVideosReloadRef.current;
     lastVideosReloadRef.current = reloadKey;
 
-    if (!userId || !isYouTube || !channelKey) {
+    if (!userId || !workspaceId || !isYouTube || !channelKey) {
       setPostsError(null);
       return;
     }
@@ -540,7 +547,7 @@ function useCommunity(
     let cancelled = false;
 
     const load = () => {
-      fetchYouTubeVideos()
+      fetchYouTubeVideos(undefined, workspaceId)
         .then((r) => {
           if (cancelled) return;
           const list = Array.isArray(r?.videos) ? r.videos : [];
@@ -578,7 +585,7 @@ function useCommunity(
     const forceReload = reloadKey !== lastCommentsReloadRef.current;
     lastCommentsReloadRef.current = reloadKey;
 
-    if (!userId || !isYouTube || tab !== "comments" || !channelKey) {
+    if (!userId || !workspaceId || !isYouTube || tab !== "comments" || !channelKey) {
       setComments([]);
       setNextPageToken(null);
       setLoading(false);
@@ -603,7 +610,7 @@ function useCommunity(
       setLoading(!cached);
       setError(null);
 
-      fetchCommentsOnce(key, { filter, videoId: postId })
+      fetchCommentsOnce(key, { filter, videoId: postId, workspaceId })
         .then((r) => {
           if (cancelled) return;
           const fresh = Array.isArray(r?.comments) ? r.comments : [];
@@ -638,7 +645,7 @@ function useCommunity(
   }, [userId, isYouTube, channelKey, tab, filter, postId, workspaceId, reloadKey]);
 
   useEffect(() => {
-    if (!userId || !isYouTube || tab !== "comments" || !channelKey) return;
+    if (!userId || !workspaceId || !isYouTube || tab !== "comments" || !channelKey) return;
 
     const key = commentsCacheKey(workspaceId, userId ?? "", channelKey, tab, filter, postId);
     let cancelled = false;
@@ -649,7 +656,7 @@ function useCommunity(
       busy = true;
 
       try {
-        const r = await fetchCommentsOnce(key, { filter, videoId: postId });
+        const r = await fetchCommentsOnce(key, { filter, videoId: postId, workspaceId });
         if (cancelled) return;
 
         const fresh = Array.isArray(r?.comments) ? r.comments : [];
@@ -703,6 +710,7 @@ function useCommunity(
         filter,
         videoId: postId,
         pageToken,
+        workspaceId,
       });
       if (activeCommentsKeyRef.current !== requestKey) return;
 
@@ -747,7 +755,7 @@ function useCommunity(
       }
 
       try {
-        await setYouTubeCommentsRead(ids, read);
+        await setYouTubeCommentsRead(ids, read, workspaceId);
       } catch (e) {
         if (activeCommentsKeyRef.current !== key) throw e;
         const revert = (list: YouTubeComment[]) =>

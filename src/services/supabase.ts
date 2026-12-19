@@ -566,7 +566,12 @@ export async function apiRequest<T>(
     const activeWorkspaceId = isWorkspaceBootstrap
       ? null
       : readActiveWorkspaceId();
-    if (activeWorkspaceId) headers.set("X-Stone-Workspace-Id", activeWorkspaceId);
+    // Un appelant qui a déjà fixé son workspace (X-Stone-Workspace-Id explicite)
+    // garde la main : l'en-tête n'est pas relu après un éventuel rafraîchissement
+    // de jeton, quand l'utilisateur a pu changer d'espace entre-temps.
+    if (activeWorkspaceId && !headers.has("X-Stone-Workspace-Id")) {
+      headers.set("X-Stone-Workspace-Id", activeWorkspaceId);
+    }
   } catch {
     // Le workspace personnel reste la valeur de repli côté serveur.
   }

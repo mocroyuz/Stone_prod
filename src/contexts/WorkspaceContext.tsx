@@ -70,6 +70,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [inviteLink, setInviteLink] = useState<string | null>(null);
   const [onlineMemberIds, setOnlineMemberIds] = useState<string[]>([]);
   const lastRouteRefreshRef = useRef<string | null>(null);
+  // Dernier workspace affiché, lu hors du setState : un updater React doit
+  // rester pur (il peut être rejoué), il ne doit ni lire l'URL ni écrire le stockage.
+  const activeWorkspaceIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    activeWorkspaceIdRef.current = activeWorkspaceId;
+  }, [activeWorkspaceId]);
 
   const refreshWorkspaces = useCallback(async () => {
     if (!user?.id) {
@@ -80,26 +86,27 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     try {
       const next = await fetchWorkspaces();
+      const stored = readActiveWorkspaceId();
+
+      // A named home URL is authoritative: /home/brand-studio opens that
+      // workspace even when localStorage still points to another one.
+      const routeSlug = readWorkspaceSlugFromPath();
+      const fromRoute = routeSlug ? findWorkspaceBySlug(next, routeSlug) : undefined;
+
+      // Otherwise preserve the persisted/current selection before falling
+      // back to the personal workspace.
+      const selected = fromRoute
+        || next.find((item) => item.id === stored)
+        || next.find((item) => item.id === activeWorkspaceIdRef.current);
+      const personal = next.find((item) => item.kind === "personal");
+      const resolvedId = selected?.id || personal?.id || next[0]?.id || null;
+
+      // Stockage, liste et sélection sont mis à jour ensemble : les requêtes
+      // qui lisent le stockage voient le même workspace que l'interface.
+      writeActiveWorkspaceId(resolvedId);
+      activeWorkspaceIdRef.current = resolvedId;
       setWorkspaces(next);
-      setActiveWorkspaceId((current) => {
-        const stored = readActiveWorkspaceId();
-
-        // A named home URL is authoritative: /home/brand-studio opens that
-        // workspace even when localStorage still points to another one.
-        const routeSlug = readWorkspaceSlugFromPath();
-        const fromRoute = routeSlug ? findWorkspaceBySlug(next, routeSlug) : undefined;
-
-        // Otherwise preserve the persisted/current selection before falling
-        // back to the personal workspace.
-        const selected = fromRoute
-          || next.find((item) => item.id === stored)
-          || next.find((item) => item.id === current);
-        const personal = next.find((item) => item.kind === "personal");
-        const resolvedId = selected?.id || personal?.id || next[0]?.id || null;
-
-        writeActiveWorkspaceId(resolvedId);
-        return resolvedId;
-      });
+      setActiveWorkspaceId(resolvedId);
       return next;
     } finally {
       setLoading(false);

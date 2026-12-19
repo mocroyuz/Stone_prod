@@ -385,6 +385,13 @@ export function setChannelUnreadCount(channelKey: string, count: number) {
   emitUnread();
 }
 
+/** Vide les compteurs : à appeler quand le workspace actif change. */
+export function resetUnreadCounts() {
+  if (unreadStore === EMPTY_UNREAD) return;
+  unreadStore = EMPTY_UNREAD;
+  emitUnread();
+}
+
 export function setChannelUnread(channelKey: string, hasUnread: boolean) {
   const existing = unreadStore[channelKey] ?? 0;
   setChannelUnreadCount(channelKey, hasUnread ? Math.max(existing, 1) : 0);
@@ -3072,7 +3079,7 @@ Recalcul des non-lus à l'ouverture
 const UNREAD_POLL_MS = 60_000;
 const UNREAD_MAX_PAGES = 3;
 
-function useUnreadSync(channels: ConnectedChannel[]) {
+function useUnreadSync(channels: ConnectedChannel[], workspaceId: string | null) {
   const youtubeKey = useMemo(
     () =>
       channels.find((c) => c.key.toLowerCase().startsWith("youtube"))?.key ??
@@ -3080,8 +3087,17 @@ function useUnreadSync(channels: ConnectedChannel[]) {
     [channels]
   );
 
+  // Les compteurs ne sont pas indexés par workspace : on les vide dès qu'on
+  // change d'espace, sinon ceux de l'ancien resteraient affichés dans le nouveau.
+  const previousWorkspaceRef = useRef<string | null | undefined>(undefined);
   useEffect(() => {
-    if (!youtubeKey) return;
+    const previous = previousWorkspaceRef.current;
+    previousWorkspaceRef.current = workspaceId;
+    if (previous !== undefined && previous !== workspaceId) resetUnreadCounts();
+  }, [workspaceId]);
+
+  useEffect(() => {
+    if (!youtubeKey || !workspaceId) return;
     let cancelled = false;
     let busy = false;
     let lastRefreshAt = 0;
@@ -3097,6 +3113,7 @@ function useUnreadSync(channels: ConnectedChannel[]) {
           const r = await fetchYouTubeComments({
             filter: "unread",
             videoId: null,
+            workspaceId,
             ...(pageToken ? { pageToken } : {}),
           });
           if (cancelled) return;
@@ -3126,7 +3143,7 @@ function useUnreadSync(channels: ConnectedChannel[]) {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [youtubeKey]);
+  }, [youtubeKey, workspaceId]);
 }
 
 /* ============================================================================
@@ -3153,7 +3170,7 @@ export default function DashboardSidebar({
     activeWorkspace?.name?.trim() ||
     (lang === "fr" ? "Espace personnel" : "Personal workspace");
   const connectedChannels = useConnectedChannels();
-  useUnreadSync(connectedChannels);
+  useUnreadSync(connectedChannels, activeWorkspace?.id ?? null);
   const isMobile = useIsMobile();
   const isCompactDesktop = useIsCompactDesktop();
   const { show: showMfaNudge } = useMfaNudge();

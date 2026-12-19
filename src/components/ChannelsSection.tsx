@@ -15,6 +15,7 @@ import {
   type OnboardingChannelKey,
 } from "./OnboardingModals";
 import { useUser } from "../contexts/UserContext";
+import { useWorkspace } from "../contexts/WorkspaceContext";
 import { navigate } from "../hooks/useHashRoute";
 
 import {
@@ -662,12 +663,14 @@ export default function ChannelsSection({
 }) {
   const { user } = useUser();
   const userId = user?.id ?? null;
+  const { activeWorkspace } = useWorkspace();
+  const workspaceId = activeWorkspace?.id ?? null;
 
   const [connections, setConnections] = useState<ConnectionState>(() => {
     if (!userId) return initialConnections;
-    const tiktok = readCache(userId, "tiktok");
-    const pinterest = readCache(userId, "pinterest");
-    const youtube = readCache(userId, "youtube");
+    const tiktok = readCache(userId, "tiktok", workspaceId);
+    const pinterest = readCache(userId, "pinterest", workspaceId);
+    const youtube = readCache(userId, "youtube", workspaceId);
     return {
       ...initialConnections,
       ...(tiktok ? { tiktok: tiktok.connection } : {}),
@@ -801,9 +804,9 @@ export default function ChannelsSection({
     if (youtubeError)
       setErrorMessage(`Unable to connect to YouTube Shorts. ${youtubeError}`);
 
-    if (returned.tiktok) clearCache(userId, "tiktok");
-    if (returned.pinterest) clearCache(userId, "pinterest");
-    if (returned.youtube) clearCache(userId, "youtube");
+    if (returned.tiktok) clearCache(userId, "tiktok", workspaceId);
+    if (returned.pinterest) clearCache(userId, "pinterest", workspaceId);
+    if (returned.youtube) clearCache(userId, "youtube", workspaceId);
 
     if (fromUrl.tiktok || fromUrl.pinterest || fromUrl.youtube) {
       OAUTH_PARAMS.forEach((key) => params.delete(key));
@@ -822,7 +825,7 @@ export default function ChannelsSection({
       justReturned: boolean,
       fetchStatus: () => Promise<StatusResponse>
     ) => {
-      const cached = justReturned ? null : readCache(userId, provider);
+      const cached = justReturned ? null : readCache(userId, provider, workspaceId);
       if (cached) {
         setConnections((current) => ({
           ...current,
@@ -839,8 +842,8 @@ export default function ChannelsSection({
             writeReturned(readReturned().filter((p) => p !== provider));
           }
           const connection = toConnection(status);
-          if (connection.connected) writeCache(userId, connection, provider);
-          else clearCache(userId, provider);
+          if (connection.connected) writeCache(userId, connection, provider, workspaceId);
+          else clearCache(userId, provider, workspaceId);
           setConnections((current) => ({
             ...current,
             [provider]: connection,
@@ -863,7 +866,7 @@ export default function ChannelsSection({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId]);
+  }, [userId, workspaceId]);
 
   useEffect(() => {
     if (!userId) return;
@@ -872,18 +875,18 @@ export default function ChannelsSection({
       setConnections((current) => ({
         ...current,
         tiktok:
-          readCache(userId, "tiktok")?.connection ?? { connected: false },
+          readCache(userId, "tiktok", workspaceId)?.connection ?? { connected: false },
         pinterest:
-          readCache(userId, "pinterest")?.connection ?? { connected: false },
+          readCache(userId, "pinterest", workspaceId)?.connection ?? { connected: false },
         youtube:
-          readCache(userId, "youtube")?.connection ?? { connected: false },
+          readCache(userId, "youtube", workspaceId)?.connection ?? { connected: false },
       }));
     };
 
     window.addEventListener(CHANNELS_CHANGED_EVENT, refreshConnections);
     return () =>
       window.removeEventListener(CHANNELS_CHANGED_EVENT, refreshConnections);
-  }, [userId]);
+  }, [userId, workspaceId]);
 
   /* ------------------------------------------------------------------------
      OAUTH
@@ -897,7 +900,7 @@ export default function ChannelsSection({
     try {
       if (connections.tiktok.connected) {
         await disconnectTikTok();
-        if (userId) clearCache(userId, "tiktok");
+        if (userId) clearCache(userId, "tiktok", workspaceId);
         setConnections((current) => ({
           ...current,
           tiktok: { connected: false },
@@ -929,7 +932,7 @@ export default function ChannelsSection({
     try {
       if (connections.pinterest.connected) {
         await disconnectPinterest();
-        if (userId) clearCache(userId, "pinterest");
+        if (userId) clearCache(userId, "pinterest", workspaceId);
         setConnections((current) => ({
           ...current,
           pinterest: { connected: false },
@@ -951,7 +954,7 @@ export default function ChannelsSection({
           handle: account?.display_name ?? undefined,
           avatarUrl: account?.avatar_url ?? undefined,
         };
-        if (userId) writeCache(userId, connection, "pinterest");
+        if (userId) writeCache(userId, connection, "pinterest", workspaceId);
         setConnections((current) => ({ ...current, pinterest: connection }));
         startOnboarding("pinterest", connection);
       } else {
@@ -978,7 +981,7 @@ export default function ChannelsSection({
     try {
       if (connections.youtube.connected) {
         await disconnectYouTube();
-        if (userId) clearCache(userId, "youtube");
+        if (userId) clearCache(userId, "youtube", workspaceId);
         setConnections((current) => ({
           ...current,
           youtube: { connected: false },

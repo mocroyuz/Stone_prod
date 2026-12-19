@@ -11,12 +11,20 @@ import { apiRequest } from "./supabase";
  * Toutes les requêtes YouTube utilisent le client API centralisé :
  * gestion de session et rafraîchissement du jeton unifiés.
  */
-type CallInit = { method?: "GET" | "POST"; body?: unknown };
+type CallInit = {
+  method?: "GET" | "POST";
+  body?: unknown;
+  /** Workspace visé, fixé par l'appelant (sinon le workspace actif à l'envoi). */
+  workspaceId?: string | null;
+};
 
 async function apiCall<T>(path: string, init: CallInit = {}): Promise<T> {
   return apiRequest<T>(path, {
     method: init.method ?? "GET",
     ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
+    ...(init.workspaceId
+      ? { headers: { "X-Stone-Workspace-Id": init.workspaceId } }
+      : {}),
   });
 }
 
@@ -203,9 +211,13 @@ export type YouTubeComment = {
   replies: YouTubeReply[];
 };
 
-export async function fetchYouTubeVideos(pageToken?: string) {
+export async function fetchYouTubeVideos(
+  pageToken?: string,
+  workspaceId?: string | null
+) {
   const data = await apiCall<{ videos: YouTubeVideo[]; next_page_token: string | null }>(
-    `/api/youtube/videos${pageToken ? `?pageToken=${encodeURIComponent(pageToken)}` : ""}`
+    `/api/youtube/videos${pageToken ? `?pageToken=${encodeURIComponent(pageToken)}` : ""}`,
+    { workspaceId }
   );
 
   if (!Array.isArray(data.videos)) {
@@ -218,6 +230,7 @@ export async function fetchYouTubeComments(opts: {
   filter: YouTubeFilter;
   videoId?: string | null;
   pageToken?: string | null;
+  workspaceId?: string | null;
 }) {
   const q = new URLSearchParams({ filter: opts.filter });
   if (opts.videoId) q.set("videoId", opts.videoId);
@@ -226,7 +239,7 @@ export async function fetchYouTubeComments(opts: {
   const data = await apiCall<{
     comments: YouTubeComment[];
     next_page_token: string | null;
-  }>(`/api/youtube/comments?${q.toString()}`);
+  }>(`/api/youtube/comments?${q.toString()}`, { workspaceId: opts.workspaceId });
 
   if (!Array.isArray(data.comments)) {
     throw new Error(`Format inattendu : ${JSON.stringify(data).slice(0, 120)}`);
@@ -248,12 +261,17 @@ export async function replyToYouTubeComment(parentId: string, text: string) {
 }
 
 /** Marque des commentaires comme lus (read = true) ou non lus (read = false). */
-export async function setYouTubeCommentsRead(ids: string[], read: boolean) {
+export async function setYouTubeCommentsRead(
+  ids: string[],
+  read: boolean,
+  workspaceId?: string | null
+) {
   // Le serveur accepte 200 ids max par appel
   for (let i = 0; i < ids.length; i += 200) {
     await apiCall<{ success: true }>(`/api/youtube/comments/read`, {
       method: "POST",
       body: { ids: ids.slice(i, i + 200), read },
+      workspaceId,
     });
   }
 }
@@ -301,10 +319,12 @@ export interface YouTubeInsightsResponse {
 
 export async function fetchYouTubeInsights(
   start: string,
-  end: string
+  end: string,
+  workspaceId?: string | null
 ): Promise<YouTubeInsightsResponse> {
   const data = await apiCall<YouTubeInsightsResponse>(
-    `/api/youtube/insights?start=${start}&end=${end}`
+    `/api/youtube/insights?start=${start}&end=${end}`,
+    { workspaceId }
   );
 
   if (!Array.isArray(data.days) || !Array.isArray(data.videos)) {
@@ -522,20 +542,22 @@ export function useYouTubeInsights(
 ): { data: YouTubeInsightsData | null; loading: boolean; error: string | null } {
   const { user } = useUser();
   const { activeWorkspace } = useWorkspace();
-  const workspaceId = activeWorkspace?.id ?? "personal";
+  // Pas de workspace résolu = pas de requête : aucune clé "personal" de repli,
+  // qui pourrait recevoir les données d'un autre espace.
+  const workspaceId = activeWorkspace?.id ?? null;
   const userId = user?.id ?? null;
   const s = start.getTime();
   const e = end.getTime();
-  const key = `${workspaceId}|${userId ?? "anonymous"}|${s}|${e}`;
+  const key = `${workspaceId ?? "none"}|${userId ?? "anonymous"}|${s}|${e}`;
 
   const [data, setData] = useState<YouTubeInsightsData | null>(() =>
-    enabled && userId ? insightsCache.get(key)?.data ?? null : null
+    enabled && userId && workspaceId ? insightsCache.get(key)?.data ?? null : null
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!enabled || !userId) {
+    if (!enabled || !userId || !workspaceId) {
       setData(null);
       setLoading(false);
       setError(null);
@@ -562,8 +584,8 @@ export function useYouTubeInsights(
     const prevTo = addDays(from, -1);
 
     Promise.all([
-      fetchYouTubeInsights(dayKey(from), dayKey(to)),
-      fetchYouTubeInsights(dayKey(prevFrom), dayKey(prevTo)),
+      fetchYouTubeInsights(dayKey(from), dayKey(to), workspaceId),
+      fetchYouTubeInsights(dayKey(prevFrom), dayKey(prevTo), workspaceId),
     ])
       .then(([cur, prev]) => {
         if (cancelled) return;
@@ -595,7 +617,7 @@ export function useYouTubeInsights(
     return () => {
       cancelled = true;
     };
-  }, [enabled, key, s, e, reloadKey, userId]);
+  }, [enabled, key, s, e, reloadKey, userId, workspaceId]);
 
   return { data, loading, error };
 }

@@ -384,7 +384,9 @@ const CREATE_VIEW_STORAGE_KEY = "create.view";
 const CREATE_HIDDEN_GROUPS_STORAGE_KEY = "create.hiddenGroups";
 
 function workspacePreferenceKey(base: string, workspaceId: string | null): string {
-  return `${base}:${workspaceId ?? "personal"}`;
+  // Pas de repli "personal" : sans workspace résolu on lit une clé vide et
+  // on n'écrit rien (voir les effets d'écriture plus bas).
+  return `${base}:${workspaceId ?? "none"}`;
 }
 
 function readStoredView(workspaceId: string | null): View {
@@ -1982,7 +1984,7 @@ export default function Create() {
   }, [preferenceScopeKey, activeWorkspace?.id]);
 
   useEffect(() => {
-    if (loadedPreferenceScope !== preferenceScopeKey) return;
+    if (loadedPreferenceScope !== preferenceScopeKey || !activeWorkspace?.id) return;
     try {
       window.localStorage.setItem(
         workspacePreferenceKey(CREATE_VIEW_STORAGE_KEY, activeWorkspace?.id ?? null),
@@ -1994,7 +1996,7 @@ export default function Create() {
   }, [view, preferenceScopeKey, loadedPreferenceScope, activeWorkspace?.id]);
 
   useEffect(() => {
-    if (loadedPreferenceScope !== preferenceScopeKey) return;
+    if (loadedPreferenceScope !== preferenceScopeKey || !activeWorkspace?.id) return;
     writeStoredIds(
       workspacePreferenceKey(CREATE_HIDDEN_GROUPS_STORAGE_KEY, activeWorkspace?.id ?? null),
       hiddenGroups

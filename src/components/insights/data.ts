@@ -114,8 +114,9 @@ export function useScheduledVideoIds(
   reloadKey: number
 ): { ids: ReadonlySet<string>; ready: boolean } {
   const { activeWorkspace } = useWorkspace();
-  const workspaceId = activeWorkspace?.id ?? "personal";
-  const active = enabled && Boolean(channelKey);
+  // Aucun repli "personal" : sans workspace résolu, on n'interroge rien.
+  const workspaceId = activeWorkspace?.id ?? null;
+  const active = enabled && Boolean(channelKey) && Boolean(workspaceId);
 
   const [ids, setIds] = useState<ReadonlySet<string>>(() =>
     active && channelKey
@@ -157,7 +158,7 @@ export function useScheduledVideoIds(
       if (!cancelled) setReady(true);
     }, SCHEDULED_TIMEOUT_MS);
 
-    fetchYouTubeVideos()
+    fetchYouTubeVideos(undefined, workspaceId)
       .then((r) => {
         if (cancelled) return;
         const list = Array.isArray(r?.videos) ? r.videos : [];

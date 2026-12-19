@@ -7,6 +7,7 @@ import {
   writeCache,
   type Connection,
 } from "./channelsCache";
+import { readActiveWorkspaceId } from "../utils/activeWorkspace";
 
 // ── Types ────────────────────────────────────────────────────
 
@@ -70,10 +71,15 @@ export interface TikTokStatusResponse {
 // ── Connexion ────────────────────────────────────────────────
 
 export async function getTikTokStatus(
-  options: { force?: boolean } = {}
+  options: { force?: boolean; workspaceId?: string | null } = {}
 ): Promise<TikTokStatusResponse> {
   const qs = options.force ? "?refresh=1" : "";
-  return apiRequest(`/api/tiktok/status${qs}`, { method: "GET" });
+  // Le workspace est fixé par l'appelant au lancement : une réponse arrivée
+  // après un changement d'espace reste rattachée à celui qui l'a demandée.
+  const headers = options.workspaceId
+    ? { "X-Stone-Workspace-Id": options.workspaceId }
+    : undefined;
+  return apiRequest(`/api/tiktok/status${qs}`, { method: "GET", headers });
 }
 
 export async function startTikTokLogin(): Promise<void> {
@@ -122,8 +128,14 @@ const INITIAL_FAILURE_COOLDOWN_MS = 10_000;
 const MAX_FAILURE_COOLDOWN_MS = 5 * 60_000;
 const MAX_AUTO_RETRIES = 5;
 
+// Compteurs et cooldown propres à chaque couple (utilisateur, workspace) :
+// un avatar cassé dans une équipe ne doit pas bloquer les retries ailleurs.
 const avatarFailureCount = new Map<string, number>();
 const avatarFailureAt = new Map<string, number>();
+
+function failureKey(userId: string, workspaceId: string | null): string {
+  return `${userId}|${workspaceId ?? ""}`;
+}
 
 function failureCooldown(count: number): number {
   if (count <= 0) return 0;
@@ -139,45 +151,60 @@ function failureCooldown(count: number): number {
  * - 1..4 échecs → cooldown exponentiel 10s/20s/40s/80s
  * - 5+ échecs → cooldown 5 min (retry occasionnel, pas de blocage définitif)
  */
-export function canRetryTikTokAvatar(userId: string): boolean {
+export function canRetryTikTokAvatar(
+  userId: string,
+  workspaceId: string | null = readActiveWorkspaceId()
+): boolean {
   if (!userId) return false;
-  const count = avatarFailureCount.get(userId) || 0;
+  const key = failureKey(userId, workspaceId);
+  const count = avatarFailureCount.get(key) || 0;
   if (count === 0) return true;
-  const at = avatarFailureAt.get(userId) || 0;
+  const at = avatarFailureAt.get(key) || 0;
   return Date.now() - at >= failureCooldown(count);
 }
 
 /** Incrémente le compteur (appelé UNIQUEMENT par handleTikTokAvatarError). */
-function markFailure(userId: string): number {
-  const count = (avatarFailureCount.get(userId) || 0) + 1;
-  avatarFailureCount.set(userId, count);
-  avatarFailureAt.set(userId, Date.now());
+function markFailure(userId: string, workspaceId: string | null): number {
+  const key = failureKey(userId, workspaceId);
+  const count = (avatarFailureCount.get(key) || 0) + 1;
+  avatarFailureCount.set(key, count);
+  avatarFailureAt.set(key, Date.now());
   return count;
 }
 
 /** Remet à zéro — login, reconnexion, clic « réessayer ». */
-export function resetTikTokAvatarFailures(userId: string): void {
+export function resetTikTokAvatarFailures(
+  userId: string,
+  workspaceId: string | null = readActiveWorkspaceId()
+): void {
   if (!userId) return;
-  avatarFailureCount.delete(userId);
-  avatarFailureAt.delete(userId);
+  const key = failureKey(userId, workspaceId);
+  avatarFailureCount.delete(key);
+  avatarFailureAt.delete(key);
 }
 
 // ── Cache du profil ──────────────────────────────────────────
 
-// Clé = `${userId}:${force ? "force" : "normal"}` pour ne pas écraser
-// un refresh forcé par un refresh non-forcé en cours (et vice-versa).
+// Clé = `${userId}|${workspaceId}:${force ? "force" : "normal"}` : un refresh
+// forcé ne remplace pas un refresh non-forcé en cours (et vice-versa), et un
+// refresh lancé dans un workspace n'est jamais réutilisé par un autre.
 const inflightRefresh = new Map<string, Promise<Connection | null>>();
+
+const inflightKey = (userId: string, workspaceId: string | null, force: boolean) =>
+  `${failureKey(userId, workspaceId)}:${force ? "force" : "normal"}`;
 
 async function doRefresh(
   userId: string,
+  workspaceId: string | null,
   force: boolean
 ): Promise<Connection | null> {
   try {
-    const status = await getTikTokStatus({ force });
+    const status = await getTikTokStatus({ force, workspaceId });
 
     // Log console (DevTools) — indispensable pour diagnostiquer.
     console.debug("[Stone:tiktok] refresh", {
       userId,
+      workspaceId,
       force,
       connected: status.connected,
       hasAvatar: Boolean(status.account?.avatar_url),
@@ -185,8 +212,10 @@ async function doRefresh(
       needsReconnect: status.needs_reconnect,
     });
 
+    // Le cache visé est celui du workspace qui a lancé la requête, pas celui
+    // qui est actif au moment où la réponse arrive.
     if (!status.connected) {
-      clearCache(userId, "tiktok");
+      clearCache(userId, "tiktok", workspaceId);
 
       if (status.needs_reconnect) {
         return { connected: false, needsReconnect: true };
@@ -200,10 +229,10 @@ async function doRefresh(
       avatarUrl: status.account?.avatar_url ?? undefined,
     };
 
-    writeCache(userId, connection, "tiktok");
+    writeCache(userId, connection, "tiktok", workspaceId);
 
     // Succès (même partiel) : on remet le compteur à zéro.
-    resetTikTokAvatarFailures(userId);
+    resetTikTokAvatarFailures(userId, workspaceId);
 
     return connection;
   } catch (error) {
@@ -220,21 +249,26 @@ async function doRefresh(
  */
 export async function refreshTikTokCache(
   userId: string,
-  options: { force?: boolean } = {}
+  options: { force?: boolean; workspaceId?: string | null } = {}
 ): Promise<Connection | null> {
   if (!userId) return null;
 
+  // Workspace figé dès l'appel : tout ce qui suit (requête, cache, compteurs)
+  // reste rattaché à lui même si l'utilisateur change d'espace pendant l'attente.
+  const workspaceId =
+    options.workspaceId !== undefined ? options.workspaceId : readActiveWorkspaceId();
+
   // Refresh de fond : ne touche au serveur que si le cache a > 1 h.
   if (!options.force) {
-    const cached = readCache(userId, "tiktok");
+    const cached = readCache(userId, "tiktok", workspaceId);
     if (cached && !isAvatarStale(cached)) return cached.connection;
   }
 
-  const key = `${userId}:${options.force ? "force" : "normal"}`;
+  const key = inflightKey(userId, workspaceId, Boolean(options.force));
   const pending = inflightRefresh.get(key);
   if (pending) return pending;
 
-  const task = doRefresh(userId, Boolean(options.force)).finally(() => {
+  const task = doRefresh(userId, workspaceId, Boolean(options.force)).finally(() => {
     inflightRefresh.delete(key);
   });
 
@@ -257,24 +291,25 @@ export async function refreshTikTokCache(
  *   - Connection (depuis le cache)               → cooldown actif, rien fait
  */
 export async function handleTikTokAvatarError(
-  userId: string
+  userId: string,
+  workspaceId: string | null = readActiveWorkspaceId()
 ): Promise<Connection | null> {
   if (!userId) return null;
 
   // 1) Déduplication : si un refresh est déjà en cours, on attend.
-  const pending = inflightRefresh.get(`${userId}:force`);
+  const pending = inflightRefresh.get(inflightKey(userId, workspaceId, true));
   if (pending) return pending;
 
   // 2) Cooldown — vérifié AVANT markFailure (c'était le bug).
-  if (!canRetryTikTokAvatar(userId)) {
-    return readCache(userId, "tiktok")?.connection ?? null;
+  if (!canRetryTikTokAvatar(userId, workspaceId)) {
+    return readCache(userId, "tiktok", workspaceId)?.connection ?? null;
   }
 
   // 3) Incrémente le compteur.
-  markFailure(userId);
+  markFailure(userId, workspaceId);
 
   // 4) Refresh forcé.
-  return refreshTikTokCache(userId, { force: true });
+  return refreshTikTokCache(userId, { force: true, workspaceId });
 }
 
 // ── Publication ──────────────────────────────────────────────
