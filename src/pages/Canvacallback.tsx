@@ -6,6 +6,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { completeCanvaAuth } from "../services/canva";
+import { useLanguage } from "../hooks/useLanguage";
 
 const CANVA_OAUTH_STORAGE_KEY = "canva_oauth_params";
 
@@ -17,11 +18,12 @@ type StoredCanvaParams = {
 };
 
 export function CanvaReturnConfirmation() {
+  const isFrench = useLanguage() === "fr";
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has("correlation_jwt")) {
       window.history.replaceState(null, "", "/canva-return");
     }
-  }, []);
+  }, [isFrench]);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#09090a] p-6 font-sans text-center text-white">
@@ -66,10 +68,10 @@ export function CanvaReturnConfirmation() {
           className="text-3xl font-semibold leading-tight tracking-[-0.03em] sm:text-[2.15rem]"
           id="canva-return-title"
         >
-          Vous pouvez fermer cette page
+          {isFrench ? "Vous pouvez fermer cette page" : "You can close this page"}
         </h1>
         <p className="mx-auto mt-4 max-w-sm text-sm leading-6 text-neutral-400 sm:text-base">
-          Le retour depuis Canva a bien été pris en compte.
+          {isFrench ? "Le retour depuis Canva a bien été pris en compte." : "The return from Canva has been received."}
         </p>
       </section>
     </main>
@@ -97,8 +99,9 @@ function readCallbackParams(): StoredCanvaParams {
 }
 
 export default function CanvaCallback() {
+  const isFrench = useLanguage() === "fr";
   const [state, setState] = useState<"loading" | "done" | "error">("loading");
-  const [message, setMessage] = useState("Connecting your Canva account…");
+  const [message, setMessage] = useState(isFrench ? "Connexion à votre compte Canva…" : "Connecting your Canva account…");
   const started = useRef(false);
 
   useEffect(() => {
@@ -114,7 +117,7 @@ export default function CanvaCallback() {
 
     if (!error && !code && !oauthState && window.opener) {
       setState("done");
-      setMessage("Returning to your post…");
+      setMessage(isFrench ? "Retour à votre publication…" : "Returning to your post…");
       window.opener.focus();
       window.setTimeout(() => window.close(), 300);
       return;
@@ -124,9 +127,9 @@ export default function CanvaCallback() {
       setState("error");
       setMessage(
         error === "access_denied"
-          ? "Canva access was refused. You can close this window."
+          ? (isFrench ? "L’accès à Canva a été refusé. Vous pouvez fermer cette fenêtre." : "Canva access was refused. You can close this window.")
           : errorDescription ||
-              "Canva did not return the expected parameters. You can close this window."
+              (isFrench ? "Canva n’a pas renvoyé les paramètres attendus. Vous pouvez fermer cette fenêtre." : "Canva did not return the expected parameters. You can close this window.")
       );
       return;
     }
@@ -134,13 +137,13 @@ export default function CanvaCallback() {
     completeCanvaAuth(code, oauthState)
       .then(() => {
         setState("done");
-        setMessage("Canva connected. Returning to your design…");
+        setMessage(isFrench ? "Canva est connecté. Retour à votre création…" : "Canva connected. Returning to your design…");
         window.opener?.focus();
       })
       .catch((e) => {
         setState("error");
         setMessage(
-          e instanceof Error ? e.message : "Could not connect Canva. Please try again."
+          e instanceof Error ? e.message : (isFrench ? "Impossible de connecter Canva. Réessayez." : "Could not connect Canva. Please try again.")
         );
       });
   }, []);
