@@ -165,6 +165,7 @@ function OtpInput({
   isDark: boolean;
 }) {
   const isFrench = useLanguage() === "fr";
+  const isFrench = useLanguage() === "fr";
   const ui = tokens(isDark);
   const refs = useRef<Array<HTMLInputElement | null>>([]);
 
