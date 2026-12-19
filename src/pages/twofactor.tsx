@@ -164,8 +164,6 @@ function OtpInput({
   invalid: boolean;
   isDark: boolean;
 }) {
-  const isFrench = useLanguage() === "fr";
-  const isFrench = useLanguage() === "fr";
   const ui = tokens(isDark);
   const refs = useRef<Array<HTMLInputElement | null>>([]);
 
@@ -295,6 +293,7 @@ function MfaChallenge({
   onVerified: () => Promise<void>;
   onCancel: () => void;
 }) {
+  const isFrench = useLanguage() === "fr";
   const ui = tokens(isDark);
 
   const [method, setMethod] = useState<MfaMethod | null>(null);
