@@ -15,7 +15,8 @@ import { useTheme, type Theme } from "../hooks/useTheme";
 import { useUser, USER_PROFILE_UPDATED_EVENT } from "../contexts/UserContext";
 import { useWorkspace } from "../contexts/WorkspaceContext";
 import type { Workspace } from "../services/workspaces";
-import InviteMembersModal, { type WorkspaceMember as InviteWorkspaceMember } from "../components/InviteMembersModal";
+import InviteMembersModal, { type WorkspaceMember as InviteWorkspaceMember, type InviteRole } from "../components/InviteMembersModal";
+import WorkspaceRoleSelect from "../components/WorkspaceRoleSelect";
 import { fetchIncomingWorkspaceInvitations, acceptIncomingWorkspaceInvitation, declineIncomingWorkspaceInvitation, type IncomingWorkspaceInvitation } from "../services/workspaces";
 import { INCOMING_INVITATIONS_CHANGED_EVENT, useIncomingInvitationCount } from "../hooks/useIncomingInvitationCount";
 import { notifyMfaStatusChanged, useMfaNudge } from "../hooks/useMfaNudge";
@@ -3079,17 +3080,17 @@ function WorkspaceSectionContent({
                 </div>
                 {editable ? (
                   <div className="ml-auto flex items-center gap-2">
-                    <select
-                      className={cx(inputClass, "cursor-pointer pr-2")}
-                      value={member.role}
+                    <WorkspaceRoleSelect
+                      role={member.role as InviteRole}
+                      canAssignAdmin={canAssignAdmin}
+                      isDark={isDark}
+                      lang={lang}
+                      size="regular"
+                      ariaLabel={t(`Rôle de ${member.name}`, `Role of ${member.name}`)}
                       disabled={!!busyMemberId}
-                      aria-label={t(`Rôle de ${member.name}`, `Role of ${member.name}`)}
-                      onChange={(event) => void changeRole(member, event.target.value as "Admin" | "Editor" | "Viewer")}
-                    >
-                      <option value="Viewer">{roleLabels.Viewer}</option>
-                      <option value="Editor">{roleLabels.Editor}</option>
-                      {canAssignAdmin && <option value="Admin">{roleLabels.Admin}</option>}
-                    </select>
+                      busy={busy}
+                      onChange={(nextRole) => changeRole(member, nextRole)}
+                    />
                     {isOwner && !member.pending && (
                       <button type="button" className={rowButton} disabled={busy} title={t("Transférer la propriété", "Transfer ownership")} aria-label={t(`Transférer la propriété à ${member.name}`, `Transfer ownership to ${member.name}`)} onClick={() => setConfirm({ kind: "transfer", member })}>
                         <CrownLucide className="h-4 w-4" aria-hidden="true" />
