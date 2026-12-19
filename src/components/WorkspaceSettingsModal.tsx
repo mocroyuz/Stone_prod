@@ -374,11 +374,6 @@ export default function WorkspaceSettingsModal({
             <ul className={`divide-y ${isDark ? "divide-white/[0.06]" : "divide-black/[0.06]"}`}>
               {members.map((member) => {
                 const locked = member.role === "Owner" || member.you || !canManage || (member.role === "Admin" && !canAssignAdmin);
-                const options: Array<{ value: InviteRole; label: string }> = [
-                  { value: "Viewer", label: copy.viewer },
-                  { value: "Editor", label: copy.editor },
-                  ...(canAssignAdmin ? [{ value: "Admin" as const, label: copy.admin }] : []),
-                ];
                 return (
                   <li key={member.id} className="flex items-center gap-3 py-3">
                     <Avatar name={member.name} photoUrl={member.avatar} isDark={isDark} sizeClass="h-9 w-9" />
