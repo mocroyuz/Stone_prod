@@ -268,6 +268,29 @@ const STEPS = [
 ];
 
 export default function HowWeWork() {
+  const isFrench = useLanguage() === "fr";
+  const steps = isFrench
+    ? [
+        {
+          title: "Connectez vos réseaux",
+          description: "Rassemblez tous vos comptes sociaux dans un espace partagé.",
+          icon: <Search aria-hidden="true" />,
+          iconClass: "how-icon-research",
+        },
+        {
+          title: "Planifiez vos contenus",
+          description: "Organisez vos idées, préparez vos publications et coordonnez votre calendrier.",
+          icon: <HandHelping aria-hidden="true" />,
+          iconClass: "how-icon-plan",
+        },
+        {
+          title: "Publiez et progressez",
+          description: "Planifiez vos publications et utilisez les statistiques pour comprendre ce qui fonctionne.",
+          icon: <Building2 aria-hidden="true" />,
+          iconClass: "how-icon-publish",
+        },
+      ]
+    : STEPS;
   return (
     <>
       <Nav />
