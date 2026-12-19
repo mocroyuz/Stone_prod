@@ -46,6 +46,7 @@ import { WorkspaceProvider, useWorkspace } from "./contexts/WorkspaceContext";
 import { isRecoveryUrl } from "./services/supabase";
 import { readCheckoutReturn } from "./services/stripe";
 import { useWorkspaceChannelsSync } from "./hooks/useWorkspaceChannelsSync";
+import { useLanguage } from "./hooks/useLanguage";
 
 /* ──────────────────────────────────────────────────────────────
    OAUTH CALLBACK INTERCEPTION
@@ -317,6 +318,7 @@ function useGentleWheelScroll(enabled: boolean) {
    ────────────────────────────────────────────────────────────── */
 
 function NotFound() {
+  const isFrench = useLanguage() === "fr";
   return (
     <main className="flex min-h-screen w-full flex-col items-center justify-center gap-6 px-6 text-center">
       <p className="text-sm font-medium uppercase tracking-[0.2em] text-neutral-500 dark:text-neutral-400">
@@ -324,11 +326,11 @@ function NotFound() {
       </p>
 
       <h1 className="font-display text-[clamp(36px,6vw,72px)] font-bold leading-[1.05] tracking-[-0.03em] text-neutral-900 dark:text-white">
-        Page not found
+        {isFrench ? "Page introuvable" : "Page not found"}
       </h1>
 
       <p className="max-w-md text-neutral-600 dark:text-neutral-400">
-        The page you are looking for doesn&rsquo;t exist or has been moved.
+        {isFrench ? "La page que vous recherchez n’existe pas ou a été déplacée." : "The page you are looking for doesn&rsquo;t exist or has been moved."}
       </p>
 
       <a
@@ -339,7 +341,7 @@ function NotFound() {
         }}
         className="inline-flex items-center rounded-full bg-neutral-900 px-6 py-3 text-sm font-medium text-white transition hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
       >
-        Back to home
+        {isFrench ? "Retour à l’accueil" : "Back to home"}
       </a>
     </main>
   );
@@ -539,6 +541,7 @@ function AppContent(props: AppContentProps) {
 
 
 function AppContentInner({ route: rawRoute }: AppContentProps) {
+  const isFrench = useLanguage() === "fr";
   const { user, loading, authError, refreshUser } = useUser();
   const { activeWorkspace } = useWorkspace();
   const route = normalizeRoute(rawRoute);
@@ -668,16 +671,16 @@ function AppContentInner({ route: rawRoute }: AppContentProps) {
           alt="Stone"
           className="mb-8 h-16 w-16 object-contain"
         />
-        <h1 className="text-xl font-semibold">Your session could not be checked</h1>
+        <h1 className="text-xl font-semibold">{isFrench ? "Votre session n’a pas pu être vérifiée" : "Your session could not be checked"}</h1>
         <p className="mt-2 max-w-sm text-sm text-white/60">
-          The connection may be slow or temporarily unavailable. Your session has not been cleared.
+          {isFrench ? "La connexion est peut-être lente ou temporairement indisponible. Votre session n’a pas été supprimée." : "The connection may be slow or temporarily unavailable. Your session has not been cleared."}
         </p>
         <button
           type="button"
           onClick={() => void refreshUser()}
           className="mt-6 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-black transition hover:bg-white/85 focus:outline-none focus:ring-2 focus:ring-white/70 focus:ring-offset-2 focus:ring-offset-[#050505]"
         >
-          Try again
+          {isFrench ? "Réessayer" : "Try again"}
         </button>
       </main>
     );
