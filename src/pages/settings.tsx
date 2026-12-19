@@ -2195,7 +2195,7 @@ function SettingsSidebar({
                         </>
                       ) : (
                         <>
-                          <span className="flex-1">{item.label}</span>
+                          <span className={cx("min-w-0 flex-1", item.label.length > 16 ? "text-[12px] tracking-[-0.015em]" : "text-[14px]")}>{item.label}</span>
                           {item.badge && (
                             <span
                               className={cx(
