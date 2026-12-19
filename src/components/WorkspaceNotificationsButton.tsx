@@ -63,6 +63,30 @@ function notificationLabel(item: WorkspaceNotification, lang: Lang): string {
 function timeLabel(value: string, lang: Lang): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
+
+  const diffMs = Date.now() - date.getTime();
+  const diffMinutes = Math.floor(Math.max(0, diffMs) / 60_000);
+  const relative = new Intl.RelativeTimeFormat(lang === "fr" ? "fr-FR" : "en-GB", {
+    numeric: "auto",
+    style: "short",
+  });
+
+  if (diffMinutes < 1) return lang === "fr" ? "À l’instant" : "Just now";
+  if (diffMinutes < 60) return relative.format(-diffMinutes, "minute");
+
+  const diffHours = Math.floor(diffMinutes / 60);
+  if (diffHours < 24 && date.toDateString() === new Date().toDateString()) {
+    return relative.format(-diffHours, "hour");
+  }
+
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (date.toDateString() === yesterday.toDateString()) {
+    return lang === "fr"
+      ? `Hier à ${date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`
+      : `Yesterday at ${date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+  }
+
   return date.toLocaleString(lang === "fr" ? "fr-FR" : "en-GB", {
     day: "numeric",
     month: "short",
@@ -71,10 +95,37 @@ function timeLabel(value: string, lang: Lang): string {
   });
 }
 
+function notificationDayKey(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "unknown";
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+}
+
+function notificationDayLabel(value: string, lang: Lang): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return lang === "fr" ? "Autre" : "Other";
+
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  if (date.toDateString() === today.toDateString()) return lang === "fr" ? "Aujourd’hui" : "Today";
+  if (date.toDateString() === yesterday.toDateString()) return lang === "fr" ? "Hier" : "Yesterday";
+
+  return date.toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", {
+    day: "numeric",
+    month: "long",
+    year: date.getFullYear() === today.getFullYear() ? undefined : "numeric",
+  });
+}
+
 export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang }: Props) {
   const [open, setOpen] = useState(false);
   const [allOpen, setAllOpen] = useState(false);
+  const [filter, setFilter] = useState<"all" | "unread">("all");
+  const [loadError, setLoadError] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const closeModalRef = useRef<HTMLButtonElement>(null);
   const panel = usePresence(open);
   const closePanel = useCallback(() => setOpen(false), []);
   useDismiss(open, rootRef, closePanel);
@@ -88,6 +139,12 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
         allRead: "Tout marquer comme lu",
         viewMore: "Voir plus",
         close: "Fermer",
+        unread: "Non lues",
+        all: "Toutes",
+        unreadCount: (count: number) => `${count} non lue${count > 1 ? "s" : ""}`,
+        retry: "Réessayer",
+        loadError: "Impossible de charger les notifications.",
+        total: "au total",
       }
     : {
         title: "Notifications",
@@ -96,6 +153,12 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
         allRead: "Mark all as read",
         viewMore: "View more",
         close: "Close",
+        unread: "Unread",
+        all: "All",
+        unreadCount: (count: number) => `${count} unread`,
+        retry: "Try again",
+        loadError: "Couldn't load notifications.",
+        total: "in total",
       };
 
   const refresh = useCallback(async () => {
@@ -105,9 +168,11 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
     }
     try {
       setLoading(true);
+      setLoadError(false);
       const next = await fetchWorkspaceNotifications(workspaceId);
       setNotifications(next);
     } catch (error) {
+      setLoadError(true);
       console.warn("[Stone] Could not load workspace notifications:", error);
     } finally {
       setLoading(false);
@@ -119,6 +184,8 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
       setNotifications([]);
       setOpen(false);
       setAllOpen(false);
+      setFilter("all");
+      setLoadError(false);
       return;
     }
     void refresh();
@@ -137,17 +204,49 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
 
   useEffect(() => {
     if (!allOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeModalRef.current?.focus();
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setAllOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [allOpen]);
 
   const unreadCount = useMemo(
     () => notifications.filter((item) => !item.read_at).length,
     [notifications]
   );
+
+  const visibleNotifications = useMemo(
+    () => filter === "unread" ? notifications.filter((item) => !item.read_at) : notifications,
+    [filter, notifications]
+  );
+
+  const notificationGroups = useMemo(() => {
+    const groups: Array<{ key: string; label: string; items: WorkspaceNotification[] }> = [];
+    for (const item of visibleNotifications) {
+      const key = notificationDayKey(item.created_at);
+      let group = groups.find((candidate) => candidate.key === key);
+      if (!group) {
+        group = {
+          key,
+          label: notificationDayLabel(item.created_at, lang),
+          items: [],
+        };
+        groups.push(group);
+      }
+      group.items.push(item);
+    }
+    return groups;
+  }, [visibleNotifications, lang]);
 
   const markAllRead = async () => {
     if (!workspaceId || unreadCount === 0) return;
@@ -180,33 +279,52 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
     }
   };
 
-  const renderNotificationItems = (items: WorkspaceNotification[]) => items.map((item) => (
-    <button
-      key={item.id}
-      type="button"
-      onClick={() => void openNotification(item)}
-      className={[
-        "flex w-full cursor-pointer items-start gap-2.5 rounded-[12px] px-2.5 py-2.5 text-left transition-colors",
-        isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.035]",
-        !item.read_at ? isDark ? "bg-white/[0.035]" : "bg-black/[0.018]" : "",
-      ].join(" ")}
-    >
-      <span className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full ${isDark ? "bg-white/[0.07]" : "bg-black/[0.05]"}`}>
-        {item.actor_avatar_url ? (
-          <img src={item.actor_avatar_url} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <Bell className={`h-3.5 w-3.5 ${isDark ? "text-neutral-400" : "text-neutral-500"}`} />
-        )}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[11px] leading-[1.55]">{notificationLabel(item, lang)}</span>
-        <time className={`mt-1 block text-[10px] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
-          {timeLabel(item.created_at, lang)}
-        </time>
-      </span>
-      {!item.read_at && <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />}
-    </button>
-  ));
+  const renderNotificationItems = (items: WorkspaceNotification[], compact = false) => items.map((item) => {
+    const initials = (item.actor_name || (lang === "fr" ? "Membre" : "Member"))
+      .trim()
+      .split(/\\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0))
+      .join("")
+      .toUpperCase();
+
+    return (
+      <button
+        key={item.id}
+        type="button"
+        onClick={() => void openNotification(item)}
+        className={[
+          "group flex w-full cursor-pointer items-center gap-3 rounded-[13px] text-left transition-[background-color,border-color] duration-150",
+          compact ? "px-2.5 py-2.5" : "px-3 py-3",
+          !item.read_at
+            ? isDark ? "bg-white/[0.045] hover:bg-white/[0.075]" : "bg-black/[0.025] hover:bg-black/[0.045]"
+            : isDark ? "hover:bg-white/[0.045]" : "hover:bg-black/[0.025]",
+        ].join(" ")}
+      >
+        <span className={`grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full border ${isDark ? "border-white/[0.08] bg-white/[0.07]" : "border-black/[0.06] bg-black/[0.045]"}`}>
+          {item.actor_avatar_url ? (
+            <img src={item.actor_avatar_url} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <span className={`text-[11px] font-semibold tracking-wide ${isDark ? "text-neutral-300" : "text-neutral-600"}`}>
+              {initials}
+            </span>
+          )}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className={`block text-[12px] leading-[1.5] ${!item.read_at ? "font-semibold" : "font-medium"}`}>
+            {notificationLabel(item, lang)}
+          </span>
+          <time className={`mt-1 block text-[10px] tabular-nums ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
+            {timeLabel(item.created_at, lang)}
+          </time>
+        </span>
+        <span className="flex shrink-0 items-center gap-2">
+          {!item.read_at && <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />}
+          <span className={`text-[15px] opacity-0 transition-opacity group-hover:opacity-60 ${isDark ? "text-neutral-400" : "text-neutral-500"}`}>›</span>
+        </span>
+      </button>
+    );
+  });
 
   if (!workspaceId) return null;
 
@@ -251,38 +369,60 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
               : "border-black/[0.06] bg-white/95 text-neutral-900 shadow-[0_20px_50px_-10px_rgba(0,0,0,0.25)]",
           ].join(" ")}
         >
-          <header className="flex items-center justify-between gap-2 px-2.5 py-2">
-            <h3 className="text-[12px] font-semibold">{copy.title}</h3>
-            <button type="button" onClick={() => void markAllRead()} disabled={!unreadCount} className={`inline-flex cursor-pointer items-center gap-1 text-[9px] font-medium disabled:cursor-default disabled:opacity-40 ${isDark ? "text-neutral-400 hover:text-neutral-200" : "text-neutral-500 hover:text-neutral-800"}`}>
+          <header className="flex items-center justify-between gap-3 px-3 py-2.5">
+            <div className="min-w-0">
+              <h3 className="text-[13px] font-semibold tracking-[-0.01em]">{copy.title}</h3>
+              <p className={`mt-0.5 text-[10px] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
+                {copy.unreadCount(unreadCount)}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void markAllRead()}
+              disabled={!unreadCount}
+              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-[10px] font-medium transition-colors disabled:cursor-default disabled:opacity-35 ${isDark ? "text-neutral-400 hover:bg-white/[0.06] hover:text-neutral-200" : "text-neutral-500 hover:bg-black/[0.035] hover:text-neutral-800"}`}
+            >
               <CheckCheck className="h-3 w-3" />
               {copy.allRead}
             </button>
           </header>
-          <div className="max-h-[min(360px,55dvh)] overflow-y-auto">
-            {notifications.length === 0 ? (
-              <p className={`px-3 py-6 text-center text-[11px] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
-                {loading ? (lang === "fr" ? "Chargement…" : "Loading…") : copy.empty}
-              </p>
+          <div className="max-h-[min(330px,52dvh)] overflow-y-auto px-1">
+            {loadError ? (
+              <div className="px-3 py-6 text-center">
+                <p className={`text-[11px] ${isDark ? "text-neutral-400" : "text-neutral-500"}`}>{copy.loadError}</p>
+                <button type="button" onClick={() => void refresh()} className={`mt-2 text-[10px] font-semibold underline underline-offset-2 ${isDark ? "text-neutral-200" : "text-neutral-700"}`}>
+                  {copy.retry}
+                </button>
+              </div>
+            ) : notifications.length === 0 ? (
+              <div className="px-3 py-7 text-center">
+                <span className={`mx-auto mb-2 grid h-9 w-9 place-items-center rounded-full ${isDark ? "bg-white/[0.06] text-neutral-500" : "bg-black/[0.04] text-neutral-400"}`}>
+                  <Bell className="h-4 w-4" />
+                </span>
+                <p className={`text-[11px] ${isDark ? "text-neutral-400" : "text-neutral-500"}`}>
+                  {loading ? (lang === "fr" ? "Chargement…" : "Loading…") : copy.empty}
+                </p>
+              </div>
             ) : (
-              renderNotificationItems(notifications.slice(0, 3))
+              renderNotificationItems(notifications.slice(0, 3), true)
             )}
           </div>
-          {notifications.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                setAllOpen(true);
-                void refresh();
-              }}
-              className={[
-                "mt-1 flex w-full items-center justify-center rounded-xl px-3 py-2.5 text-[11px] font-semibold transition-colors",
-                isDark ? "text-neutral-200 hover:bg-white/[0.06]" : "text-neutral-700 hover:bg-black/[0.04]",
-              ].join(" ")}
-            >
-              {copy.viewMore}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              setFilter("all");
+              setOpen(false);
+              setAllOpen(true);
+              if (loadError) void refresh();
+            }}
+            className={[
+              "mt-1 flex w-full items-center justify-center gap-2 rounded-xl border-t px-3 py-3 text-[11px] font-semibold transition-colors",
+              isDark ? "border-white/[0.07] text-neutral-200 hover:bg-white/[0.045]" : "border-black/[0.06] text-neutral-700 hover:bg-black/[0.025]",
+            ].join(" ")}
+          >
+            {copy.viewMore}
+            <span className="text-[14px] leading-none opacity-60">→</span>
+          </button>
         </section>
       )}
 
@@ -309,15 +449,19 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
               isDark ? "border-white/[0.08]" : "border-black/[0.07]",
             ].join(" ")}>
               <div className="min-w-0">
-                <h2 id="stone-notifications-modal-title" className="text-[15px] font-semibold tracking-[-0.02em]">
-                  {copy.allTitle}
-                </h2>
-                <p className={[
-                  "mt-1 text-[11px]",
-                  isDark ? "text-neutral-500" : "text-neutral-400",
-                ].join(" ")}>
-                  {notifications.length} {lang === "fr" ? "notifications" : "notifications"}
-                </p>
+                <div className="flex items-center gap-2">
+                  <span className={`grid h-8 w-8 place-items-center rounded-xl ${isDark ? "bg-white/[0.07] text-neutral-200" : "bg-black/[0.045] text-neutral-700"}`}>
+                    <Bell className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <h2 id="stone-notifications-modal-title" className="text-[15px] font-semibold tracking-[-0.02em]">
+                      {copy.allTitle}
+                    </h2>
+                    <p className={`mt-0.5 text-[10px] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
+                      {notifications.length} {copy.total} · {copy.unreadCount(unreadCount)}
+                    </p>
+                  </div>
+                </div>
               </div>
               <div className="flex shrink-0 items-center gap-3">
                 <button
@@ -333,6 +477,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
                   {copy.allRead}
                 </button>
                 <button
+                  ref={closeModalRef}
                   type="button"
                   onClick={() => setAllOpen(false)}
                   aria-label={copy.close}
@@ -345,17 +490,68 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
                 </button>
               </div>
             </header>
-            <div className="min-h-0 flex-1 overflow-y-auto p-2.5">
-              {notifications.length === 0 ? (
-                <p className={[
-                  "px-3 py-12 text-center text-[12px]",
-                  isDark ? "text-neutral-500" : "text-neutral-400",
-                ].join(" ")}>
-                  {loading ? (lang === "fr" ? "Chargement…" : "Loading…") : copy.empty}
-                </p>
+            <div className={`flex shrink-0 items-center gap-1 border-b px-4 py-2.5 ${isDark ? "border-white/[0.07]" : "border-black/[0.06]"}`}>
+              <button
+                type="button"
+                onClick={() => setFilter("all")}
+                aria-pressed={filter === "all"}
+                className={[
+                  "rounded-lg px-3 py-1.5 text-[11px] font-semibold transition-colors",
+                  filter === "all"
+                    ? isDark ? "bg-white/[0.1] text-white" : "bg-black/[0.06] text-neutral-900"
+                    : isDark ? "text-neutral-400 hover:bg-white/[0.05]" : "text-neutral-500 hover:bg-black/[0.035]",
+                ].join(" ")}
+              >
+                {copy.all}
+                <span className="ml-1.5 opacity-60">{notifications.length}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilter("unread")}
+                aria-pressed={filter === "unread"}
+                className={[
+                  "rounded-lg px-3 py-1.5 text-[11px] font-semibold transition-colors",
+                  filter === "unread"
+                    ? isDark ? "bg-white/[0.1] text-white" : "bg-black/[0.06] text-neutral-900"
+                    : isDark ? "text-neutral-400 hover:bg-white/[0.05]" : "text-neutral-500 hover:bg-black/[0.035]",
+                ].join(" ")}
+              >
+                {copy.unread}
+                <span className="ml-1.5 opacity-60">{unreadCount}</span>
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
+              {loadError ? (
+                <div className="flex flex-col items-center justify-center px-4 py-14 text-center">
+                  <p className={`text-[12px] ${isDark ? "text-neutral-400" : "text-neutral-500"}`}>{copy.loadError}</p>
+                  <button type="button" onClick={() => void refresh()} className={`mt-3 rounded-lg px-3 py-2 text-[11px] font-semibold ${isDark ? "bg-white/[0.08] text-white hover:bg-white/[0.12]" : "bg-black/[0.05] text-neutral-800 hover:bg-black/[0.08]"}`}>
+                    {copy.retry}
+                  </button>
+                </div>
+              ) : visibleNotifications.length === 0 ? (
+                <div className="flex flex-col items-center justify-center px-4 py-14 text-center">
+                  <span className={`mb-3 grid h-12 w-12 place-items-center rounded-2xl ${isDark ? "bg-white/[0.06] text-neutral-500" : "bg-black/[0.04] text-neutral-400"}`}>
+                    <Bell className="h-5 w-5" />
+                  </span>
+                  <p className={`text-[13px] font-medium ${isDark ? "text-neutral-300" : "text-neutral-700"}`}>
+                    {loading ? (lang === "fr" ? "Chargement…" : "Loading…") : filter === "unread" ? (lang === "fr" ? "Tout est lu" : "You're all caught up") : copy.empty}
+                  </p>
+                  <p className={`mt-1 text-[11px] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
+                    {filter === "unread" ? (lang === "fr" ? "Aucune notification non lue." : "There are no unread notifications.") : (lang === "fr" ? "Les nouveautés de votre espace apparaîtront ici." : "New activity in your workspace will show up here.")}
+                  </p>
+                </div>
               ) : (
-                <div className="flex flex-col gap-1">
-                  {renderNotificationItems(notifications)}
+                <div className="flex flex-col gap-4">
+                  {notificationGroups.map((group) => (
+                    <section key={group.key}>
+                      <h3 className={`mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
+                        {group.label}
+                      </h3>
+                      <div className="flex flex-col gap-1">
+                        {renderNotificationItems(group.items)}
+                      </div>
+                    </section>
+                  ))}
                 </div>
               )}
             </div>
