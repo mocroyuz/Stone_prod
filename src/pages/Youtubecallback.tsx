@@ -10,6 +10,7 @@
 import { useEffect } from "react";
 
 import { useTheme } from "../hooks/useTheme";
+import { useLanguage } from "../hooks/useLanguage";
 import { completeYouTubeLogin } from "../services/youtube";
 
 // Doit être identique à la clé définie dans App.tsx
@@ -50,6 +51,7 @@ function goToChannels(query = "") {
 }
 
 export default function YouTubeCallback() {
+  const isFrench = useLanguage() === "fr";
   const { theme } = useTheme();
   const isDark = theme === "dark";
 
@@ -96,11 +98,11 @@ export default function YouTubeCallback() {
         console.error("[Stone] YouTube callback error:", err);
         goToChannels(
           `?youtube_error=${encodeURIComponent(
-            err instanceof Error ? err.message : "Something went wrong."
+            err instanceof Error ? err.message : (isFrench ? "Une erreur est survenue." : "Something went wrong.")
           )}`
         );
       });
-  }, []);
+  }, [isFrench]);
 
   return (
     <div
@@ -118,7 +120,7 @@ export default function YouTubeCallback() {
             : "border-black/15 border-t-black",
         ].join(" ")}
       />
-      <p className="text-[14px] font-medium">Connecting your YouTube Shorts account...</p>
+      <p className="text-[14px] font-medium">{isFrench ? "Connexion à votre compte YouTube…" : "Connecting your YouTube Shorts account..."}</p>
     </div>
   );
 }
