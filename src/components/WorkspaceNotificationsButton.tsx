@@ -36,9 +36,9 @@ function notificationLabel(item: WorkspaceNotification, lang: Lang): string {
       case "post_published": return `${who} a publié une publication.`;
       case "post_comment": return `${who} a commenté une publication.`;
       case "post_mention": return `${who} t’a mentionné dans un commentaire.`;
-      case "workspace_role_updated": return `${who} a modifié ton rôle dans le workspace.`;
-      case "workspace_member_joined": return `${who} a rejoint le workspace.`;
-      case "workspace_ownership_transferred": return "Tu es maintenant propriétaire du workspace.";
+      case "workspace_role_updated": return `${who} a modifié ton rôle dans l’espace de travail.`;
+      case "workspace_member_joined": return `${who} a rejoint l’espace de travail.`;
+      case "workspace_ownership_transferred": return "Tu es maintenant propriétaire de l’espace de travail.";
       default: return item.message;
     }
   }
