@@ -131,7 +131,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
         close: "Fermer",
         activity: "Activité",
         mentions: "Mentions",
-        all: "Tout voir",
+        all: "Toutes",
         unreadCount: (count: number) => `${count} non lue${count > 1 ? "s" : ""}`,
         retry: "Réessayer",
         loadError: "Impossible de charger les notifications.",
@@ -146,7 +146,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
         close: "Close",
         activity: "Activity",
         mentions: "Mentions",
-        all: "View all",
+        all: "All",
         unreadCount: (count: number) => `${count} unread`,
         retry: "Try again",
         loadError: "Couldn't load notifications.",
@@ -448,7 +448,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
                 : "border-black/[0.08] bg-white text-neutral-900",
             ].join(" ")}
           >
-            <header className="flex shrink-0 items-center justify-between gap-3 px-4 pb-5 pt-1 md:px-6">
+            <header className="flex shrink-0 items-center justify-between gap-3 pb-5 pt-1">
               <div className="min-w-0">
                 <h2 id="stone-notifications-modal-title" className="text-base font-semibold leading-none tracking-[-0.006em]">
                   {copy.allTitle}
@@ -480,7 +480,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
                 </button>
               </div>
             </header>
-            <div className={`flex shrink-0 items-center gap-1.5 border-b px-4 pb-4 md:px-6 ${isDark ? "border-white/[0.07]" : "border-black/[0.06]"}`}>
+            <div className={`flex shrink-0 items-center gap-1.5 border-b pb-4 ${isDark ? "border-white/[0.07]" : "border-black/[0.06]"}`}>
               {([
                 { key: "all", label: copy.all, count: notifications.length },
                 { key: "activity", label: copy.activity, count: activityCount },
@@ -505,7 +505,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
                 </button>
               ))}
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-2 md:px-6">
+            <div className="min-h-0 flex-1 overflow-y-auto pb-2">
               {loadError ? (
                 <div className="flex flex-col items-center justify-center px-4 py-14 text-center">
                   <p className={`text-[12px] ${isDark ? "text-neutral-400" : "text-neutral-500"}`}>{copy.loadError}</p>
@@ -519,10 +519,10 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
                     <Bell className="h-5 w-5" />
                   </span>
                   <p className={`text-[13px] font-medium ${isDark ? "text-neutral-300" : "text-neutral-700"}`}>
-                    {loading ? (lang === "fr" ? "Chargement…" : "Loading…") : filter === "unread" ? (lang === "fr" ? "Tout est lu" : "You're all caught up") : copy.empty}
+                    {loading ? (lang === "fr" ? "Chargement…" : "Loading…") : filter === "mentions" ? (lang === "fr" ? "Aucune mention" : "No mentions") : filter === "activity" ? (lang === "fr" ? "Aucune activité" : "No activity") : copy.empty}
                   </p>
                   <p className={`mt-1 text-[11px] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
-                    {filter === "unread" ? (lang === "fr" ? "Aucune notification non lue." : "There are no unread notifications.") : (lang === "fr" ? "Les nouveautés de votre espace apparaîtront ici." : "New activity in your workspace will show up here.")}
+                    {filter === "mentions" ? (lang === "fr" ? "Lorsqu’un membre te mentionnera, tu retrouveras son message ici." : "When a teammate mentions you, it will appear here.") : (lang === "fr" ? "Les nouveautés de votre espace apparaîtront ici." : "New activity in your workspace will show up here.")}
                   </p>
                 </div>
               ) : (
