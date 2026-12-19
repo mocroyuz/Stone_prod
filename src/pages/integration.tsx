@@ -1235,7 +1235,6 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
               </div>
             </section>
           </div>
-          </div>
         </div>
       </div>
 
