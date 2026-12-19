@@ -210,11 +210,6 @@ const mainPanelClass = (isDark: boolean) =>
     ? "border-white/[0.07] bg-[#0f0f11]"
     : "border-black/[0.06] bg-white";
 
-const panelSurfaceClass = (isDark: boolean) =>
-  isDark
-    ? "border-white/[0.07] bg-white/[0.03]"
-    : "border-black/[0.06] bg-[#f6f4f0]";
-
 const mutedClass = (isDark: boolean) =>
   isDark ? "text-neutral-500" : "text-neutral-500";
 
@@ -245,23 +240,6 @@ function PlugIcon() {
       <path d="M9 3v4M15 3v4" />
       <path d="M6.5 7h11v4.5a5.5 5.5 0 0 1-11 0V7Z" />
       <path d="M12 17v4" />
-    </svg>
-  );
-}
-
-function SearchIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-[16px] w-[16px] shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <circle cx="11" cy="11" r="7" />
-      <path d="m21 21-4.3-4.3" />
     </svg>
   );
 }
@@ -319,6 +297,23 @@ function BookmarkIcon({
       aria-hidden="true"
     >
       <path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-3.8L6 20V5.5a1 1 0 0 1 1-1Z" />
+    </svg>
+  );
+}
+
+function CheckIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className ?? "h-[20px] w-[20px]"}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
     </svg>
   );
 }
@@ -435,6 +430,8 @@ const MCP_ENDPOINT = "https://stone-mcp.onrender.com/mcp";
 ============================================================ */
 
 type ServiceConnection = {
+  /** false tant que l'état de connexion n'a pas été vérifié. */
+  ready: boolean;
   connected: boolean;
   busy: boolean;
   error: string | null;
@@ -449,13 +446,17 @@ function IntegrationCard({
   service,
   onAction,
   variant = "catalog",
+  index = 0,
 }: {
   data: IntegrationCardData;
   isDark: boolean;
   service?: ServiceConnection;
-  onAction?: () => void;
+  /** Retourne true quand l'action (copie MCP) a réussi. */
+  onAction?: () => boolean | void | Promise<boolean | void>;
   /** "connected" : ligne d'une app connectée ; "catalog" : ligne du catalogue. */
   variant?: "catalog" | "connected";
+  /** Position dans la grille, pour l'entrée en cascade. */
+  index?: number;
 }) {
   const Icon = ICONS[data.title];
   const cardAction = service?.onConnect ?? onAction;
@@ -464,6 +465,19 @@ function IntegrationCard({
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
+
+  const handlePlusClick = async () => {
+    if (!cardAction) return;
+    const result: unknown = await cardAction();
+    if (service || result !== true) return;
+    setCopied(true);
+    window.clearTimeout(copiedTimer.current);
+    copiedTimer.current = window.setTimeout(() => setCopied(false), 1800);
+  };
 
   useEffect(() => {
     if (!menuOpen || isMobile) return;
@@ -483,8 +497,9 @@ function IntegrationCard({
 
   return (
     <article
+      style={{ "--i": index + 2 } as React.CSSProperties}
       className={[
-        "group relative flex min-w-0 transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
+        "integ-rise group relative flex min-w-0 transition-[transform,box-shadow,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
         isConnectedRow
           ? [
               "items-center gap-3 border-b px-0 py-3 sm:gap-4 sm:py-3.5",
@@ -492,9 +507,9 @@ function IntegrationCard({
             ].join(" ")
           : [
               "min-h-[220px] flex-col items-start gap-5 rounded-[22px] border p-5 sm:p-6",
-              "hover:-translate-y-1 hover:shadow-[0_14px_32px_rgba(15,23,42,0.08)]",
+              "shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(15,23,42,0.08)] motion-reduce:hover:translate-y-0",
               isDark
-                ? "border-white/[0.09] bg-[#141416] hover:border-white/[0.16] hover:bg-[#19191c] hover:shadow-[0_14px_32px_rgba(0,0,0,0.22)]"
+                ? "border-white/[0.09] bg-[#141416] shadow-none hover:border-white/[0.16] hover:bg-[#19191c] hover:shadow-[0_14px_32px_rgba(0,0,0,0.22)]"
                 : "border-[#e8e8e8] bg-white hover:border-[#d8d8d8]",
               "focus-within:border-black/[0.18]",
             ].join(" "),
@@ -507,7 +522,7 @@ function IntegrationCard({
           isDark
             ? "border-white/[0.12] bg-[#202024] text-neutral-100"
             : "border-black/[0.07] bg-white text-neutral-800",
-          !isConnectedRow ? "transition-transform duration-300 ease-out group-hover:scale-[1.04]" : "",
+          !isConnectedRow ? "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100" : "",
         ].join(" ")}
       >
         {Icon ? (
@@ -535,6 +550,19 @@ function IntegrationCard({
         >
           {data.body}
         </p>
+        {service?.connected && (
+          <span
+            className={[
+              "integ-rise mt-3 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium",
+              isDark
+                ? "border-white/[0.1] bg-white/[0.04] text-neutral-300"
+                : "border-black/[0.07] bg-[#f6f4f0] text-neutral-600",
+            ].join(" ")}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+            Connecté
+          </span>
+        )}
         {service?.error && (
           <p role="alert" className="mt-1.5 text-[12px] leading-relaxed text-red-400">
             {service.error}
@@ -551,7 +579,7 @@ function IntegrationCard({
             aria-expanded={menuOpen || sheetOpen}
             onClick={() => (isMobile ? setSheetOpen(true) : setMenuOpen((v) => !v))}
             className={[
-              "flex h-9 items-center justify-center transition-all duration-200",
+              "flex h-9 items-center justify-center transition-[background-color,color,opacity] duration-200 motion-reduce:transition-none",
               isConnectedRow
                 ? "gap-1.5 rounded-lg px-2 text-[13px] sm:px-2.5"
                 : "absolute right-4 top-4 z-10 w-9 rounded-lg opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100",
@@ -575,8 +603,8 @@ function IntegrationCard({
             <div
               role="menu"
               className={[
-                "absolute right-0 top-12 z-50 w-48 rounded-xl border p-1.5",
-                isDark ? "border-white/[0.1] bg-[#1b1b1f]" : "border-black/[0.08] bg-white",
+                "integ-pop absolute right-0 top-12 z-50 w-48 rounded-xl border p-1.5 shadow-[0_12px_32px_rgba(15,23,42,0.14)]",
+                isDark ? "border-white/[0.1] bg-[#1b1b1f] shadow-[0_12px_32px_rgba(0,0,0,0.45)]" : "border-black/[0.08] bg-white",
               ].join(" ")}
             >
               <button
@@ -585,7 +613,7 @@ function IntegrationCard({
                 disabled={service.busy}
                 onClick={() => { setMenuOpen(false); service.onReconnect(); }}
                 className={[
-                  "flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium disabled:opacity-40",
+                  "flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium transition-colors duration-150 disabled:opacity-40",
                   isDark ? "text-neutral-200 hover:bg-white/[0.06]" : "text-neutral-700 hover:bg-black/[0.04]",
                 ].join(" ")}
               >
@@ -598,7 +626,7 @@ function IntegrationCard({
                 role="menuitem"                disabled={service.busy}
                 onClick={() => { setMenuOpen(false); service.onDisconnect(); }}
                 className={[
-                  "flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium disabled:opacity-40",
+                  "flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium transition-colors duration-150 disabled:opacity-40",
                   isDark ? "text-rose-400 hover:bg-rose-500/[0.08]" : "text-rose-600 hover:bg-rose-500/[0.07]",
                 ].join(" ")}
               >
@@ -652,29 +680,45 @@ function IntegrationCard({
       ) : (
         <button
           type="button"
-          onClick={cardAction}
-          disabled={service?.busy || !cardAction}
-          aria-busy={service?.busy}
+          onClick={handlePlusClick}
+          disabled={service?.busy || (service ? !service.ready : false) || !cardAction}
+          aria-busy={service?.busy || (service ? !service.ready : false)}
           aria-label={
-            service?.onConnect
-              ? `Connecter ${data.title}`
-              : data.kind === "mcp"
-                ? "Copier l'adresse MCP de Stone"
-                : `Connecter ${data.title}`
+            copied
+              ? "Adresse MCP copiée"
+              : service?.onConnect
+                ? `Connecter ${data.title}`
+                : data.kind === "mcp"
+                  ? "Copier l'adresse MCP de Stone"
+                  : `Connecter ${data.title}`
           }
           className={[
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-all duration-200 disabled:cursor-default active:scale-90",
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-[background-color,color,opacity,transform] duration-200 disabled:cursor-default active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100",
             isConnectedRow
               ? ""
-              : "absolute right-4 top-4 z-10 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100",
-            service?.busy ? "animate-pulse opacity-60" : "",
+              : [
+                  "absolute right-4 top-4 z-10 opacity-100",
+                  service?.busy || copied
+                    ? ""
+                    : "md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 md:disabled:opacity-0",
+                ].join(" "),
+            service?.busy || (service && !service.ready) ? "animate-pulse" : "",
+            copied ? (isDark ? "text-emerald-400" : "text-emerald-600") : "",
             focusRingClass(isDark),
             isDark
               ? "text-neutral-300 hover:bg-white/[0.12] hover:text-white"
               : "text-neutral-700 hover:bg-black/[0.09] hover:text-neutral-950",
           ].join(" ")}
         >
-          <PlusIcon />
+          {copied ? (
+            <span key="check" className="integ-icon-swap flex">
+              <CheckIcon />
+            </span>
+          ) : (
+            <span key="plus" className="integ-icon-swap flex">
+              <PlusIcon />
+            </span>
+          )}
         </button>
       )}
     </article>
@@ -698,6 +742,19 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
 
 
   const [isNewPostOpen, setIsNewPostOpen] = useState(false);
+
+  /** true une fois l'état de connexion de chaque service connu (succès ou échec). */
+  const [checked, setChecked] = useState({
+    canva: false,
+    dropbox: false,
+    gdrive: false,
+    gphotos: false,
+  });
+  const markChecked = useCallback(
+    (key: "canva" | "dropbox" | "gdrive" | "gphotos") =>
+      setChecked((prev) => (prev[key] ? prev : { ...prev, [key]: true })),
+    []
+  );
 
   const [canvaConnected, setCanvaConnected] = useState(false);
   const [canvaBusy, setCanvaBusy] = useState(false);
@@ -736,12 +793,14 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
           );
         }
       })
-;
+      .finally(() => {
+        if (active) markChecked("canva");
+      });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [markChecked]);
 
   useEffect(() => {
     let active = true;
@@ -760,12 +819,14 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
           );
         }
       })
-;
+      .finally(() => {
+        if (active) markChecked("dropbox");
+      });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [markChecked]);
 
   useEffect(() => {
     let active = true;
@@ -783,12 +844,14 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
           );
         }
       })
-;
+      .finally(() => {
+        if (active) markChecked("gdrive");
+      });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [markChecked]);
 
   useEffect(() => {
     let active = true;
@@ -806,12 +869,14 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
           );
         }
       })
-;
+      .finally(() => {
+        if (active) markChecked("gphotos");
+      });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [markChecked]);
 
 
   const handleBottomBarChange = (id: BottomBarTab) => {
@@ -1056,6 +1121,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
 
   const services: Record<string, ServiceConnection> = {
     Canva: {
+      ready: checked.canva,
       connected: canvaConnected,
       busy: canvaBusy,
       error: canvaError,
@@ -1064,6 +1130,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       onDisconnect: handleCanvaDisconnect,
     },
     Dropbox: {
+      ready: checked.dropbox,
       connected: dropboxConnected,
       busy: dropboxBusy,
       error: dropboxError,
@@ -1072,6 +1139,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       onDisconnect: handleDropboxDisconnect,
     },
     "Google Drive": {
+      ready: checked.gdrive,
       connected: gdriveConnected,
       busy: gdriveBusy,
       error: gdriveError,
@@ -1080,6 +1148,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       onDisconnect: handleGDriveDisconnect,
     },
     "Google Photos": {
+      ready: checked.gphotos,
       connected: gphotosConnected,
       busy: gphotosBusy,
       error: gphotosError,
@@ -1092,8 +1161,10 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
   const handleCopyMcpUrl = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(MCP_ENDPOINT);
+      return true;
     } catch (error) {
       console.error("Unable to copy the Stone MCP URL:", error);
+      return false;
     }
   }, []);
   const getCatalogAction = (item: IntegrationCardData) =>
@@ -1153,47 +1224,55 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
           >
             <section
               aria-hidden="true"
+              style={{ "--i": 0 } as React.CSSProperties}
               className={[
-                "relative mb-9 h-[176px] overflow-hidden rounded-[24px] border sm:mb-10 sm:h-[210px]",
+                "integ-rise relative mb-9 h-[176px] overflow-hidden rounded-[24px] border shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_1px_2px_rgba(15,23,42,0.05)] sm:mb-10 sm:h-[210px]",
                 isDark
-                  ? "border-white/[0.08] bg-gradient-to-br from-[#1f3854] via-[#263e5a] to-[#182b40]"
-                  : "border-[#d7e6f5] bg-gradient-to-br from-[#d6e8fa] via-[#b9d5f1] to-[#e8f2fc]",
+                  ? "border-white/[0.08] bg-[#1d3249] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                  : "border-[#d3e3f3] bg-[#d9e8f7]",
               ].join(" ")}
             >
-              <div className="pointer-events-none absolute -left-16 -top-20 h-64 w-64 rounded-full bg-white/25 blur-3xl" />
-              <div className="pointer-events-none absolute -right-10 -bottom-24 h-64 w-64 rounded-full bg-sky-300/25 blur-3xl" />
-              <div className="relative flex h-full flex-col justify-center gap-4 overflow-hidden py-5">
+              <div className="relative flex h-full flex-col justify-center gap-4 overflow-hidden py-5 [mask-image:linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)]">
                 {[
                   ["Canva", "Dropbox", "Google Drive", "Gemini", "Claude", "Perplexity", "Grok", "ChatGPT", "Google Photos"],
                   ["ChatGPT", "Claude", "Canva", "Google Photos", "Dropbox", "Gemini", "Google Drive", "Grok", "Perplexity"],
                 ].map((row, rowIndex) => (
                   <div
                     key={rowIndex}
-                    className={[
-                      "flex w-max items-center gap-4 sm:gap-5",
-                      rowIndex === 1 ? "translate-x-8 sm:translate-x-12" : "-translate-x-5",
-                    ].join(" ")}
+                    data-reverse={rowIndex === 1}
+                    className="integ-marquee flex w-max items-center"
+                    style={{ animationDelay: rowIndex === 1 ? "-18s" : "0s" }}
                   >
-                    {row.map((name, index) => {
-                      const Icon = ICONS[name];
-                      return (
-                        <div
-                          key={`${name}-${rowIndex}-${index}`}
-                          className={[
-                            "flex h-12 w-12 shrink-0 items-center justify-center rounded-[13px] border shadow-[0_2px_6px_rgba(15,23,42,0.07)] sm:h-[58px] sm:w-[58px]",
-                            isDark ? "border-white/20 bg-white/[0.92]" : "border-white/90 bg-white/95",
-                          ].join(" ")}
-                        >
-                          {Icon && <Icon className="h-7 w-7 sm:h-8 sm:w-8" />}
-                        </div>
-                      );
-                    })}
+                    {[0, 1].map((copy) => (
+                      <div
+                        key={copy}
+                        className="flex shrink-0 items-center gap-4 pr-4 sm:gap-5 sm:pr-5"
+                      >
+                        {row.map((name) => {
+                          const Icon = ICONS[name];
+                          return (
+                            <div
+                              key={`${name}-${rowIndex}-${copy}`}
+                              className={[
+                                "flex h-12 w-12 shrink-0 items-center justify-center rounded-[13px] border shadow-[0_2px_6px_rgba(15,23,42,0.07)] sm:h-[58px] sm:w-[58px]",
+                                isDark ? "border-white/20 bg-white/[0.92]" : "border-white/90 bg-white/95",
+                              ].join(" ")}
+                            >
+                              {Icon && <Icon className="h-7 w-7 sm:h-8 sm:w-8" />}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ))}
                   </div>
                 ))}
               </div>
             </section>
 
-            <header className="flex min-w-0 items-start justify-between gap-4">
+            <header
+              style={{ "--i": 1 } as React.CSSProperties}
+              className="integ-rise flex min-w-0 items-start justify-between gap-4"
+            >
               <div className="min-w-0">
                 <h1 className={["text-[20px] font-semibold tracking-[-0.035em] sm:text-[22px]", strongClass(isDark)].join(" ")}>
                   Browse integrations
@@ -1210,7 +1289,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                   title={saved ? "Remove from favorites" : "Add to favorites"}
                   onClick={() => toggleFavorite(PAGE_ROUTE)}
                   className={[
-                    "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors motion-reduce:transition-none",
+                    "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 motion-reduce:transition-none",
                     focusRingClass(isDark),
                     mutedClass(isDark),
                     isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.04]",
@@ -1223,9 +1302,10 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
 
             <section className="mt-7 sm:mt-8">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:gap-6">
-                {INTEGRATIONS.map((card) => (
+                {INTEGRATIONS.map((card, index) => (
                   <IntegrationCard
                     key={card.title}
+                    index={index}
                     data={card}
                     isDark={isDark}
                     service={services[card.title]}
