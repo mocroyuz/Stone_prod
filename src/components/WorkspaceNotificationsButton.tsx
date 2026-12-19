@@ -281,12 +281,12 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
         onClick={() => void openNotification(item)}
         className={[
           "w-full text-left transition-colors",
-          compact ? "py-3 first:pt-0 last:pb-0" : "py-7 first:pt-4 last:pb-2",
+          compact ? "py-2.5 first:pt-0 last:pb-0" : "py-4 first:pt-3 last:pb-1",
           isDark ? "hover:bg-white/[0.025]" : "hover:bg-black/[0.015]",
         ].join(" ")}
       >
-        <span className="flex items-start gap-5 sm:gap-8">
-          <span className={"grid h-12 w-12 sm:h-14 sm:w-14 shrink-0 place-items-center overflow-hidden rounded-full " + (isDark ? "bg-[#080808]" : "bg-neutral-100")}>
+        <span className="flex items-start gap-3">
+          <span className={"grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full " + (isDark ? "bg-[#080808]" : "bg-neutral-100")}>
             {item.actor_avatar_url ? (
               <img src={item.actor_avatar_url} alt="" className="h-full w-full object-cover" />
             ) : (
@@ -298,22 +298,22 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
 
           <span className="min-w-0 flex-1">
             <span className="flex items-start justify-between gap-3">
-              <span className="min-w-0 text-[16px] leading-[1.45] sm:text-[21px]">
+              <span className="min-w-0 text-[13px] leading-[1.5]">
                 {details.actor && <span className="font-semibold text-inherit">{details.actor}</span>}
                 {details.actor && " "}
                 <span className={isDark ? "text-neutral-400" : "text-neutral-500"}>{details.action}</span>
                 {details.target && <>{" "}<span className="font-semibold text-inherit">{details.target}</span></>}
               </span>
-              {!item.read_at && <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500" />}
+              {!item.read_at && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />}
             </span>
 
-            <span className={"mt-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[12px] sm:text-[16px] " + (isDark ? "text-neutral-400" : "text-neutral-500")}>
+            <span className={"mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[10px] " + (isDark ? "text-neutral-400" : "text-neutral-500")}>
               <time>{timestampLabel(item.created_at, lang)}</time>
               <time className="tabular-nums">{timeAgoLabel(item.created_at, lang)}</time>
             </span>
 
             {details.content && (
-              <span className={"mt-3 block rounded-[16px] px-4 py-3.5 text-[15px] leading-[1.45] sm:text-[21px] " + (isDark ? "bg-[#262626] text-neutral-100" : "bg-neutral-100 text-neutral-800")}>
+              <span className={"mt-2.5 block rounded-xl px-3 py-2.5 text-[12px] leading-[1.5] " + (isDark ? "bg-[#262626] text-neutral-100" : "bg-neutral-100 text-neutral-800")}>
                 {details.content}
               </span>
             )}
@@ -435,37 +435,37 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
             aria-modal="true"
             aria-labelledby="stone-notifications-modal-title"
             className={[
-              "flex max-h-[min(900px,94dvh)] w-full max-w-[860px] flex-col gap-6 overflow-hidden rounded-[14px] p-5 sm:p-10",
+              "flex max-h-[min(680px,84dvh)] w-full max-w-[540px] flex-col gap-4 overflow-hidden rounded-[14px] p-5",
               isDark ? "bg-[#151515] text-white" : "bg-white text-neutral-900",
             ].join(" ")}
           >
             <header className="flex shrink-0 items-center justify-between gap-4">
-              <h2 id="stone-notifications-modal-title" className="text-[22px] font-semibold leading-tight tracking-[-0.02em] sm:text-[27px]">
+              <h2 id="stone-notifications-modal-title" className="text-[17px] font-semibold leading-tight tracking-[-0.02em]">
                 {copy.allTitle}
               </h2>
-              <div className="flex shrink-0 items-center gap-5">
+              <div className="flex shrink-0 items-center gap-3">
                 <button
                   type="button"
                   onClick={() => void markAllRead()}
                   disabled={!unreadCount}
                   title={copy.allRead}
                   aria-label={copy.allRead}
-                  className={"grid h-9 w-9 place-items-center transition-colors disabled:opacity-35 " + (isDark ? "text-neutral-400 hover:text-white" : "text-neutral-500 hover:text-neutral-900")}
+                  className={"grid h-8 w-8 place-items-center transition-colors disabled:opacity-35 " + (isDark ? "text-neutral-400 hover:text-white" : "text-neutral-500 hover:text-neutral-900")}
                 >
-                  <CheckCheck className="h-6 w-6" strokeWidth={1.7} />
+                  <CheckCheck className="h-5 w-5" strokeWidth={1.7} />
                 </button>
                 <span
                   title={lang === "fr" ? "Paramètres des notifications" : "Notification settings"}
                   aria-label={lang === "fr" ? "Paramètres des notifications" : "Notification settings"}
-                  className={"grid h-9 w-9 place-items-center " + (isDark ? "text-neutral-500" : "text-neutral-400")}
+                  className={"grid h-8 w-8 place-items-center " + (isDark ? "text-neutral-500" : "text-neutral-400")}
                 >
-                  <Settings className="h-7 w-7" strokeWidth={1.6} />
+                  <Settings className="h-5 w-5" strokeWidth={1.6} />
                 </span>
                 <button ref={closeModalRef} type="button" onClick={() => setAllOpen(false)} className="sr-only" aria-label={copy.close} />
               </div>
             </header>
 
-            <div className={"flex shrink-0 items-center gap-1 overflow-x-auto rounded-[17px] p-1.5 " + (isDark ? "bg-[#262626]" : "bg-neutral-100")}>
+            <div className={"flex shrink-0 items-center gap-1 overflow-x-auto rounded-xl p-1 " + (isDark ? "bg-[#262626]" : "bg-neutral-100")}>
               {([
                 { key: "all", label: lang === "fr" ? "Tout voir" : "View all", count: notifications.length },
                 { key: "activity", label: lang === "fr" ? "Activité" : "Activity", count: activityCount },
@@ -477,14 +477,14 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
                   onClick={() => setFilter(tab.key)}
                   aria-pressed={filter === tab.key}
                   className={[
-                    "inline-flex shrink-0 items-center gap-3 rounded-[12px] px-4 py-3.5 text-[15px] font-medium transition-colors sm:px-5 sm:text-[20px]",
+                    "inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-medium transition-colors",
                     filter === tab.key
                       ? isDark ? "bg-[#080808] text-white" : "bg-white text-neutral-950 shadow-sm"
                       : isDark ? "text-neutral-400 hover:text-neutral-100" : "text-neutral-500 hover:text-neutral-900",
                   ].join(" ")}
                 >
                   {tab.label}
-                  <span className={"grid h-8 min-w-8 place-items-center rounded-full px-2 text-[14px] font-semibold sm:text-[16px] " + (isDark ? "bg-[#303030] text-neutral-100" : "bg-white text-neutral-700")}>
+                  <span className={"grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[10px] font-semibold " + (isDark ? "bg-[#303030] text-neutral-100" : "bg-white text-neutral-700")}>
                     {tab.count}
                   </span>
                 </button>
@@ -506,7 +506,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
                   </p>
                 </div>
               ) : (
-                <div className={"flex flex-col divide-y divide-dashed " + (isDark ? "divide-white/[0.09]" : "divide-black/[0.09]")}>
+                <div className={"flex flex-col divide-y " + (isDark ? "divide-white/[0.09]" : "divide-black/[0.09]")}>
                   {renderNotificationItems(visibleNotifications)}
                 </div>
               )}
