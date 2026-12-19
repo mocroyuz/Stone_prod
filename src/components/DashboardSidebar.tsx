@@ -163,7 +163,7 @@ const COPY: Record<Lang, Copy> = {
       community: "Community",
       teamCommunity: "Team community",
       channels: "Channels",
-      insights: "Statistiques",
+      insights: "Insights",
       integrations: "Integrations",
     },
     badges: { new: "New", soon: "Soon" },
@@ -176,7 +176,7 @@ const COPY: Record<Lang, Copy> = {
     },
     menu: {
       settings: "Settings",
-      invites: "Invitations",
+      invites: "Invites",
       workspaceSettings: "Workspace",
       channels: "Channels",
       plansBilling: "Plans and Billing",
