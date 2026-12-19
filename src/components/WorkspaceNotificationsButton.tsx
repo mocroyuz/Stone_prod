@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Bell, CheckCheck, X } from "lucide-react";
+import { Bell, CheckCheck, Settings } from "lucide-react";
 import { createPortal } from "react-dom";
 import { navigate } from "../hooks/useHashRoute";
 import { useDismiss } from "../hooks/useDismiss";
@@ -22,16 +22,17 @@ type NotificationDetails = {
   actor: string;
   action: string;
   target?: string;
+  content?: string;
 };
 
 function notificationDetails(item: WorkspaceNotification, lang: Lang): NotificationDetails {
   const who = item.actor_name || (lang === "fr" ? "Un membre" : "A teammate");
-  const rawTitle = String(item.message || "").trim();
-  const target = !rawTitle || rawTitle === "A new post was added."
-    ? undefined
-    : rawTitle === "Untitled post"
-      ? (lang === "fr" ? "« Sans titre »" : "“Untitled post”")
-      : (lang === "fr" ? `«${rawTitle}»` : `“${rawTitle}”`);
+  const rawMessage = String(item.message || "").trim();
+  const isComment = item.notification_type === "post_comment" || item.notification_type === "post_mention";
+  const isLegacyCommentNotice = [
+    "A new comment was added to a post you are involved in.",
+    "You were mentioned in a post comment.",
+  ].includes(rawMessage);
 
   const actions: Record<string, string> = lang === "fr"
     ? {
@@ -42,7 +43,7 @@ function notificationDetails(item: WorkspaceNotification, lang: Lang): Notificat
         post_approved: "a approuvé",
         post_changes_requested: "demande des modifications sur",
         post_published: "a publié",
-        post_comment: "a commenté",
+        post_comment: "a commenté sur",
         post_mention: "t’a mentionné dans un commentaire sur",
         workspace_role_updated: "a modifié ton rôle dans l’espace de travail",
         workspace_member_joined: "a rejoint l’espace de travail",
@@ -62,42 +63,43 @@ function notificationDetails(item: WorkspaceNotification, lang: Lang): Notificat
       };
 
   if (item.notification_type === "workspace_ownership_transferred") {
-    return {
-      actor: "",
-      action: lang === "fr"
-        ? "Tu es maintenant propriétaire de l’espace de travail."
-        : "You are now the workspace owner.",
-    };
+    return { actor: "", action: lang === "fr" ? "Tu es maintenant propriétaire de l’espace de travail." : "You are now the workspace owner." };
   }
+
+  const targetText = isComment
+    ? item.entity_title || (lang === "fr" ? "une publication" : "a post")
+    : rawMessage === "A new post was added."
+      ? undefined
+      : rawMessage === "Untitled post"
+        ? (lang === "fr" ? "Sans titre" : "Untitled post")
+        : rawMessage;
 
   return {
     actor: who,
-    action: actions[item.notification_type] || item.message || (lang === "fr" ? "a effectué une action" : "performed an action"),
-    target: item.notification_type.startsWith("post_") ? target : undefined,
+    action: actions[item.notification_type] || rawMessage || (lang === "fr" ? "a effectué une action" : "performed an action"),
+    target: item.notification_type.startsWith("post_") ? targetText : undefined,
+    content: isComment && !isLegacyCommentNotice && rawMessage ? rawMessage : undefined,
   };
+}
+function timestampLabel(value: string, lang: Lang): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString(lang === "fr" ? "fr-FR" : "en-GB", { weekday: "long", hour: "2-digit", minute: "2-digit" });
 }
 
 function timeAgoLabel(value: string, lang: Lang): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-
   const diffMinutes = Math.floor(Math.max(0, Date.now() - date.getTime()) / 60_000);
-  const relative = new Intl.RelativeTimeFormat(lang === "fr" ? "fr-FR" : "en-GB", {
-    numeric: "auto",
-  });
-
+  const relative = new Intl.RelativeTimeFormat(lang === "fr" ? "fr-FR" : "en-GB", { numeric: "auto" });
   if (diffMinutes < 1) return lang === "fr" ? "À l’instant" : "Just now";
   if (diffMinutes < 60) return relative.format(-diffMinutes, "minute");
-
   const diffHours = Math.floor(diffMinutes / 60);
   if (diffHours < 24) return relative.format(-diffHours, "hour");
-
   const diffDays = Math.floor(diffHours / 24);
   if (diffDays < 7) return relative.format(-diffDays, "day");
-
   return relative.format(-Math.floor(diffDays / 7), "week");
 }
-
 export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang }: Props) {
   const [open, setOpen] = useState(false);
   const [allOpen, setAllOpen] = useState(false);
@@ -114,7 +116,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
   const copy = lang === "fr"
     ? {
         title: "Notifications",
-        allTitle: "Notifications",
+        allTitle: "Vos notifications",
         empty: "Aucune notification.",
         allRead: "Tout marquer comme lu",
         viewMore: "Voir plus",
@@ -129,7 +131,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
       }
     : {
         title: "Notifications",
-        allTitle: "Notifications",
+        allTitle: "Your notifications",
         empty: "No notifications.",
         allRead: "Mark all as read",
         viewMore: "View more",
