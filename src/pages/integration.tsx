@@ -261,24 +261,6 @@ function SearchIcon() {
   );
 }
 
-function CopyIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-4 w-4"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="9" y="9" width="11" height="11" rx="2.5" />
-      <path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" />
-    </svg>
-  );
-}
-
 function Spinner() {
   return (
     <svg viewBox="0 0 24 24" className="h-4 w-4 animate-spin" fill="none" aria-hidden="true">
@@ -620,7 +602,7 @@ function IntegrationRow({
       <button
         type="button"
         onClick={onCopy}
-        aria-label={copied ? "MCP address copied" : `Copy Stone's MCP address for ${data.title}`}
+        aria-label={copied ? "MCP address copied" : `Connect ${data.title}`}
         className={outlineButtonClass(isDark)}
       >
         <span key={copied ? "done" : "idle"} className="integ-fade inline-flex items-center gap-2">
@@ -630,10 +612,7 @@ function IntegrationRow({
               Copied
             </>
           ) : (
-            <>
-              <CopyIcon />
-              Copy URL
-            </>
+"Connect"
           )}
         </span>
       </button>
