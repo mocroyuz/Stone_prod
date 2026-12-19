@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 import { useTheme } from "../hooks/useTheme";
+import { useLanguage } from "../hooks/useLanguage";
 import { completeGoogleDriveAuth } from "../services/googledrive";
 
 const GOOGLE_DRIVE_OAUTH_STORAGE_KEY = "google_drive_oauth_params";
@@ -37,6 +38,7 @@ function goToIntegrations(query = "") {
 }
 
 export default function GoogleDriveCallback() {
+  const isFrench = useLanguage() === "fr";
   const { theme } = useTheme();
   const isDark = theme === "dark";
 
@@ -64,7 +66,7 @@ export default function GoogleDriveCallback() {
     if (!code || !state) {
       goToIntegrations(
         `?gdrive_error=${encodeURIComponent(
-          "Missing authorization code from Google."
+          isFrench ? "Code d’autorisation manquant pour Google." : "Missing authorization code from Google."
         )}`
       );
       return;
@@ -82,11 +84,11 @@ export default function GoogleDriveCallback() {
         console.error("[Stone] Google Drive callback error:", err);
         goToIntegrations(
           `?gdrive_error=${encodeURIComponent(
-            err instanceof Error ? err.message : "Something went wrong."
+            err instanceof Error ? err.message : (isFrench ? "Une erreur est survenue." : "Something went wrong.")
           )}`
         );
       });
-  }, []);
+  }, [isFrench]);
 
   return (
     <div
@@ -105,7 +107,7 @@ export default function GoogleDriveCallback() {
         ].join(" ")}
       />
       <p className="text-[14px] font-medium">
-        Connecting your Google Drive account...
+        {isFrench ? "Connexion à votre compte Google…" : "Connecting your Google Drive account..."}
       </p>
     </div>
   );
