@@ -300,7 +300,7 @@ function DayColumn({ dayIndex, className = "", isFrench }: { dayIndex: number; c
               <span className="absolute left-1/2 top-1/2 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-lg border border-black/[0.06] bg-white text-neutral-500 opacity-0 shadow-sm transition group-hover:opacity-100">
                 <Plus className="h-[13px] w-[13px]" strokeWidth={2.2} />
                 <span className="pointer-events-none absolute bottom-full mb-2 hidden whitespace-nowrap rounded-lg bg-neutral-900 px-2.5 py-1 text-[12px] font-medium text-white shadow-lg group-hover:block">
-                  Add a post
+                  {isFrench ? "Ajouter une publication" : "Add a post"}
                 </span>
               </span>
             </div>
