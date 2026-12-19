@@ -7,6 +7,7 @@ import {
   type FormEvent,
 } from "react";
 import { useDialog } from "../hooks/useDialog";
+import { useLanguage } from "../hooks/useLanguage";
 import {
   X,
   ImagePlus,
@@ -68,6 +69,7 @@ export default function NewIdeaModal({
   availableTags,
   availableGroups,
 }: NewIdeaModalProps) {
+  const isFrench = useLanguage() === "fr";
   /* Groupes / tags : props si fournies, sinon store partagé */
   const meta = useBoardMeta();
 
@@ -281,7 +283,7 @@ export default function NewIdeaModal({
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Create Idea"
+        aria-label={isFrench ? "Créer une idée" : "Create Idea"}
         className={[
           "relative flex flex-col overflow-hidden border",
           isFullscreen
@@ -311,7 +313,7 @@ export default function NewIdeaModal({
               ].join(" ")}
             >
               <ArrowLeft className="h-4 w-4" />
-              Create Idea
+              {isFrench ? "Créer une idée" : "Create Idea"}
             </button>
 
             {/* Group dropdown */}
@@ -331,7 +333,7 @@ export default function NewIdeaModal({
                 ].join(" ")}
               >
                 <ListTodo className="h-3.5 w-3.5" />
-                {selectedGroupName || "Unassigned"}
+                {selectedGroupName || (isFrench ? "Non attribué" : "Unassigned")}
                 <ChevronDown className="h-3.5 w-3.5" />
               </button>
               {isGroupMenuOpen && (
@@ -356,7 +358,7 @@ export default function NewIdeaModal({
                       hoverSoft,
                     ].join(" ")}
                   >
-                    Unassigned
+                    {isFrench ? "Non attribué" : "Unassigned"}
                     {selectedGroup === "Unassigned" && (
                       <Check className="h-3.5 w-3.5" strokeWidth={3} />
                     )}
@@ -404,7 +406,7 @@ export default function NewIdeaModal({
                 ].join(" ")}
               >
                 <TagIcon className="h-3.5 w-3.5" />
-                Tags
+                {isFrench ? "Étiquettes" : "Tags"}
                 {selectedTags.length > 0 && (
                   <span
                     className={[
@@ -428,7 +430,7 @@ export default function NewIdeaModal({
                 >
                   {tagOptions.length === 0 ? (
                     <p className={["px-3 py-2 text-[12.5px]", textSecondary].join(" ")}>
-                      No tags yet.
+                      {isFrench ? "Aucune étiquette pour le moment." : "No tags yet."}
                     </p>
                   ) : (
                     tagOptions.map((tag) => {
@@ -468,7 +470,7 @@ export default function NewIdeaModal({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              aria-label={isFullscreen ? "Exit full screen" : "Enter full screen"}
+              aria-label={isFullscreen ? (isFrench ? "Quitter le plein écran" : "Exit full screen") : (isFrench ? "Passer en plein écran" : "Enter full screen")}
               onClick={() => setIsFullscreen((v) => !v)}
               className={[
                 "flex h-8 w-8 items-center justify-center rounded-full transition",
@@ -484,7 +486,7 @@ export default function NewIdeaModal({
             </button>
             <button
               type="button"
-              aria-label="Close"
+              aria-label={isFrench ? "Fermer" : "Close"}
               onClick={onClose}
               className={[
                 "flex h-8 w-8 items-center justify-center rounded-full transition",
@@ -502,7 +504,7 @@ export default function NewIdeaModal({
           <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6">
             <form id="idea-form" onSubmit={handleSubmit} className="flex min-h-full flex-col">
               <section
-                aria-label="Idea content"
+                aria-label={isFrench ? "Contenu de l’idée" : "Idea content"}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
@@ -519,7 +521,7 @@ export default function NewIdeaModal({
                   ref={titleRef}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Give your idea a title…"
+                  placeholder={isFrench ? "Donnez un titre à votre idée…" : "Give your idea a title…"}
                   rows={1}
                   className={[
                     "w-full resize-none bg-transparent text-[22px] font-semibold leading-snug outline-none",
@@ -558,7 +560,7 @@ export default function NewIdeaModal({
                       <button
                         type="button"
                         onClick={() => removeFile(item.id)}
-                        aria-label="Remove media"
+                        aria-label={isFrench ? "Retirer le média" : "Remove media"}
                         className="absolute right-1.5 top-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-lg bg-black/70 text-white opacity-0 backdrop-blur-sm transition-opacity hover:bg-black/90 focus-visible:opacity-100 group-hover:opacity-100"
                       >
                         <X className="h-3.5 w-3.5" strokeWidth={2.5} />
@@ -577,7 +579,7 @@ export default function NewIdeaModal({
                   >
                     <ImagePlus className="h-6 w-6" strokeWidth={1.75} />
                     <span>
-                      Drag & drop
+                      {isFrench ? "Glisser-déposer" : "Drag & drop"}
                       <br />
                       <span
                         className={[
@@ -585,7 +587,7 @@ export default function NewIdeaModal({
                           isDark ? "text-white" : "text-neutral-900",
                         ].join(" ")}
                       >
-                        or select a file
+                        {isFrench ? "ou choisir un fichier" : "or select a file"}
                       </span>
                     </span>
                   </button>
@@ -607,7 +609,7 @@ export default function NewIdeaModal({
                       isDark ? "bg-black/50 text-white" : "bg-white/70 text-neutral-900",
                     ].join(" ")}
                   >
-                    Drop to add to your idea
+                    {isFrench ? "Déposez le fichier pour l’ajouter à votre idée" : "Drop to add to your idea"}
                   </div>
                 )}
               </section>
@@ -616,7 +618,7 @@ export default function NewIdeaModal({
 
           {/* Preview panel */}
           <aside
-            aria-label="Preview"
+            aria-label={isFrench ? "Aperçu" : "Preview"}
             className={[
               "hidden w-[360px] shrink-0 flex-col border-l lg:flex",
               border,
@@ -625,7 +627,7 @@ export default function NewIdeaModal({
           >
             <div className={["border-b px-5 py-4", border].join(" ")}>
               <h3 className={["text-[15px] font-semibold", textPrimary].join(" ")}>
-                Preview
+                {isFrench ? "Aperçu" : "Preview"}
               </h3>
             </div>
             <div className="flex flex-1 items-center justify-center overflow-y-auto p-6">
@@ -662,7 +664,7 @@ export default function NewIdeaModal({
                       textPrimary,
                     ].join(" ")}
                   >
-                    {title || "Untitled idea"}
+                    {title || (isFrench ? "Idée sans titre" : "Untitled idea")}
                   </p>
                   {(selectedGroupName || selectedTags.length > 0) && (
                     <div className="mt-3 flex flex-wrap gap-1.5">
@@ -719,7 +721,7 @@ export default function NewIdeaModal({
                       textSecondary,
                     ].join(" ")}
                   >
-                    Start writing or add media to see how your idea will look.
+                    {isFrench ? "Commencez à écrire ou ajoutez un média pour voir à quoi ressemblera votre idée." : "Start writing or add media to see how your idea will look."}
                   </p>
                 </div>
               )}
@@ -743,7 +745,7 @@ export default function NewIdeaModal({
                 ].join(" ")}
               >
                 <Info className="h-3.5 w-3.5 shrink-0" />
-                <span>Add a title to save your idea.</span>
+                <span>{isFrench ? "Ajoutez un titre pour enregistrer votre idée." : "Add a title to save your idea."}</span>
               </p>
             )}
           </div>
@@ -759,7 +761,7 @@ export default function NewIdeaModal({
                 : "bg-neutral-900 text-white hover:bg-neutral-800",
             ].join(" ")}
           >
-            {isSubmitting ? "Saving…" : "Save Idea"}
+            {isSubmitting ? (isFrench ? "Enregistrement…" : "Saving…") : (isFrench ? "Enregistrer l’idée" : "Save Idea")}
           </button>
         </div>
       </div>
