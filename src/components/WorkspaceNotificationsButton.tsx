@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Bell, CheckCheck } from "lucide-react";
+import { Bell, CheckCheck, X } from "lucide-react";
+import { createPortal } from "react-dom";
 import { navigate } from "../hooks/useHashRoute";
 import { useDismiss } from "../hooks/useDismiss";
 import { usePresence } from "../hooks/usePresence";
@@ -72,6 +73,7 @@ function timeLabel(value: string, lang: Lang): string {
 
 export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang }: Props) {
   const [open, setOpen] = useState(false);
+  const [allOpen, setAllOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const panel = usePresence(open);
   const closePanel = useCallback(() => setOpen(false), []);
@@ -79,8 +81,22 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
   const [notifications, setNotifications] = useState<WorkspaceNotification[]>([]);
   const [loading, setLoading] = useState(false);
   const copy = lang === "fr"
-    ? { title: "Notifications", empty: "Aucune notification.", allRead: "Tout marquer comme lu" }
-    : { title: "Notifications", empty: "No notifications.", allRead: "Mark all as read" };
+    ? {
+        title: "Notifications",
+        allTitle: "Toutes les notifications",
+        empty: "Aucune notification.",
+        allRead: "Tout marquer comme lu",
+        viewMore: "Voir plus",
+        close: "Fermer",
+      }
+    : {
+        title: "Notifications",
+        allTitle: "All notifications",
+        empty: "No notifications.",
+        allRead: "Mark all as read",
+        viewMore: "View more",
+        close: "Close",
+      };
 
   const refresh = useCallback(async () => {
     if (!workspaceId) {
@@ -102,6 +118,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
     if (!workspaceId) {
       setNotifications([]);
       setOpen(false);
+      setAllOpen(false);
       return;
     }
     void refresh();
@@ -117,6 +134,15 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
       window.removeEventListener("focus", onFocus);
     };
   }, [workspaceId, refresh]);
+
+  useEffect(() => {
+    if (!allOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setAllOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [allOpen]);
 
   const unreadCount = useMemo(
     () => notifications.filter((item) => !item.read_at).length,
@@ -144,6 +170,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
       }
     }
     setOpen(false);
+    setAllOpen(false);
     if (
       item.entity_type === "post" ||
       item.notification_type === "post_created" ||
@@ -152,6 +179,34 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
       navigate("schedule");
     }
   };
+
+  const renderNotificationItems = (items: WorkspaceNotification[]) => items.map((item) => (
+    <button
+      key={item.id}
+      type="button"
+      onClick={() => void openNotification(item)}
+      className={[
+        "flex w-full cursor-pointer items-start gap-2.5 rounded-[12px] px-2.5 py-2.5 text-left transition-colors",
+        isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.035]",
+        !item.read_at ? isDark ? "bg-white/[0.035]" : "bg-black/[0.018]" : "",
+      ].join(" ")}
+    >
+      <span className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full ${isDark ? "bg-white/[0.07]" : "bg-black/[0.05]"}`}>
+        {item.actor_avatar_url ? (
+          <img src={item.actor_avatar_url} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <Bell className={`h-3.5 w-3.5 ${isDark ? "text-neutral-400" : "text-neutral-500"}`} />
+        )}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[11px] leading-[1.55]">{notificationLabel(item, lang)}</span>
+        <time className={`mt-1 block text-[10px] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
+          {timeLabel(item.created_at, lang)}
+        </time>
+      </span>
+      {!item.read_at && <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />}
+    </button>
+  ));
 
   if (!workspaceId) return null;
 
@@ -209,34 +264,104 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
                 {loading ? (lang === "fr" ? "Chargement…" : "Loading…") : copy.empty}
               </p>
             ) : (
-              notifications.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => void openNotification(item)}
-                  className={[
-                    "flex w-full cursor-pointer items-start gap-2.5 rounded-[12px] px-2.5 py-2.5 text-left transition-colors",
-                    isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.035]",
-                    !item.read_at ? isDark ? "bg-white/[0.035]" : "bg-black/[0.018]" : "",
-                  ].join(" ")}
-                >
-                  <span className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full ${isDark ? "bg-white/[0.07]" : "bg-black/[0.05]"}`}>
-                    {item.actor_avatar_url ? (
-                      <img src={item.actor_avatar_url} alt="" className="h-full w-full object-cover" />
-                    ) : (
-                      <Bell className={`h-3.5 w-3.5 ${isDark ? "text-neutral-400" : "text-neutral-500"}`} />
-                    )}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[10.5px] leading-5">{notificationLabel(item, lang)}</span>
-                    <time className={`mt-0.5 block text-[9px] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>{timeLabel(item.created_at, lang)}</time>
-                  </span>
-                  {!item.read_at && <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />}
-                </button>
-              ))
+              renderNotificationItems(notifications.slice(0, 3))
             )}
           </div>
+          {notifications.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                setAllOpen(true);
+                void refresh();
+              }}
+              className={[
+                "mt-1 flex w-full items-center justify-center rounded-xl px-3 py-2.5 text-[11px] font-semibold transition-colors",
+                isDark ? "text-neutral-200 hover:bg-white/[0.06]" : "text-neutral-700 hover:bg-black/[0.04]",
+              ].join(" ")}
+            >
+              {copy.viewMore}
+            </button>
+          )}
         </section>
+      )}
+
+      {allOpen && typeof document !== "undefined" && createPortal(
+        <div
+          className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/55 px-4 py-6 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setAllOpen(false);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="stone-notifications-modal-title"
+            className={[
+              "flex max-h-[min(760px,86dvh)] w-full max-w-[560px] flex-col overflow-hidden rounded-[22px] border shadow-[0_28px_90px_-28px_rgba(0,0,0,.65)]",
+              isDark
+                ? "border-white/10 bg-[#151517] text-neutral-100"
+                : "border-black/[0.08] bg-white text-neutral-900",
+            ].join(" ")}
+          >
+            <header className={[
+              "flex shrink-0 items-center justify-between gap-3 border-b px-5 py-4",
+              isDark ? "border-white/[0.08]" : "border-black/[0.07]",
+            ].join(" ")}>
+              <div className="min-w-0">
+                <h2 id="stone-notifications-modal-title" className="text-[15px] font-semibold tracking-[-0.02em]">
+                  {copy.allTitle}
+                </h2>
+                <p className={[
+                  "mt-1 text-[11px]",
+                  isDark ? "text-neutral-500" : "text-neutral-400",
+                ].join(" ")}>
+                  {notifications.length} {lang === "fr" ? "notifications" : "notifications"}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => void markAllRead()}
+                  disabled={!unreadCount}
+                  className={[
+                    "inline-flex items-center gap-1.5 text-[10px] font-medium transition-colors disabled:cursor-default disabled:opacity-40",
+                    isDark ? "text-neutral-400 hover:text-white" : "text-neutral-500 hover:text-neutral-900",
+                  ].join(" ")}
+                >
+                  <CheckCheck className="h-3.5 w-3.5" />
+                  {copy.allRead}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAllOpen(false)}
+                  aria-label={copy.close}
+                  className={[
+                    "grid h-8 w-8 place-items-center rounded-full transition-colors",
+                    isDark ? "text-neutral-400 hover:bg-white/[0.08] hover:text-white" : "text-neutral-500 hover:bg-black/[0.05] hover:text-black",
+                  ].join(" ")}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </header>
+            <div className="min-h-0 flex-1 overflow-y-auto p-2.5">
+              {notifications.length === 0 ? (
+                <p className={[
+                  "px-3 py-12 text-center text-[12px]",
+                  isDark ? "text-neutral-500" : "text-neutral-400",
+                ].join(" ")}>
+                  {loading ? (lang === "fr" ? "Chargement…" : "Loading…") : copy.empty}
+                </p>
+              ) : (
+                <div className="flex flex-col gap-1">
+                  {renderNotificationItems(notifications)}
+                </div>
+              )}
+            </div>
+          </section>
+        </div>,
+        document.body
       )}
     </div>
   );
