@@ -113,7 +113,6 @@ export default function WorkspaceRoleSelect({
           aria-label={lang === "fr" ? "Choisir un rôle" : "Choose a role"}
           className={[
             "absolute right-0 top-full z-[160] mt-2 w-[min(252px,calc(100vw-48px))] origin-top-right rounded-2xl border p-1.5",
-            "animate-in fade-in slide-in-from-top-1",
             menuSurface,
           ].join(" ")}
         >
