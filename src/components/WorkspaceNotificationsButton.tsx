@@ -84,7 +84,7 @@ function notificationDetails(item: WorkspaceNotification, lang: Lang): Notificat
 function timestampLabel(value: string, lang: Lang): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString(lang === "fr" ? "fr-FR" : "en-GB", { weekday: "long", hour: "2-digit", minute: "2-digit" });
+  return date.toLocaleString(lang === "fr" ? "fr-FR" : "en-GB", { weekday: "long", hour: "2-digit", minute: "2-digit", hour12: lang !== "fr" });
 }
 
 function timeAgoLabel(value: string, lang: Lang): string {
@@ -268,7 +268,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
     const details = notificationDetails(item, lang);
     const initials = (item.actor_name || (lang === "fr" ? "Membre" : "Member"))
       .trim()
-      .split(/\\s+/)
+      .split(/\s+/)
       .slice(0, 2)
       .map((part) => part.charAt(0))
       .join("")
@@ -445,7 +445,6 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
               </h2>
               <div className="flex shrink-0 items-center gap-5">
                 <button
-                  ref={closeModalRef}
                   type="button"
                   onClick={() => void markAllRead()}
                   disabled={!unreadCount}
@@ -462,7 +461,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
                 >
                   <Settings className="h-7 w-7" strokeWidth={1.6} />
                 </span>
-                <button type="button" onClick={() => setAllOpen(false)} className="sr-only" aria-label={copy.close} />
+                <button ref={closeModalRef} type="button" onClick={() => setAllOpen(false)} className="sr-only" aria-label={copy.close} />
               </div>
             </header>
 
