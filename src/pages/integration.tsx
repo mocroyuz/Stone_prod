@@ -1545,55 +1545,159 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                   )}
                 </section>
 
-                {/* IA */}
+                {/* CATALOGUE PAR FAMILLE */}
                 <section className="mt-7 sm:mt-8">
-                  <h2 className={["mb-2.5 flex items-center gap-1 text-[16px] font-semibold tracking-[-0.025em] sm:text-[17px]", strongClass(isDark)].join(" ")}>
-                    IA
-                    <span className={mutedClass(isDark)}><ChevronRightIcon /></span>
-                  </h2>
-                  {aiTools.length > 0 ? (
-                    <div className="grid grid-cols-1 gap-x-6 gap-y-1 lg:grid-cols-2">
-                      {aiTools.map((card) => (
-                        <IntegrationCard key={card.title} data={card} isDark={isDark} service={services[card.title]} />
-                      ))}
+                  <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <h2 className={["text-[17px] font-semibold tracking-[-0.025em]", strongClass(isDark)].join(" ")}>
+                        Catalogue des intégrations
+                      </h2>
+                      <p className={["mt-1 text-[12px]", mutedClass(isDark)].join(" ")}>
+                        {visible.length} intégration{visible.length > 1 ? "s" : ""} affichée{visible.length > 1 ? "s" : ""}.
+                      </p>
                     </div>
-                  ) : (
-                    <p className={["text-[13px]", mutedClass(isDark)].join(" ")}>Aucune intégration IA ne correspond à votre recherche.</p>
-                  )}
-                </section>
+                    {hasConnected && (
+                      <button
+                        type="button"
+                        onClick={() => setChosenView("connected")}
+                        className={[
+                          "inline-flex h-8 items-center gap-1 rounded-full border px-3 text-[12px] font-medium transition-colors",
+                          focusRingClass(isDark),
+                          isDark
+                            ? "border-white/[0.12] text-neutral-200 hover:bg-white/[0.06]"
+                            : "border-black/[0.1] bg-white text-neutral-800 hover:bg-black/[0.03]",
+                        ].join(" ")}
+                      >
+                        Gérer les connexions
+                        <ChevronRightIcon className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
 
-                {/* LES PLUS UTILISÉS */}
-                <section className="mt-7 sm:mt-8">
-                  <h2 className={["mb-2.5 flex items-center gap-1 text-[16px] font-semibold tracking-[-0.025em] sm:text-[17px]", strongClass(isDark)].join(" ")}>
-                    Les plus utilisés
-                    <span className={mutedClass(isDark)}><ChevronRightIcon /></span>
-                  </h2>
-                  {popular.length > 0 ? (
-                    <div className="grid grid-cols-1 gap-x-6 gap-y-1 lg:grid-cols-2">
-                      {popular.map((card) => (
-                        <IntegrationCard key={card.title} data={card} isDark={isDark} service={services[card.title]} />
-                      ))}
+                  {hasConnected && (
+                    <div className={[
+                      "mb-5 flex flex-wrap items-center gap-3 rounded-2xl border px-3.5 py-3",
+                      panelSurfaceClass(isDark),
+                    ].join(" ")}>
+                      <div className="flex -space-x-1.5">
+                        {installed.map((item) => {
+                          const InstalledIcon = ICONS[item.title];
+                          return (
+                            <span
+                              key={item.title}
+                              title={item.title}
+                              className={[
+                                "flex h-8 w-8 items-center justify-center rounded-full border",
+                                isDark ? "border-[#111114] bg-[#25252a]" : "border-white bg-white",
+                              ].join(" ")}
+                            >
+                              {InstalledIcon
+                                ? <InstalledIcon className="h-4 w-4" />
+                                : <IconifyIcon icon={ICONIFY_ICONS[item.title] || "lucide:plug"} className="h-4 w-4" />}
+                            </span>
+                          );
+                        })}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className={["text-[12px] font-semibold", strongClass(isDark)].join(" ")}>
+                          {installed.length} connexion{installed.length > 1 ? "s" : ""} native{installed.length > 1 ? "s" : ""} active{installed.length > 1 ? "s" : ""}
+                        </p>
+                        <p className={["text-[11px]", mutedClass(isDark)].join(" ")}>
+                          Vos outils créatifs reliés à Stone sont accessibles directement ici.
+                        </p>
+                      </div>
                     </div>
-                  ) : (
-                    <p className={["text-[13px]", mutedClass(isDark)].join(" ")}>Aucune intégration ne correspond.</p>
                   )}
-                </section>
 
-                {/* NOUVEAUTÉS À DÉCOUVRIR */}
-                <section className="mt-7 sm:mt-8">
-                  <h2 className={["mb-2.5 flex items-center gap-1 text-[16px] font-semibold tracking-[-0.025em] sm:text-[17px]", strongClass(isDark)].join(" ")}>
-                    Nouveautés à découvrir
-                    <span className={mutedClass(isDark)}><ChevronRightIcon /></span>
-                  </h2>
-                  {discoveries.length > 0 ? (
-                    <div className="grid grid-cols-1 gap-x-6 gap-y-1 lg:grid-cols-2">
-                      {discoveries.map((card) => (
-                        <IntegrationCard key={card.title} data={card} isDark={isDark} service={services[card.title]} />
-                      ))}
+                  <div className="mb-5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {["Toutes", ...INTEGRATION_CATEGORIES].map((category) => {
+                      const active = selectedCategory === category;
+                      return (
+                        <button
+                          key={category}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setSelectedCategory(category)}
+                          className={[
+                            "shrink-0 rounded-full border px-3.5 py-2 text-[12px] font-semibold transition-colors",
+                            focusRingClass(isDark),
+                            active
+                              ? isDark
+                                ? "border-white bg-white text-neutral-950"
+                                : "border-neutral-900 bg-neutral-900 text-white"
+                              : isDark
+                                ? "border-white/[0.1] text-neutral-400 hover:border-white/[0.2] hover:text-white"
+                                : "border-black/[0.09] bg-white text-neutral-600 hover:border-black/[0.18] hover:text-neutral-900",
+                          ].join(" ")}
+                        >
+                          {category}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {(selectedCategory === "Toutes" || selectedCategory === "IA & assistants") &&
+                    visible.some((item) => item.kind === "mcp") && (
+                    <div className={[
+                      "mb-6 flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between",
+                      isDark ? "border-indigo-400/20 bg-indigo-400/[0.055]" : "border-indigo-200 bg-indigo-50/60",
+                    ].join(" ")}>
+                      <div className="min-w-0">
+                        <p className={["text-[13px] font-semibold", strongClass(isDark)].join(" ")}>
+                          Un seul accès MCP pour vos assistants
+                        </p>
+                        <p className={["mt-1 text-[12px] leading-relaxed", mutedClass(isDark)].join(" ")}>
+                          Utilisez l'adresse du serveur Stone dans un assistant compatible MCP. La disponibilité dépend des capacités du client.
+                        </p>
+                        <code className={["mt-2 inline-block break-all text-[11px]", isDark ? "text-indigo-200" : "text-indigo-700"].join(" ")}>
+                          {MCP_ENDPOINT}
+                        </code>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleCopyMcpUrl}
+                        className={[
+                          "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border px-3 text-[12px] font-semibold transition-colors",
+                          focusRingClass(isDark),
+                          isDark
+                            ? "border-white/[0.12] text-white hover:bg-white/[0.07]"
+                            : "border-indigo-200 bg-white text-indigo-800 hover:bg-indigo-100/70",
+                        ].join(" ")}
+                      >
+                        {mcpCopyState === "copied" ? "URL copiée" : mcpCopyState === "error" ? "Copie indisponible" : "Copier l'URL MCP"}
+                      </button>
                     </div>
-                  ) : (
-                    <p className={["text-[13px]", mutedClass(isDark)].join(" ")}>Aucune intégration ne correspond.</p>
                   )}
+
+                  <div className="space-y-7">
+                    {displayCategories.map((category) => {
+                      const cards = visible.filter((item) => item.category === category);
+                      if (cards.length === 0) return null;
+                      return (
+                        <section key={category}>
+                          <div className="mb-3 flex items-center justify-between gap-3">
+                            <h3 className={["text-[14px] font-semibold tracking-[-0.015em]", strongClass(isDark)].join(" ")}>
+                              {category}
+                            </h3>
+                            <span className={["text-[11px] tabular-nums", mutedClass(isDark)].join(" ")}>
+                              {cards.length}
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+                            {cards.map((card) => (
+                              <IntegrationCard
+                                key={card.title}
+                                data={card}
+                                isDark={isDark}
+                                service={services[card.title]}
+                                onManageChannels={handleManageChannels}
+                              />
+                            ))}
+                          </div>
+                        </section>
+                      );
+                    })}
+                  </div>
                 </section>
 
                 {visible.length === 0 && (
@@ -1602,7 +1706,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                     panelSurfaceClass(isDark),
                   ].join(" ")}>
                     <p className={["text-[13px]", mutedClass(isDark)].join(" ")}>
-                      Aucune intégration ne correspond à votre recherche.
+                      Aucun connecteur ne correspond à votre recherche.
                     </p>
                     {hasActiveSearch && (
                       <button
