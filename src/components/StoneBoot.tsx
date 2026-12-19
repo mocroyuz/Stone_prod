@@ -147,7 +147,7 @@ export default function StoneBoot({
   return (
     <div
       role="status"
-      aria-label="Chargement de Stone"
+      aria-label={isFrench ? "Chargement de Stone" : "Loading Stone"}
       className="fixed inset-0 z-[999999] flex items-center justify-center bg-[#050505]"
       style={{
         opacity: leaving ? 0 : 1,
