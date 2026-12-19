@@ -87,7 +87,7 @@ export default function WorkspaceRoleSelect({
       const anchor = triggerRef.current?.getBoundingClientRect();
       if (!anchor) return;
 
-      const width = Math.min(248, window.innerWidth - 24);
+      const width = Math.min(anchor.width, window.innerWidth - 24);
       const estimatedHeight = 76 + options.length * 40;
       const gap = 8;
       const margin = 12;
@@ -103,7 +103,7 @@ export default function WorkspaceRoleSelect({
       );
       const left = Math.max(
         margin,
-        Math.min(anchor.right - width, window.innerWidth - width - margin)
+        Math.min(anchor.left, window.innerWidth - width - margin)
       );
 
       setMenuPosition({ top, left, width });
