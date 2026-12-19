@@ -556,12 +556,14 @@ function IntegrationCard({
   data,
   isDark,
   service,
+  onManageChannels,
   variant = "catalog",
 }: {
   data: IntegrationCardData;
   isDark: boolean;
   service?: ServiceConnection;
-  /** "connected" : ligne d'une app connectée ; "catalog" : ligne du catalogue. */
+  onManageChannels?: () => void;
+  /** "connected" : ligne d'une app connectée ; "catalog" : carte du catalogue. */
   variant?: "catalog" | "connected";
 }) {
   const Icon = ICONS[data.title];
@@ -597,7 +599,10 @@ function IntegrationCard({
               isDark ? "border-white/[0.07]" : "border-black/[0.07]",
             ].join(" ")
           : [
-              "rounded-xl px-2 py-2.5",
+              "rounded-2xl border px-3 py-3.5 transition-colors duration-200",
+              isDark
+                ? "border-white/[0.08] bg-white/[0.025] hover:border-white/[0.16] hover:bg-white/[0.04]"
+                : "border-black/[0.07] bg-white hover:border-black/[0.13] hover:bg-[#fcfbf9]",
             ].join(" "),
       ].join(" ")}
     >
@@ -610,8 +615,14 @@ function IntegrationCard({
             : "border-black/[0.08] bg-white text-neutral-800",
         ].join(" ")}
       >
-        {Icon && (
+        {Icon ? (
           <Icon className={isConnectedRow ? "h-6 w-6 sm:h-7 sm:w-7" : "h-6 w-6"} />
+        ) : (
+          <IconifyIcon
+            icon={ICONIFY_ICONS[data.title] || "lucide:plug"}
+            className={isConnectedRow ? "h-6 w-6 sm:h-7 sm:w-7" : "h-6 w-6"}
+            aria-hidden="true"
+          />
         )}
       </div>
 
@@ -632,6 +643,35 @@ function IntegrationCard({
         >
           {data.body}
         </p>
+        {!isConnectedRow && (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <span className={[
+              "rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-[0.01em]",
+              isDark ? "bg-white/[0.07] text-neutral-300" : "bg-black/[0.045] text-neutral-600",
+            ].join(" ")}>
+              {data.category}
+            </span>
+            <span className={[
+              "rounded-full px-2 py-0.5 text-[10px] font-semibold",
+              data.kind === "native"
+                ? service?.connected
+                  ? "bg-emerald-500/10 text-emerald-500"
+                  : "bg-blue-500/10 text-blue-500"
+                : data.kind === "channels"
+                  ? "bg-violet-500/10 text-violet-500"
+                  : data.kind === "mcp"
+                    ? "bg-indigo-500/10 text-indigo-500"
+                    : isDark
+                      ? "bg-white/[0.06] text-neutral-500"
+                      : "bg-black/[0.035] text-neutral-500",
+            ].join(" ")}>
+              {data.kind === "native"
+                ? service?.connected ? "Connecté" : "Connexion native"
+                : data.kind === "channels" ? "Géré dans Canaux"
+                  : data.kind === "mcp" ? "Via MCP" : "Bientôt"}
+            </span>
+          </div>
+        )}
         {service?.error && (
           <p role="alert" className="mt-1.5 text-[12px] leading-relaxed text-red-400">
             {service.error}
@@ -746,16 +786,16 @@ function IntegrationCard({
             </BottomSheet>
           )}
         </div>
-      ) : (
+      ) : service?.onConnect ? (
         <button
           type="button"
-          onClick={service?.onConnect}
-          disabled={service?.busy}
-          aria-busy={service?.busy}
+          onClick={service.onConnect}
+          disabled={service.busy}
+          aria-busy={service.busy}
           aria-label={`Connecter ${data.title}`}
           className={[
             "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors disabled:cursor-default active:scale-90",
-            service?.busy ? "animate-pulse opacity-60" : "",
+            service.busy ? "animate-pulse opacity-60" : "",
             focusRingClass(isDark),
             isDark
               ? "text-neutral-300 hover:bg-white/[0.12] hover:text-white"
@@ -764,7 +804,26 @@ function IntegrationCard({
         >
           <PlusIcon />
         </button>
-      )}
+      ) : data.kind === "channels" ? (
+        <button
+          type="button"
+          onClick={onManageChannels}
+          className={[
+            "flex h-9 shrink-0 items-center gap-1 rounded-lg px-2.5 text-[12px] font-semibold transition-colors",
+            focusRingClass(isDark),
+            isDark ? "text-neutral-200 hover:bg-white/[0.08]" : "text-neutral-700 hover:bg-black/[0.05]",
+          ].join(" ")}
+        >
+          Gérer <ChevronRightIcon className="h-4 w-4" />
+        </button>
+      ) : (
+        <span className={[
+          "shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold",
+          isDark ? "bg-white/[0.055] text-neutral-500" : "bg-black/[0.035] text-neutral-500",
+        ].join(" ")}>
+          {data.kind === "mcp" ? "MCP" : "À venir"}
+        </span>
+      )}}
     </article>
   );
 }
