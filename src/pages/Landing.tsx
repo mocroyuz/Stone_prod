@@ -320,25 +320,28 @@ function HowItWorks() {
   </section>;
 }
 function Intro() {
+  const isFrench = useLanguage() === "fr";
   return (
     <section className="pt-24 sm:pt-32">
       <Container className="text-center">
         <PlanHeading />
-        <p data-reveal="right" className="mx-auto mt-6 max-w-[520px] text-[13.5px] leading-[1.7] text-[#5d6170]">{BODY}</p>
+        <p data-reveal="right" className="mx-auto mt-6 max-w-[520px] text-[13.5px] leading-[1.7] text-[#5d6170]">{isFrench ? "Planifiez, créez et publiez vos contenus depuis un espace de travail clair et organisé." : BODY}</p>
       </Container>
     </section>
   );
 }
 
 function BestTimePreview({ compact = false }: { compact?: boolean }) {
+  const lang = useLanguage();
   const samplePosts = Array.from({ length: 28 }, (_, i) => {
     const date = new Date(2026, 10, 2 + i);
     date.setHours([8, 12, 16, 17, 18, 19, 20][i % 7], 0, 0, 0);
     return { id: String(i), label: "Sample post", date, media: "image" as const, reactions: 45 + (i % 9) * 13, comments: 5 + (i % 5) * 3, engRate: 4, videoViews: 900 + i * 30 };
   });
-  const heatmap = buildBestTimes(samplePosts, "default", "en");
+  const heatmap = buildBestTimes(samplePosts, "default", lang);
   const ink = insightInk(false);
-  return <BestTimeCard heatmap={heatmap} c={COPY.en} note={COPY.en.bestTime.noteBaseline} ink={ink} isDark={false} isMobile={compact} onSchedule={() => {}} />;
+  const copy = COPY[lang];
+  return <BestTimeCard heatmap={heatmap} c={copy} note={copy.bestTime.noteBaseline} ink={ink} isDark={false} isMobile={compact} onSchedule={() => {}} />;
 }
 
 function ActivityByDayPreview() {
@@ -480,6 +483,7 @@ function Cta() {
 }
 
 export function Footer() {
+  const isFrench = useLanguage() === "fr";
   const linkCls = "text-[13px] text-[#6b6f7b] transition-colors hover:text-[#111111]";
   return (
     <footer className="pb-8 pt-20 sm:pt-28">
@@ -493,7 +497,7 @@ export function Footer() {
               </span>
             </a>
             <p className="mt-4 max-w-[300px] text-[13px] leading-[1.6] text-[#6b6f7b]">
-              Create, schedule and track your social content from one simple, organised workspace.
+              {isFrench ? "Créez, programmez et suivez vos contenus sociaux depuis un espace de travail simple et organisé." : "Create, schedule and track your social content from one simple, organised workspace."}
             </p>
 
             <form
@@ -508,8 +512,8 @@ export function Footer() {
                 name="email"
                 type="email"
                 required
-                placeholder="Your email address"
-                aria-label="Email address"
+                placeholder={isFrench ? "Votre adresse e-mail" : "Your email address"}
+                aria-label={isFrench ? "Adresse e-mail" : "Email address"}
                 className="h-[42px] min-w-0 flex-1 rounded-[10px] border border-[#d6d6d3] bg-white px-3.5 text-[12.5px] outline-none placeholder:text-[#b6b9c3] focus:border-[#111111]"
               />
               <button
@@ -517,7 +521,7 @@ export function Footer() {
                 className="h-[42px] shrink-0 rounded-[10px] px-4 text-[12.5px] font-semibold text-white transition-transform hover:-translate-y-0.5"
                 style={{ background: INK }}
               >
-                Get started
+                {isFrench ? "Commencer" : "Get started"}
               </button>
             </form>
           </div>
@@ -585,10 +589,9 @@ function LandingFooter() {
     },
   ];
 
-  const legal = [
-    { label: "Privacy Policy", href: "/privacy" },
-    { label: "Terms of Service", href: "/tos" },
-  ];
+  const legal = isFrench
+    ? [{ label: "Politique de confidentialité", href: "/privacy" }, { label: "Conditions d’utilisation", href: "/tos" }]
+    : [{ label: "Privacy Policy", href: "/privacy" }, { label: "Terms of Service", href: "/tos" }];
 
   return (
     <footer className="relative z-10 w-full overflow-hidden bg-white/[0.22] pt-10 backdrop-blur-[10px] sm:pt-12 lg:pt-14">
@@ -601,8 +604,7 @@ function LandingFooter() {
             </span>
           </a>
           <p className="mt-6 text-[13px] leading-[1.6] text-[#5f646b]">
-            Stone helps creators and teams plan, schedule and track their social content — from one simple,
-            organised workspace.
+            {isFrench ? "Stone aide les créateurs et les équipes à planifier, programmer et suivre leurs contenus depuis un espace de travail unique." : "Stone helps creators and teams plan, schedule and track their social content — from one simple, organised workspace."}
           </p>
         </div>
 
