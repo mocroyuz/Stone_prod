@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { ChevronRight } from "lucide-react";
+import { useLanguage } from "../../hooks/useLanguage";
 import {
   CanvaIcon,
   ClaudeIcon,
@@ -52,7 +53,8 @@ const integrations: {
 ];
 
 export default function IntegrationsShowcase() {
-  return (
+  const isFrench = useLanguage() === "fr";
+  const descriptions = isFrench ? [\n    "Retrouvez vos créations et ressources visuelles dans votre flux de contenu.",\n    "Gardez vos idées et votre planification de contenu à portée de main.",\n    "Connectez votre flux de publication aux outils que vous utilisez déjà.",\n    "Explorez de nouvelles façons de travailler avec vos contenus et vos idées.",\n    "Rassemblez les fichiers utiles dans un espace de contenu organisé.",\n    "Accédez facilement à vos fichiers créatifs lors de la préparation de publications.",\n  ] : integrations.map((item) => item.description);\n  return (
     <section
       aria-labelledby="landing-integrations-title"
       className="relative bg-white px-5 pb-24 pt-24 sm:px-6 sm:pb-32 sm:pt-28"
@@ -63,22 +65,21 @@ export default function IntegrationsShowcase() {
             data-reveal="left"
             className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#858985]"
           >
-            Integrations
+            {isFrench ? "Intégrations" : "Integrations"}
           </p>
           <h2
             id="landing-integrations-title"
             data-reveal="right"
             className="mt-4 text-balance text-[34px] font-semibold leading-[1.08] tracking-[-0.045em] text-[#111] sm:text-[46px]"
           >
-            All your tools,
-            <span className="block text-[#858985]">working together.</span>
+            {isFrench ? "Tous vos outils," : "All your tools,"}
+            <span className="block text-[#858985]">{isFrench ? "réunis au même endroit." : "working together."}</span>
           </h2>
           <p
             data-reveal="left"
             className="mx-auto mt-5 max-w-[480px] text-[14px] leading-[1.75] text-[#707570]"
           >
-            Bring the tools and creative resources you use every day closer to
-            your social media workflow.
+            {isFrench ? "Rapprochez les outils et ressources créatives que vous utilisez au quotidien de votre gestion des réseaux sociaux." : "Bring the tools and creative resources you use every day closer to your social media workflow."}
           </p>
         </div>
 
@@ -100,20 +101,20 @@ export default function IntegrationsShowcase() {
                   {name}
                 </h3>
                 <p className="min-h-[44px] max-w-[290px] text-[12px] leading-[1.65] text-[#737a75]">
-                  {description}
+                  {isFrench ? descriptions[index] : description}
                 </p>
               </div>
 
               <div className="flex items-center justify-between border-t border-dashed border-[#e4e7e2] pt-4">
                 <span className="text-[10px] font-medium text-[#929891]">
-                  Part of your workflow
+                  {isFrench ? "Dans votre flux de travail" : "Part of your workflow"}
                 </span>
                 <a
                   href="/signup"
                   className="inline-flex items-center gap-1 rounded-full bg-[#f4f5f2] px-3 py-2 text-[10px] font-semibold text-[#252a26] transition-colors hover:bg-[#e9ece7]"
-                  aria-label={`Get started with Stone and explore ${name}`}
+                  aria-label={isFrench ? `Commencer avec Stone et découvrir ${name}` : `Get started with Stone and explore ${name}`}
                 >
-                  Explore
+                  {isFrench ? "Découvrir" : "Explore"}
                   <ChevronRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                 </a>
               </div>
