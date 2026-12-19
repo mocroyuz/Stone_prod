@@ -631,7 +631,7 @@ function LandingFooter() {
 
       <div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-col gap-4 border-t border-black/[0.08] px-6 py-6 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
         <span className="text-[12.5px] text-[#6b7078]">
-          © {new Date().getFullYear()} {BRAND_COPY}. All rights reserved.
+          © {new Date().getFullYear()} {BRAND_COPY}. {isFrench ? "Tous droits réservés." : "All rights reserved."}
         </span>
         <nav aria-label={isFrench ? "Mentions légales" : "Legal"} className="flex flex-wrap gap-x-6 gap-y-2">
           {legal.map((link) => (
