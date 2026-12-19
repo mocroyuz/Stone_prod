@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
+import { useLanguage } from "../hooks/useLanguage";
 
 type StoneBootProps = {
   onComplete: () => void;
@@ -32,6 +33,7 @@ export default function StoneBoot({
   hold = false,
   onFillComplete,
 }: StoneBootProps) {
+  const isFrench = useLanguage() === "fr";
   const fillRef = useRef<HTMLDivElement>(null);
   const doneRef = useRef(false);
   const onCompleteRef = useRef(onComplete);
