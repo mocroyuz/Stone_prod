@@ -3,12 +3,14 @@ import { useState, type FormEvent } from "react";
 import { navigate } from "../hooks/useHashRoute";
 import { useTheme } from "../hooks/useTheme";
 import { requestPasswordReset } from "../services/supabase";
+import { useLanguage } from "../hooks/useLanguage";
 
 /* ============================================================
    FORGOT PASSWORD
    ============================================================ */
 
 export default function ForgotPassword() {
+  const isFrench = useLanguage() === "fr";
   const { theme } = useTheme();
   const isDark = theme === "dark";
 
@@ -28,7 +30,7 @@ export default function ForgotPassword() {
     setSentMessage(null);
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
-      setEmailError("Enter a valid email address.");
+      setEmailError(isFrench ? "Saisissez une adresse e-mail valide." : "Enter a valid email address.");
       return;
     }
 
@@ -42,7 +44,7 @@ export default function ForgotPassword() {
       setServerError(
         error instanceof Error
           ? error.message
-          : "Could not send the reset link. Please try again.",
+          : (isFrench ? "Impossible d’envoyer le lien de réinitialisation. Réessayez." : "Could not send the reset link. Please try again."),
       );
     } finally {
       setLoading(false);
@@ -64,8 +66,8 @@ export default function ForgotPassword() {
         <button
           type="button"
           onClick={() => navigate("")}
-          aria-label="Back to home"
-          title="Back to home"
+          aria-label={isFrench ? "Retour à l’accueil" : "Back to home"}
+          title={isFrench ? "Retour à l’accueil" : "Back to home"}
           className="back-button flex h-[clamp(36px,3.4vw,44px)] w-[clamp(36px,3.4vw,44px)] cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition-colors duration-200"
         >
           <svg
@@ -124,9 +126,9 @@ export default function ForgotPassword() {
                     isDark ? "text-white" : "text-neutral-900",
                   ].join(" ")}
                 >
-                  Forgot
+                  {isFrench ? "Mot de passe" : "Forgot"}
                   <br />
-                  password?
+                  {isFrench ? "oublié ?" : "password?"}
                 </h1>
               </div>
 
@@ -136,9 +138,9 @@ export default function ForgotPassword() {
                 </span>
 
                 <p className="mt-[clamp(24px,2.6vw,38px)] text-[clamp(11.5px,1vw,14px)] leading-[1.35] font-medium text-neutral-900">
-                  Recover access
+                  {isFrench ? "Récupérez l’accès" : "Recover access"}
                   <br />
-                  to your account
+                  {isFrench ? "à votre compte" : "to your account"}
                 </p>
               </div>
             </div>
@@ -160,7 +162,7 @@ export default function ForgotPassword() {
                 isDark ? "text-white" : "text-neutral-900",
               ].join(" ")}
             >
-              Reset Password
+              {isFrench ? "Réinitialiser le mot de passe" : "Reset Password"}
             </h2>
 
             <p
@@ -169,7 +171,7 @@ export default function ForgotPassword() {
                 isDark ? "text-neutral-400" : "text-neutral-600",
               ].join(" ")}
             >
-              Enter the email associated with your account to request a reset link.
+              {isFrench ? "Saisissez l’adresse e-mail associée à votre compte pour recevoir un lien de réinitialisation." : "Enter the email associated with your account to request a reset link."}
             </p>
 
             <div className="mt-5">
@@ -184,7 +186,7 @@ export default function ForgotPassword() {
                     onClick={() => navigate("faq")}
                     className="cursor-pointer font-semibold underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
                   >
-                    Visit the support FAQs
+                    {isFrench ? "Consulter la FAQ d’assistance" : "Visit the support FAQs"}
                   </button>
                 </div>
               )}
@@ -194,7 +196,7 @@ export default function ForgotPassword() {
                   role="status"
                   className="mb-3.5 rounded-[9px] border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-emerald-300"
                 >
-                  {sentMessage} Check your inbox (and your spam folder).
+                  {sentMessage} {isFrench ? "Vérifiez votre boîte de réception et vos courriers indésirables." : "Check your inbox (and your spam folder)."}
                 </div>
               )}
 
@@ -206,7 +208,7 @@ export default function ForgotPassword() {
                       isDark ? "text-neutral-300" : "text-neutral-700",
                     ].join(" ")}
                   >
-                    Email
+                    {isFrench ? "E-mail" : "Email"}
                   </span>
 
                   <input
@@ -219,7 +221,7 @@ export default function ForgotPassword() {
                       setServerError(null);
                       setSentMessage(null);
                     }}
-                    placeholder="eg. johnfrans@gmail.com"
+                    placeholder={isFrench ? "ex. nom@exemple.fr" : "e.g. name@example.com"}
                     autoComplete="email"
                     aria-invalid={Boolean(emailError)}
                     aria-describedby={emailError ? "recovery-email-error" : undefined}
@@ -243,7 +245,7 @@ export default function ForgotPassword() {
                   disabled={loading}
                   className="mt-1 w-full cursor-pointer rounded-[10px] bg-white py-[clamp(10px,0.95vw,13px)] text-[clamp(12.5px,1vw,14.5px)] font-semibold text-neutral-900 transition hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  {loading ? "Sending..." : sentMessage ? "Resend reset link" : "Send reset link"}
+                  {loading ? (isFrench ? "Envoi…" : "Sending…") : sentMessage ? (isFrench ? "Renvoyer le lien" : "Resend reset link") : (isFrench ? "Envoyer le lien" : "Send reset link")}
                 </button>
               </form>
             </div>
@@ -254,7 +256,7 @@ export default function ForgotPassword() {
                 isDark ? "text-neutral-400" : "text-neutral-600",
               ].join(" ")}
             >
-              Remember your password?{" "}
+              {isFrench ? "Vous vous souvenez de votre mot de passe ?" : "Remember your password?"}{" "}
               <button
                 type="button"
                 onClick={() => navigate("signin")}
@@ -263,7 +265,7 @@ export default function ForgotPassword() {
                   isDark ? "text-white" : "text-neutral-900",
                 ].join(" ")}
               >
-                Log in
+                {isFrench ? "Se connecter" : "Log in"}
               </button>
             </p>
           </div>
