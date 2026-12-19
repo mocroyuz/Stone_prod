@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { navigate } from "../hooks/useHashRoute";
 // ⚠️ À adapter : `useUser` doit exposer `user` et `loading`
 import { useUser } from "../contexts/UserContext";
+import { useLanguage } from "../hooks/useLanguage";
 
 /* Clé partagée avec HelpChatButton pour transmettre l'item à ouvrir. */
 const PENDING_FAQ_KEY = "faq:pending";
@@ -120,6 +121,52 @@ const CATEGORIES: Category[] = [
   },
 ];
 
+const CATEGORIES_FR: Category[] = [
+  {
+    id: "general",
+    label: "Général",
+    items: [
+      { q: "Avec quels secteurs travaillez-vous ?", a: "Nous accompagnons les équipes SaaS, e-commerce, fintech, santé et agences créatives. Stone est conçu pour la gestion des réseaux sociaux, quel que soit votre secteur." },
+      { q: "Proposez-vous un essai gratuit ?", a: "Les offres d’essai disponibles sont indiquées directement sur la page des tarifs et lors de l’inscription. Les conditions affichées au moment de la souscription s’appliquent." },
+      { q: "Combien de temps faut-il pour commencer ?", a: "Vous pouvez commencer dès que votre compte est créé. Ajoutez vos réseaux sociaux, configurez votre espace de travail et préparez votre première publication. La durée dépend du nombre de comptes et des connexions à effectuer." },
+    ],
+  },
+  {
+    id: "billing",
+    label: "Facturation",
+    items: [
+      { q: "Puis-je résilier mon abonnement à tout moment ?", a: "Vous pouvez gérer votre abonnement depuis les paramètres de facturation. Les modalités et la date de prise d’effet dépendent de la formule souscrite." },
+      { q: "Quels moyens de paiement acceptez-vous ?", a: "Les moyens de paiement proposés sont affichés au moment du règlement sécurisé. Les options disponibles peuvent dépendre de votre pays et de votre formule." },
+      { q: "Puis-je changer de formule ?", a: "Vous pouvez consulter les formules disponibles depuis la section Facturation de votre espace personnel et choisir celle qui correspond à vos besoins." },
+      { q: "Comment obtenir de l’aide concernant un paiement ?", a: "Contactez l’assistance depuis Stone en indiquant l’adresse e-mail de votre compte et les informations utiles sur le paiement concerné. Ne transmettez jamais votre numéro complet de carte bancaire." },
+    ],
+  },
+  {
+    id: "technical",
+    label: "Technique",
+    items: [
+      { q: "Dois-je avoir des connaissances techniques pour utiliser Stone ?", a: "Non. Stone est conçu pour vous permettre de connecter vos comptes sociaux, préparer vos contenus, organiser votre calendrier et suivre vos publications depuis une interface unique." },
+      { q: "Puis-je connecter mes outils habituels ?", a: "Stone propose des connexions à plusieurs réseaux sociaux et services tiers. Les intégrations disponibles sont présentées dans les paramètres et dans le module de création de publication." },
+    ],
+  },
+  {
+    id: "security",
+    label: "Sécurité et confidentialité",
+    items: [
+      { q: "Mes données sont-elles protégées ?", a: "Stone met en œuvre des mesures de sécurité pour protéger les comptes et les données. Activez l’authentification à deux facteurs et utilisez un mot de passe unique pour renforcer la sécurité de votre compte." },
+      { q: "Où sont stockées mes données ?", a: "Les informations relatives à l’hébergement et aux prestataires sont précisées dans la politique de confidentialité. Consultez ce document pour connaître les détails et les éventuelles limites." },
+    ],
+  },
+  {
+    id: "support",
+    label: "Assistance",
+    items: [
+      { q: "Comment contacter l’assistance ?", a: "Utilisez le centre d’aide ou le canal d’assistance disponible dans votre espace Stone. Décrivez le problème rencontré et joignez les informations non sensibles utiles à son diagnostic." },
+      { q: "Existe-t-il une aide pour démarrer ?", a: "Vous pouvez consulter les ressources d’aide et les pages de présentation de Stone pour découvrir comment connecter vos réseaux, planifier vos contenus et utiliser les fonctionnalités de l’application." },
+    ],
+  },
+];
+
 /* ──────────────────────────────────────────────────────────────
    Tokens de thème (clair / sombre)
    Les couleurs sombres reprennent celles du dashboard (Home) :
@@ -211,6 +258,9 @@ function buildTokens(isDark: boolean): FaqTokens {
 
 export default function Faq() {
   const { user, loading } = useUser();
+  const lang = useLanguage();
+  const isFrench = lang === "fr";
+  const categories = isFrench ? CATEGORIES_FR : CATEGORIES;
   const t = useMemo(() => buildTokens(false), []);
 
   const [query, setQuery] = useState("");
@@ -245,14 +295,14 @@ export default function Faq() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return CATEGORIES;
-    return CATEGORIES.map((cat) => ({
+    if (!q) return categories;
+    return categories.map((cat) => ({
       ...cat,
       items: cat.items.filter(
         (f) => f.q.toLowerCase().includes(q) || f.a.toLowerCase().includes(q)
       ),
     })).filter((cat) => cat.items.length > 0);
-  }, [query]);
+  }, [categories, query]);
 
   const toggle = (key: string) =>
     setOpen((cur) => (cur === key ? null : key));
@@ -267,7 +317,7 @@ export default function Faq() {
         <button
           type="button"
           onClick={() => navigate("home")}
-          aria-label="Retour au dashboard"
+          aria-label={isFrench ? "Retour au tableau de bord" : "Back to dashboard"}
           className={[
             "group fixed left-[clamp(12px,2vw,28px)] top-[clamp(12px,2vw,28px)] z-50 inline-flex h-[clamp(34px,3.2vw,42px)] w-[clamp(34px,3.2vw,42px)] items-center justify-center rounded-full border transition",
             t.backBtn,
@@ -301,7 +351,7 @@ export default function Faq() {
               t.title,
             ].join(" ")}
           >
-            Common Questions
+            {isFrench ? "Questions fréquentes" : "Common Questions"}
           </h1>
 
           <p
@@ -336,7 +386,7 @@ export default function Faq() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search a question…"
+                placeholder={isFrench ? "Rechercher une question…" : "Search a question…"}
                 className={[
                   "w-full rounded-full border px-[clamp(36px,3.8vw,46px)] py-[clamp(10px,1.15vw,14px)] text-[clamp(12.5px,1.25vw,14.5px)] outline-none transition focus:ring-2",
                   t.searchInput,
@@ -347,7 +397,7 @@ export default function Faq() {
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  aria-label="Clear search"
+                  aria-label={isFrench ? "Effacer la recherche" : "Clear search"}
                   className={[
                     "absolute right-[clamp(10px,1.2vw,14px)] top-1/2 flex h-[clamp(20px,2.2vw,24px)] w-[clamp(20px,2.2vw,24px)] -translate-y-1/2 items-center justify-center rounded-full",
                     t.clearBtn,
@@ -378,7 +428,7 @@ export default function Faq() {
                   t.emptyBox,
                 ].join(" ")}
               >
-                Aucune question ne correspond à « {query} ».
+                {isFrench ? `Aucune question ne correspond à « ${query} ».` : `No questions match “${query}”.`}
               </div>
             )}
 
@@ -414,7 +464,7 @@ export default function Faq() {
                     // Index calculé sur la liste d'origine pour que les clés
                     // restent stables (et compatibles avec le widget d'aide)
                     // même quand la recherche filtre les items.
-                    const originalIndex = CATEGORIES.find(
+                    const originalIndex = categories.find(
                       (c) => c.id === cat.id
                     )!.items.findIndex((o) => o.q === item.q);
                     const key = `${cat.id}-${originalIndex}`;
@@ -523,7 +573,7 @@ export default function Faq() {
                 t.footerText,
               ].join(" ")}
             >
-              Have any other questions?
+              {isFrench ? "Vous avez d’autres questions ?" : "Have any other questions?"}
             </p>
             <button
               type="button"
@@ -537,7 +587,7 @@ export default function Faq() {
                 "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4",
               ].join(" ")}
             >
-              Browse support answers
+              {isFrench ? "Consulter les réponses de l’assistance" : "Browse support answers"}
               <span
                 className={[
                   "flex h-[18px] w-[18px] items-center justify-center rounded-full text-[10px] transition-transform duration-300 group-hover:translate-x-[2px]",
