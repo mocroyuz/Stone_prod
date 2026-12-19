@@ -235,7 +235,7 @@ const COPY: Record<Lang, Copy> = {
       community: "Communauté",
       teamCommunity: "Communauté d’équipe",
       channels: "Canaux",
-      insights: "Insights",
+      insights: "Statistiques",
       integrations: "Intégrations",
     },
     badges: { new: "Nouveau", soon: "Bientôt" },
@@ -248,7 +248,7 @@ const COPY: Record<Lang, Copy> = {
     },
     menu: {
       settings: "Paramètres",
-      invites: "Invites",
+      invites: "Invitations",
       workspaceSettings: "Espace de travail",
       channels: "Canaux",
       plansBilling: "Plans et facturation",
