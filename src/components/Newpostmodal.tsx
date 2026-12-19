@@ -2463,6 +2463,7 @@ export default function NewPostModal({
     at: Date;
     hasVideo: boolean;
   } | null>(null);
+  const [draftSavedResult, setDraftSavedResult] = useState(false);
   const [connectChannelPrompt, setConnectChannelPrompt] = useState<{ message: string } | null>(null);
   const [activeEmojiNetwork, setActiveEmojiNetwork] = useState<string | null>(null);
   const [collapsedCards, setCollapsedCards] = useState<Record<string, boolean>>({});
@@ -3932,6 +3933,12 @@ export default function NewPostModal({
         setIsSubmitting(false);
         return;
       }
+      if (scheduleAction === "save_in_folder") {
+        setDraftSavedResult(true);
+        setSubmitProgress(null);
+        setIsSubmitting(false);
+        return;
+      }
       discardAndClose();
     } catch (error) {
       console.error("Error while creating the post:", error);
@@ -4966,6 +4973,25 @@ export default function NewPostModal({
             </div>
           </aside>
         </div>
+
+        {/* Draft saved result */}
+        {draftSavedResult && (
+          <div role="status" className={[
+            "flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-t px-6 py-3 text-[13px]",
+            border, bgPanel, textPrimary,
+          ].join(" ")}>
+            <Check className="h-4 w-4 shrink-0" strokeWidth={3} />
+            <span className="min-w-0 flex-1">
+              {lang === "fr" ? "Votre publication a bien été enregistrée dans vos brouillons." : "Your post was saved to drafts successfully."}
+            </span>
+            <button type="button" onClick={discardAndClose} className={[
+              "cursor-pointer rounded-lg px-3 py-1.5 text-[12.5px] font-semibold transition",
+              isDark ? "bg-white text-[#141416] hover:bg-neutral-200" : "bg-neutral-900 text-white hover:bg-neutral-800",
+            ].join(" ")}>
+              {c.results.done}
+            </button>
+          </div>
+        )}
 
         {/* Scheduled result */}
         {scheduledResult && !youtubeResult && (
