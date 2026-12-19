@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useTheme } from "../hooks/useTheme";
+import { useLanguage } from "../hooks/useLanguage";
 
 const STORAGE_KEY = "instagram_oauth_params";
 
@@ -29,12 +30,13 @@ function goToChannels(query: string) {
 }
 
 export default function InstagramCallback() {
+  const isFrench = useLanguage() === "fr";
   const { theme } = useTheme();
 
   useEffect(() => {
     const params = readParams();
     if (!params) {
-      goToChannels(`?instagram_error=${encodeURIComponent("Instagram authorization data not found. Please try again.")}`);
+      goToChannels(`?instagram_error=${encodeURIComponent(isFrench ? "Les données d’autorisation Instagram sont introuvables. Réessayez." : "Instagram authorization data not found. Please try again.")}`);
       return;
     }
 
@@ -44,7 +46,7 @@ export default function InstagramCallback() {
       return;
     }
     if (!code || !state) {
-      goToChannels(`?instagram_error=${encodeURIComponent("Missing authorization code from Instagram.")}`);
+      goToChannels(`?instagram_error=${encodeURIComponent(isFrench ? "Code d’autorisation Instagram manquant." : "Missing authorization code from Instagram.")}`);
       return;
     }
 
@@ -53,13 +55,13 @@ export default function InstagramCallback() {
     // l'échange du code puis l'enregistrement du compte dans Supabase.
     const callbackQuery = new URLSearchParams({ code, state });
     window.location.replace(`/api/instagram/callback?${callbackQuery.toString()}`);
-  }, []);
+  }, [isFrench]);
 
   const dark = theme === "dark";
   return (
     <div className={`flex h-full min-h-screen w-full flex-col items-center justify-center gap-4 ${dark ? "bg-[#050506] text-[#f3f3ef]" : "bg-[#faf9f7] text-[#151515]"}`}>
       <span aria-hidden="true" className={`h-8 w-8 animate-spin rounded-full border-2 ${dark ? "border-white/20 border-t-white" : "border-black/15 border-t-black"}`} />
-      <p className="text-[14px] font-medium">Connecting your Instagram account...</p>
+      <p className="text-[14px] font-medium">{isFrench ? "Connexion à votre compte Instagram…" : "Connecting your Instagram account…"}</p>
     </div>
   );
 }
