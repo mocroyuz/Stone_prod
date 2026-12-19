@@ -305,6 +305,7 @@ export default function TemplatesPage() {
   const isFrench = useLanguage() === "fr";
   const featuredItems = isFrench ? FEATURED_FR : FEATURED;
   const viewLabels: Record<ViewTab, string> = isFrench ? { mine: "Mes modèles", discover: "Découvrir" } : { mine: "My templates", discover: "Discover" };
+  const localizedSampleData = { ...sampleData, benefit: isFrench ? "publie plus vite, avec plus de clarté" : "publishes faster, with more clarity" };
   const { theme } = useTheme();
   const isDark = theme === "dark";
 
@@ -546,13 +547,13 @@ export default function TemplatesPage() {
       {
         ...template,
         id: `t-${Date.now()}`,
-        name: `${template.name} (copie)`,
+        name: `${template.name} (${isFrench ? "copie" : "copy"})`,
         usage: 0,
         updatedAt: new Date().toISOString().slice(0, 10),
       },
       ...prev,
     ]);
-  }, []);
+  }, [isFrench]);
 
   const handleDelete = useCallback((id: string) => {
     setTemplates((prev) => prev.filter((item) => item.id !== id));
@@ -831,7 +832,7 @@ export default function TemplatesPage() {
                       <div className="flex shrink-0 gap-0.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-within:opacity-100">
                         <button
                           type="button"
-                          aria-label="Éditer"
+                          aria-label={isFrench ? "Modifier" : "Edit"}
                           onClick={() => openEdit(template)}
                           className={[
                             "rounded-lg p-1.5 transition-colors",
@@ -842,7 +843,7 @@ export default function TemplatesPage() {
                         </button>
                         <button
                           type="button"
-                          aria-label="Dupliquer"
+                          aria-label={isFrench ? "Dupliquer" : "Duplicate"}
                           onClick={() => handleDuplicate(template)}
                           className={[
                             "rounded-lg p-1.5 transition-colors",
@@ -853,7 +854,7 @@ export default function TemplatesPage() {
                         </button>
                         <button
                           type="button"
-                          aria-label="Supprimer"
+                          aria-label={isFrench ? "Supprimer" : "Delete"}
                           onClick={() => handleDelete(template.id)}
                           className="rounded-lg p-1.5 text-red-500 transition-colors hover:bg-red-500/10"
                         >
@@ -1111,7 +1112,7 @@ export default function TemplatesPage() {
                   {draft.content
                     ? draft.content.replace(
                         /\{\{(\w+)\}\}/g,
-                        (_, key) => sampleData[key] ?? `{{${key}}}`
+                        (_, key) => localizedSampleData[key] ?? `{{${key}}}`
                       )
                     : "…"}
                 </p>
