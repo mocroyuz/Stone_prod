@@ -268,7 +268,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
     const details = notificationDetails(item, lang);
     const initials = (item.actor_name || (lang === "fr" ? "Membre" : "Member"))
       .trim()
-      .split(/\s+/)
+      .split(/\\s+/)
       .slice(0, 2)
       .map((part) => part.charAt(0))
       .join("")
@@ -281,40 +281,42 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
         onClick={() => void openNotification(item)}
         className={[
           "w-full text-left transition-colors",
-          compact ? "py-2.5 first:pt-0 last:pb-0" : "py-3.5 first:pt-0 last:pb-0",
+          compact ? "py-3 first:pt-0 last:pb-0" : "py-7 first:pt-4 last:pb-2",
           isDark ? "hover:bg-white/[0.025]" : "hover:bg-black/[0.015]",
         ].join(" ")}
       >
-        <span className="flex items-start gap-3">
-          <span className={`grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full ${isDark ? "bg-white/[0.06]" : "bg-black/[0.035]"}`}>
+        <span className="flex items-start gap-5 sm:gap-8">
+          <span className={"grid h-12 w-12 sm:h-14 sm:w-14 shrink-0 place-items-center overflow-hidden rounded-full " + (isDark ? "bg-[#080808]" : "bg-neutral-100")}>
             {item.actor_avatar_url ? (
               <img src={item.actor_avatar_url} alt="" className="h-full w-full object-cover" />
             ) : (
-              <span className={`text-[11px] font-semibold tracking-wide ${isDark ? "text-neutral-300" : "text-neutral-600"}`}>
+              <span className={"text-[13px] font-semibold tracking-wide " + (isDark ? "text-neutral-300" : "text-neutral-600")}>
                 {initials}
               </span>
             )}
           </span>
 
           <span className="min-w-0 flex-1">
-            <span className="flex items-start justify-between gap-2">
-              <span className="min-w-0 text-[12px] leading-[1.5]">
-                {details.actor && <span className="font-semibold">{details.actor}</span>}
+            <span className="flex items-start justify-between gap-3">
+              <span className="min-w-0 text-[16px] leading-[1.45] sm:text-[21px]">
+                {details.actor && <span className="font-semibold text-inherit">{details.actor}</span>}
                 {details.actor && " "}
                 <span className={isDark ? "text-neutral-400" : "text-neutral-500"}>{details.action}</span>
-                {details.target && (
-                  <>
-                    {" "}
-                    <span className="font-semibold">{details.target}</span>
-                  </>
-                )}
+                {details.target && <>{" "}<span className="font-semibold text-inherit">{details.target}</span></>}
               </span>
-              {!item.read_at && <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />}
+              {!item.read_at && <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500" />}
             </span>
 
-            <span className={`mt-1 block text-[10px] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
+            <span className={"mt-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[12px] sm:text-[16px] " + (isDark ? "text-neutral-400" : "text-neutral-500")}>
+              <time>{timestampLabel(item.created_at, lang)}</time>
               <time className="tabular-nums">{timeAgoLabel(item.created_at, lang)}</time>
             </span>
+
+            {details.content && (
+              <span className={"mt-3 block rounded-[16px] px-4 py-3.5 text-[15px] leading-[1.45] sm:text-[21px] " + (isDark ? "bg-[#262626] text-neutral-100" : "bg-neutral-100 text-neutral-800")}>
+                {details.content}
+              </span>
+            )}
           </span>
         </span>
       </button>
