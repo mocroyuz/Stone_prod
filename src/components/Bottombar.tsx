@@ -111,11 +111,11 @@ const COPY: Record<Lang, Copy> = {
     quickActionsAria: "Actions rapides",
     collaboratorsLabel: "Collaborateurs",
     collaboratorsTitle: "Collaborateurs",
-    leaveWorkspace: "Quitter le workspace",
+    leaveWorkspace: "Quitter l’espace de travail",
     confirmLeaveWorkspace: (workspaceName) => `Quitter « ${workspaceName} » ? Vous perdrez l’accès à ses publications, canaux et collaborateurs.`,
-    leaveWorkspaceFailed: "Impossible de quitter ce workspace. Réessaie.",
-    deleteWorkspace: "Supprimer le workspace",
-    deleteWorkspaceFailed: "Impossible de supprimer ce workspace. Réessaie.",
+    leaveWorkspaceFailed: "Impossible de quitter cet espace de travail. Réessaie.",
+    deleteWorkspace: "Supprimer l’espace de travail",
+    deleteWorkspaceFailed: "Impossible de supprimer cet espace de travail. Réessaie.",
     deletingWorkspace: "Suppression…",
     defaultAddLabel: "Nouvelle publication",
     closeMenu: "Fermer le menu",
@@ -423,7 +423,7 @@ export default function BottomBar({
     } catch (error) {
       console.error("[Stone] Could not create workspace:", error);
       window.alert(lang === "fr"
-        ? "Impossible de créer le workspace. Réessaie."
+        ? "Impossible de créer l’espace de travail. Réessaie."
         : "Could not create the workspace. Please try again.");
     } finally {
       setIsCreatingWorkspace(false);
@@ -1169,11 +1169,11 @@ function DeleteWorkspaceConfirmationModal({
 
   const copy = lang === "fr"
     ? {
-        title: "Supprimer le workspace",
+        title: "Supprimer l’espace de travail",
         prompt: "Pour confirmer, saisissez exactement le nom de cet espace de travail :",
         placeholder: "Nom de l’espace de travail",
         cancel: "Annuler",
-        confirm: "Supprimer le workspace",
+        confirm: "Supprimer l’espace de travail",
       }
     : {
         title: "Delete workspace",
