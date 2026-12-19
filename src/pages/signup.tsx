@@ -9,6 +9,7 @@ import {
 
 import { navigate } from "../hooks/useHashRoute";
 import AuthSidePanel from "../components/AuthSidePanel";
+import { useLanguage } from "../hooks/useLanguage";
 import { useTheme } from "../hooks/useTheme";
 import { useUser } from "../contexts/UserContext";
 import {
@@ -324,6 +325,7 @@ function isExistingAccountError(error: unknown): boolean {
    ============================================================ */
 
 export default function Signup() {
+  const isFrench = useLanguage() === "fr";
   const { theme } = useTheme();
   const { refreshUser } = useUser();
   const isDark = theme === "dark";
@@ -435,15 +437,15 @@ export default function Signup() {
     const normalizedEmail = email.trim();
 
     if (first.trim().length < 2) {
-      next.first = "Enter at least 2 characters.";
+      next.first = isFrench ? "Saisissez au moins 2 caractères." : "Enter at least 2 characters.";
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalizedEmail)) {
-      next.email = "Enter a valid email address.";
+      next.email = isFrench ? "Saisissez une adresse e-mail valide." : "Enter a valid email address.";
     }
 
     if (password.length < 8) {
-      next.password = "Must be at least 8 characters.";
+      next.password = isFrench ? "Le mot de passe doit contenir au moins 8 caractères." : "Must be at least 8 characters.";
     }
 
     setErrors(next);
@@ -470,7 +472,7 @@ export default function Signup() {
 
       if (existingAccount) {
         setServerError(
-          "An account may already exist with this email. Please log in instead.",
+          (isFrench ? "Un compte utilise peut-être déjà cette adresse e-mail. Essayez de vous connecter." : "An account may already exist with this email. Please log in instead."),
         );
         return;
       }
@@ -505,7 +507,7 @@ export default function Signup() {
 
       if (isExistingAccountError(error)) {
         setServerError(
-          "An account already exists with this email. Please log in instead.",
+          (isFrench ? "Un compte existe déjà avec cette adresse e-mail. Connectez-vous plutôt." : "An account already exists with this email. Please log in instead."),
         );
       } else {
         const message =
@@ -513,7 +515,7 @@ export default function Signup() {
 
         setServerError(
           message ||
-            "Unable to create your account. Please check your connection and try again.",
+            (isFrench ? "Impossible de créer votre compte. Vérifiez votre connexion et réessayez." : "Unable to create your account. Please check your connection and try again."),
         );
       }
     } finally {
@@ -539,7 +541,7 @@ export default function Signup() {
       setServerError(
         error instanceof Error
           ? error.message
-          : "Could not start Google sign-in.",
+          : (isFrench ? "Impossible de démarrer la connexion avec Google." : "Could not start Google sign-in."),
       );
     }
   };
@@ -562,7 +564,7 @@ export default function Signup() {
       setServerError(
         error instanceof Error
           ? error.message
-          : "Could not start GitHub sign-in.",
+          : (isFrench ? "Impossible de démarrer la connexion avec GitHub." : "Could not start GitHub sign-in."),
       );
     }
   };
@@ -620,8 +622,8 @@ export default function Signup() {
         <button
           type="button"
           onClick={() => navigate("")}
-          aria-label="Back to home"
-          title="Back to home"
+          aria-label={isFrench ? "Retour à l’accueil" : "Back to home"}
+          title={isFrench ? "Retour à l’accueil" : "Back to home"}
           className="back-button flex h-[clamp(36px,3.4vw,44px)] w-[clamp(36px,3.4vw,44px)] cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/5 text-white backdrop-blur-md transition-colors duration-200 hover:bg-white/10"
         >
           <svg
@@ -648,9 +650,9 @@ export default function Signup() {
       >
         {/* LEFT PANEL */}
         <AuthSidePanel
-          title="Get Started with Us"
-          subtitle="Complete these easy steps to register your account."
-          steps={STEPS.map((step) => step.label.replace(/\n/g, " "))}
+          title={isFrench ? "Créer votre compte" : "Get started with us"}
+          subtitle={isFrench ? "Suivez ces étapes pour créer votre compte." : "Complete these easy steps to register your account."}
+          steps={isFrench ? ["Créer votre compte", "Vérifier votre adresse e-mail", "Découvrir Stone"] : STEPS.map((step) => step.label.replace(/\n/g, " "))}
         />
 
         {/* RIGHT PANEL */}
@@ -703,7 +705,7 @@ export default function Signup() {
                     isDark ? "text-white" : "text-neutral-900",
                   ].join(" ")}
                 >
-                  {verified ? "Email verified" : "Check your email"}
+                  {verified ? (isFrench ? "E-mail vérifié" : "Email verified") : (isFrench ? "Vérifiez votre e-mail" : "Check your email")}
                 </h2>
 
                 <p
@@ -713,10 +715,10 @@ export default function Signup() {
                   ].join(" ")}
                 >
                   {verified ? (
-                    "Your account is active. You can continue."
+                    (isFrench ? "Votre compte est actif. Vous pouvez continuer." : "Your account is active. You can continue.")
                   ) : (
                     <>
-                      We sent a verification link to{" "}
+                      {isFrench ? "Nous avons envoyé un lien de vérification à" : "We sent a verification link to"}{" "}
                       <span
                         className={
                           isDark ? "text-white" : "text-neutral-900"
@@ -724,7 +726,7 @@ export default function Signup() {
                       >
                         {email}
                       </span>
-                      . Click it to activate your account.
+                      . {isFrench ? "Cliquez dessus pour activer votre compte." : "Click it to activate your account."}
                     </>
                   )}
                 </p>
@@ -747,7 +749,7 @@ export default function Signup() {
                       : "cursor-not-allowed bg-neutral-700 text-neutral-400",
                   ].join(" ")}
                 >
-                  Continue
+                  {isFrench ? "Continuer" : "Continue"}
                 </button>
               </div>
             ) : (
@@ -759,7 +761,7 @@ export default function Signup() {
                     isDark ? "text-white" : "text-neutral-900",
                   ].join(" ")}
                 >
-                  Sign Up Account
+                  {isFrench ? "Créer un compte" : "Sign up account"}
                 </h2>
 
                 <p
@@ -768,7 +770,7 @@ export default function Signup() {
                     isDark ? "text-neutral-400" : "text-neutral-600",
                   ].join(" ")}
                 >
-                  Enter your personal data to create your account.
+                  {isFrench ? "Renseignez vos informations pour créer votre compte." : "Enter your personal data to create your account."}
                 </p>
 
                 {/* OAUTH */}
@@ -781,7 +783,7 @@ export default function Signup() {
                   >
                     <GoogleIcon />
                     <span>
-                      {googleLoading ? "Redirecting…" : "Google"}
+                      {googleLoading ? (isFrench ? "Redirection…" : "Redirecting…") : "Google"}
                     </span>
                   </button>
 
@@ -793,7 +795,7 @@ export default function Signup() {
                   >
                     <GithubIcon />
                     <span>
-                      {githubLoading ? "Redirecting…" : "Github"}
+                      {githubLoading ? (isFrench ? "Redirection…" : "Redirecting…") : "GitHub"}
                     </span>
                   </button>
                 </div>
@@ -802,7 +804,7 @@ export default function Signup() {
                   <span
                     className={`h-px flex-1 ${isDark ? "bg-white/10" : "bg-black/10"}`}
                   />
-                  <span className="text-[11px] text-neutral-500">Or</span>
+                  <span className="text-[11px] text-neutral-500">{isFrench ? "Ou" : "Or"}</span>
                   <span
                     className={`h-px flex-1 ${isDark ? "bg-white/10" : "bg-black/10"}`}
                   />
@@ -820,7 +822,7 @@ export default function Signup() {
                       onClick={() => navigate("signin")}
                       className="ml-1 font-semibold underline underline-offset-2 hover:text-white"
                     >
-                      Log in
+                      {isFrench ? "Se connecter" : "Log in"}
                     </button>
                   </div>
                 )}
@@ -833,8 +835,8 @@ export default function Signup() {
                   <div className="grid grid-cols-2 gap-3">
                     <Field
                       id="signup-first-name"
-                      label="First Name"
-                      placeholder="eg. John"
+                      label={isFrench ? "Prénom" : "First name"}
+                      placeholder={isFrench ? "ex. Jean" : "e.g. John"}
                       value={first}
                       onChange={setFirst}
                       autoComplete="given-name"
@@ -843,8 +845,8 @@ export default function Signup() {
 
                     <Field
                       id="signup-last-name"
-                      label="Last Name"
-                      placeholder="eg. Francisco"
+                      label={isFrench ? "Nom" : "Last name"}
+                      placeholder={isFrench ? "ex. Martin" : "e.g. Martin"}
                       value={last}
                       onChange={setLast}
                       autoComplete="family-name"
@@ -854,9 +856,9 @@ export default function Signup() {
 
                   <Field
                     id="signup-email"
-                    label="Email"
+                    label={isFrench ? "E-mail" : "Email"}
                     type="email"
-                    placeholder="eg. johnfrans@gmail.com"
+                    placeholder={isFrench ? "ex. nom@exemple.fr" : "e.g. name@example.com"}
                     value={email}
                     onChange={setEmail}
                     autoComplete="email"
@@ -865,9 +867,9 @@ export default function Signup() {
 
                   <Field
                     id="signup-password"
-                    label="Password"
+                    label={isFrench ? "Mot de passe" : "Password"}
                     type={show ? "text" : "password"}
-                    placeholder="Enter your password"
+                    placeholder={isFrench ? "Saisissez votre mot de passe" : "Enter your password"}
                     value={password}
                     onChange={setPassword}
                     autoComplete="new-password"
@@ -878,7 +880,7 @@ export default function Signup() {
                         onMouseDown={(event) => event.preventDefault()}
                         onClick={() => setShow((value) => !value)}
                         aria-label={
-                          show ? "Hide password" : "Show password"
+                          show ? (isFrench ? "Masquer le mot de passe" : "Hide password") : (isFrench ? "Afficher le mot de passe" : "Show password")
                         }
                         title={
                           show ? "Hide password" : "Show password"
@@ -892,7 +894,7 @@ export default function Signup() {
 
                   {!errors.password && (
                     <p className="mt-1.5 text-xs text-neutral-500">
-                      Must be at least 8 characters.
+                      {isFrench ? "8 caractères minimum." : "Must be at least 8 characters."}
                     </p>
                   )}
 
@@ -908,7 +910,7 @@ export default function Signup() {
                         : "bg-black text-white hover:bg-neutral-800",
                     ].join(" ")}
                   >
-                    {loading ? "Creating your account..." : "Sign Up"}
+                    {loading ? (isFrench ? "Création du compte…" : "Creating your account…") : (isFrench ? "S’inscrire" : "Sign up")}
                   </button>
                 </form>
 
@@ -918,7 +920,7 @@ export default function Signup() {
                     isDark ? "text-neutral-400" : "text-neutral-600",
                   ].join(" ")}
                 >
-                  Already have an account?{" "}
+                  {isFrench ? "Vous avez déjà un compte ?" : "Already have an account?"}{" "}
                   <button
                     type="button"
                     onClick={() => navigate("signin")}
@@ -929,7 +931,7 @@ export default function Signup() {
                         : "text-neutral-900 hover:text-neutral-600",
                     ].join(" ")}
                   >
-                    Log in
+                    {isFrench ? "Se connecter" : "Log in"}
                   </button>
                 </p>
               </>
