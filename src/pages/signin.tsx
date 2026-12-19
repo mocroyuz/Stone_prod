@@ -6,6 +6,7 @@ import { navigateAfterSignin } from "../utils/authNavigation";
 import AuthSidePanel from "../components/AuthSidePanel";
 import { useTheme } from "../hooks/useTheme";
 import { useUser } from "../contexts/UserContext";
+import { useLanguage } from "../hooks/useLanguage";
 
 import {
   signIn,
@@ -80,7 +81,7 @@ function PasswordField({
           htmlFor="signin-password"
           className="text-[clamp(11.5px,0.95vw,13px)] font-medium text-neutral-300"
         >
-          Password
+          {isFrench ? "Mot de passe" : "Password"}
         </label>
 
         <button
@@ -88,7 +89,7 @@ function PasswordField({
           onClick={onForgot}
           className="cursor-pointer text-[11px] text-neutral-400 transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
-          Forgot password?
+          {isFrench ? "Mot de passe oublié ?" : "Forgot password?"}
         </button>
       </div>
 
@@ -98,7 +99,7 @@ function PasswordField({
           type={show ? "text" : "password"}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          placeholder="Enter your password"
+          placeholder={isFrench ? "Saisissez votre mot de passe" : "Enter your password"}
           autoComplete="current-password"
           aria-invalid={Boolean(error)}
           aria-describedby={error ? "signin-password-error" : undefined}
@@ -110,7 +111,7 @@ function PasswordField({
         <button
           type="button"
           onClick={onToggle}
-          aria-label={show ? "Hide password" : "Show password"}
+          aria-label={show ? (isFrench ? "Masquer le mot de passe" : "Hide password") : (isFrench ? "Afficher le mot de passe" : "Show password")}
           className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-neutral-500 hover:text-neutral-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
         >
           <svg
@@ -166,6 +167,7 @@ function readOAuthErrorFromHash(): string | null {
    ============================================================ */
 
 export default function Signin() {
+  const isFrench = useLanguage() === "fr";
   const { theme } = useTheme();
   const { refreshUser } = useUser();
 
@@ -201,7 +203,7 @@ export default function Signin() {
 
     if (!user) {
       setServerError(
-        "You are signed in, but your account could not be loaded. Please try again.",
+        (isFrench ? "Vous êtes connecté, mais votre compte n’a pas pu être chargé. Réessayez." : "You are signed in, but your account could not be loaded. Please try again."),
       );
       return;
     }
@@ -221,11 +223,11 @@ export default function Signin() {
     const next: Record<string, string> = {};
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      next.email = "Enter a valid email address.";
+      next.email = isFrench ? "Saisissez une adresse e-mail valide." : "Enter a valid email address.";
     }
 
     if (!password) {
-      next.password = "Enter your password.";
+      next.password = isFrench ? "Saisissez votre mot de passe." : "Enter your password.";
     }
 
     setErrors(next);
@@ -238,7 +240,7 @@ export default function Signin() {
       const result = await signIn(email, password);
 
       if (!result.session) {
-        setServerError("Login failed. No session was returned.");
+        setServerError(isFrench ? "La connexion a échoué. Aucune session n’a été créée." : "Login failed. No session was returned.");
         return;
       }
 
@@ -255,7 +257,7 @@ export default function Signin() {
       setServerError(
         error instanceof Error
           ? error.message
-          : "An error occurred during sign in. Please try again.",
+          : (isFrench ? "Une erreur est survenue pendant la connexion. Réessayez." : "An error occurred during sign in. Please try again."),
       );
     } finally {
       setLoading(false);
@@ -277,7 +279,7 @@ export default function Signin() {
       setServerError(
         error instanceof Error
           ? error.message
-          : "Could not start Google sign-in.",
+          : (isFrench ? "Impossible de démarrer la connexion avec Google." : "Could not start Google sign-in."),
       );
     }
   };
@@ -297,7 +299,7 @@ export default function Signin() {
       setServerError(
         error instanceof Error
           ? error.message
-          : "Could not start GitHub sign-in.",
+          : (isFrench ? "Impossible de démarrer la connexion avec GitHub." : "Could not start GitHub sign-in."),
       );
     }
   };
@@ -317,8 +319,8 @@ export default function Signin() {
         <button
           type="button"
           onClick={() => navigate("")}
-          aria-label="Back to home"
-          title="Back to home"
+          aria-label={isFrench ? "Retour à l’accueil" : "Back to home"}
+          title={isFrench ? "Retour à l’accueil" : "Back to home"}
           className="back-button flex h-[clamp(36px,3.4vw,44px)] w-[clamp(36px,3.4vw,44px)] cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition-colors duration-200"
         >
           <svg
@@ -343,13 +345,9 @@ export default function Signin() {
         ].join(" ")}
       >
         <AuthSidePanel
-          title="Welcome back"
-          subtitle="Log in to pick up where you left off."
-          steps={[
-            "Log in to your account",
-            "Connect your channels",
-            "Schedule your posts",
-          ]}
+          title={isFrench ? "Bon retour" : "Welcome back"}
+          subtitle={isFrench ? "Connectez-vous pour retrouver votre espace." : "Log in to pick up where you left off."}
+          steps={isFrench ? ["Connectez-vous à votre compte", "Connectez vos réseaux", "Planifiez vos publications"] : ["Log in to your account", "Connect your channels", "Schedule your posts"]}
         />
 
         <div
@@ -374,11 +372,11 @@ export default function Signin() {
                 </div>
 
                 <h2 className="mt-5 font-display text-[19px] font-semibold text-white">
-                  Welcome back!
+                  {isFrench ? "Bon retour !" : "Welcome back!"}
                 </h2>
 
                 <p className="mt-2 text-[12px] leading-relaxed text-neutral-400">
-                  You are now signed in to your account.
+                  {isFrench ? "Vous êtes maintenant connecté à votre compte." : "You are now signed in to your account."}
                 </p>
 
                 <button
@@ -386,7 +384,7 @@ export default function Signin() {
                   onClick={() => navigate("home")}
                   className="mt-6 w-full cursor-pointer rounded-[10px] bg-white py-[clamp(10px,0.95vw,13px)] text-[clamp(12.5px,1vw,14.5px)] font-semibold text-neutral-900 transition hover:bg-neutral-200"
                 >
-                  Continue to Dashboard
+                  {isFrench ? "Accéder au tableau de bord" : "Continue to Dashboard"}
                 </button>
               </div>
             ) : (
@@ -397,7 +395,7 @@ export default function Signin() {
                     isDark ? "text-white" : "text-neutral-900",
                   ].join(" ")}
                 >
-                  Log In Account
+                  {isFrench ? "Connexion à votre compte" : "Log in to your account"}
                 </h2>
 
                 <p
@@ -406,7 +404,7 @@ export default function Signin() {
                     isDark ? "text-neutral-400" : "text-neutral-600",
                   ].join(" ")}
                 >
-                  Enter your details to access your account.
+                  {isFrench ? "Saisissez vos identifiants pour accéder à votre compte." : "Enter your details to access your account."}
                 </p>
 
                 <div className="mt-5 grid grid-cols-2 gap-3">
@@ -422,7 +420,7 @@ export default function Signin() {
                     ].join(" ")}
                   >
                     <GoogleIcon />
-                    {googleLoading ? "Redirecting…" : "Google"}
+                    {googleLoading ? (isFrench ? "Redirection…" : "Redirecting…") : "Google"}
                   </button>
 
                   <button
@@ -437,13 +435,13 @@ export default function Signin() {
                     ].join(" ")}
                   >
                     <GithubIcon />
-                    {githubLoading ? "Redirecting…" : "Github"}
+                    {githubLoading ? (isFrench ? "Redirection…" : "Redirecting…") : "GitHub"}
                   </button>
                 </div>
 
                 <div className="my-4 flex items-center gap-3">
                   <span className="h-px flex-1 bg-white/10" />
-                  <span className="text-[11px] text-neutral-500">Or</span>
+                  <span className="text-[11px] text-neutral-500">{isFrench ? "Ou" : "Or"}</span>
                   <span className="h-px flex-1 bg-white/10" />
                 </div>
 
@@ -459,7 +457,7 @@ export default function Signin() {
                 <form onSubmit={submit} noValidate className="space-y-3.5">
                   <label className="block">
                     <span className="mb-1.5 block text-[clamp(11.5px,0.95vw,13px)] font-medium text-neutral-300">
-                      Email
+                      {isFrench ? "E-mail" : "Email"}
                     </span>
 
                     <input
@@ -467,7 +465,7 @@ export default function Signin() {
                       type="email"
                       value={email}
                       onChange={(event) => setEmail(event.target.value)}
-                      placeholder="eg. johnfrans@gmail.com"
+                      placeholder={isFrench ? "ex. nom@exemple.fr" : "e.g. name@example.com"}
                       autoComplete="email"
                       aria-invalid={Boolean(errors.email)}
                       aria-describedby={
@@ -502,12 +500,12 @@ export default function Signin() {
                     disabled={loading || googleLoading || githubLoading}
                     className="mt-1 w-full cursor-pointer rounded-[10px] bg-white py-[clamp(10px,0.95vw,13px)] text-[clamp(12.5px,1vw,14.5px)] font-semibold text-neutral-900 transition hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
-                    {loading ? "Signing in..." : "Log In"}
+                    {loading ? (isFrench ? "Connexion…" : "Signing in…") : (isFrench ? "Se connecter" : "Log in")}
                   </button>
                 </form>
 
                 <p className="mt-5 text-center text-[clamp(11.5px,0.95vw,13.5px)] text-neutral-400">
-                  Don&apos;t have an account?{" "}
+                  {isFrench ? "Vous n’avez pas de compte ?" : "Don’t have an account?"}{" "}
                   <button
                     type="button"
                     onClick={() => navigate("signup")}
@@ -516,7 +514,7 @@ export default function Signin() {
                       isDark ? "text-white" : "text-neutral-900",
                     ].join(" ")}
                   >
-                    Sign up
+                    {isFrench ? "S’inscrire" : "Sign up"}
                   </button>
                 </p>
               </>
