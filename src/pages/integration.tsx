@@ -1146,7 +1146,6 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       : [CATEGORY_AI, CATEGORY_MEDIA]
           .map((label) => ({ label, items: visible.filter((i) => i.category === label) }))
           .filter((g) => g.items.length > 0);
-  const showMcpPanel = !q && (filter === "all" || filter === "ai");
 
   const PageContainer = embedded ? "div" : "main";
 
@@ -1292,77 +1291,6 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                   />
                 </label>
               </div>
-
-              {showMcpPanel && (
-                <section
-                  aria-label="Stone MCP server"
-                  style={{ "--i": 2 } as React.CSSProperties}
-                  className={[
-                    "integ-rise mt-5 flex min-w-0 flex-col gap-4 rounded-2xl border p-4 sm:p-5",
-                    isDark
-                      ? "border-white/[0.08] bg-white/[0.03]"
-                      : "border-black/[0.07] bg-[#f6f4f0] shadow-[0_1px_2px_rgba(15,23,42,0.03)]",
-                  ].join(" ")}
-                >
-                  <div className="flex items-center gap-3.5">
-                    <div className="flex shrink-0 -space-x-2">
-                      {["ChatGPT", "Claude", "Gemini"].map((name) => {
-                        const Icon = ICONS[name];
-                        return (
-                          <span
-                            key={name}
-                            className={[
-                              "flex h-9 w-9 items-center justify-center rounded-full border-2",
-                              isDark ? "border-[#17171a] bg-[#26262b]" : "border-[#f6f4f0] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.12)]",
-                            ].join(" ")}
-                          >
-                            {Icon && <Icon className="h-[18px] w-[18px]" />}
-                          </span>
-                        );
-                      })}
-                    </div>
-                    <div className="min-w-0">
-                      <h2 className={["text-[14px] font-medium sm:text-[15px]", strongClass(isDark)].join(" ")}>
-                        One URL for every AI assistant
-                      </h2>
-                      <p className={["text-[13px] leading-[1.45] sm:text-[14px]", mutedClass(isDark)].join(" ")}>
-                        Paste Stone's MCP address in your assistant's connector settings.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div
-                    className={[
-                      "flex min-w-0 items-center gap-2 rounded-xl border p-1.5 pl-3.5",
-                      isDark ? "border-white/[0.1] bg-black/30" : "border-black/[0.08] bg-white",
-                    ].join(" ")}
-                  >
-                    <code className={["min-w-0 flex-1 truncate font-mono text-[13px]", isDark ? "text-neutral-300" : "text-neutral-700"].join(" ")}>
-                      {MCP_ENDPOINT}
-                    </code>
-                    <button
-                      type="button"
-                      onClick={() => handleCopyMcpUrl("panel")}
-                      aria-label={copiedKey === "panel" ? "MCP address copied" : "Copy Stone's MCP address"}
-                      className={outlineButtonClass(isDark)}
-                    >
-                      <span key={copiedKey === "panel" ? "done" : "idle"} className="integ-fade inline-flex items-center gap-2">
-                        {copiedKey === "panel" ? (
-                          <>
-                            <CheckIcon className="h-4 w-4 text-emerald-500" />
-                            Copied
-                          </>
-                        ) : (
-                          <>
-                            <CopyIcon />
-                            Copy
-                          </>
-                        )}
-                      </span>
-                    </button>
-                  </div>
-                </section>
-              )}
 
               {groups.length === 0 ? (
                 <div
