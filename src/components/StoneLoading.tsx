@@ -5,7 +5,10 @@
  * taille et même position du logo, même opacité) : quand l'animation de
  * remplissage démarre, le logo ne bouge pas et se remplit simplement de blanc.
  */
+import { useLanguage } from "../hooks/useLanguage";
+
 export default function StoneLoading() {
+  const isFrench = useLanguage() === "fr";
   return (
     <main
       role="status"
