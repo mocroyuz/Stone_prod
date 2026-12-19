@@ -18,111 +18,100 @@ type Props = {
   lang: Lang;
 };
 
-function notificationLabel(item: WorkspaceNotification, lang: Lang): string {
+type NotificationDetails = {
+  actor: string;
+  action: string;
+  target?: string;
+};
+
+function notificationDetails(item: WorkspaceNotification, lang: Lang): NotificationDetails {
   const who = item.actor_name || (lang === "fr" ? "Un membre" : "A teammate");
   const rawTitle = String(item.message || "").trim();
-  const postTitle = !rawTitle || rawTitle === "A new post was added."
-    ? ""
+  const target = !rawTitle || rawTitle === "A new post was added."
+    ? undefined
     : rawTitle === "Untitled post"
-      ? (lang === "fr" ? " « Sans titre »" : " “Untitled post”")
-      : (lang === "fr" ? ` «${rawTitle}»` : ` “${rawTitle}”`);
-  if (lang === "fr") {
-    switch (item.notification_type) {
-      case "post_created": return `${who} a ajouté une publication${postTitle}.`;
-      case "post_rescheduled": return `${who} a reprogrammé une publication${postTitle}.`;
-      case "post_assigned": return `${who} t’a attribué une publication.`;
-      case "post_approval_requested": return `${who} demande la validation d’une publication.`;
-      case "post_approved": return `${who} a approuvé ta publication.`;
-      case "post_changes_requested": return `${who} demande des modifications sur ta publication.`;
-      case "post_published": return `${who} a publié une publication.`;
-      case "post_comment": return `${who} a commenté une publication.`;
-      case "post_mention": return `${who} t’a mentionné dans un commentaire.`;
-      case "workspace_role_updated": return `${who} a modifié ton rôle dans l’espace de travail.`;
-      case "workspace_member_joined": return `${who} a rejoint l’espace de travail.`;
-      case "workspace_ownership_transferred": return "Tu es maintenant propriétaire de l’espace de travail.";
-      default: return item.message;
-    }
+      ? (lang === "fr" ? "« Sans titre »" : "“Untitled post”")
+      : (lang === "fr" ? `«${rawTitle}»` : `“${rawTitle}”`);
+
+  const actions: Record<string, string> = lang === "fr"
+    ? {
+        post_created: "a ajouté une publication",
+        post_rescheduled: "a reprogrammé une publication",
+        post_assigned: "t’a attribué une publication",
+        post_approval_requested: "demande la validation de",
+        post_approved: "a approuvé",
+        post_changes_requested: "demande des modifications sur",
+        post_published: "a publié",
+        post_comment: "a commenté",
+        post_mention: "t’a mentionné dans un commentaire sur",
+        workspace_role_updated: "a modifié ton rôle dans l’espace de travail",
+        workspace_member_joined: "a rejoint l’espace de travail",
+      }
+    : {
+        post_created: "added a post",
+        post_rescheduled: "rescheduled a post",
+        post_assigned: "assigned a post to you",
+        post_approval_requested: "requested approval for",
+        post_approved: "approved",
+        post_changes_requested: "requested changes to",
+        post_published: "published",
+        post_comment: "commented on",
+        post_mention: "mentioned you in a comment on",
+        workspace_role_updated: "changed your workspace role",
+        workspace_member_joined: "joined the workspace",
+      };
+
+  if (item.notification_type === "workspace_ownership_transferred") {
+    return {
+      actor: "",
+      action: lang === "fr"
+        ? "Tu es maintenant propriétaire de l’espace de travail."
+        : "You are now the workspace owner.",
+    };
   }
-  switch (item.notification_type) {
-    case "post_created": return `${who} added a post${postTitle}.`;
-    case "post_rescheduled": return `${who} rescheduled a post${postTitle}.`;
-    case "post_assigned": return `${who} assigned a post to you.`;
-    case "post_approval_requested": return `${who} requested post approval.`;
-    case "post_approved": return `${who} approved your post.`;
-    case "post_changes_requested": return `${who} requested changes to your post.`;
-    case "post_published": return `${who} published a post.`;
-      case "post_comment": return `${who} commented on a post.`;
-    case "post_mention": return `${who} mentioned you in a comment.`;
-    case "workspace_role_updated": return `${who} changed your workspace role.`;
-    case "workspace_member_joined": return `${who} joined the workspace.`;
-    case "workspace_ownership_transferred": return "You are now the workspace owner.";
-    default: return item.message;
-  }
+
+  return {
+    actor: who,
+    action: actions[item.notification_type] || item.message || (lang === "fr" ? "a effectué une action" : "performed an action"),
+    target: item.notification_type.startsWith("post_") ? target : undefined,
+  };
 }
 
-function timeLabel(value: string, lang: Lang): string {
+function timestampLabel(value: string, lang: Lang): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString(lang === "fr" ? "fr-FR" : "en-GB", {
+    weekday: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function timeAgoLabel(value: string, lang: Lang): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
 
-  const diffMs = Date.now() - date.getTime();
-  const diffMinutes = Math.floor(Math.max(0, diffMs) / 60_000);
+  const diffMinutes = Math.floor(Math.max(0, Date.now() - date.getTime()) / 60_000);
   const relative = new Intl.RelativeTimeFormat(lang === "fr" ? "fr-FR" : "en-GB", {
     numeric: "auto",
-    style: "short",
   });
 
   if (diffMinutes < 1) return lang === "fr" ? "À l’instant" : "Just now";
   if (diffMinutes < 60) return relative.format(-diffMinutes, "minute");
 
   const diffHours = Math.floor(diffMinutes / 60);
-  if (diffHours < 24 && date.toDateString() === new Date().toDateString()) {
-    return relative.format(-diffHours, "hour");
-  }
+  if (diffHours < 24) return relative.format(-diffHours, "hour");
 
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  if (date.toDateString() === yesterday.toDateString()) {
-    return lang === "fr"
-      ? `Hier à ${date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`
-      : `Yesterday at ${date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
-  }
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays < 7) return relative.format(-diffDays, "day");
 
-  return date.toLocaleString(lang === "fr" ? "fr-FR" : "en-GB", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-function notificationDayKey(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "unknown";
-  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-}
-
-function notificationDayLabel(value: string, lang: Lang): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return lang === "fr" ? "Autre" : "Other";
-
-  const today = new Date();
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-
-  if (date.toDateString() === today.toDateString()) return lang === "fr" ? "Aujourd’hui" : "Today";
-  if (date.toDateString() === yesterday.toDateString()) return lang === "fr" ? "Hier" : "Yesterday";
-
-  return date.toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", {
-    day: "numeric",
-    month: "long",
-    year: date.getFullYear() === today.getFullYear() ? undefined : "numeric",
-  });
+  return relative.format(-Math.floor(diffDays / 7), "week");
 }
 
 export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang }: Props) {
   const [open, setOpen] = useState(false);
   const [allOpen, setAllOpen] = useState(false);
-  const [filter, setFilter] = useState<"all" | "unread">("all");
+  const [filter, setFilter] = useState<"all" | "activity" | "mentions">("all");
   const [loadError, setLoadError] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const closeModalRef = useRef<HTMLButtonElement>(null);
@@ -140,8 +129,9 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
         allRead: "Tout marquer comme lu",
         viewMore: "Voir plus",
         close: "Fermer",
-        unread: "Non lues",
-        all: "Toutes",
+        activity: "Activité",
+        mentions: "Mentions",
+        all: "Tout voir",
         unreadCount: (count: number) => `${count} non lue${count > 1 ? "s" : ""}`,
         retry: "Réessayer",
         loadError: "Impossible de charger les notifications.",
@@ -154,8 +144,9 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
         allRead: "Mark all as read",
         viewMore: "View more",
         close: "Close",
-        unread: "Unread",
-        all: "All",
+        activity: "Activity",
+        mentions: "Mentions",
+        all: "View all",
         unreadCount: (count: number) => `${count} unread`,
         retry: "Try again",
         loadError: "Couldn't load notifications.",
@@ -234,29 +225,21 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
     () => notifications.filter((item) => !item.read_at).length,
     [notifications]
   );
-
-  const visibleNotifications = useMemo(
-    () => filter === "unread" ? notifications.filter((item) => !item.read_at) : notifications,
-    [filter, notifications]
+  const mentionCount = useMemo(
+    () => notifications.filter((item) => item.notification_type === "post_mention").length,
+    [notifications]
   );
+  const activityCount = notifications.length - mentionCount;
 
-  const notificationGroups = useMemo(() => {
-    const groups: Array<{ key: string; label: string; items: WorkspaceNotification[] }> = [];
-    for (const item of visibleNotifications) {
-      const key = notificationDayKey(item.created_at);
-      let group = groups.find((candidate) => candidate.key === key);
-      if (!group) {
-        group = {
-          key,
-          label: notificationDayLabel(item.created_at, lang),
-          items: [],
-        };
-        groups.push(group);
-      }
-      group.items.push(item);
+  const visibleNotifications = useMemo(() => {
+    if (filter === "mentions") {
+      return notifications.filter((item) => item.notification_type === "post_mention");
     }
-    return groups;
-  }, [visibleNotifications, lang]);
+    if (filter === "activity") {
+      return notifications.filter((item) => item.notification_type !== "post_mention");
+    }
+    return notifications;
+  }, [filter, notifications]);
 
   const markAllRead = async () => {
     if (!workspaceId || unreadCount === 0) return;
@@ -290,9 +273,10 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
   };
 
   const renderNotificationItems = (items: WorkspaceNotification[], compact = false) => items.map((item) => {
+    const details = notificationDetails(item, lang);
     const initials = (item.actor_name || (lang === "fr" ? "Membre" : "Member"))
       .trim()
-      .split(/\s+/)
+      .split(/\\s+/)
       .slice(0, 2)
       .map((part) => part.charAt(0))
       .join("")
@@ -304,33 +288,43 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
         type="button"
         onClick={() => void openNotification(item)}
         className={[
-          "group flex w-full cursor-pointer items-center gap-3 rounded-[13px] text-left transition-[background-color,border-color] duration-150",
-          compact ? "px-2.5 py-2.5" : "px-3 py-3",
-          !item.read_at
-            ? isDark ? "bg-white/[0.045] hover:bg-white/[0.075]" : "bg-black/[0.025] hover:bg-black/[0.045]"
-            : isDark ? "hover:bg-white/[0.045]" : "hover:bg-black/[0.025]",
+          "w-full text-left transition-colors",
+          compact ? "py-3 first:pt-0 last:pb-0" : "py-4 first:pt-0 last:pb-0",
+          isDark ? "hover:bg-white/[0.025]" : "hover:bg-black/[0.015]",
         ].join(" ")}
       >
-        <span className={`grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full border ${isDark ? "border-white/[0.08] bg-white/[0.07]" : "border-black/[0.06] bg-black/[0.045]"}`}>
-          {item.actor_avatar_url ? (
-            <img src={item.actor_avatar_url} alt="" className="h-full w-full object-cover" />
-          ) : (
-            <span className={`text-[11px] font-semibold tracking-wide ${isDark ? "text-neutral-300" : "text-neutral-600"}`}>
-              {initials}
-            </span>
-          )}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className={`block text-[12px] leading-[1.5] ${!item.read_at ? "font-semibold" : "font-medium"}`}>
-            {notificationLabel(item, lang)}
+        <span className="flex items-start gap-3">
+          <span className={`grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full border ${isDark ? "border-white/[0.08] bg-white/[0.07]" : "border-black/[0.06] bg-black/[0.035]"}`}>
+            {item.actor_avatar_url ? (
+              <img src={item.actor_avatar_url} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <span className={`text-[13px] font-semibold tracking-wide ${isDark ? "text-neutral-300" : "text-neutral-600"}`}>
+                {initials}
+              </span>
+            )}
           </span>
-          <time className={`mt-1 block text-[10px] tabular-nums ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
-            {timeLabel(item.created_at, lang)}
-          </time>
-        </span>
-        <span className="flex shrink-0 items-center gap-2">
-          {!item.read_at && <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />}
-          <span className={`text-[15px] opacity-0 transition-opacity group-hover:opacity-60 ${isDark ? "text-neutral-400" : "text-neutral-500"}`}>›</span>
+
+          <span className="min-w-0 flex-1">
+            <span className="flex items-start justify-between gap-2">
+              <span className="min-w-0 text-[13px] leading-[1.55]">
+                {details.actor && <span className="font-semibold">{details.actor}</span>}
+                {details.actor && " "}
+                <span className={isDark ? "text-neutral-400" : "text-neutral-500"}>{details.action}</span>
+                {details.target && (
+                  <>
+                    {" "}
+                    <span className="font-semibold">{details.target}</span>
+                  </>
+                )}
+              </span>
+              {!item.read_at && <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />}
+            </span>
+
+            <span className={`mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[10px] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
+              <time>{timestampLabel(item.created_at, lang)}</time>
+              <time className="tabular-nums">{timeAgoLabel(item.created_at, lang)}</time>
+            </span>
+          </span>
         </span>
       </button>
     );
@@ -448,89 +442,70 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
             aria-modal="true"
             aria-labelledby="stone-notifications-modal-title"
             className={[
-              "flex max-h-[min(760px,86dvh)] w-full max-w-[560px] flex-col overflow-hidden rounded-[22px] border shadow-[0_28px_90px_-28px_rgba(0,0,0,.65)]",
+              "flex max-h-[min(760px,86dvh)] w-full max-w-[520px] flex-col gap-6 overflow-hidden rounded-[18px] border p-4 shadow-none md:p-8",
               isDark
                 ? "border-white/10 bg-[#151517] text-neutral-100"
                 : "border-black/[0.08] bg-white text-neutral-900",
             ].join(" ")}
           >
-            <header className={[
-              "flex shrink-0 items-center justify-between gap-3 border-b px-5 py-4",
-              isDark ? "border-white/[0.08]" : "border-black/[0.07]",
-            ].join(" ")}>
+            <header className="flex shrink-0 items-center justify-between gap-3 px-4 pb-5 pt-1 md:px-6">
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className={`grid h-8 w-8 place-items-center rounded-xl ${isDark ? "bg-white/[0.07] text-neutral-200" : "bg-black/[0.045] text-neutral-700"}`}>
-                    <Bell className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <h2 id="stone-notifications-modal-title" className="text-[15px] font-semibold tracking-[-0.02em]">
-                      {copy.allTitle}
-                    </h2>
-                    <p className={`mt-0.5 text-[10px] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
-                      {notifications.length} {copy.total} · {copy.unreadCount(unreadCount)}
-                    </p>
-                  </div>
-                </div>
+                <h2 id="stone-notifications-modal-title" className="text-base font-semibold leading-none tracking-[-0.006em]">
+                  {copy.allTitle}
+                </h2>
+                <p className={`mt-1.5 text-[11px] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
+                  {notifications.length} {copy.total} · {copy.unreadCount(unreadCount)}
+                </p>
               </div>
-              <div className="flex shrink-0 items-center gap-3">
+              <div className="flex shrink-0 items-center gap-1">
                 <button
                   type="button"
                   onClick={() => void markAllRead()}
                   disabled={!unreadCount}
-                  className={[
-                    "inline-flex items-center gap-1.5 text-[10px] font-medium transition-colors disabled:cursor-default disabled:opacity-40",
-                    isDark ? "text-neutral-400 hover:text-white" : "text-neutral-500 hover:text-neutral-900",
-                  ].join(" ")}
+                  title={copy.allRead}
+                  aria-label={copy.allRead}
+                  className={`grid h-8 w-8 place-items-center rounded-lg transition-colors disabled:opacity-35 ${isDark ? "text-neutral-400 hover:bg-white/[0.07] hover:text-white" : "text-neutral-500 hover:bg-black/[0.045] hover:text-neutral-900"}`}
                 >
-                  <CheckCheck className="h-3.5 w-3.5" />
-                  {copy.allRead}
+                  <CheckCheck className="h-4 w-4" />
                 </button>
                 <button
                   ref={closeModalRef}
                   type="button"
                   onClick={() => setAllOpen(false)}
                   aria-label={copy.close}
-                  className={[
-                    "grid h-8 w-8 place-items-center rounded-full transition-colors",
-                    isDark ? "text-neutral-400 hover:bg-white/[0.08] hover:text-white" : "text-neutral-500 hover:bg-black/[0.05] hover:text-black",
-                  ].join(" ")}
+                  title={copy.close}
+                  className={`grid h-8 w-8 place-items-center rounded-lg transition-colors ${isDark ? "text-neutral-400 hover:bg-white/[0.07] hover:text-white" : "text-neutral-500 hover:bg-black/[0.045] hover:text-neutral-900"}`}
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
             </header>
-            <div className={`flex shrink-0 items-center gap-1 border-b px-4 py-2.5 ${isDark ? "border-white/[0.07]" : "border-black/[0.06]"}`}>
-              <button
-                type="button"
-                onClick={() => setFilter("all")}
-                aria-pressed={filter === "all"}
-                className={[
-                  "rounded-lg px-3 py-1.5 text-[11px] font-semibold transition-colors",
-                  filter === "all"
-                    ? isDark ? "bg-white/[0.1] text-white" : "bg-black/[0.06] text-neutral-900"
-                    : isDark ? "text-neutral-400 hover:bg-white/[0.05]" : "text-neutral-500 hover:bg-black/[0.035]",
-                ].join(" ")}
-              >
-                {copy.all}
-                <span className="ml-1.5 opacity-60">{notifications.length}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilter("unread")}
-                aria-pressed={filter === "unread"}
-                className={[
-                  "rounded-lg px-3 py-1.5 text-[11px] font-semibold transition-colors",
-                  filter === "unread"
-                    ? isDark ? "bg-white/[0.1] text-white" : "bg-black/[0.06] text-neutral-900"
-                    : isDark ? "text-neutral-400 hover:bg-white/[0.05]" : "text-neutral-500 hover:bg-black/[0.035]",
-                ].join(" ")}
-              >
-                {copy.unread}
-                <span className="ml-1.5 opacity-60">{unreadCount}</span>
-              </button>
+            <div className={`flex shrink-0 items-center gap-1.5 border-b px-4 pb-4 md:px-6 ${isDark ? "border-white/[0.07]" : "border-black/[0.06]"}`}>
+              {([
+                { key: "all", label: copy.all, count: notifications.length },
+                { key: "activity", label: copy.activity, count: activityCount },
+                { key: "mentions", label: copy.mentions, count: mentionCount },
+              ] as const).map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setFilter(tab.key)}
+                  aria-pressed={filter === tab.key}
+                  className={[
+                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium transition-colors",
+                    filter === tab.key
+                      ? isDark ? "bg-white/[0.1] text-white" : "bg-black/[0.055] text-neutral-900"
+                      : isDark ? "text-neutral-400 hover:bg-white/[0.05]" : "text-neutral-500 hover:bg-black/[0.035]",
+                  ].join(" ")}
+                >
+                  {tab.label}
+                  <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10px] ${filter === tab.key ? (isDark ? "bg-white/[0.12]" : "bg-black/[0.07]") : (isDark ? "bg-white/[0.06]" : "bg-black/[0.04]")}`}>
+                    {tab.count}
+                  </span>
+                </button>
+              ))}
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-2 md:px-6">
               {loadError ? (
                 <div className="flex flex-col items-center justify-center px-4 py-14 text-center">
                   <p className={`text-[12px] ${isDark ? "text-neutral-400" : "text-neutral-500"}`}>{copy.loadError}</p>
@@ -551,17 +526,8 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
                   </p>
                 </div>
               ) : (
-                <div className="flex flex-col gap-4">
-                  {notificationGroups.map((group) => (
-                    <section key={group.key}>
-                      <h3 className={`mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
-                        {group.label}
-                      </h3>
-                      <div className="flex flex-col gap-1">
-                        {renderNotificationItems(group.items)}
-                      </div>
-                    </section>
-                  ))}
+                <div className={`flex flex-col divide-y divide-dashed ${isDark ? "divide-white/[0.1]" : "divide-black/[0.09]"}`}>
+                  {renderNotificationItems(visibleNotifications)}
                 </div>
               )}
             </div>
