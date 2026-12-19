@@ -10,6 +10,7 @@
 import { useEffect } from "react";
 
 import { useTheme } from "../hooks/useTheme";
+import { useLanguage } from "../hooks/useLanguage";
 import { completePinterestLogin } from "../services/pinterest";
 
 // Doit être identique à la clé définie dans App.tsx
@@ -50,6 +51,7 @@ function goToChannels(query = "") {
 }
 
 export default function PinterestCallback() {
+  const isFrench = useLanguage() === "fr";
   const { theme } = useTheme();
   const isDark = theme === "dark";
 
@@ -59,7 +61,7 @@ export default function PinterestCallback() {
     if (!params) {
       goToChannels(
         `?pinterest_error=${encodeURIComponent(
-          "Pinterest authorization data not found. Please try again."
+          isFrench ? "Les données d’autorisation Pinterest sont introuvables. Réessayez." : "Pinterest authorization data not found. Please try again."
         )}`
       );
       return;
@@ -78,7 +80,7 @@ export default function PinterestCallback() {
     if (!code || !state) {
       goToChannels(
         `?pinterest_error=${encodeURIComponent(
-          "Missing authorization code from Pinterest."
+          isFrench ? "Code d’autorisation manquant pour Pinterest." : "Missing authorization code from Pinterest."
         )}`
       );
       return;
@@ -96,11 +98,11 @@ export default function PinterestCallback() {
         console.error("[Stone] Pinterest callback error:", err);
         goToChannels(
           `?pinterest_error=${encodeURIComponent(
-            err instanceof Error ? err.message : "Something went wrong."
+            err instanceof Error ? err.message : (isFrench ? "Une erreur est survenue." : "Something went wrong.")
           )}`
         );
       });
-  }, []);
+  }, [isFrench]);
 
   return (
     <div
@@ -118,7 +120,7 @@ export default function PinterestCallback() {
             : "border-black/15 border-t-black",
         ].join(" ")}
       />
-      <p className="text-[14px] font-medium">Connecting your Pinterest account...</p>
+      <p className="text-[14px] font-medium">{isFrench ? "Connexion à votre compte Pinterest…" : "Connecting your Pinterest account..."}</p>
     </div>
   );
 }
