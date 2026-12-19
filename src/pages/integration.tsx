@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactElement } from "rea
 import { useDialog } from "../hooks/useDialog";
 import { createPortal } from "react-dom";
 import { useTheme } from "../hooks/useTheme";
+import { useLanguage, type AppLanguage } from "../hooks/useLanguage";
 import DashboardSidebar, {
   useSidebarOffset,
   useFavorites,
@@ -408,12 +409,66 @@ const INTEGRATIONS: IntegrationCardData[] = [
 
 type FilterId = "all" | "ai" | "media" | "connected";
 
-const FILTERS: { id: FilterId; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "ai", label: "AI assistants" },
-  { id: "media", label: "Media & import" },
-  { id: "connected", label: "Connected" },
-];
+const FILTER_IDS: FilterId[] = ["all", "ai", "media", "connected"];
+
+function localizedCategory(category: string, lang: AppLanguage): string {
+  if (lang === "fr") {
+    return category === CATEGORY_AI ? "Assistants IA" : "Médias et import";
+  }
+  return category;
+}
+
+function localizedIntegrationBody(title: string, lang: AppLanguage): string {
+  const copy: Record<string, { fr: string; en: string }> = {
+    ChatGPT: {
+      fr: "Accédez à vos espaces Stone depuis tout assistant compatible avec MCP.",
+      en: "Reach your Stone workspaces from any MCP-compatible assistant.",
+    },
+    Claude: {
+      fr: "Analysez vos contenus et pilotez Stone depuis Claude grâce à MCP.",
+      en: "Analyze your content and drive Stone from Claude through MCP.",
+    },
+    Gemini: {
+      fr: "Reliez votre espace Stone à un assistant IA compatible.",
+      en: "Link your Stone workspace to a compatible AI assistant.",
+    },
+    Perplexity: {
+      fr: "Intégrez la recherche et la création de contenu à votre flux Stone.",
+      en: "Bring research and content workflows into Stone.",
+    },
+    Grok: {
+      fr: "Consultez et organisez Stone depuis un assistant compatible.",
+      en: "Browse and organize Stone from a compatible assistant.",
+    },
+    Canva: {
+      fr: "Importez directement vos créations Canva dans vos publications.",
+      en: "Import your Canva designs straight into your posts.",
+    },
+    "Google Drive": {
+      fr: "Retrouvez vos fichiers et médias Drive dans votre bibliothèque.",
+      en: "Find your Drive files and media in your library.",
+    },
+    "Google Photos": {
+      fr: "Importez des photos et vidéos depuis votre bibliothèque Google.",
+      en: "Import photos and videos from your Google library.",
+    },
+    Dropbox: {
+      fr: "Utilisez vos médias Dropbox sans quitter Stone.",
+      en: "Use your Dropbox media without leaving Stone.",
+    },
+  };
+  return copy[title]?.[lang] ?? title;
+}
+
+function localizedFilterLabel(id: FilterId, lang: AppLanguage): string {
+  const labels: Record<FilterId, Record<AppLanguage, string>> = {
+    all: { fr: "Tout", en: "All" },
+    ai: { fr: "Assistants IA", en: "AI assistants" },
+    media: { fr: "Médias et import", en: "Media & import" },
+    connected: { fr: "Connectées", en: "Connected" },
+  };
+  return labels[id][lang];
+}
 
 const ICONS: Record<string, (props: { className?: string }) => ReactElement | null> = {
   Claude: ClaudeIcon,
@@ -462,15 +517,19 @@ function IntegrationRow({
   index,
   copied,
   onCopy,
+  lang,
 }: {
   data: IntegrationCardData;
   isDark: boolean;
+  lang: AppLanguage;
   service?: ServiceConnection;
   index: number;
   copied: boolean;
   onCopy: () => void;
 }) {
   const Icon = ICONS[data.title];
+  const isFrench = lang === "fr";
+  const body = localizedIntegrationBody(data.title, lang);
   const isMobile = useIsMobile();
   const [menuOpen, setMenuOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -523,11 +582,11 @@ function IntegrationRow({
           ].join(" ")}
         >
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-          Connected
+          {isFrench ? "Connecté" : "Connected"}
         </span>
         <button
           type="button"
-          aria-label={`Manage ${data.title}`}
+          aria-label={isFrench ? `Gérer ${data.title}` : `Manage ${data.title}`}
           aria-haspopup="menu"
           aria-expanded={menuOpen || sheetOpen}
           disabled={service.busy}
@@ -549,12 +608,12 @@ function IntegrationRow({
           >
             <button type="button" role="menuitem" disabled={service.busy} onClick={() => { setMenuOpen(false); service.onReconnect(); }} className={menuItemClass(false)}>
               <RefreshIcon />
-              Reconnect
+              {isFrench ? "Reconnecter" : "Reconnect"}
             </button>
             <div className={["my-1 h-px", isDark ? "bg-white/[0.07]" : "bg-black/[0.06]"].join(" ")} />
             <button type="button" role="menuitem" disabled={service.busy} onClick={() => { setMenuOpen(false); service.onDisconnect(); }} className={menuItemClass(true)}>
               <DisconnectIcon />
-              Disconnect
+              {isFrench ? "Déconnecter" : "Disconnect"}
             </button>
           </div>
         )}
@@ -565,11 +624,11 @@ function IntegrationRow({
               <div role="menu" className="flex flex-col gap-1 pt-1">
                 <button type="button" role="menuitem" disabled={service.busy} onClick={() => { close(); service.onReconnect(); }} className={[menuItemClass(false), "min-h-14 rounded-2xl text-[15px] font-semibold"].join(" ")}>
                   <RefreshIcon />
-                  Reconnect
+                  {isFrench ? "Reconnecter" : "Reconnect"}
                 </button>
                 <button type="button" role="menuitem" disabled={service.busy} onClick={() => { close(); service.onDisconnect(); }} className={[menuItemClass(true), "min-h-14 rounded-2xl text-[15px] font-semibold"].join(" ")}>
                   <DisconnectIcon />
-                  Disconnect
+                  {isFrench ? "Déconnecter" : "Disconnect"}
                 </button>
               </div>
             )}
@@ -584,16 +643,16 @@ function IntegrationRow({
         onClick={service.onConnect}
         disabled={service.busy}
         aria-busy={service.busy}
-        aria-label={`Connect ${data.title}`}
+        aria-label={isFrench ? `Connecter ${data.title}` : `Connect ${data.title}`}
         className={outlineButtonClass(isDark)}
       >
         {service.busy ? (
           <>
             <Spinner />
-            <span className="hidden sm:inline">Connecting</span>
+            <span className="hidden sm:inline">{isFrench ? "Connexion…" : "Connecting"}</span>
           </>
         ) : (
-          "Connect"
+          (isFrench ? "Connecter" : "Connect")
         )}
       </button>
     );
@@ -602,14 +661,14 @@ function IntegrationRow({
       <button
         type="button"
         onClick={onCopy}
-        aria-label={copied ? "MCP address copied" : `Connect ${data.title}`}
+        aria-label={copied ? (isFrench ? "Adresse MCP copiée" : "MCP address copied") : (isFrench ? `Connecter ${data.title}` : `Connect ${data.title}`)}
         className={outlineButtonClass(isDark)}
       >
         <span key={copied ? "done" : "idle"} className="integ-fade inline-flex items-center gap-2">
           {copied ? (
             <>
               <CheckIcon className="h-4 w-4 text-emerald-500" />
-              Copied
+              {isFrench ? "Copié" : "Copied"}
             </>
           ) : (
 "Connect"
@@ -643,7 +702,7 @@ function IntegrationRow({
           {data.title}
         </h3>
         <p className={["mt-0.5 line-clamp-2 text-[13px] leading-[1.45] sm:text-[14px]", mutedClass(isDark)].join(" ")}>
-          {data.body}
+          {body}
         </p>
         {service?.error && (
           <p role="alert" className="mt-1 text-[12px] leading-relaxed text-red-500">
@@ -664,6 +723,8 @@ function IntegrationRow({
 type IntegrationsProps = { embedded?: boolean };
 
 export default function Integrations({ embedded = false }: IntegrationsProps) {
+  const lang = useLanguage();
+  const isFrench = lang === "fr";
   const { theme } = useTheme();
   const isDark = theme === "dark";
   const sidebarOffset = useSidebarOffset();
@@ -1122,11 +1183,12 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
   const [filter, setFilter] = useState<FilterId>("all");
+  const filters = FILTER_IDS.map((id) => ({ id, label: localizedFilterLabel(id, lang) }));
 
   const connectedCount = INTEGRATIONS.filter((i) => services[i.title]?.connected).length;
   const q = query.trim().toLowerCase();
   const visible = INTEGRATIONS.filter((item) => {
-    if (q && ![item.title, item.body, item.category].some((t) => t.toLowerCase().includes(q))) return false;
+    if (q && ![item.title, item.body, localizedIntegrationBody(item.title, lang), localizedCategory(item.category, lang)].some((t) => t.toLowerCase().includes(q))) return false;
     switch (filter) {
       case "ai": return item.category === CATEGORY_AI;
       case "media": return item.category === CATEGORY_MEDIA;
@@ -1136,9 +1198,9 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
   });
   const groups =
     filter === "connected"
-      ? [{ label: "Connected", items: visible }]
+      ? [{ label: localizedFilterLabel("connected", lang), items: visible }]
       : [CATEGORY_AI, CATEGORY_MEDIA]
-          .map((label) => ({ label, items: visible.filter((i) => i.category === label) }))
+          .map((label) => ({ label: localizedCategory(label, lang), items: visible.filter((i) => i.category === label) }))
           .filter((g) => g.items.length > 0);
 
   const PageContainer = embedded ? "div" : "main";
@@ -1202,11 +1264,11 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                   <div className="min-w-0">
                     {!embedded && (
                       <h1 className={["text-[22px] font-semibold leading-7 tracking-[-0.025em]", strongClass(isDark)].join(" ")}>
-                        Integrations
+                        {isFrench ? "Intégrations" : "Integrations"}
                       </h1>
                     )}
                     <p className={[embedded ? "" : "mt-0.5", "max-w-[520px] text-[14px] leading-6", mutedClass(isDark)].join(" ")}>
-                      Connect the tools you already use to create and import content into Stone.
+                      {isFrench ? "Connectez les outils que vous utilisez déjà pour créer et importer du contenu dans Stone." : "Connect the tools you already use to create and import content into Stone."}
                     </p>
                   </div>
                 </div>
@@ -1228,14 +1290,14 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                       ].join(" ")}
                       aria-hidden="true"
                     />
-                    {connectedCount} of {INTEGRATIONS.length} connected
+                    {isFrench ? `${connectedCount} sur ${INTEGRATIONS.length} connectées` : `${connectedCount} of ${INTEGRATIONS.length} connected`}
                   </span>
                   {!embedded && (
                     <button
                       type="button"
-                      aria-label={saved ? "Remove from favorites" : "Add to favorites"}
+                      aria-label={saved ? (isFrench ? "Retirer des favoris" : "Remove from favorites") : (isFrench ? "Ajouter aux favoris" : "Add to favorites")}
                       aria-pressed={saved}
-                      title={saved ? "Remove from favorites" : "Add to favorites"}
+                      title={saved ? (isFrench ? "Retirer des favoris" : "Remove from favorites") : (isFrench ? "Ajouter aux favoris" : "Add to favorites")}
                       onClick={() => toggleFavorite(PAGE_ROUTE)}
                       className={[
                         "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 motion-reduce:transition-none",
@@ -1256,13 +1318,13 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
               >
                 <div
                   role="group"
-                  aria-label="Filter integrations"
+                  aria-label={isFrench ? "Filtrer les intégrations" : "Filter integrations"}
                   className={[
                     "flex max-w-full gap-1 overflow-x-auto rounded-xl border p-1 [scrollbar-width:none] max-sm:w-full [&::-webkit-scrollbar]:hidden",
                     isDark ? "border-white/[0.08] bg-white/[0.03]" : "border-black/[0.06] bg-[#f6f4f0]",
                   ].join(" ")}
                 >
-                  {FILTERS.map((f) => {
+                  {filters.map((f) => {
                     const active = filter === f.id;
                     return (
                       <button
@@ -1311,8 +1373,8 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                         else e.currentTarget.blur();
                       }
                     }}
-                    placeholder="Search integrations"
-                    aria-label="Search integrations"
+                    placeholder={isFrench ? "Rechercher une intégration" : "Search integrations"}
+                    aria-label={isFrench ? "Rechercher une intégration" : "Search integrations"}
                     className={[
                       "min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-neutral-400",
                       strongClass(isDark),
@@ -1321,7 +1383,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                   {query ? (
                     <button
                       type="button"
-                      aria-label="Clear search"
+                      aria-label={isFrench ? "Effacer la recherche" : "Clear search"}
                       onClick={() => {
                         setQuery("");
                         searchRef.current?.focus();
@@ -1357,17 +1419,17 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                   ].join(" ")}
                 >
                   <p className={["text-[15px] font-medium", strongClass(isDark)].join(" ")}>
-                    {q ? `No integration matches “${query.trim()}”` : "No connected apps yet"}
+                    {q ? (isFrench ? `Aucune intégration ne correspond à « ${query.trim()} »` : `No integration matches “${query.trim()}”`) : (isFrench ? "Aucune application connectée pour le moment" : "No connected apps yet")}
                   </p>
                   <p className={["mt-1 text-[14px]", mutedClass(isDark)].join(" ")}>
-                    {q ? "Try another name or clear the filter." : "Connect an app from the list and it will show up here."}
+                    {q ? (isFrench ? "Essayez un autre nom ou effacez le filtre." : "Try another name or clear the filter.") : (isFrench ? "Connectez une application depuis la liste pour la voir apparaître ici." : "Connect an app from the list and it will show up here.")}
                   </p>
                   <button
                     type="button"
                     onClick={() => { setQuery(""); setFilter("all"); }}
                     className={[outlineButtonClass(isDark), "mt-5"].join(" ")}
                   >
-                    Show all integrations
+                    {isFrench ? "Afficher toutes les intégrations" : "Show all integrations"}
                   </button>
                 </div>
               ) : (
@@ -1401,6 +1463,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                             index={rowIndex++}
                             copied={copiedKey === item.title}
                             onCopy={() => handleCopyMcpUrl(item.title)}
+                            lang={lang}
                           />
                         ))}
                       </ul>
