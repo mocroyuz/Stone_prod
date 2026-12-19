@@ -426,6 +426,18 @@ const MCP_ENDPOINT = "https://stone-mcp.onrender.com/mcp";
 
 
 /* ============================================================
+   HALO AU SURVOL — suit le curseur sans re-render
+============================================================ */
+
+function trackPointer(event: React.PointerEvent<HTMLElement>) {
+  if (event.pointerType === "touch") return;
+  const el = event.currentTarget;
+  const rect = el.getBoundingClientRect();
+  el.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+  el.style.setProperty("--my", `${event.clientY - rect.top}px`);
+}
+
+/* ============================================================
    CARD
 ============================================================ */
 
@@ -497,9 +509,10 @@ function IntegrationCard({
 
   return (
     <article
+      onPointerMove={isConnectedRow ? undefined : trackPointer}
       style={{ "--i": index + 2 } as React.CSSProperties}
       className={[
-        "integ-rise group relative flex min-w-0 transition-[transform,box-shadow,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+        "integ-rise group relative flex min-w-0 transition-[transform,box-shadow,border-color,background-color] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
         isConnectedRow
           ? [
               "items-center gap-3 border-b px-0 py-3 sm:gap-4 sm:py-3.5",
@@ -507,7 +520,7 @@ function IntegrationCard({
             ].join(" ")
           : [
               "min-h-[150px] flex-col items-start gap-4 rounded-2xl border p-4 sm:min-h-[158px] sm:p-[18px]",
-              "shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(15,23,42,0.08)] motion-reduce:hover:translate-y-0",
+              "shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:-translate-y-[3px] hover:shadow-[0_16px_36px_-8px_rgba(15,23,42,0.14)] active:translate-y-0 active:duration-150 motion-reduce:hover:translate-y-0",
               isDark
                 ? "border-white/[0.09] bg-[#141416] shadow-none hover:border-white/[0.16] hover:bg-[#19191c] hover:shadow-[0_14px_32px_rgba(0,0,0,0.22)]"
                 : "border-[#e8e8e8] bg-white hover:border-[#d8d8d8]",
@@ -515,14 +528,25 @@ function IntegrationCard({
             ].join(" "),
       ].join(" ")}
     >
+      {!isConnectedRow && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100 motion-reduce:hidden"
+          style={{
+            background: isDark
+              ? "radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.06), transparent 70%)"
+              : "radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(15,23,42,0.045), transparent 70%)",
+          }}
+        />
+      )}
       <div
         className={[
-          "flex shrink-0 items-center justify-center overflow-hidden rounded-xl border",
+          "relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl border",
           isConnectedRow ? "h-12 w-12 sm:h-[52px] sm:w-[52px]" : "h-10 w-10 rounded-[11px] shadow-[0_1px_3px_rgba(15,23,42,0.08)]",
           isDark
             ? "border-white/[0.12] bg-[#202024] text-neutral-100"
             : "border-black/[0.07] bg-white text-neutral-800",
-          !isConnectedRow ? "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100" : "",
+          !isConnectedRow ? "transition-[transform,box-shadow] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 group-hover:scale-[1.06] group-hover:shadow-[0_6px_14px_rgba(15,23,42,0.12)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-hover:scale-100" : "",
         ].join(" ")}
       >
         {Icon ? (
@@ -532,7 +556,7 @@ function IntegrationCard({
         )}
       </div>
 
-      <div className={isConnectedRow ? "min-w-0 flex-1" : "w-full min-w-0"}>
+      <div className={isConnectedRow ? "min-w-0 flex-1" : "relative w-full min-w-0"}>
         <h3
           className={[
             "truncate text-[14px] font-medium leading-[1.3] tracking-[-0.01em] sm:text-[15px]",
@@ -1224,8 +1248,9 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
             <section
               aria-hidden="true"
               style={{ "--i": 0 } as React.CSSProperties}
+              onPointerMove={trackPointer}
               className={[
-                "integ-rise relative mb-7 h-[132px] overflow-hidden rounded-2xl border sm:mb-8 sm:h-[156px]",
+                "integ-rise integ-banner group/banner relative mb-7 h-[132px] overflow-hidden rounded-2xl border sm:mb-8 sm:h-[156px]",
                 isDark
                   ? "border-white/[0.08] bg-gradient-to-b from-[#2a3f66] to-[#1c2b46] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
                   : "border-[#c9d8f3] bg-gradient-to-b from-[#a9c0f3] to-[#dbe8fb] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_1px_2px_rgba(15,23,42,0.05)]",
@@ -1238,6 +1263,14 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                     ? "bg-[linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)]"
                     : "bg-[linear-gradient(rgba(255,255,255,0.35)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.35)_1px,transparent_1px)]",
                 ].join(" ")}
+              />
+              <div
+                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 ease-out group-hover/banner:opacity-100 motion-reduce:hidden"
+                style={{
+                  background: isDark
+                    ? "radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.12), transparent 70%)"
+                    : "radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.6), transparent 70%)",
+                }}
               />
               <div className="relative flex h-full flex-col justify-center gap-3 overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)]">
                 {[
@@ -1261,7 +1294,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                             <div
                               key={`${name}-${rowIndex}-${copy}`}
                               className={[
-                                "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-[0_2px_6px_rgba(15,23,42,0.1)] sm:h-[46px] sm:w-[46px]",
+                                "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-[0_2px_6px_rgba(15,23,42,0.1)] transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-110 hover:shadow-[0_10px_20px_rgba(15,23,42,0.18)] motion-reduce:transition-none sm:h-[46px] sm:w-[46px]",
                                 isDark ? "border-white/20 bg-white/[0.92]" : "border-white/90 bg-white/95",
                               ].join(" ")}
                             >
