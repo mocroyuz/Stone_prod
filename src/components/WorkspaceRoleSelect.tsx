@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown, Loader2 } from "lucide-react";
+import { Check, ChevronDown, Eye, Loader2, PencilLine, Search, ShieldCheck } from "lucide-react";
 import type { InviteRole } from "./InviteMembersModal";
 
 type Lang = "fr" | "en";
@@ -44,6 +44,8 @@ export default function WorkspaceRoleSelect({
   onChange,
 }: Props) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -77,6 +79,7 @@ export default function WorkspaceRoleSelect({
   useEffect(() => {
     if (!open) {
       setMenuPosition(null);
+      setQuery("");
       return;
     }
 
@@ -85,7 +88,7 @@ export default function WorkspaceRoleSelect({
       if (!anchor) return;
 
       const width = Math.min(252, window.innerWidth - 24);
-      const estimatedHeight = options.length === 3 ? 220 : 168;
+      const estimatedHeight = 92 + options.length * 48;
       const gap = 8;
       const margin = 12;
       const roomBelow = window.innerHeight - anchor.bottom - margin;
@@ -115,7 +118,18 @@ export default function WorkspaceRoleSelect({
     };
   }, [open, options.length]);
 
+  useEffect(() => {
+    if (open && menuPosition) searchRef.current?.focus();
+  }, [open, menuPosition]);
+
   const selected = ROLE_COPY[role][lang];
+  const normalizedQuery = query.trim().toLocaleLowerCase(lang === "fr" ? "fr-FR" : "en-GB");
+  const filteredOptions = options.filter((option) => {
+    const item = ROLE_COPY[option][lang];
+    return !normalizedQuery ||
+      item.title.toLocaleLowerCase(lang === "fr" ? "fr-FR" : "en-GB").includes(normalizedQuery) ||
+      item.description.toLocaleLowerCase(lang === "fr" ? "fr-FR" : "en-GB").includes(normalizedQuery);
+  });
   const controlSize = size === "regular" ? "h-10 min-w-[132px] px-3.5" : "h-9 min-w-[112px] px-3";
   const surface = isDark
     ? "border-white/[0.12] bg-[#202024] text-neutral-100 hover:border-white/[0.2] hover:bg-[#26262b]"
@@ -161,53 +175,89 @@ export default function WorkspaceRoleSelect({
             ref={menuRef}
             role="menu"
             aria-label={lang === "fr" ? "Choisir un rôle" : "Choose a role"}
-            className={[`
-              fixed z-[9999] max-h-[min(320px,calc(100dvh-24px))] overflow-y-auto
-              origin-top-right rounded-2xl border p-1.5
-            `, menuSurface].join(" ")}
+            className={[
+              "fixed z-[9999] max-h-[min(360px,calc(100dvh-24px))] overflow-hidden rounded-[18px] border p-1.5",
+              "origin-top-right backdrop-blur-xl",
+              menuSurface,
+            ].join(" ")}
             style={{
               top: menuPosition.top,
               left: menuPosition.left,
               width: menuPosition.width,
             }}
           >
-            <p className={["px-3 pb-1.5 pt-2 text-[10px] font-semibold uppercase tracking-[0.08em]", isDark ? "text-neutral-500" : "text-neutral-400"].join(" ")}>
-              {lang === "fr" ? "Rôle du membre" : "Member role"}
-            </p>
-            {options.map((option) => {
-              const item = ROLE_COPY[option][lang];
-              const active = option === role;
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={active}
-                  onClick={() => {
-                    setOpen(false);
-                    if (!active) void onChange(option);
-                  }}
-                  className={[
-                    "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors duration-150",
-                    isDark
-                      ? active ? "bg-white/[0.08] text-white" : "text-neutral-200 hover:bg-white/[0.06]"
-                      : active ? "bg-black/[0.045] text-neutral-950" : "text-neutral-700 hover:bg-black/[0.035]",
-                  ].join(" ")}
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[12px] font-semibold">{item.title}</span>
-                    <span className={["mt-0.5 block text-[10px] leading-4", isDark ? "text-neutral-500" : "text-neutral-500"].join(" ")}>
-                      {item.description}
+            <div className={[
+              "flex h-[54px] items-center gap-3 border-b px-3",
+              isDark ? "border-white/[0.08]" : "border-black/[0.07]",
+            ].join(" ")}>
+              <Search className={["h-[17px] w-[17px] shrink-0", isDark ? "text-neutral-500" : "text-neutral-400"].join(" ")} />
+              <input
+                ref={searchRef}
+                type="text"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={lang === "fr" ? "Rechercher un rôle..." : "Search roles..."}
+                aria-label={lang === "fr" ? "Rechercher un rôle" : "Search roles"}
+                className={[
+                  "h-full min-w-0 flex-1 bg-transparent text-[14px] font-medium outline-none",
+                  isDark
+                    ? "text-neutral-100 placeholder:text-neutral-500"
+                    : "text-neutral-900 placeholder:text-neutral-400",
+                ].join(" ")}
+              />
+            </div>
+
+            <div className="max-h-[min(290px,calc(100dvh-96px))] overflow-y-auto py-1.5">
+              {filteredOptions.length > 0 ? filteredOptions.map((option) => {
+                const item = ROLE_COPY[option][lang];
+                const active = option === role;
+                const RoleIcon = option === "Viewer"
+                  ? Eye
+                  : option === "Editor"
+                    ? PencilLine
+                    : ShieldCheck;
+
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={active}
+                    onClick={() => {
+                      setOpen(false);
+                      setQuery("");
+                      if (!active) void onChange(option);
+                    }}
+                    className={[
+                      "flex h-12 w-full items-center gap-3 rounded-xl px-3 text-left transition-colors duration-150",
+                      isDark
+                        ? active
+                          ? "bg-white/[0.09] text-white"
+                          : "text-neutral-200 hover:bg-white/[0.06]"
+                        : active
+                          ? "bg-black/[0.055] text-neutral-950"
+                          : "text-neutral-700 hover:bg-black/[0.035]",
+                    ].join(" ")}
+                  >
+                    <RoleIcon className={[
+                      "h-[18px] w-[18px] shrink-0",
+                      isDark ? "text-neutral-400" : "text-neutral-500",
+                    ].join(" ")} strokeWidth={2} />
+                    <span className="min-w-0 flex-1 truncate text-[14px] font-medium">
+                      {item.title}
                     </span>
-                  </span>
-                  <span className={["grid h-5 w-5 shrink-0 place-items-center rounded-full border", active
-                    ? isDark ? "border-white/30 bg-white/10 text-white" : "border-black/15 bg-black/[0.05] text-neutral-900"
-                    : isDark ? "border-white/10 text-transparent" : "border-black/[0.09] text-transparent"].join(" ")}>
-                    {active && <Check className="h-3 w-3" strokeWidth={2.2} />}
-                  </span>
-                </button>
-              );
-            })}
+                    {active && <Check className="h-[18px] w-[18px] shrink-0" strokeWidth={2.2} />}
+                  </button>
+                );
+              }) : (
+                <p className={[
+                  "px-3 py-5 text-center text-[12px]",
+                  isDark ? "text-neutral-500" : "text-neutral-400",
+                ].join(" ")}>
+                  {lang === "fr" ? "Aucun rôle trouvé" : "No roles found"}
+                </p>
+              )}
+            </div>
           </div>,
           document.body
         )}
