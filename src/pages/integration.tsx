@@ -1109,6 +1109,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<FilterId>("all");
 
+  const connectedCount = INTEGRATIONS.filter((i) => services[i.title]?.connected).length;
   const q = query.trim().toLowerCase();
   const visible = INTEGRATIONS.filter((item) => {
     if (q && ![item.title, item.body, item.category].some((t) => t.toLowerCase().includes(q))) return false;
@@ -1183,47 +1184,86 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                 style={{ "--i": 0 } as React.CSSProperties}
                 className="integ-rise flex min-w-0 items-start justify-between gap-4"
               >
-                <div className="min-w-0">
-                  <h1 className={["text-[22px] font-semibold tracking-[-0.025em]", strongClass(isDark)].join(" ")}>
-                    Integrations
-                  </h1>
-                  <p className={["mt-1.5 max-w-[560px] text-[14px] leading-6", mutedClass(isDark)].join(" ")}>
-                    Connect the tools you already use to create and import content into Stone.
-                  </p>
-                </div>
-                {!embedded && (
-                  <button
-                    type="button"
-                    aria-label={saved ? "Remove from favorites" : "Add to favorites"}
-                    aria-pressed={saved}
-                    title={saved ? "Remove from favorites" : "Add to favorites"}
-                    onClick={() => toggleFavorite(PAGE_ROUTE)}
+                <div className="flex min-w-0 items-center gap-4">
+                  <div
                     className={[
-                      "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 motion-reduce:transition-none",
-                      focusRingClass(isDark),
-                      mutedClass(isDark),
-                      isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.04]",
+                      "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border",
+                      isDark
+                        ? "border-white/[0.1] bg-[#1c1c20] text-neutral-200"
+                        : "border-black/[0.07] bg-white text-neutral-800 shadow-[0_1px_3px_rgba(15,23,42,0.08),0_6px_16px_-8px_rgba(15,23,42,0.12)]",
                     ].join(" ")}
                   >
-                    <BookmarkIcon className="h-[18px] w-[18px]" filled={saved} />
-                  </button>
-                )}
+                    <PlugIcon />
+                  </div>
+                  <div className="min-w-0">
+                    <h1 className={["text-[22px] font-semibold leading-7 tracking-[-0.025em]", strongClass(isDark)].join(" ")}>
+                      Integrations
+                    </h1>
+                    <p className={["mt-0.5 max-w-[520px] text-[14px] leading-6", mutedClass(isDark)].join(" ")}>
+                      Connect the tools you already use to create and import content into Stone.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2">
+                  <span
+                    aria-live="polite"
+                    className={[
+                      "hidden items-center gap-2 rounded-full border px-3 py-1.5 text-[13px] font-medium tabular-nums sm:inline-flex",
+                      isDark
+                        ? "border-white/[0.1] bg-white/[0.04] text-neutral-300"
+                        : "border-black/[0.08] bg-white text-neutral-600 shadow-[0_1px_2px_rgba(15,23,42,0.05)]",
+                    ].join(" ")}
+                  >
+                    <span
+                      className={[
+                        "h-1.5 w-1.5 rounded-full transition-colors duration-300",
+                        connectedCount > 0 ? "bg-emerald-500" : isDark ? "bg-neutral-600" : "bg-neutral-300",
+                      ].join(" ")}
+                      aria-hidden="true"
+                    />
+                    {connectedCount} of {INTEGRATIONS.length} connected
+                  </span>
+                  {!embedded && (
+                    <button
+                      type="button"
+                      aria-label={saved ? "Remove from favorites" : "Add to favorites"}
+                      aria-pressed={saved}
+                      title={saved ? "Remove from favorites" : "Add to favorites"}
+                      onClick={() => toggleFavorite(PAGE_ROUTE)}
+                      className={[
+                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 motion-reduce:transition-none",
+                        focusRingClass(isDark),
+                        mutedClass(isDark),
+                        isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.04]",
+                      ].join(" ")}
+                    >
+                      <BookmarkIcon className="h-[18px] w-[18px]" filled={saved} />
+                    </button>
+                  )}
+                </div>
               </header>
 
               <div
                 style={{ "--i": 1 } as React.CSSProperties}
-                className="integ-rise mt-6 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+                className={[
+                  "integ-rise mt-7 flex min-w-0 flex-col gap-3 border-b sm:flex-row sm:items-center sm:justify-between sm:gap-6",
+                  isDark ? "border-white/[0.08]" : "border-black/[0.08]",
+                ].join(" ")}
               >
                 <div
                   role="group"
                   aria-label="Filter integrations"
-                  className={[
-                    "flex w-full gap-1 overflow-x-auto rounded-xl border p-1 [scrollbar-width:none] sm:w-auto [&::-webkit-scrollbar]:hidden",
-                    isDark ? "border-white/[0.08] bg-white/[0.03]" : "border-black/[0.06] bg-[#f6f4f0]",
-                  ].join(" ")}
+                  className="-mb-px flex w-full gap-1 overflow-x-auto [scrollbar-width:none] sm:w-auto [&::-webkit-scrollbar]:hidden"
                 >
                   {FILTERS.map((f) => {
                     const active = filter === f.id;
+                    const count =
+                      f.id === "all"
+                        ? INTEGRATIONS.length
+                        : f.id === "connected"
+                          ? connectedCount
+                          : INTEGRATIONS.filter((i) => i.category === (f.id === "ai" ? CATEGORY_AI : CATEGORY_MEDIA)).length;
                     return (
                       <button
                         key={f.id}
@@ -1231,18 +1271,29 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                         aria-pressed={active}
                         onClick={() => setFilter(f.id)}
                         className={[
-                          "h-8 shrink-0 rounded-lg px-3 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-200 motion-reduce:transition-none",
+                          "relative flex h-11 shrink-0 items-center gap-2 rounded-t-lg px-3 text-[14px] font-medium transition-colors duration-200 motion-reduce:transition-none",
+                          "after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:origin-center after:rounded-full after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:after:transition-none",
+                          isDark ? "after:bg-white" : "after:bg-neutral-900",
+                          active ? "after:scale-x-100" : "after:scale-x-0",
                           focusRingClass(isDark),
                           active
-                            ? isDark
-                              ? "bg-white/[0.1] text-white"
-                              : "bg-white text-neutral-900 shadow-[0_1px_3px_rgba(15,23,42,0.1)]"
+                            ? strongClass(isDark)
                             : isDark
-                              ? "text-neutral-400 hover:text-neutral-100"
+                              ? "text-neutral-500 hover:text-neutral-200"
                               : "text-neutral-500 hover:text-neutral-900",
                         ].join(" ")}
                       >
                         {f.label}
+                        <span
+                          className={[
+                            "rounded-md px-1.5 py-0.5 text-[11px] tabular-nums transition-colors duration-200",
+                            active
+                              ? isDark ? "bg-white/[0.12] text-neutral-200" : "bg-black/[0.07] text-neutral-700"
+                              : isDark ? "bg-white/[0.05] text-neutral-500" : "bg-black/[0.04] text-neutral-500",
+                          ].join(" ")}
+                        >
+                          {count}
+                        </span>
                       </button>
                     );
                   })}
@@ -1250,7 +1301,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
 
                 <label
                   className={[
-                    "flex h-10 w-full items-center gap-2.5 rounded-xl border px-3 transition-[border-color,box-shadow] duration-200 focus-within:ring-2 sm:w-[240px] motion-reduce:transition-none",
+                    "mb-3 flex h-10 w-full items-center gap-2.5 rounded-xl border px-3 transition-[border-color,box-shadow] duration-200 focus-within:ring-2 sm:mb-0 sm:w-[240px] motion-reduce:transition-none",
                     isDark
                       ? "border-white/[0.1] bg-white/[0.03] text-neutral-400 focus-within:border-white/[0.2] focus-within:ring-white/10"
                       : "border-black/[0.09] bg-white text-neutral-400 shadow-[0_1px_2px_rgba(15,23,42,0.04)] focus-within:border-black/[0.2] focus-within:ring-black/[0.06]",
