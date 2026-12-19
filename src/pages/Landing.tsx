@@ -171,7 +171,7 @@ export function Nav() {
           {NAV.map(({ label, href }, index) => (
             <a key={label} href={href}
               className="rounded-lg px-2 py-2 text-[13px] font-extrabold text-black transition-colors hover:text-black">
-              {label}
+              {isFrench ? ["Accueil", "Produit", "Comment ça marche"][index] : label}
             </a>
           ))}
         </nav>
@@ -290,7 +290,13 @@ const positions = [
 
 function HowItWorks() {
   const isFrench = useLanguage() === "fr";
-  const visibleSteps = isFrench ? [\n    { title: "Connectez vos réseaux", description: "Rassemblez vos comptes sociaux au même endroit.", color: "#e8f4ec" },\n    { title: "Planifiez vos contenus", description: "Organisez vos idées et créez un calendrier régulier.", color: "#eee9f8" },\n    { title: "Planifiez et publiez", description: "Publiez vos contenus au bon moment sur vos réseaux.", color: "#f8ece4" },\n    { title: "Suivez vos résultats", description: "Comprenez ce qui fonctionne grâce aux statistiques.", color: "#e7f0f8" },\n  ] : steps;\n  return <section id="features" className="relative overflow-hidden bg-white py-16 sm:py-20 px-5">
+  const visibleSteps = isFrench ? [
+    { title: "Connectez vos réseaux", description: "Rassemblez vos comptes sociaux au même endroit.", color: "#e8f4ec" },
+    { title: "Planifiez vos contenus", description: "Organisez vos idées et créez un calendrier régulier.", color: "#eee9f8" },
+    { title: "Planifiez et publiez", description: "Publiez vos contenus au bon moment sur vos réseaux.", color: "#f8ece4" },
+    { title: "Suivez vos résultats", description: "Comprenez ce qui fonctionne grâce aux statistiques.", color: "#e7f0f8" },
+  ] : steps;
+  return <section id="features" className="relative overflow-hidden bg-white py-16 sm:py-20 px-5">
     <div className="relative mx-auto max-w-6xl">
       <div className="relative mx-auto h-auto max-w-[1000px] md:h-[850px]">
         {/* Fine dashed connector behind the cards; no background grid. */}
@@ -366,7 +372,10 @@ function ActivityByDayPreview() {
 }
 
 
-function TrendsPreview() {\n  const lang = useLanguage();\n  const isFrench = lang === "fr";\n  const [metric, setMetric] = useState<"reactions" | "comments" | "posts">("reactions");
+function TrendsPreview() {
+  const lang = useLanguage();
+  const isFrench = lang === "fr";
+  const [metric, setMetric] = useState<"reactions" | "comments" | "posts">("reactions");
   const [compare, setCompare] = useState(true);
   const metrics = [{ key: "reactions" as const, label: isFrench ? "Réactions" : "Reactions" }, { key: "comments" as const, label: isFrench ? "Commentaires" : "Comments" }, { key: "posts" as const, label: isFrench ? "Publications" : "Posts" }];
   const values = metric === "reactions" ? [24,38,31,55,42,68,61,83,72,96,88,112] : metric === "comments" ? [8,12,10,18,15,23,19,28,24,32,29,38] : [2,3,2,4,3,5,4,6,5,7,6,8];
@@ -375,7 +384,9 @@ function TrendsPreview() {\n  const lang = useLanguage();\n  const isFrench = la
   return <TrendCard title={isFrench ? "Tendances" : "Trends"} subtitle={isFrench ? "Évolution quotidienne · 30 derniers jours" : "Day-by-day performance · Last 30 days"} metrics={metrics} metric={metric} onMetric={setMetric} metricAria={isFrench ? "Indicateur à afficher" : "Metric to display"} compare={compare} onCompare={setCompare} compareLabel={isFrench ? "Comparer" : "Compare"} data={chartData} seriesLabel={metrics.find(m => m.key === metric)?.label ?? (isFrench ? "Réactions" : "Reactions")} prevLabel={isFrench ? "Précédent" : "Previous"} ink={ink} isDark={false} locale={isFrench ? "fr-FR" : "en-US"} />;
 }
 
-function Features() {\n  const isFrench = useLanguage() === "fr";\n  return (
+function Features() {
+  const isFrench = useLanguage() === "fr";
+  return (
     <section className="pt-20 sm:pt-24">
       <Container className="!max-w-[1400px] space-y-20 sm:space-y-24">
         <div className="grid items-center gap-10 md:grid-cols-[minmax(0,3fr)_minmax(240px,0.55fr)] md:gap-10">
@@ -408,7 +419,9 @@ function Features() {\n  const isFrench = useLanguage() === "fr";\n  return (
   );
 }
 
-function Testimonials() {\n  const isFrench = useLanguage() === "fr";\n  return (
+function Testimonials() {
+  const isFrench = useLanguage() === "fr";
+  return (
     <section className="pt-24 sm:pt-32">
       <Container className="!max-w-[1400px]">
         <div className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
@@ -430,7 +443,9 @@ function Testimonials() {\n  const isFrench = useLanguage() === "fr";\n  return 
   );
 }
 
-function Cta() {\n  const isFrench = useLanguage() === "fr";\n  return (
+function Cta() {
+  const isFrench = useLanguage() === "fr";
+  return (
     <section
       className="relative mx-auto w-full max-w-[1176px] overflow-hidden rounded-[28px] px-6 pb-24 pt-20 text-center sm:rounded-[36px] sm:pb-[120px] sm:pt-[104px]"
       style={{
@@ -546,7 +561,12 @@ export function Footer() {
 }
 
 
-function LandingFooter() {\n  const isFrench = useLanguage() === "fr";\n  const columns = isFrench ? [\n    { title: "Produit", links: [{ label: "Fonctionnalités", href: "#features" }, { label: "Comment ça marche", href: "/how-we-works" }, { label: "Tarifs", href: "/pricing" }] },\n    { title: "Assistance", links: [{ label: "FAQ", href: "/faq" }, { label: "Connexion", href: "/signin" }, { label: "Commencer", href: "/signup" }] },\n  ] : [
+function LandingFooter() {
+  const isFrench = useLanguage() === "fr";
+  const columns = isFrench ? [
+    { title: "Produit", links: [{ label: "Fonctionnalités", href: "#features" }, { label: "Comment ça marche", href: "/how-we-works" }, { label: "Tarifs", href: "/pricing" }] },
+    { title: "Assistance", links: [{ label: "FAQ", href: "/faq" }, { label: "Connexion", href: "/signin" }, { label: "Commencer", href: "/signup" }] },
+  ] : [
     {
       title: "Product",
       links: [
