@@ -309,6 +309,8 @@ type Copy = {
     youtubeUploaded: string;
     youtubeCalendarFailed: string;
     openYouTube: string;
+    tiktokDraftSent: string;
+    openTikTok: string;
   };
   draft: {
     resumeTitle: string;
@@ -587,6 +589,8 @@ const COPY: Record<Lang, Copy> = {
       youtubeUploaded: "Video uploaded to YouTube. It can take a few minutes to appear as a Short.",
       youtubeCalendarFailed: "The calendar entry could not be saved.",
       openYouTube: "Open on YouTube",
+      tiktokDraftSent: "Draft sent to your TikTok inbox. Open the TikTok app to finish and publish it.",
+      openTikTok: "Open TikTok",
     },
     draft: {
       resumeTitle: "Resume your draft?",
@@ -863,6 +867,8 @@ const COPY: Record<Lang, Copy> = {
       youtubeUploaded: "Vidéo envoyée sur YouTube. L'apparition en Short peut prendre quelques minutes.",
       youtubeCalendarFailed: "L'entrée n'a pas pu être enregistrée dans le calendrier.",
       openYouTube: "Ouvrir sur YouTube",
+      tiktokDraftSent: "Brouillon envoyé dans votre boîte de réception TikTok. Ouvrez l'app TikTok pour le finaliser et le publier.",
+      openTikTok: "Ouvrir TikTok",
     },
     draft: {
       resumeTitle: "Reprendre votre brouillon ?",
@@ -2454,10 +2460,12 @@ export default function NewPostModal({
   const [pendingDraft, setPendingDraft] = useState<DraftData | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitProgress, setSubmitProgress] = useState<string | null>(null);
+  // Bannière de résultat d'une publication externe (YouTube, brouillon TikTok).
   const [youtubeResult, setYoutubeResult] = useState<{
     url: string;
     message: string;
     warning: boolean;
+    linkLabel?: string;
   } | null>(null);
   const [scheduledResult, setScheduledResult] = useState<{
     at: Date;
@@ -3947,6 +3955,19 @@ export default function NewPostModal({
         validNetworks.every((n) => n === "tiktok");
       if (backendError && !tiktokDraftOnlyPost) throw backendError;
 
+      // Brouillon TikTok : même bannière de résultat que YouTube.
+      if (tiktokNow && tiktokPostType && tiktokMode === "draft") {
+        setYoutubeResult({
+          url: "https://www.tiktok.com/",
+          message: c.results.tiktokDraftSent,
+          warning: false,
+          linkLabel: c.results.openTikTok,
+        });
+        setSubmitProgress(null);
+        setIsSubmitting(false);
+        return;
+      }
+
       if (scheduleAction === "set_date") {
         setScheduledResult({ at: new Date(scheduledAt), hasVideo: scheduledHasVideo });
         setSubmitProgress(null);
@@ -5073,7 +5094,7 @@ export default function NewPostModal({
               className="flex items-center gap-1.5 font-semibold underline underline-offset-2"
             >
               <ExternalLink className="h-3.5 w-3.5" />
-              {c.results.openYouTube}
+              {youtubeResult.linkLabel ?? c.results.openYouTube}
             </a>
             <button
               type="button"
