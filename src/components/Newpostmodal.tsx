@@ -5163,7 +5163,7 @@ export default function NewPostModal({
                 disabled={!canSubmit}
                 title={isWorkspaceViewer ? (lang === "fr" ? "Votre rôle ne permet pas de publier" : "Your role cannot publish") : canSubmit ? "Ctrl/⌘ + Enter" : blockingReason ?? undefined}
                 className={[
-                  "flex items-center gap-2 px-5 py-2.5 text-[14px] font-semibold transition",
+                  "flex cursor-pointer items-center gap-2 px-5 py-2.5 text-[14px] font-semibold transition",
                   canSubmit
                     ? isDark ? "bg-white text-[#141416] hover:bg-neutral-200" : "bg-neutral-900 text-white hover:bg-neutral-800"
                     : isDark ? "cursor-not-allowed text-neutral-600" : "cursor-not-allowed text-neutral-500",
