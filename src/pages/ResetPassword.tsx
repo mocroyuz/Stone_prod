@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 
 import { navigate } from "../hooks/useHashRoute";
 import { useTheme } from "../hooks/useTheme";
+import { useLanguage } from "../hooks/useLanguage";
 import {
   clearRecoveryParamsFromUrl,
   readRecoveryError,
@@ -43,6 +44,7 @@ function forgetRecovery() {
    ============================================================ */
 
 export default function ResetPassword() {
+  const isFrench = useLanguage() === "fr";
   const { theme } = useTheme();
   const isDark = theme === "dark";
 
@@ -76,13 +78,13 @@ export default function ResetPassword() {
     const next: Record<string, string> = {};
 
     if (password.length < 8) {
-      next.password = "Password must contain at least 8 characters.";
+      next.password = isFrench ? "Le mot de passe doit contenir au moins 8 caractères." : "Password must contain at least 8 characters.";
     } else if (password.length > 128) {
-      next.password = "Password must contain at most 128 characters.";
+      next.password = isFrench ? "Le mot de passe ne doit pas dépasser 128 caractères." : "Password must contain at most 128 characters.";
     }
 
     if (!next.password && confirm !== password) {
-      next.confirm = "Passwords do not match.";
+      next.confirm = isFrench ? "Les mots de passe ne correspondent pas." : "Passwords do not match.";
     }
 
     setErrors(next);
@@ -99,7 +101,7 @@ export default function ResetPassword() {
       setServerError(
         error instanceof Error
           ? error.message
-          : "Could not update your password. Please try again.",
+          : (isFrench ? "Impossible de modifier le mot de passe. Réessayez." : "Could not update your password. Please try again."),
       );
     } finally {
       setLoading(false);
@@ -164,8 +166,8 @@ export default function ResetPassword() {
         <button
           type="button"
           onClick={() => navigate("")}
-          aria-label="Back to home"
-          title="Back to home"
+          aria-label={isFrench ? "Retour à l’accueil" : "Back to home"}
+          title={isFrench ? "Retour à l’accueil" : "Back to home"}
           className="back-button flex h-[clamp(36px,3.4vw,44px)] w-[clamp(36px,3.4vw,44px)] cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition-colors duration-200"
         >
           <svg
@@ -224,9 +226,9 @@ export default function ResetPassword() {
                     isDark ? "text-white" : "text-neutral-900",
                   ].join(" ")}
                 >
-                  Choose a
+                  {isFrench ? "Choisissez un" : "Choose a"}
                   <br />
-                  new password
+                  {isFrench ? "nouveau mot de passe" : "new password"}
                 </h1>
               </div>
 
@@ -236,9 +238,9 @@ export default function ResetPassword() {
                 </span>
 
                 <p className="mt-[clamp(24px,2.6vw,38px)] text-[clamp(11.5px,1vw,14px)] leading-[1.35] font-medium text-neutral-900">
-                  Set your new
+                  {isFrench ? "Définissez votre" : "Set your new"}
                   <br />
-                  password
+                  {isFrench ? "nouveau mot de passe" : "password"}
                 </p>
               </div>
             </div>
@@ -275,7 +277,7 @@ export default function ResetPassword() {
                     isDark ? "text-white" : "text-neutral-900",
                   ].join(" ")}
                 >
-                  Password updated
+                  {isFrench ? "Mot de passe modifié" : "Password updated"}
                 </h2>
 
                 <p
@@ -284,8 +286,7 @@ export default function ResetPassword() {
                     isDark ? "text-neutral-400" : "text-neutral-600",
                   ].join(" ")}
                 >
-                  Your password has been changed. For your security you have been
-                  signed out everywhere — sign in with your new password.
+                  {isFrench ? "Votre mot de passe a été modifié. Pour votre sécurité, vous avez été déconnecté de tous vos appareils. Connectez-vous avec votre nouveau mot de passe." : "Your password has been changed. For your security you have been signed out everywhere — sign in with your new password."}
                 </p>
 
                 <button
@@ -293,7 +294,7 @@ export default function ResetPassword() {
                   onClick={() => navigate("signin")}
                   className={primaryButton + " mt-6"}
                 >
-                  Continue to sign in
+                  {isFrench ? "Continuer vers la connexion" : "Continue to sign in"}
                 </button>
               </div>
             ) : !linkUsable ? (
@@ -322,7 +323,7 @@ export default function ResetPassword() {
                     isDark ? "text-white" : "text-neutral-900",
                   ].join(" ")}
                 >
-                  Link invalid or expired
+                  {isFrench ? "Lien invalide ou expiré" : "Link invalid or expired"}
                 </h2>
 
                 <p
@@ -332,7 +333,7 @@ export default function ResetPassword() {
                   ].join(" ")}
                 >
                   {linkError ||
-                    "This password reset link is missing or no longer valid. Request a new one to continue."}
+                    (isFrench ? "Ce lien de réinitialisation est manquant ou n’est plus valide. Demandez-en un nouveau pour continuer." : "This password reset link is missing or no longer valid. Request a new one to continue.")}
                 </p>
 
                 <button
@@ -343,16 +344,16 @@ export default function ResetPassword() {
                   }}
                   className={primaryButton + " mt-6"}
                 >
-                  Request a new link
+                  {isFrench ? "Demander un nouveau lien" : "Request a new link"}
                 </button>
               </div>
             ) : (
               /* ---------- FORMULAIRE ---------- */
               <>
-                <h2 className={titleClass}>Set New Password</h2>
+                <h2 className={titleClass}>{isFrench ? "Définir un nouveau mot de passe" : "Set New Password"}</h2>
 
                 <p className={subtitleClass}>
-                  Choose a strong password you don&apos;t use anywhere else.
+                  {isFrench ? "Choisissez un mot de passe robuste que vous n’utilisez nulle part ailleurs." : "Choose a strong password you don't use anywhere else."}
                 </p>
 
                 <div className="mt-5">
@@ -378,7 +379,7 @@ export default function ResetPassword() {
                   <form onSubmit={submit} noValidate className="space-y-3.5">
                     <div className="block">
                       <label htmlFor="reset-password" className={labelClass}>
-                        New password
+                        {isFrench ? "Nouveau mot de passe" : "New password"}
                       </label>
 
                       <div className="relative">
@@ -390,7 +391,7 @@ export default function ResetPassword() {
                             setPassword(event.target.value);
                             setErrors((prev) => ({ ...prev, password: "" }));
                           }}
-                          placeholder="At least 8 characters"
+                          placeholder={isFrench ? "8 caractères minimum" : "At least 8 characters"}
                           autoComplete="new-password"
                           aria-invalid={Boolean(errors.password)}
                           aria-describedby={errors.password ? "reset-password-error" : undefined}
@@ -400,7 +401,7 @@ export default function ResetPassword() {
                         <button
                           type="button"
                           onClick={() => setShow((value) => !value)}
-                          aria-label={show ? "Hide password" : "Show password"}
+                          aria-label={show ? (isFrench ? "Masquer le mot de passe" : "Hide password") : (isFrench ? "Afficher le mot de passe" : "Show password")}
                           className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-neutral-500 hover:text-neutral-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
                         >
                           {eyeIcon(show)}
@@ -416,7 +417,7 @@ export default function ResetPassword() {
 
                     <div className="block">
                       <label htmlFor="reset-confirm" className={labelClass}>
-                        Confirm password
+                        {isFrench ? "Confirmer le mot de passe" : "Confirm password"}
                       </label>
 
                       <div className="relative">
@@ -428,7 +429,7 @@ export default function ResetPassword() {
                             setConfirm(event.target.value);
                             setErrors((prev) => ({ ...prev, confirm: "" }));
                           }}
-                          placeholder="Repeat your password"
+                          placeholder={isFrench ? "Répétez le mot de passe" : "Repeat your password"}
                           autoComplete="new-password"
                           aria-invalid={Boolean(errors.confirm)}
                           aria-describedby={errors.confirm ? "reset-confirm-error" : undefined}
@@ -438,7 +439,7 @@ export default function ResetPassword() {
                         <button
                           type="button"
                           onClick={() => setShowConfirm((value) => !value)}
-                          aria-label={showConfirm ? "Hide password" : "Show password"}
+                          aria-label={showConfirm ? (isFrench ? "Masquer le mot de passe" : "Hide password") : (isFrench ? "Afficher le mot de passe" : "Show password")}
                           className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-neutral-500 hover:text-neutral-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
                         >
                           {eyeIcon(showConfirm)}
@@ -453,7 +454,7 @@ export default function ResetPassword() {
                     </div>
 
                     <button type="submit" disabled={loading} className={primaryButton}>
-                      {loading ? "Updating..." : "Update password"}
+                      {loading ? (isFrench ? "Modification…" : "Updating…") : (isFrench ? "Modifier le mot de passe" : "Update password")}
                     </button>
                   </form>
                 </div>
@@ -464,7 +465,7 @@ export default function ResetPassword() {
                     isDark ? "text-neutral-400" : "text-neutral-600",
                   ].join(" ")}
                 >
-                  Changed your mind?{" "}
+                  {isFrench ? "Vous avez changé d’avis ?" : "Changed your mind?"}{" "}
                   <button
                     type="button"
                     onClick={() => {
@@ -476,7 +477,7 @@ export default function ResetPassword() {
                       isDark ? "text-white" : "text-neutral-900",
                     ].join(" ")}
                   >
-                    Back to sign in
+                    {isFrench ? "Retour à la connexion" : "Back to sign in"}
                   </button>
                 </p>
               </>
