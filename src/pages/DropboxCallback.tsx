@@ -10,6 +10,7 @@
 import { useEffect } from "react";
 
 import { useTheme } from "../hooks/useTheme";
+import { useLanguage } from "../hooks/useLanguage";
 import { completeDropboxLogin } from "../services/dropbox";
 
 // Doit être identique à la clé définie dans App.tsx
@@ -50,6 +51,7 @@ function goToIntegrations(query = "") {
 }
 
 export default function DropboxCallback() {
+  const isFrench = useLanguage() === "fr";
   const { theme } = useTheme();
   const isDark = theme === "dark";
 
@@ -59,7 +61,7 @@ export default function DropboxCallback() {
     if (!params) {
       goToIntegrations(
         `?dropbox_error=${encodeURIComponent(
-          "Dropbox authorization data not found. Please try again."
+          isFrench ? "Les données d’autorisation Dropbox sont introuvables. Réessayez." : "Dropbox authorization data not found. Please try again."
         )}`
       );
       return;
@@ -78,7 +80,7 @@ export default function DropboxCallback() {
     if (!code || !state) {
       goToIntegrations(
         `?dropbox_error=${encodeURIComponent(
-          "Missing authorization code from Dropbox."
+          isFrench ? "Code d’autorisation manquant pour Dropbox." : "Missing authorization code from Dropbox."
         )}`
       );
       return;
@@ -96,11 +98,11 @@ export default function DropboxCallback() {
         console.error("[Stone] Dropbox callback error:", err);
         goToIntegrations(
           `?dropbox_error=${encodeURIComponent(
-            err instanceof Error ? err.message : "Something went wrong."
+            err instanceof Error ? err.message : (isFrench ? "Une erreur est survenue." : "Something went wrong.")
           )}`
         );
       });
-  }, []);
+  }, [isFrench]);
 
   return (
     <div
@@ -118,7 +120,7 @@ export default function DropboxCallback() {
             : "border-black/15 border-t-black",
         ].join(" ")}
       />
-      <p className="text-[14px] font-medium">Connecting your Dropbox account...</p>
+      <p className="text-[14px] font-medium">{isFrench ? "Connexion à votre compte Dropbox…" : "Connecting your Dropbox account..."}</p>
     </div>
   );
 }
