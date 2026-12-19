@@ -658,8 +658,8 @@ export default function BottomBar({
             {(hasSharedWorkspace || activeWorkspace?.kind === "shared") && <li ref={workspaceItemRef} className="relative">
               <button
                 type="button"
-                aria-label={activeWorkspace?.name || "Switch workspace"}
-                title={activeWorkspace?.name || "Switch workspace"}
+                aria-label={activeWorkspace?.name || (lang === "fr" ? "Changer d’espace de travail" : "Switch workspace")}
+                title={activeWorkspace?.name || (lang === "fr" ? "Changer d’espace de travail" : "Switch workspace")}
                 aria-haspopup="menu"
                 aria-expanded={isWorkspaceMenuOpen}
                 onClick={() => {
@@ -705,7 +705,7 @@ export default function BottomBar({
                 <div
                   inert={workspaceMenu.closing}
                   role="menu"
-                  aria-label="Workspaces"
+                  aria-label={lang === "fr" ? "Espaces de travail" : "Workspaces"}
                   className={[
                     "bb-anim bb-pop pointer-events-auto absolute bottom-full left-0 mb-4 w-[min(300px,calc(100vw-32px))] rounded-[18px] border p-1.5 backdrop-blur-xl",
                     workspaceMenu.closing ? "bb-closing" : "",
@@ -764,7 +764,7 @@ export default function BottomBar({
                         <span className="bb-motion bb-row-text min-w-0 flex-1">
                           <span className="block truncate text-[12px] font-semibold">{workspace.name}</span>
                           <span className={["block text-[10px]", isDark ? "text-zinc-400" : "text-zinc-500"].join(" ")}>
-                            {workspace.kind === "personal" ? "Personal workspace" : "Shared workspace"}
+                            {workspace.kind === "personal" ? (lang === "fr" ? "Espace personnel" : "Personal workspace") : (lang === "fr" ? "Espace partagé" : "Shared workspace")}
                           </span>
                         </span>
                       </button>
@@ -831,7 +831,7 @@ export default function BottomBar({
                   <button
                     type="button"
                     role="menuitem"
-                    aria-label="Create new workspace"
+                    aria-label={lang === "fr" ? "Créer un espace de travail" : "Create new workspace"}
                     aria-busy={isCreatingWorkspace}
                     disabled={isCreatingWorkspace}
                     onClick={() => void handleCreateWorkspace()}
@@ -850,7 +850,7 @@ export default function BottomBar({
                     ].join(" ")}>
                       <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                     </span>
-                    <span className="text-[12px] font-semibold">Create new workspace</span>
+                    <span className="text-[12px] font-semibold">{lang === "fr" ? "Créer un espace de travail" : "Create new workspace"}</span>
                   </button>
                 </div>
               )}
