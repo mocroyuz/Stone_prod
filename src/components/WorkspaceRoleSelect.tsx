@@ -87,7 +87,7 @@ export default function WorkspaceRoleSelect({
       const anchor = triggerRef.current?.getBoundingClientRect();
       if (!anchor) return;
 
-      const width = Math.min(252, window.innerWidth - 24);
+      const width = Math.min(300, window.innerWidth - 24);
       const estimatedHeight = 92 + options.length * 48;
       const gap = 8;
       const margin = 12;
