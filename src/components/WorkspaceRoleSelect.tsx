@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown, Eye, Loader2, PencilLine, Search, ShieldCheck } from "lucide-react";
+import { Check, ChevronDown, Loader2, Search } from "lucide-react";
 import type { InviteRole } from "./InviteMembersModal";
 
 type Lang = "fr" | "en";
@@ -132,10 +132,10 @@ export default function WorkspaceRoleSelect({
   });
   const controlSize = size === "regular" ? "h-10 min-w-[132px] px-3.5" : "h-9 min-w-[112px] px-3";
   const surface = isDark
-    ? "border-white/[0.12] bg-[#202024] text-neutral-100 hover:border-white/[0.2] hover:bg-[#26262b]"
+    ? "border-white/[0.12] bg-[#080808] text-neutral-100 hover:border-white/[0.2] hover:bg-[#111111]"
     : "border-black/[0.09] bg-white text-neutral-800 hover:border-black/[0.15] hover:bg-[#fafafa]";
   const menuSurface = isDark
-    ? "border-white/[0.1] bg-[#1a1a1e] shadow-[0_16px_40px_rgba(0,0,0,0.42)]"
+    ? "border-white/[0.12] bg-[#050505] shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
     : "border-black/[0.08] bg-white shadow-[0_16px_40px_rgba(15,23,42,0.14)]";
 
   return (
@@ -155,15 +155,11 @@ export default function WorkspaceRoleSelect({
           controlSize,
           surface,
           isDark ? "focus-visible:ring-white/20" : "focus-visible:ring-black/10",
-          open ? (isDark ? "border-white/[0.22] bg-[#28282d]" : "border-black/[0.18] bg-[#fafafa]") : "",
+          open ? (isDark ? "border-white/[0.22] bg-[#111111]" : "border-black/[0.18] bg-[#fafafa]") : "",
         ].join(" ")}
       >
         <span className="flex min-w-0 items-center gap-2">
-          {busy ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-neutral-400" />
-          ) : (
-            <span className={["h-1.5 w-1.5 shrink-0 rounded-full", isDark ? "bg-neutral-300" : "bg-neutral-500"].join(" ")} />
-          )}
+          {busy && <Loader2 className="h-3.5 w-3.5 animate-spin text-neutral-400" />}
           <span className="truncate">{busy ? (lang === "fr" ? "Mise à jour…" : "Updating…") : selected.title}</span>
         </span>
         <ChevronDown className={["h-3.5 w-3.5 shrink-0 transition-transform duration-200", open ? "rotate-180" : "", isDark ? "text-neutral-400" : "text-neutral-500"].join(" ")} />
@@ -211,12 +207,6 @@ export default function WorkspaceRoleSelect({
               {filteredOptions.length > 0 ? filteredOptions.map((option) => {
                 const item = ROLE_COPY[option][lang];
                 const active = option === role;
-                const RoleIcon = option === "Viewer"
-                  ? Eye
-                  : option === "Editor"
-                    ? PencilLine
-                    : ShieldCheck;
-
                 return (
                   <button
                     key={option}
@@ -239,10 +229,6 @@ export default function WorkspaceRoleSelect({
                           : "text-neutral-700 hover:bg-black/[0.035]",
                     ].join(" ")}
                   >
-                    <RoleIcon className={[
-                      "h-4 w-4 shrink-0",
-                      isDark ? "text-neutral-400" : "text-neutral-500",
-                    ].join(" ")} strokeWidth={2} />
                     <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
                       {item.title}
                     </span>
