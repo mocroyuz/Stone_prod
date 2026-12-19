@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { useLanguage } from "../../hooks/useLanguage";
 import {
   Bookmark,
   CalendarDays,
@@ -117,6 +118,42 @@ const EVENTS: Event[] = [
   { day: 5, start: 13, end: 14.5, title: "Launch prep", tag: { label: "Launch", hex: "#f59e0b" } },
 ];
 
+const POSTS_FR: Post[] = POSTS.map((post, index) => ({
+  ...post,
+  title: [
+    "Une inspiration pour aujourd’hui",
+    "Les coulisses de notre studio",
+    "Le processus créatif expliqué",
+    "Les points forts du produit",
+    "Les points forts du produit",
+    "Des idées à enregistrer",
+    "Sur quoi travaillez-vous ?",
+    "Un conseil rapide pour les créateurs",
+    "Inspiration vidéo courte",
+    "Le récapitulatif de la semaine",
+    "Récapitulatif de la semaine — carrousel",
+    "Tableau d’inspiration pour le lancement",
+    "Un mot pour notre communauté",
+    "Compte à rebours du lancement",
+    "Une idée à partager aujourd’hui",
+    "Une réflexion de l’équipe",
+  ][index] ?? post.title,
+}));
+const EVENTS_FR: Event[] = [
+  { day: 1, start: 13, end: 14.5, title: "Séance photo de campagne", tag: { label: "Production", hex: "#8b5cf6" } },
+  { day: 3, start: 14, end: 15.5, title: "Revue du contenu", tag: { label: "Équipe", hex: "#10b981" } },
+  { day: 5, start: 13, end: 14.5, title: "Préparation du lancement", tag: { label: "Lancement", hex: "#f59e0b" } },
+];
+const DAYS_FR = [
+  { label: "Dim", n: 29 },
+  { label: "Lun", n: 30 },
+  { label: "Mar", n: 1 },
+  { label: "Mer", n: 2 },
+  { label: "Jeu", n: 3 },
+  { label: "Ven", n: 4 },
+  { label: "Sam", n: 5 },
+];
+
 const isPosted = (p: Post) => p.day < TODAY || (p.day === TODAY && p.time < NOW);
 
 const hhmm = (h: number) => {
@@ -125,9 +162,10 @@ const hhmm = (h: number) => {
   return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
 };
 
-const postTime = (h: number) => {
+const postTime = (h: number, isFrench = false) => {
   const hh = Math.floor(h);
   const mm = Math.round((h - hh) * 60);
+  if (isFrench) return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
   return `${hh % 12 === 0 ? 12 : hh % 12}:${String(mm).padStart(2, "0")} ${hh >= 12 ? "PM" : "AM"}`;
 };
 
@@ -149,11 +187,11 @@ function NetworkBadge({ network, size = 22 }: { network: Network; size?: number 
   );
 }
 
-function PostChip({ post, index }: { post: Post; index: number }) {
+function PostChip({ post, index, isFrench }: { post: Post; index: number; isFrench: boolean }) {
   const posted = isPosted(post);
   return (
     <div
-      title={`${postTime(post.time)} · ${post.title}`}
+      title={`${postTime(post.time, isFrench)} · ${post.title}`}
       className={[
         "cal-event flex shrink-0 items-center gap-1.5 rounded-lg bg-neutral-100 px-1.5 transition-colors hover:bg-neutral-200/70 md:gap-2 md:px-2",
         posted ? "opacity-60 grayscale" : "cursor-grab",
@@ -163,8 +201,8 @@ function PostChip({ post, index }: { post: Post; index: number }) {
       <NetworkBadge network={post.network} />
       <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 leading-none">
         <span className="truncate text-[11.5px] font-semibold tabular-nums text-neutral-700">
-          {postTime(post.time).slice(0, -3)}
-          <span className="max-md:hidden">{postTime(post.time).slice(-3)}</span>
+          {isFrench ? postTime(post.time, true) : postTime(post.time).slice(0, -3)}
+          {!isFrench && <span className="max-md:hidden">{postTime(post.time).slice(-3)}</span>}
         </span>
         <span className="truncate text-[10.5px] font-medium text-neutral-500">{post.title}</span>
       </span>
@@ -235,15 +273,17 @@ function IconButton({ children }: { children: ReactNode }) {
 
 /* ---------- grille ---------- */
 
-function DayColumn({ dayIndex, className = "" }: { dayIndex: number; className?: string }) {
+function DayColumn({ dayIndex, className = "", isFrench }: { dayIndex: number; className?: string; isFrench: boolean }) {
+  const postsSource = isFrench ? POSTS_FR : POSTS;
+  const eventsSource = isFrench ? EVENTS_FR : EVENTS;
   const isToday = dayIndex === TODAY;
-  const posts = POSTS.map((p, i) => ({ p, i })).filter(({ p }) => p.day === dayIndex);
+  const posts = postsSource.map((p, i) => ({ p, i })).filter(({ p }) => p.day === dayIndex);
   const slots = new Map<number, { p: Post; i: number }[]>();
   for (const item of posts) {
     const h = Math.floor(item.p.time);
     slots.set(h, [...(slots.get(h) ?? []), item]);
   }
-  const events = EVENTS.map((e, i) => ({ e, i })).filter(({ e }) => e.day === dayIndex);
+  const events = eventsSource.map((e, i) => ({ e, i })).filter(({ e }) => e.day === dayIndex);
   const busyHours = new Set([...slots.keys(), ...events.flatMap(({ e }) => Array.from({ length: Math.ceil(e.end - e.start) }, (_, k) => Math.floor(e.start) + k))]);
 
   return (
@@ -279,7 +319,7 @@ function DayColumn({ dayIndex, className = "" }: { dayIndex: number; className?:
         >
           {items.map(({ p, i }) => (
             <div key={i} className="pointer-events-auto flex flex-col">
-              <PostChip post={p} index={i} />
+              <PostChip post={p} index={i} isFrench={isFrench} />
             </div>
           ))}
         </div>
@@ -299,6 +339,8 @@ function DayColumn({ dayIndex, className = "" }: { dayIndex: number; className?:
 const mobileVisible = (i: number) => Math.abs(i - TODAY) <= 1;
 
 export default function PublishingCalendar() {
+  const isFrench = useLanguage() === "fr";
+  const days = isFrench ? DAYS_FR : DAYS;
   return (
     <div className="rounded-[30px] bg-[#f5f3ef] p-1.5 shadow-[0_28px_80px_-42px_rgba(0,0,0,0.28)] sm:p-2">
       <div className="flex flex-col overflow-hidden rounded-[24px] border border-black/[0.06] bg-white px-[clamp(12px,3vw,40px)] pb-3 pt-[clamp(14px,2vw,22px)]">
@@ -308,7 +350,7 @@ export default function PublishingCalendar() {
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-black/[0.06] bg-white text-neutral-500">
               <CalendarDays className="h-[17px] w-[17px]" strokeWidth={1.8} />
             </span>
-            <h3 className="truncate text-[20px] font-semibold tracking-[-0.03em] text-neutral-900">Publish</h3>
+            <h3 className="truncate text-[20px] font-semibold tracking-[-0.03em] text-neutral-900">{isFrench ? "Calendrier" : "Publish"}</h3>
             <span className="flex h-9 w-9 items-center justify-center rounded-xl text-neutral-900">
               <Bookmark className="h-5 w-5" strokeWidth={1.8} />
             </span>
@@ -325,17 +367,17 @@ export default function PublishingCalendar() {
           <div className="flex min-w-0 items-center gap-1">
             <IconButton><ChevronLeft className="h-4 w-4" /></IconButton>
             <span className="flex min-w-0 items-center gap-1.5 rounded-xl bg-black/[0.04] px-3 py-1.5 text-[15px] font-semibold tracking-[-0.02em] text-neutral-900 md:text-[17px]">
-              <span className="truncate">December 2026</span>
+              <span className="truncate">{isFrench ? "Décembre 2026" : "December 2026"}</span>
               <ChevronDown className="h-4 w-4 shrink-0 opacity-70" />
             </span>
             <IconButton><ChevronRight className="h-4 w-4" /></IconButton>
-            <span className="ml-1 rounded-lg border border-black/[0.06] bg-white px-4 py-1.5 text-[13px] font-medium text-neutral-900 max-md:hidden">Today</span>
-            <span className="ml-2 max-md:hidden"><ToolbarButton>Week</ToolbarButton></span>
+            <span className="ml-1 rounded-lg border border-black/[0.06] bg-white px-4 py-1.5 text-[13px] font-medium text-neutral-900 max-md:hidden">{isFrench ? "Aujourd’hui" : "Today"}</span>
+            <span className="ml-2 max-md:hidden"><ToolbarButton>{isFrench ? "Semaine" : "Week"}</ToolbarButton></span>
           </div>
           <div className="flex items-center gap-1 max-lg:hidden">
-            <ToolbarButton icon={<FileText className="h-[15px] w-[15px]" strokeWidth={1.8} />}>All Posts</ToolbarButton>
-            <ToolbarButton icon={<TagIcon className="h-[15px] w-[15px]" strokeWidth={1.8} />}>Tags</ToolbarButton>
-            <ToolbarButton chevron={false} icon={<CalendarOff className="h-[15px] w-[15px]" strokeWidth={1.8} />}>No Date</ToolbarButton>
+            <ToolbarButton icon={<FileText className="h-[15px] w-[15px]" strokeWidth={1.8} />}>{isFrench ? "Toutes les publications" : "All Posts"}</ToolbarButton>
+            <ToolbarButton icon={<TagIcon className="h-[15px] w-[15px]" strokeWidth={1.8} />}>{isFrench ? "Étiquettes" : "Tags"}</ToolbarButton>
+            <ToolbarButton chevron={false} icon={<CalendarOff className="h-[15px] w-[15px]" strokeWidth={1.8} />}>{isFrench ? "Sans date" : "No Date"}</ToolbarButton>
             <span className="mx-1 h-5 w-px bg-black/[0.08]" />
             <ToolbarButton icon={<Globe className="h-[15px] w-[15px]" strokeWidth={1.8} />}>Paris</ToolbarButton>
             <IconButton><MoreVertical className="h-[15px] w-[15px]" /></IconButton>
@@ -347,7 +389,7 @@ export default function PublishingCalendar() {
           <div className="cal-grid grid" style={{ "--time-col": `${TIME_COL}px` } as CSSProperties}>
             {/* En-têtes des jours */}
             <div className="border-b border-black/[0.06]" />
-            {DAYS.map((day, i) => (
+            {days.map((day, i) => (
               <div
                 key={day.label}
                 className={[
@@ -381,7 +423,7 @@ export default function PublishingCalendar() {
             </div>
 
             {DAYS.map((day, i) => (
-              <DayColumn key={day.label} dayIndex={i} className={mobileVisible(i) ? "" : "max-md:hidden"} />
+              <DayColumn key={day.label} dayIndex={i} className={mobileVisible(i) ? "" : "max-md:hidden"} isFrench={isFrench} />
             ))}
           </div>
         </div>
