@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { createPortal } from "react-dom";
-import { Camera, Check, ChevronDown, Crown, Settings2, Trash2, Users, X } from "lucide-react";
+import { Camera, Check, Crown, Settings2, Trash2, Users, X } from "lucide-react";
+import WorkspaceRoleSelect from "./WorkspaceRoleSelect";
 import { useDialog } from "../hooks/useDialog";
 import Avatar from "./Avatar";
 import { getWorkspaceAvatarColors } from "./workspaceAvatarColors";
@@ -389,19 +390,16 @@ export default function WorkspaceSettingsModal({
                       <span className={`text-[11px] font-medium ${muted}`}>{copy.owner}</span>
                     ) : (
                       <div className="flex shrink-0 items-center gap-1.5">
-                        <div className="relative">
-                          <select
-                            aria-label={`Role of ${member.name}`}
-                            value={member.role}
-                            disabled={locked || busyMemberId === member.id}
-                            onChange={(event) => void changeRole(member, event.target.value as InviteRole)}
-                            className={`h-8 appearance-none rounded-lg border py-0 pl-2.5 pr-7 text-[11px] outline-none disabled:cursor-default disabled:opacity-60 ${field}`}
-                          >
-                            {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                            {!options.some((option) => option.value === member.role) && <option value={member.role}>{member.role}</option>}
-                          </select>
-                          <ChevronDown className={`pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 ${muted}`} />
-                        </div>
+                        <WorkspaceRoleSelect
+                          role={member.role as InviteRole}
+                          canAssignAdmin={canAssignAdmin}
+                          isDark={isDark}
+                          lang={lang}
+                          ariaLabel={`Role of ${member.name}`}
+                          disabled={locked}
+                          busy={busyMemberId === member.id}
+                          onChange={(nextRole) => changeRole(member, nextRole)}
+                        />
                         {canAssignAdmin && onTransferOwnership && !member.pending && (
                           <button
                             type="button"
