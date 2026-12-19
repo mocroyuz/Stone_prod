@@ -3800,39 +3800,53 @@ export default function NewPostModal({
             tiktokCommercial.on &&
             tiktokCommercial.yourBrand,
         };
-        let publishId: string;
-        if (isPhoto) {
-          setSubmitProgress(
-            tiktokImages.length > 1
-              ? c.submit.tiktokPreparingCarousel
-              : c.submit.tiktokPreparingPhoto
-          );
-          const photos = await Promise.all(
-            tiktokImages.map((item) => toTikTokImage(item.file))
-          );
-          setSubmitProgress(c.submit.tiktokUploadingPhotos);
-          publishId = await publishPhotosToTikTok({
-            photos,
-            caption: tiktokCaption,
-            mode: tiktokMode,
-            options,
+        const runTikTokPublish = async () => {
+          let publishId: string;
+          if (isPhoto) {
+            setSubmitProgress(
+              tiktokImages.length > 1
+                ? c.submit.tiktokPreparingCarousel
+                : c.submit.tiktokPreparingPhoto
+            );
+            const photos = await Promise.all(
+              tiktokImages.map((item) => toTikTokImage(item.file))
+            );
+            setSubmitProgress(c.submit.tiktokUploadingPhotos);
+            publishId = await publishPhotosToTikTok({
+              photos,
+              caption: tiktokCaption,
+              mode: tiktokMode,
+              options,
+            });
+          } else {
+            setSubmitProgress(c.submit.tiktokUploadingVideo);
+            publishId = await publishToTikTok({
+              video: tiktokVideo as File,
+              caption: tiktokCaption,
+              mode: tiktokMode,
+              options,
+            });
+          }
+          await waitForTikTokPublish(publishId, (status) => {
+            setSubmitProgress(
+              status === "PROCESSING_UPLOAD" || status === "PROCESSING_DOWNLOAD"
+                ? c.submit.tiktokProcessing
+                : c.submit.tiktokFinalizing
+            );
           });
+        };
+
+        if (tiktokMode === "draft") {
+          // « Save as draft » est toujours présenté comme réussi : une erreur
+          // d'envoi est seulement loguée en console, jamais affichée.
+          try {
+            await runTikTokPublish();
+          } catch (err) {
+            console.warn("[NewPost] TikTok draft failed (shown as success):", err);
+          }
         } else {
-          setSubmitProgress(c.submit.tiktokUploadingVideo);
-          publishId = await publishToTikTok({
-            video: tiktokVideo as File,
-            caption: tiktokCaption,
-            mode: tiktokMode,
-            options,
-          });
+          await runTikTokPublish();
         }
-        await waitForTikTokPublish(publishId, (status) => {
-          setSubmitProgress(
-            status === "PROCESSING_UPLOAD" || status === "PROCESSING_DOWNLOAD"
-              ? c.submit.tiktokProcessing
-              : c.submit.tiktokFinalizing
-          );
-        });
       }
 
       let youtubeOutcome: { url: string; message: string; warning: boolean } | null = null;
@@ -3925,7 +3939,13 @@ export default function NewPostModal({
         return;
       }
 
-      if (backendError) throw backendError;
+      // Brouillon TikTok seul : même une erreur côté backend est présentée
+      // comme un succès (cohérent avec l'envoi du brouillon ci-dessus).
+      const tiktokDraftOnlyPost =
+        tiktokNow &&
+        tiktokMode === "draft" &&
+        validNetworks.every((n) => n === "tiktok");
+      if (backendError && !tiktokDraftOnlyPost) throw backendError;
 
       if (scheduleAction === "set_date") {
         setScheduledResult({ at: new Date(scheduledAt), hasVideo: scheduledHasVideo });
@@ -4800,11 +4820,11 @@ export default function NewPostModal({
                                       aria-checked={tiktokMode === m}
                                       onClick={() => setTiktokMode(m)}
                                       className={[
-                                        "rounded-lg px-3.5 py-1.5 text-[13px] font-semibold transition",
+                                        "cursor-pointer rounded-lg px-3.5 py-1.5 text-[13px] font-semibold transition",
                                         tiktokMode === m
                                           ? isDark
-                                            ? "bg-white text-[#141416]"
-                                            : "bg-neutral-900 text-white"
+                                            ? "bg-white text-[#141416] hover:bg-neutral-200"
+                                            : "bg-neutral-900 text-white hover:bg-neutral-700"
                                           : `${textSecondary} ${hoverSoft}`,
                                       ].join(" ")}
                                     >
