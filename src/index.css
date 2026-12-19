@@ -935,45 +935,22 @@ img,
   animation: integ-pop 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes integ-icon-swap {
+@keyframes integ-fade {
   from {
     opacity: 0;
-    transform: scale(0.6) rotate(-30deg);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
-.integ-icon-swap {
-  animation: integ-icon-swap 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes integ-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-.integ-marquee {
-  animation: integ-marquee 60s linear infinite;
-  will-change: transform;
-}
-.integ-banner:hover .integ-marquee {
-  animation-play-state: paused;
-}
-.integ-marquee[data-reverse="true"] {
-  animation-direction: reverse;
-  animation-duration: 75s;
+.integ-fade {
+  animation: integ-fade 200ms ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .integ-rise,
   .integ-pop,
-  .integ-icon-swap,
-  .integ-marquee {
+  .integ-fade {
     animation: none;
   }
 }

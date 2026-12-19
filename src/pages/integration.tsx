@@ -244,11 +244,28 @@ function PlugIcon() {
   );
 }
 
-function ChevronRightIcon({ className }: { className?: string }) {
+function SearchIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      className={className ?? "h-[15px] w-[15px]"}
+      className="h-4 w-4 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7" />
+      <path d="m21 21-4.3-4.3" />
+    </svg>
+  );
+}
+
+function CopyIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-4 w-4"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -256,27 +273,20 @@ function ChevronRightIcon({ className }: { className?: string }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="m9 6 6 6-6 6" />
+      <rect x="9" y="9" width="11" height="11" rx="2.5" />
+      <path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" />
     </svg>
   );
 }
 
-function PlusIcon() {
+function Spinner() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-[22px] w-[22px]"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >      <path d="M12 5v14M5 12h14" />
+    <svg viewBox="0 0 24 24" className="h-4 w-4 animate-spin" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2.4" />
+      <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
     </svg>
   );
 }
-
-
 
 function BookmarkIcon({
   className,
@@ -399,16 +409,28 @@ type IntegrationCardData = {
   kind: IntegrationKind;
 };
 
+const CATEGORY_AI = "AI assistants";
+const CATEGORY_MEDIA = "Media & import";
+
 const INTEGRATIONS: IntegrationCardData[] = [
-  { title: "ChatGPT", category: "IA & assistants", kind: "mcp", body: "Accédez à vos workspaces Stone depuis un assistant compatible MCP." },
-  { title: "Claude", category: "IA & assistants", kind: "mcp", body: "Analysez vos contenus et pilotez Stone depuis Claude via MCP." },
-  { title: "Gemini", category: "IA & assistants", kind: "mcp", body: "Connectez votre environnement Stone à votre assistant IA compatible." },
-  { title: "Perplexity", category: "IA & assistants", kind: "mcp", body: "Reliez la recherche et les workflows de contenu à Stone." },
-  { title: "Grok", category: "IA & assistants", kind: "mcp", body: "Utilisez un assistant compatible pour consulter et organiser Stone." },
-  { title: "Canva", category: "Création & médias", kind: "native", body: "Importez vos designs Canva directement dans vos publications." },
-  { title: "Google Drive", category: "Création & médias", kind: "native", body: "Retrouvez vos fichiers et médias Drive dans votre bibliothèque." },
-  { title: "Google Photos", category: "Création & médias", kind: "native", body: "Importez vos photos et vidéos depuis votre photothèque Google." },
-  { title: "Dropbox", category: "Création & médias", kind: "native", body: "Accédez à vos médias Dropbox sans quitter Stone." },
+  { title: "ChatGPT", category: CATEGORY_AI, kind: "mcp", body: "Reach your Stone workspaces from any MCP-compatible assistant." },
+  { title: "Claude", category: CATEGORY_AI, kind: "mcp", body: "Analyze your content and drive Stone from Claude through MCP." },
+  { title: "Gemini", category: CATEGORY_AI, kind: "mcp", body: "Link your Stone workspace to a compatible AI assistant." },
+  { title: "Perplexity", category: CATEGORY_AI, kind: "mcp", body: "Bring research and content workflows into Stone." },
+  { title: "Grok", category: CATEGORY_AI, kind: "mcp", body: "Browse and organize Stone from a compatible assistant." },
+  { title: "Canva", category: CATEGORY_MEDIA, kind: "native", body: "Import your Canva designs straight into your posts." },
+  { title: "Google Drive", category: CATEGORY_MEDIA, kind: "native", body: "Find your Drive files and media in your library." },
+  { title: "Google Photos", category: CATEGORY_MEDIA, kind: "native", body: "Import photos and videos from your Google library." },
+  { title: "Dropbox", category: CATEGORY_MEDIA, kind: "native", body: "Use your Dropbox media without leaving Stone." },
+];
+
+type FilterId = "all" | "ai" | "media" | "connected";
+
+const FILTERS: { id: FilterId; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "ai", label: "AI assistants" },
+  { id: "media", label: "Media & import" },
+  { id: "connected", label: "Connected" },
 ];
 
 const ICONS: Record<string, (props: { className?: string }) => ReactElement | null> = {
@@ -426,19 +448,7 @@ const MCP_ENDPOINT = "https://stone-mcp.onrender.com/mcp";
 
 
 /* ============================================================
-   HALO AU SURVOL — suit le curseur sans re-render
-============================================================ */
-
-function trackPointer(event: React.PointerEvent<HTMLElement>) {
-  if (event.pointerType === "touch") return;
-  const el = event.currentTarget;
-  const rect = el.getBoundingClientRect();
-  el.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-  el.style.setProperty("--my", `${event.clientY - rect.top}px`);
-}
-
-/* ============================================================
-   CARD
+   ROW
 ============================================================ */
 
 type ServiceConnection = {
@@ -452,44 +462,37 @@ type ServiceConnection = {
   onDisconnect: () => void;
 };
 
-function IntegrationCard({
+const outlineButtonClass = (isDark: boolean) =>
+  [
+    "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-[10px] border px-3.5 text-[13px] font-medium",
+    "transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out",
+    "active:scale-[0.97] disabled:cursor-default disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100",
+    focusRingClass(isDark),
+    isDark
+      ? "border-white/[0.12] bg-white/[0.05] text-neutral-100 hover:border-white/[0.2] hover:bg-white/[0.09]"
+      : "border-black/[0.1] bg-white text-neutral-800 shadow-[0_1px_2px_rgba(15,23,42,0.06)] hover:border-black/[0.18] hover:bg-neutral-50 hover:shadow-[0_2px_6px_rgba(15,23,42,0.08)]",
+  ].join(" ");
+
+function IntegrationRow({
   data,
   isDark,
   service,
-  onAction,
-  variant = "catalog",
-  index = 0,
+  index,
+  copied,
+  onCopy,
 }: {
   data: IntegrationCardData;
   isDark: boolean;
   service?: ServiceConnection;
-  /** Retourne true quand l'action (copie MCP) a réussi. */
-  onAction?: () => boolean | void | Promise<boolean | void>;
-  /** "connected" : ligne d'une app connectée ; "catalog" : ligne du catalogue. */
-  variant?: "catalog" | "connected";
-  /** Position dans la grille, pour l'entrée en cascade. */
-  index?: number;
+  index: number;
+  copied: boolean;
+  onCopy: () => void;
 }) {
   const Icon = ICONS[data.title];
-  const cardAction = service?.onConnect ?? onAction;
-  const isConnectedRow = variant === "connected";
   const isMobile = useIsMobile();
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const copiedTimer = useRef<number | undefined>(undefined);
-
-  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
-
-  const handlePlusClick = async () => {
-    if (!cardAction) return;
-    const result: unknown = await cardAction();
-    if (service || result !== true) return;
-    setCopied(true);
-    window.clearTimeout(copiedTimer.current);
-    copiedTimer.current = window.setTimeout(() => setCopied(false), 1800);
-  };
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!menuOpen || isMobile) return;
@@ -507,244 +510,171 @@ function IntegrationCard({
     };
   }, [menuOpen, isMobile]);
 
-  return (
-    <article
-      onPointerMove={isConnectedRow ? undefined : trackPointer}
-      style={{ "--i": index + 2 } as React.CSSProperties}
-      className={[
-        "integ-rise group relative flex min-w-0 transition-[transform,box-shadow,border-color,background-color] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-        isConnectedRow
-          ? [
-              "items-center gap-3 border-b px-0 py-3 sm:gap-4 sm:py-3.5",
-              isDark ? "border-white/[0.07]" : "border-black/[0.07]",
-            ].join(" ")
-          : [
-              "min-h-[150px] flex-col items-start gap-4 rounded-2xl border p-4 sm:min-h-[158px] sm:p-[18px]",
-              "shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:-translate-y-[3px] hover:shadow-[0_16px_36px_-8px_rgba(15,23,42,0.14)] active:translate-y-0 active:duration-150 motion-reduce:hover:translate-y-0",
-              isDark
-                ? "border-white/[0.09] bg-[#141416] shadow-none hover:border-white/[0.16] hover:bg-[#19191c] hover:shadow-[0_14px_32px_rgba(0,0,0,0.22)]"
-                : "border-[#e8e8e8] bg-white hover:border-[#d8d8d8]",
-              "focus-within:border-black/[0.18]",
-            ].join(" "),
-      ].join(" ")}
-    >
-      {!isConnectedRow && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100 motion-reduce:hidden"
-          style={{
-            background: isDark
-              ? "radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.06), transparent 70%)"
-              : "radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(15,23,42,0.045), transparent 70%)",
-          }}
-        />
-      )}
-      <div
-        className={[
-          "relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl border",
-          isConnectedRow ? "h-12 w-12 sm:h-[52px] sm:w-[52px]" : "h-10 w-10 rounded-[11px] shadow-[0_1px_3px_rgba(15,23,42,0.08)]",
-          isDark
-            ? "border-white/[0.12] bg-[#202024] text-neutral-100"
-            : "border-black/[0.07] bg-white text-neutral-800",
-          !isConnectedRow ? "transition-[transform,box-shadow] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 group-hover:scale-[1.06] group-hover:shadow-[0_6px_14px_rgba(15,23,42,0.12)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-hover:scale-100" : "",
-        ].join(" ")}
-      >
-        {Icon ? (
-          <Icon className={isConnectedRow ? "h-6 w-6 sm:h-7 sm:w-7" : "h-6 w-6"} />
-        ) : (
-          <PlugIcon />
-        )}
-      </div>
+  const menuItemClass = (danger: boolean) =>
+    [
+      "flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium transition-colors duration-150 disabled:opacity-40",
+      focusRingClass(isDark),
+      danger
+        ? isDark
+          ? "text-rose-400 hover:bg-rose-500/[0.1]"
+          : "text-rose-600 hover:bg-rose-500/[0.07]"
+        : isDark
+          ? "text-neutral-200 hover:bg-white/[0.07]"
+          : "text-neutral-700 hover:bg-black/[0.04]",
+    ].join(" ");
 
-      <div className={isConnectedRow ? "min-w-0 flex-1" : "relative w-full min-w-0"}>
-        <h3
+  let action: React.ReactNode;
+  if (service && !service.ready) {
+    action = (
+      <span
+        aria-hidden="true"
+        className={["h-9 w-24 animate-pulse rounded-[10px]", isDark ? "bg-white/[0.07]" : "bg-black/[0.06]"].join(" ")}
+      />
+    );
+  } else if (service?.connected) {
+    action = (
+      <div ref={menuRef} className="relative flex items-center gap-2.5">
+        <span
           className={[
-            "truncate text-[14px] font-medium leading-[1.3] tracking-[-0.01em] sm:text-[15px]",
-            strongClass(isDark),
+            "integ-fade hidden items-center gap-1.5 text-[13px] font-medium sm:inline-flex",
+            isDark ? "text-neutral-300" : "text-neutral-600",
           ].join(" ")}
         >
-          {data.title}
-        </h3>
-        <p
-          className={[
-            "mt-1 line-clamp-2 text-[13px] leading-[1.45] sm:text-[14px]",
-            isDark ? "text-neutral-400" : "text-neutral-500",
-          ].join(" ")}
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+          Connected
+        </span>
+        <button
+          type="button"
+          aria-label={`Manage ${data.title}`}
+          aria-haspopup="menu"
+          aria-expanded={menuOpen || sheetOpen}
+          disabled={service.busy}
+          onClick={() => (isMobile ? setSheetOpen(true) : setMenuOpen((v) => !v))}
+          className={[outlineButtonClass(isDark), "w-9 px-0"].join(" ")}
         >
-          {data.body}
-        </p>
-        {service?.connected && (
-          <span
+          {service.busy ? <Spinner /> : <MoreIcon />}
+        </button>
+
+        {menuOpen && !isMobile && (
+          <div
+            role="menu"
             className={[
-              "integ-rise mt-3 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium",
+              "integ-pop absolute right-0 top-11 z-50 w-48 rounded-xl border p-1.5",
               isDark
-                ? "border-white/[0.1] bg-white/[0.04] text-neutral-300"
-                : "border-black/[0.07] bg-[#f6f4f0] text-neutral-600",
+                ? "border-white/[0.1] bg-[#1b1b1f] shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+                : "border-black/[0.08] bg-white shadow-[0_12px_32px_rgba(15,23,42,0.14)]",
             ].join(" ")}
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-            Connecté
-          </span>
+            <button type="button" role="menuitem" disabled={service.busy} onClick={() => { setMenuOpen(false); service.onReconnect(); }} className={menuItemClass(false)}>
+              <RefreshIcon />
+              Reconnect
+            </button>
+            <div className={["my-1 h-px", isDark ? "bg-white/[0.07]" : "bg-black/[0.06]"].join(" ")} />
+            <button type="button" role="menuitem" disabled={service.busy} onClick={() => { setMenuOpen(false); service.onDisconnect(); }} className={menuItemClass(true)}>
+              <DisconnectIcon />
+              Disconnect
+            </button>
+          </div>
         )}
+
+        {sheetOpen && isMobile && (
+          <BottomSheet isDark={isDark} title={data.title} onClose={() => setSheetOpen(false)}>
+            {(close) => (
+              <div role="menu" className="flex flex-col gap-1 pt-1">
+                <button type="button" role="menuitem" disabled={service.busy} onClick={() => { close(); service.onReconnect(); }} className={[menuItemClass(false), "min-h-14 rounded-2xl text-[15px] font-semibold"].join(" ")}>
+                  <RefreshIcon />
+                  Reconnect
+                </button>
+                <button type="button" role="menuitem" disabled={service.busy} onClick={() => { close(); service.onDisconnect(); }} className={[menuItemClass(true), "min-h-14 rounded-2xl text-[15px] font-semibold"].join(" ")}>
+                  <DisconnectIcon />
+                  Disconnect
+                </button>
+              </div>
+            )}
+          </BottomSheet>
+        )}
+      </div>
+    );
+  } else if (service) {
+    action = (
+      <button
+        type="button"
+        onClick={service.onConnect}
+        disabled={service.busy}
+        aria-busy={service.busy}
+        aria-label={`Connect ${data.title}`}
+        className={outlineButtonClass(isDark)}
+      >
+        {service.busy ? (
+          <>
+            <Spinner />
+            <span className="hidden sm:inline">Connecting</span>
+          </>
+        ) : (
+          "Connect"
+        )}
+      </button>
+    );
+  } else {
+    action = (
+      <button
+        type="button"
+        onClick={onCopy}
+        aria-label={copied ? "MCP address copied" : `Copy Stone's MCP address for ${data.title}`}
+        className={outlineButtonClass(isDark)}
+      >
+        <span key={copied ? "done" : "idle"} className="integ-fade inline-flex items-center gap-2">
+          {copied ? (
+            <>
+              <CheckIcon className="h-4 w-4 text-emerald-500" />
+              Copied
+            </>
+          ) : (
+            <>
+              <CopyIcon />
+              Copy URL
+            </>
+          )}
+        </span>
+      </button>
+    );
+  }
+
+  return (
+    <li
+      style={{ "--i": index + 3 } as React.CSSProperties}
+      className={[
+        "integ-rise flex min-w-0 items-center gap-3.5 px-4 py-3.5 transition-colors duration-200 motion-reduce:transition-none sm:gap-4 sm:px-5 sm:py-4",
+        isDark ? "hover:bg-white/[0.025]" : "hover:bg-[#fafaf8]",
+      ].join(" ")}
+    >
+      <div
+        className={[
+          "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border",
+          isDark
+            ? "border-white/[0.1] bg-[#1c1c20]"
+            : "border-black/[0.07] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.07)]",
+        ].join(" ")}
+      >
+        {Icon ? <Icon className="h-6 w-6" /> : <PlugIcon />}
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <h3 className={["truncate text-[14px] font-medium leading-5 sm:text-[15px]", strongClass(isDark)].join(" ")}>
+          {data.title}
+        </h3>
+        <p className={["mt-0.5 line-clamp-2 text-[13px] leading-[1.45] sm:text-[14px]", mutedClass(isDark)].join(" ")}>
+          {data.body}
+        </p>
         {service?.error && (
-          <p role="alert" className="mt-1.5 text-[12px] leading-relaxed text-red-400">
+          <p role="alert" className="mt-1 text-[12px] leading-relaxed text-red-500">
             {service.error}
           </p>
         )}
       </div>
 
-      {service?.connected ? (
-        <div ref={menuRef} className="relative shrink-0">
-          <button
-            type="button"
-            aria-label={`Options pour ${data.title}`}
-            aria-haspopup="menu"
-            aria-expanded={menuOpen || sheetOpen}
-            onClick={() => (isMobile ? setSheetOpen(true) : setMenuOpen((v) => !v))}
-            className={[
-              "flex h-9 items-center justify-center transition-[background-color,color,opacity] duration-200 motion-reduce:transition-none",
-              isConnectedRow
-                ? "gap-1.5 rounded-lg px-2 text-[13px] sm:px-2.5"
-                : "absolute right-3 top-3 z-10 w-9 rounded-lg opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100",
-              focusRingClass(isDark),
-              isDark
-                ? "text-neutral-400 hover:bg-white/[0.08] hover:text-white"
-                : "text-neutral-500 hover:bg-black/[0.055] hover:text-neutral-900",
-            ].join(" ")}
-          >
-            {isConnectedRow ? (
-              <>
-                <span className="hidden sm:inline">Gérer la connexion</span>
-                <ChevronRightIcon className="h-[18px] w-[18px]" />
-              </>
-            ) : (
-              <MoreIcon />
-            )}
-          </button>
-
-          {menuOpen && !isMobile && (
-            <div
-              role="menu"
-              className={[
-                "integ-pop absolute right-0 top-12 z-50 w-48 rounded-xl border p-1.5 shadow-[0_12px_32px_rgba(15,23,42,0.14)]",
-                isDark ? "border-white/[0.1] bg-[#1b1b1f] shadow-[0_12px_32px_rgba(0,0,0,0.45)]" : "border-black/[0.08] bg-white",
-              ].join(" ")}
-            >
-              <button
-                type="button"
-                role="menuitem"
-                disabled={service.busy}
-                onClick={() => { setMenuOpen(false); service.onReconnect(); }}
-                className={[
-                  "flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium transition-colors duration-150 disabled:opacity-40",
-                  isDark ? "text-neutral-200 hover:bg-white/[0.06]" : "text-neutral-700 hover:bg-black/[0.04]",
-                ].join(" ")}
-              >
-                <RefreshIcon />
-                Reconnecter
-              </button>
-              <div className={["my-1 h-px", isDark ? "bg-white/[0.07]" : "bg-black/[0.06]"].join(" ")} />
-              <button
-                type="button"
-                role="menuitem"                disabled={service.busy}
-                onClick={() => { setMenuOpen(false); service.onDisconnect(); }}
-                className={[
-                  "flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium transition-colors duration-150 disabled:opacity-40",
-                  isDark ? "text-rose-400 hover:bg-rose-500/[0.08]" : "text-rose-600 hover:bg-rose-500/[0.07]",
-                ].join(" ")}
-              >
-                <DisconnectIcon />
-                Déconnecter
-              </button>
-            </div>
-          )}
-
-          {sheetOpen && isMobile && (
-            <BottomSheet
-              isDark={isDark}
-              title={data.title}
-              onClose={() => setSheetOpen(false)}
-            >
-              {(close) => (
-                <div role="menu" className="flex flex-col gap-1 pt-1">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    disabled={service.busy}
-                    onClick={() => { close(); service.onReconnect(); }}
-                    className={[
-                      "flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 text-left text-[15px] font-semibold disabled:opacity-40",
-                      focusRingClass(isDark),
-                      isDark ? "text-neutral-200 active:bg-white/[0.06]" : "text-neutral-700 active:bg-black/[0.04]",
-                    ].join(" ")}
-                  >
-                    <RefreshIcon />
-                    Reconnecter
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    disabled={service.busy}
-                    onClick={() => { close(); service.onDisconnect(); }}
-                    className={[
-                      "flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 text-left text-[15px] font-semibold disabled:opacity-40",
-                      focusRingClass(isDark),
-                      isDark ? "text-rose-400 active:bg-rose-500/[0.07]" : "text-rose-600 active:bg-rose-500/[0.07]",
-                    ].join(" ")}
-                  >
-                    <DisconnectIcon />
-                    Déconnecter
-                  </button>
-                </div>
-              )}
-            </BottomSheet>
-          )}
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={handlePlusClick}
-          disabled={service?.busy || (service ? !service.ready : false) || !cardAction}
-          aria-busy={service?.busy || (service ? !service.ready : false)}
-          aria-label={
-            copied
-              ? "Adresse MCP copiée"
-              : service?.onConnect
-                ? `Connecter ${data.title}`
-                : data.kind === "mcp"
-                  ? "Copier l'adresse MCP de Stone"
-                  : `Connecter ${data.title}`
-          }
-          className={[
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-[background-color,color,opacity,transform] duration-200 disabled:cursor-default active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100",
-            isConnectedRow
-              ? ""
-              : [
-                  "absolute right-3 top-3 z-10 opacity-100",
-                  service?.busy || copied
-                    ? ""
-                    : "md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 md:disabled:opacity-0",
-                ].join(" "),
-            service?.busy || (service && !service.ready) ? "animate-pulse" : "",
-            copied ? (isDark ? "text-emerald-400" : "text-emerald-600") : "",
-            focusRingClass(isDark),
-            isDark
-              ? "text-neutral-300 hover:bg-white/[0.12] hover:text-white"
-              : "text-neutral-700 hover:bg-black/[0.09] hover:text-neutral-950",
-          ].join(" ")}
-        >
-          {copied ? (
-            <span key="check" className="integ-icon-swap flex">
-              <CheckIcon />
-            </span>
-          ) : (
-            <span key="plus" className="integ-icon-swap flex">
-              <PlusIcon />
-            </span>
-          )}
-        </button>
-      )}
-    </article>
+      <div className="shrink-0">{action}</div>
+    </li>
   );
 }
 
@@ -1181,17 +1111,42 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
     },
   };
 
-  const handleCopyMcpUrl = useCallback(async () => {
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const copiedTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
+
+  const handleCopyMcpUrl = useCallback(async (key: string) => {
     try {
       await navigator.clipboard.writeText(MCP_ENDPOINT);
-      return true;
     } catch (error) {
       console.error("Unable to copy the Stone MCP URL:", error);
-      return false;
+      return;
     }
+    setCopiedKey(key);
+    window.clearTimeout(copiedTimer.current);
+    copiedTimer.current = window.setTimeout(() => setCopiedKey(null), 1800);
   }, []);
-  const getCatalogAction = (item: IntegrationCardData) =>
-    item.kind === "mcp" ? handleCopyMcpUrl : undefined;
+
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<FilterId>("all");
+
+  const q = query.trim().toLowerCase();
+  const visible = INTEGRATIONS.filter((item) => {
+    if (q && ![item.title, item.body, item.category].some((t) => t.toLowerCase().includes(q))) return false;
+    switch (filter) {
+      case "ai": return item.category === CATEGORY_AI;
+      case "media": return item.category === CATEGORY_MEDIA;
+      case "connected": return services[item.title]?.connected === true;
+      default: return true;
+    }
+  });
+  const groups =
+    filter === "connected"
+      ? [{ label: "Connected", items: visible }]
+      : [CATEGORY_AI, CATEGORY_MEDIA]
+          .map((label) => ({ label, items: visible.filter((i) => i.category === label) }))
+          .filter((g) => g.items.length > 0);
+  const showMcpPanel = !q && (filter === "all" || filter === "ai");
 
   const PageContainer = embedded ? "div" : "main";
 
@@ -1245,116 +1200,232 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                   ].join(" "),
             ].join(" ")}
           >
-            <section
-              aria-hidden="true"
-              style={{ "--i": 0 } as React.CSSProperties}
-              onPointerMove={trackPointer}
-              className={[
-                "integ-rise integ-banner group/banner relative mb-7 h-[132px] overflow-hidden rounded-2xl border sm:mb-8 sm:h-[156px]",
-                isDark
-                  ? "border-white/[0.08] bg-gradient-to-b from-[#2a3f66] to-[#1c2b46] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-                  : "border-[#c9d8f3] bg-gradient-to-b from-[#a9c0f3] to-[#dbe8fb] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_1px_2px_rgba(15,23,42,0.05)]",
-              ].join(" ")}
-            >
-              <div
-                className={[
-                  "pointer-events-none absolute inset-0 bg-[size:28px_28px]",
-                  isDark
-                    ? "bg-[linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)]"
-                    : "bg-[linear-gradient(rgba(255,255,255,0.35)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.35)_1px,transparent_1px)]",
-                ].join(" ")}
-              />
-              <div
-                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 ease-out group-hover/banner:opacity-100 motion-reduce:hidden"
-                style={{
-                  background: isDark
-                    ? "radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.12), transparent 70%)"
-                    : "radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.6), transparent 70%)",
-                }}
-              />
-              <div className="relative flex h-full flex-col justify-center gap-3 overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)]">
-                {[
-                  ["Canva", "Dropbox", "Google Drive", "Gemini", "Claude", "Perplexity", "Grok", "ChatGPT", "Google Photos"],
-                  ["ChatGPT", "Claude", "Canva", "Google Photos", "Dropbox", "Gemini", "Google Drive", "Grok", "Perplexity"],
-                ].map((row, rowIndex) => (
-                  <div
-                    key={rowIndex}
-                    data-reverse={rowIndex === 1}
-                    className="integ-marquee flex w-max items-center"
-                    style={{ animationDelay: rowIndex === 1 ? "-18s" : "0s" }}
+            <div className={["w-full max-w-[880px]", embedded ? "" : "mx-auto"].join(" ")}>
+              <header
+                style={{ "--i": 0 } as React.CSSProperties}
+                className="integ-rise flex min-w-0 items-start justify-between gap-4"
+              >
+                <div className="min-w-0">
+                  <h1 className={["text-[22px] font-semibold tracking-[-0.025em]", strongClass(isDark)].join(" ")}>
+                    Integrations
+                  </h1>
+                  <p className={["mt-1.5 max-w-[560px] text-[14px] leading-6", mutedClass(isDark)].join(" ")}>
+                    Connect the tools you already use to create and import content into Stone.
+                  </p>
+                </div>
+                {!embedded && (
+                  <button
+                    type="button"
+                    aria-label={saved ? "Remove from favorites" : "Add to favorites"}
+                    aria-pressed={saved}
+                    title={saved ? "Remove from favorites" : "Add to favorites"}
+                    onClick={() => toggleFavorite(PAGE_ROUTE)}
+                    className={[
+                      "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 motion-reduce:transition-none",
+                      focusRingClass(isDark),
+                      mutedClass(isDark),
+                      isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.04]",
+                    ].join(" ")}
                   >
-                    {[0, 1].map((copy) => (
-                      <div
-                        key={copy}
-                        className="flex shrink-0 items-center gap-3 pr-3 sm:gap-[18px] sm:pr-[18px]"
-                      >
-                        {row.map((name) => {
-                          const Icon = ICONS[name];
-                          return (
-                            <div
-                              key={`${name}-${rowIndex}-${copy}`}
-                              className={[
-                                "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-[0_2px_6px_rgba(15,23,42,0.1)] transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-110 hover:shadow-[0_10px_20px_rgba(15,23,42,0.18)] motion-reduce:transition-none sm:h-[46px] sm:w-[46px]",
-                                isDark ? "border-white/20 bg-white/[0.92]" : "border-white/90 bg-white/95",
-                              ].join(" ")}
-                            >
-                              {Icon && <Icon className="h-6 w-6 sm:h-7 sm:w-7" />}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </section>
+                    <BookmarkIcon className="h-[18px] w-[18px]" filled={saved} />
+                  </button>
+                )}
+              </header>
 
-            <header
-              style={{ "--i": 1 } as React.CSSProperties}
-              className="integ-rise flex min-w-0 items-start justify-between gap-4"
-            >
-              <div className="min-w-0">
-                <h1 className={["text-[16px] font-medium tracking-[-0.01em]", strongClass(isDark)].join(" ")}>
-                  Browse integrations
-                </h1>
-                <p className={["mt-1.5 max-w-[640px] text-[14px] leading-[1.55]", mutedClass(isDark)].join(" ")}>
-                  Connect the tools you use to create and import content into Stone.
-                  <br className="hidden sm:block" /> Your connected apps will appear here.
-                </p>
-              </div>
-              {!embedded && (
-                <button
-                  type="button"
-                  aria-label={saved ? "Remove from favorites" : "Add to favorites"}
-                  aria-pressed={saved}
-                  title={saved ? "Remove from favorites" : "Add to favorites"}
-                  onClick={() => toggleFavorite(PAGE_ROUTE)}
+              <div
+                style={{ "--i": 1 } as React.CSSProperties}
+                className="integ-rise mt-6 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div
+                  role="group"
+                  aria-label="Filter integrations"
                   className={[
-                    "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 motion-reduce:transition-none",
-                    focusRingClass(isDark),
-                    mutedClass(isDark),
-                    isDark ? "hover:bg-white/[0.06]" : "hover:bg-black/[0.04]",
+                    "flex w-full gap-1 overflow-x-auto rounded-xl border p-1 [scrollbar-width:none] sm:w-auto [&::-webkit-scrollbar]:hidden",
+                    isDark ? "border-white/[0.08] bg-white/[0.03]" : "border-black/[0.06] bg-[#f6f4f0]",
                   ].join(" ")}
                 >
-                  <BookmarkIcon className="h-[18px] w-[18px]" filled={saved} />
-                </button>
-              )}
-            </header>
+                  {FILTERS.map((f) => {
+                    const active = filter === f.id;
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setFilter(f.id)}
+                        className={[
+                          "h-8 shrink-0 rounded-lg px-3 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-200 motion-reduce:transition-none",
+                          focusRingClass(isDark),
+                          active
+                            ? isDark
+                              ? "bg-white/[0.1] text-white"
+                              : "bg-white text-neutral-900 shadow-[0_1px_3px_rgba(15,23,42,0.1)]"
+                            : isDark
+                              ? "text-neutral-400 hover:text-neutral-100"
+                              : "text-neutral-500 hover:text-neutral-900",
+                        ].join(" ")}
+                      >
+                        {f.label}
+                      </button>
+                    );
+                  })}
+                </div>
 
-            <section className="mt-5 sm:mt-6">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-                {INTEGRATIONS.map((card, index) => (
-                  <IntegrationCard
-                    key={card.title}
-                    index={index}
-                    data={card}
-                    isDark={isDark}
-                    service={services[card.title]}
-                    onAction={getCatalogAction(card)}
+                <label
+                  className={[
+                    "flex h-10 w-full items-center gap-2.5 rounded-xl border px-3 transition-[border-color,box-shadow] duration-200 focus-within:ring-2 sm:w-[240px] motion-reduce:transition-none",
+                    isDark
+                      ? "border-white/[0.1] bg-white/[0.03] text-neutral-400 focus-within:border-white/[0.2] focus-within:ring-white/10"
+                      : "border-black/[0.09] bg-white text-neutral-400 shadow-[0_1px_2px_rgba(15,23,42,0.04)] focus-within:border-black/[0.2] focus-within:ring-black/[0.06]",
+                  ].join(" ")}
+                >
+                  <SearchIcon />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search integrations"
+                    aria-label="Search integrations"
+                    className={[
+                      "min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-neutral-400 [&::-webkit-search-cancel-button]:appearance-none",
+                      strongClass(isDark),
+                    ].join(" ")}
                   />
-                ))}
+                </label>
               </div>
-            </section>
+
+              {showMcpPanel && (
+                <section
+                  aria-label="Stone MCP server"
+                  style={{ "--i": 2 } as React.CSSProperties}
+                  className={[
+                    "integ-rise mt-5 flex min-w-0 flex-col gap-4 rounded-2xl border p-4 sm:p-5",
+                    isDark
+                      ? "border-white/[0.08] bg-white/[0.03]"
+                      : "border-black/[0.07] bg-[#f6f4f0] shadow-[0_1px_2px_rgba(15,23,42,0.03)]",
+                  ].join(" ")}
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="flex shrink-0 -space-x-2">
+                      {["ChatGPT", "Claude", "Gemini"].map((name) => {
+                        const Icon = ICONS[name];
+                        return (
+                          <span
+                            key={name}
+                            className={[
+                              "flex h-9 w-9 items-center justify-center rounded-full border-2",
+                              isDark ? "border-[#17171a] bg-[#26262b]" : "border-[#f6f4f0] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.12)]",
+                            ].join(" ")}
+                          >
+                            {Icon && <Icon className="h-[18px] w-[18px]" />}
+                          </span>
+                        );
+                      })}
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className={["text-[14px] font-medium sm:text-[15px]", strongClass(isDark)].join(" ")}>
+                        One URL for every AI assistant
+                      </h2>
+                      <p className={["text-[13px] leading-[1.45] sm:text-[14px]", mutedClass(isDark)].join(" ")}>
+                        Paste Stone's MCP address in your assistant's connector settings.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div
+                    className={[
+                      "flex min-w-0 items-center gap-2 rounded-xl border p-1.5 pl-3.5",
+                      isDark ? "border-white/[0.1] bg-black/30" : "border-black/[0.08] bg-white",
+                    ].join(" ")}
+                  >
+                    <code className={["min-w-0 flex-1 truncate font-mono text-[13px]", isDark ? "text-neutral-300" : "text-neutral-700"].join(" ")}>
+                      {MCP_ENDPOINT}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyMcpUrl("panel")}
+                      aria-label={copiedKey === "panel" ? "MCP address copied" : "Copy Stone's MCP address"}
+                      className={outlineButtonClass(isDark)}
+                    >
+                      <span key={copiedKey === "panel" ? "done" : "idle"} className="integ-fade inline-flex items-center gap-2">
+                        {copiedKey === "panel" ? (
+                          <>
+                            <CheckIcon className="h-4 w-4 text-emerald-500" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <CopyIcon />
+                            Copy
+                          </>
+                        )}
+                      </span>
+                    </button>
+                  </div>
+                </section>
+              )}
+
+              {groups.length === 0 ? (
+                <div
+                  className={[
+                    "integ-rise mt-8 rounded-2xl border border-dashed px-6 py-14 text-center",
+                    isDark ? "border-white/[0.12]" : "border-black/[0.12]",
+                  ].join(" ")}
+                >
+                  <p className={["text-[15px] font-medium", strongClass(isDark)].join(" ")}>
+                    {q ? `No integration matches “${query.trim()}”` : "No connected apps yet"}
+                  </p>
+                  <p className={["mt-1 text-[14px]", mutedClass(isDark)].join(" ")}>
+                    {q ? "Try another name or clear the filter." : "Connect an app from the list and it will show up here."}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => { setQuery(""); setFilter("all"); }}
+                    className={[outlineButtonClass(isDark), "mt-5"].join(" ")}
+                  >
+                    Show all integrations
+                  </button>
+                </div>
+              ) : (
+                (() => {
+                  let rowIndex = 0;
+                  return groups.map((group) => (
+                    <section key={group.label} className="mt-8" aria-label={group.label}>
+                      <h2 className={["mb-3 flex items-center gap-2 text-[13px] font-medium", mutedClass(isDark)].join(" ")}>
+                        {group.label}
+                        <span
+                          className={[
+                            "rounded-md px-1.5 py-0.5 text-[11px] tabular-nums",
+                            isDark ? "bg-white/[0.07] text-neutral-400" : "bg-black/[0.05] text-neutral-500",
+                          ].join(" ")}
+                        >
+                          {group.items.length}
+                        </span>
+                      </h2>
+                      <ul
+                        className={[
+                          "divide-y overflow-hidden rounded-2xl border",
+                          isDark
+                            ? "divide-white/[0.07] border-white/[0.09] bg-[#131316]"
+                            : "divide-black/[0.06] border-black/[0.08] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)]",
+                        ].join(" ")}
+                      >
+                        {group.items.map((item) => (
+                          <IntegrationRow
+                            key={item.title}
+                            data={item}
+                            isDark={isDark}
+                            service={services[item.title]}
+                            index={rowIndex++}
+                            copied={copiedKey === item.title}
+                            onCopy={() => handleCopyMcpUrl(item.title)}
+                          />
+                        ))}
+                      </ul>
+                    </section>
+                  ));
+                })()
+              )}
+            </div>
           </div>
         </div>
       </div>
