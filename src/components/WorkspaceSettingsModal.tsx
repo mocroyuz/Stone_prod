@@ -32,7 +32,7 @@ type Props = {
 
 const COPY = {
   fr: {
-    title: "Paramètres de collaboration",
+    title: "Paramètres de l’espace de travail",
     description: "Gérez votre espace et les accès de votre équipe.",
     workspace: "Espace de travail",
     name: "Nom de l’équipe",
@@ -46,9 +46,9 @@ const COPY = {
     photoFailed: "Impossible de modifier la photo.",
     members: "Membres et permissions",
     removeMember: "Retirer",
-    removeMemberConfirm: (name: string) => `Retirer ${name} de ce workspace ?`,
+    removeMemberConfirm: (name: string) => `Retirer ${name} de cet espace de travail ?`,
     transferOwnership: "Transférer la propriété",
-    transferOwnershipConfirm: (name: string) => `Transférer la propriété de ce workspace à ${name} ? Tu deviendras Admin.`,
+    transferOwnershipConfirm: (name: string) => `Transférer la propriété de cet espace de travail à ${name} ? Tu deviendras administrateur.`,
     inviteMembers: "Inviter des membres",
     memberCount: (count: number) => `${count} membre${count > 1 ? "s" : ""}`,
     owner: "Propriétaire",
@@ -390,7 +390,7 @@ export default function WorkspaceSettingsModal({
                           canAssignAdmin={canAssignAdmin}
                           isDark={isDark}
                           lang={lang}
-                          ariaLabel={`Role of ${member.name}`}
+                          ariaLabel={lang === "fr" ? `Rôle de ${member.name}` : `Role of ${member.name}`}
                           disabled={locked}
                           busy={busyMemberId === member.id}
                           onChange={(nextRole) => changeRole(member, nextRole)}
