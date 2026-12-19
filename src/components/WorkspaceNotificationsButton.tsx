@@ -77,16 +77,6 @@ function notificationDetails(item: WorkspaceNotification, lang: Lang): Notificat
   };
 }
 
-function timestampLabel(value: string, lang: Lang): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString(lang === "fr" ? "fr-FR" : "en-GB", {
-    weekday: "long",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 function timeAgoLabel(value: string, lang: Lang): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
@@ -124,7 +114,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
   const copy = lang === "fr"
     ? {
         title: "Notifications",
-        allTitle: "Toutes les notifications",
+        allTitle: "Notifications",
         empty: "Aucune notification.",
         allRead: "Tout marquer comme lu",
         viewMore: "Voir plus",
@@ -139,7 +129,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
       }
     : {
         title: "Notifications",
-        allTitle: "All notifications",
+        allTitle: "Notifications",
         empty: "No notifications.",
         allRead: "Mark all as read",
         viewMore: "View more",
@@ -276,7 +266,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
     const details = notificationDetails(item, lang);
     const initials = (item.actor_name || (lang === "fr" ? "Membre" : "Member"))
       .trim()
-      .split(/\\s+/)
+      .split(/\s+/)
       .slice(0, 2)
       .map((part) => part.charAt(0))
       .join("")
@@ -289,16 +279,16 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
         onClick={() => void openNotification(item)}
         className={[
           "w-full text-left transition-colors",
-          compact ? "py-3 first:pt-0 last:pb-0" : "py-4 first:pt-0 last:pb-0",
+          compact ? "py-2.5 first:pt-0 last:pb-0" : "py-3.5 first:pt-0 last:pb-0",
           isDark ? "hover:bg-white/[0.025]" : "hover:bg-black/[0.015]",
         ].join(" ")}
       >
         <span className="flex items-start gap-3">
-          <span className={`grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full border ${isDark ? "border-white/[0.08] bg-white/[0.07]" : "border-black/[0.06] bg-black/[0.035]"}`}>
+          <span className={`grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full ${isDark ? "bg-white/[0.06]" : "bg-black/[0.035]"}`}>
             {item.actor_avatar_url ? (
               <img src={item.actor_avatar_url} alt="" className="h-full w-full object-cover" />
             ) : (
-              <span className={`text-[13px] font-semibold tracking-wide ${isDark ? "text-neutral-300" : "text-neutral-600"}`}>
+              <span className={`text-[11px] font-semibold tracking-wide ${isDark ? "text-neutral-300" : "text-neutral-600"}`}>
                 {initials}
               </span>
             )}
@@ -306,7 +296,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
 
           <span className="min-w-0 flex-1">
             <span className="flex items-start justify-between gap-2">
-              <span className="min-w-0 text-[13px] leading-[1.55]">
+              <span className="min-w-0 text-[12px] leading-[1.5]">
                 {details.actor && <span className="font-semibold">{details.actor}</span>}
                 {details.actor && " "}
                 <span className={isDark ? "text-neutral-400" : "text-neutral-500"}>{details.action}</span>
@@ -320,8 +310,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
               {!item.read_at && <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />}
             </span>
 
-            <span className={`mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[10px] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
-              <time>{timestampLabel(item.created_at, lang)}</time>
+            <span className={`mt-1 block text-[10px] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
               <time className="tabular-nums">{timeAgoLabel(item.created_at, lang)}</time>
             </span>
           </span>
@@ -432,7 +421,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
 
       {allOpen && typeof document !== "undefined" && createPortal(
         <div
-          className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/55 px-4 py-6 backdrop-blur-sm"
+          className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/45 px-3 py-4 backdrop-blur-[2px]"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setAllOpen(false);
           }}
@@ -442,20 +431,17 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
             aria-modal="true"
             aria-labelledby="stone-notifications-modal-title"
             className={[
-              "flex max-h-[min(760px,86dvh)] w-full max-w-[520px] flex-col gap-6 overflow-hidden rounded-[18px] border p-4 shadow-none md:p-8",
+              "flex max-h-[min(720px,88dvh)] w-full max-w-[460px] flex-col gap-4 overflow-hidden rounded-2xl border p-5 shadow-none",
               isDark
                 ? "border-white/10 bg-[#151517] text-neutral-100"
                 : "border-black/[0.08] bg-white text-neutral-900",
             ].join(" ")}
           >
-            <header className="flex shrink-0 items-center justify-between gap-3 pb-5 pt-1">
+            <header className="flex shrink-0 items-center justify-between gap-3 pb-2">
               <div className="min-w-0">
                 <h2 id="stone-notifications-modal-title" className="text-base font-semibold leading-none tracking-[-0.006em]">
                   {copy.allTitle}
                 </h2>
-                <p className={`mt-1.5 text-[11px] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
-                  {notifications.length} {copy.total} · {copy.unreadCount(unreadCount)}
-                </p>
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 <button
@@ -480,7 +466,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
                 </button>
               </div>
             </header>
-            <div className={`flex shrink-0 items-center gap-1.5 border-b pb-4 ${isDark ? "border-white/[0.07]" : "border-black/[0.06]"}`}>
+            <div className={`flex shrink-0 items-center gap-5 border-b ${isDark ? "border-white/[0.07]" : "border-black/[0.06]"}`}>
               {([
                 { key: "all", label: copy.all, count: notifications.length },
                 { key: "activity", label: copy.activity, count: activityCount },
@@ -492,16 +478,13 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
                   onClick={() => setFilter(tab.key)}
                   aria-pressed={filter === tab.key}
                   className={[
-                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium transition-colors",
+                    "inline-flex items-center gap-1.5 border-b-2 border-transparent px-0 py-2.5 text-[11px] font-medium transition-colors",
                     filter === tab.key
-                      ? isDark ? "bg-white/[0.1] text-white" : "bg-black/[0.055] text-neutral-900"
-                      : isDark ? "text-neutral-400 hover:bg-white/[0.05]" : "text-neutral-500 hover:bg-black/[0.035]",
+                      ? isDark ? "border-white text-white" : "border-neutral-900 text-neutral-900"
+                      : isDark ? "text-neutral-500 hover:text-neutral-300" : "text-neutral-400 hover:text-neutral-700",
                   ].join(" ")}
                 >
                   {tab.label}
-                  <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10px] ${filter === tab.key ? (isDark ? "bg-white/[0.12]" : "bg-black/[0.07]") : (isDark ? "bg-white/[0.06]" : "bg-black/[0.04]")}`}>
-                    {tab.count}
-                  </span>
                 </button>
               ))}
             </div>
@@ -515,10 +498,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
                 </div>
               ) : visibleNotifications.length === 0 ? (
                 <div className="flex flex-col items-center justify-center px-4 py-14 text-center">
-                  <span className={`mb-3 grid h-12 w-12 place-items-center rounded-2xl ${isDark ? "bg-white/[0.06] text-neutral-500" : "bg-black/[0.04] text-neutral-400"}`}>
-                    <Bell className="h-5 w-5" />
-                  </span>
-                  <p className={`text-[13px] font-medium ${isDark ? "text-neutral-300" : "text-neutral-700"}`}>
+                                    <p className={`text-[12px] font-medium ${isDark ? "text-neutral-300" : "text-neutral-700"}`}>
                     {loading ? (lang === "fr" ? "Chargement…" : "Loading…") : filter === "mentions" ? (lang === "fr" ? "Aucune mention" : "No mentions") : filter === "activity" ? (lang === "fr" ? "Aucune activité" : "No activity") : copy.empty}
                   </p>
                   <p className={`mt-1 text-[11px] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
@@ -526,7 +506,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
                   </p>
                 </div>
               ) : (
-                <div className={`flex flex-col divide-y divide-dashed ${isDark ? "divide-white/[0.1]" : "divide-black/[0.09]"}`}>
+                <div className={`flex flex-col divide-y ${isDark ? "divide-white/[0.06]" : "divide-black/[0.06]"}`}>
                   {renderNotificationItems(visibleNotifications)}
                 </div>
               )}
