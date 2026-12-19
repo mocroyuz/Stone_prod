@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
+import { Icon as IconifyIcon } from "@iconify/react";
 import { useDialog } from "../hooks/useDialog";
 import { createPortal } from "react-dom";
 import { useTheme } from "../hooks/useTheme";
@@ -27,7 +28,22 @@ import {
   GmailIcon,
   GoogleCalendarIcon,
   CanvaIcon,
+  InstagramIcon,
+  FacebookIcon,
+  TikTokIcon,
+  YouTubeIcon,
+  PinterestIcon,
+  ThreadsIcon,
+  LinkedInIcon,
+  BlueskyIcon,
+  XIcon,
+  MastodonIcon,
+  SlackIcon,
+  MicrosoftIcon,
+  FigmaIcon,
+  MCPIcon,
 } from "../components/IntegrationIcons";
+import { navigateToSettingsSection } from "../utils/settingsNavigation";
 import {
   getCanvaAuthUrl,
   getCanvaStatus,
@@ -401,29 +417,69 @@ function GooglePhotosIcon({ className }: { className?: string }) {
    DATA
 ============================================================ */
 
+type IntegrationKind = "native" | "channels" | "mcp" | "coming";
+
 type IntegrationCardData = {
   title: string;
-  meta?: string;
   body: string;
-  progress: number;
+  category: string;
+  kind: IntegrationKind;
 };
 
+const INTEGRATION_CATEGORIES = [
+  "Réseaux sociaux",
+  "IA & assistants",
+  "Création & médias",
+  "Analytics & commerce",
+  "Productivité & équipe",
+  "Automatisation & contenu",
+] as const;
+
 const INTEGRATIONS: IntegrationCardData[] = [
-  { title: "Zapier", meta: "Automatisation", body: "Automate workflows with Zapier", progress: 70 },
-  { title: "Claude", meta: "IA", body: "Manage your content from Claude and Claude Code", progress: 85 },
-  { title: "ChatGPT", meta: "IA", body: "Manage your content from ChatGPT and Codex", progress: 75 },
-  { title: "Grok", meta: "IA", body: "Use Grok alongside your Stone workspace", progress: 70 },
-  { title: "Perplexity", meta: "IA", body: "Research and explore ideas with Perplexity", progress: 70 },
-  { title: "Notion", meta: "Documentation", body: "Manage your content from Notion custom agents", progress: 60 },
-  { title: "Google", meta: "Productivité", body: "Connect Google services and tools", progress: 65 },
-  { title: "n8n", meta: "Automatisation", body: "Workflow automation with n8n", progress: 60 },
-  { title: "Raycast", meta: "Productivité", body: "Quick actions from your menu bar", progress: 70 },
-  { title: "Dropbox", meta: "Stockage", body: "Connect and manage files from your Dropbox account", progress: 50 },
-  { title: "Canva", meta: "Design", body: "Create and manage your designs from Canva", progress: 55 },
-  { title: "Google Drive", meta: "Stockage", body: "Sync and manage your files from Google Drive", progress: 75 },
-  { title: "Google Photos", meta: "Photos", body: "Import photos and videos from Google Photos", progress: 55 },
-  { title: "Gmail", meta: "Email", body: "Manage your emails and automate responses", progress: 80 },
-  { title: "Google Calendar", meta: "Planning", body: "Sync your calendar and automate scheduling", progress: 65 },
+  { title: "Instagram", category: "Réseaux sociaux", kind: "channels", body: "Publiez et gérez votre présence Instagram depuis vos canaux Stone." },
+  { title: "Facebook Pages", category: "Réseaux sociaux", kind: "channels", body: "Centralisez les publications et la gestion de vos Pages Facebook." },
+  { title: "TikTok", category: "Réseaux sociaux", kind: "channels", body: "Préparez vos vidéos, suivez leur statut et gérez votre compte TikTok." },
+  { title: "YouTube", category: "Réseaux sociaux", kind: "channels", body: "Pilotez vos vidéos, Shorts et performances YouTube." },
+  { title: "Pinterest", category: "Réseaux sociaux", kind: "channels", body: "Organisez vos Pins, tableaux et performances Pinterest." },
+  { title: "Threads", category: "Réseaux sociaux", kind: "channels", body: "Publiez, suivez les conversations et développez votre présence Threads." },
+  { title: "LinkedIn", category: "Réseaux sociaux", kind: "channels", body: "Gérez vos publications et votre présence professionnelle." },
+  { title: "Bluesky", category: "Réseaux sociaux", kind: "channels", body: "Publiez et suivez votre activité sur le réseau décentralisé." },
+  { title: "X", category: "Réseaux sociaux", kind: "channels", body: "Centralisez vos publications et interactions sur X." },
+  { title: "Mastodon", category: "Réseaux sociaux", kind: "channels", body: "Gérez votre présence sur les différentes instances Mastodon." },
+  { title: "ChatGPT", category: "IA & assistants", kind: "mcp", body: "Accédez à vos workspaces Stone depuis un assistant compatible MCP." },
+  { title: "Claude", category: "IA & assistants", kind: "mcp", body: "Analysez vos contenus et pilotez Stone depuis Claude via MCP." },
+  { title: "Gemini", category: "IA & assistants", kind: "mcp", body: "Connectez votre environnement Stone à votre assistant IA compatible." },
+  { title: "Perplexity", category: "IA & assistants", kind: "mcp", body: "Reliez la recherche et les workflows de contenu à Stone." },
+  { title: "Grok", category: "IA & assistants", kind: "mcp", body: "Utilisez un assistant compatible pour consulter et organiser Stone." },
+  { title: "Canva", category: "Création & médias", kind: "native", body: "Importez vos designs Canva directement dans vos publications." },
+  { title: "Google Drive", category: "Création & médias", kind: "native", body: "Retrouvez vos fichiers et médias Drive dans votre bibliothèque." },
+  { title: "Google Photos", category: "Création & médias", kind: "native", body: "Importez vos photos et vidéos depuis votre photothèque Google." },
+  { title: "Dropbox", category: "Création & médias", kind: "native", body: "Accédez à vos médias Dropbox sans quitter Stone." },
+  { title: "Adobe Express", category: "Création & médias", kind: "coming", body: "Retrouvez vos créations Adobe Express dans votre calendrier éditorial." },
+  { title: "OneDrive", category: "Création & médias", kind: "coming", body: "Synchronisez les fichiers de votre espace Microsoft." },
+  { title: "SharePoint", category: "Création & médias", kind: "coming", body: "Partagez les bibliothèques et médias de votre organisation." },
+  { title: "Figma", category: "Création & médias", kind: "coming", body: "Récupérez les visuels et ressources de vos projets design." },
+  { title: "Google Analytics 4", category: "Analytics & commerce", kind: "coming", body: "Reliez les publications aux visites et conversions de votre site." },
+  { title: "Shopify", category: "Analytics & commerce", kind: "coming", body: "Mesurez les ventes et campagnes liées à vos contenus sociaux." },
+  { title: "WooCommerce", category: "Analytics & commerce", kind: "coming", body: "Suivez les conversions de votre boutique WordPress." },
+  { title: "Bitly", category: "Analytics & commerce", kind: "coming", body: "Suivez les clics et performances des liens partagés." },
+  { title: "HubSpot", category: "Analytics & commerce", kind: "coming", body: "Reliez vos contenus aux leads et au parcours client." },
+  { title: "Meta Ads", category: "Analytics & commerce", kind: "coming", body: "Rapprochez les résultats organiques et publicitaires Meta." },
+  { title: "TikTok Ads", category: "Analytics & commerce", kind: "coming", body: "Comparez les performances organiques et sponsorisées TikTok." },
+  { title: "LinkedIn Campaign Manager", category: "Analytics & commerce", kind: "coming", body: "Suivez les résultats de vos campagnes LinkedIn." },
+  { title: "Notion", category: "Productivité & équipe", kind: "coming", body: "Transformez vos pages et calendriers éditoriaux en idées Stone." },
+  { title: "Slack", category: "Productivité & équipe", kind: "coming", body: "Recevez les alertes, validations et rapports dans vos canaux d'équipe." },
+  { title: "Microsoft Teams", category: "Productivité & équipe", kind: "coming", body: "Partagez les notifications et validations avec vos collaborateurs." },
+  { title: "Google Calendar", category: "Productivité & équipe", kind: "coming", body: "Synchronisez votre calendrier éditorial avec vos rendez-vous." },
+  { title: "Outlook Calendar", category: "Productivité & équipe", kind: "coming", body: "Retrouvez votre planning Stone dans Microsoft 365." },
+  { title: "Zapier", category: "Automatisation & contenu", kind: "coming", body: "Déclenchez des automatisations Stone dans des milliers d'applications." },
+  { title: "Make", category: "Automatisation & contenu", kind: "coming", body: "Construisez des scénarios visuels entre Stone et vos outils." },
+  { title: "n8n", category: "Automatisation & contenu", kind: "coming", body: "Orchestrez des workflows avancés avec vos propres automatisations." },
+  { title: "WordPress", category: "Automatisation & contenu", kind: "coming", body: "Transformez vos nouveaux articles en contenus sociaux." },
+  { title: "RSS", category: "Automatisation & contenu", kind: "coming", body: "Surveillez vos flux et détectez automatiquement les nouveaux articles." },
+  { title: "Mailchimp", category: "Automatisation & contenu", kind: "coming", body: "Coordonnez vos publications sociales et newsletters." },
+  { title: "Brevo", category: "Automatisation & contenu", kind: "coming", body: "Reliez vos campagnes sociales à vos campagnes email." },
+  { title: "API & Webhooks", category: "Automatisation & contenu", kind: "coming", body: "Connectez vos propres outils et déclenchez des événements Stone." },
 ];
 
 const ICONS: Record<string, (props: { className?: string }) => ReactElement | null> = {
@@ -435,16 +491,50 @@ const ICONS: Record<string, (props: { className?: string }) => ReactElement | nu
   Notion: NotionIcon,
   Google: GoogleIcon,
   n8n: N8nIcon,
-  Raycast: RaycastIcon,
   Dropbox: DropboxIcon,
   Canva: CanvaIcon,
   "Google Drive": GoogleDriveIcon,
   "Google Photos": GooglePhotosIcon,
-  Gmail: GmailIcon,
   "Google Calendar": GoogleCalendarIcon,
+  Instagram: InstagramIcon,
+  "Facebook Pages": FacebookIcon,
+  "Meta Ads": FacebookIcon,
+  TikTok: TikTokIcon,
+  "TikTok Ads": TikTokIcon,
+  YouTube: YouTubeIcon,
+  Pinterest: PinterestIcon,
+  Threads: ThreadsIcon,
+  LinkedIn: LinkedInIcon,
+  "LinkedIn Campaign Manager": LinkedInIcon,
+  Bluesky: BlueskyIcon,
+  X: XIcon,
+  Mastodon: MastodonIcon,
+  Slack: SlackIcon,
+  "Microsoft Teams": MicrosoftIcon,
+  Figma: FigmaIcon,
+  Gemini: GoogleIcon,
+  "API & Webhooks": MCPIcon,
+};
+
+const ICONIFY_ICONS: Record<string, string> = {
+  "Adobe Express": "logos:adobe-express",
+  OneDrive: "logos:microsoft-onedrive",
+  SharePoint: "logos:microsoft-sharepoint",
+  "Google Analytics 4": "logos:google-analytics",
+  Shopify: "logos:shopify",
+  WooCommerce: "logos:woocommerce-icon",
+  Bitly: "logos:bitly",
+  HubSpot: "logos:hubspot",
+  "Outlook Calendar": "logos:microsoft-outlook",
+  Make: "simple-icons:make",
+  WordPress: "logos:wordpress-icon",
+  RSS: "lucide:rss",
+  Mailchimp: "logos:mailchimp",
+  Brevo: "simple-icons:brevo",
 };
 
 type View = "connected" | "catalog";
+const MCP_ENDPOINT = "https://stone-mcp.onrender.com/mcp";
 
 /** Nombre de services dont l'état de connexion est vérifié au chargement. */
 const STATUS_CHECK_COUNT = 4;
