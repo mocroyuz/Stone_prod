@@ -923,7 +923,9 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       const url = await getCanvaAuthUrl();
       redirecting = true;
       window.location.assign(url);
-    } catch (error) {      setCanvaError(
+    } catch (error) {
+      console.error("[Stone] Integration Canva action failed:", error);
+      setCanvaError(
         lang === "fr" ? "Impossible de reconnecter Canva. Réessayez." : "Could not reconnect Canva. Please try again."
       );
     } finally {
@@ -941,6 +943,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       await disconnectCanva();
       setCanvaConnected(false);
     } catch (error) {
+      console.error("[Stone] Integration Canva action failed:", error);
       setCanvaError(
         lang === "fr" ? "Impossible de déconnecter Canva. Réessayez." : "Could not disconnect Canva. Please try again."
       );
@@ -959,6 +962,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       await disconnectDropbox();
       setDropboxConnected(false);
     } catch (error) {
+      console.error("[Stone] Integration Dropbox action failed:", error);
       setDropboxError(
         lang === "fr" ? "Impossible de déconnecter Dropbox. Réessayez." : "Could not disconnect Dropbox. Please try again."
       );
@@ -991,6 +995,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
 
       window.location.assign(authUrl.toString());
     } catch (error) {
+      console.error("[Stone] Integration Dropbox action failed:", error);
       setDropboxError(
         lang === "fr" ? "Impossible de démarrer la connexion Dropbox. Réessayez." : "Could not start the Dropbox connection. Please try again."
       );
@@ -1008,6 +1013,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       await disconnectGoogleDrive();
       setGdriveConnected(false);
     } catch (error) {
+      console.error("[Stone] Integration Gdrive action failed:", error);
       setGdriveError(
         lang === "fr" ? "Impossible de déconnecter Google Drive. Réessayez." : "Could not disconnect Google Drive. Please try again."
       );
@@ -1035,6 +1041,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
 
       window.location.assign(authUrl.toString());
     } catch (error) {
+      console.error("[Stone] Integration Gdrive action failed:", error);
       setGdriveError(
         lang === "fr" ? "Impossible de démarrer la connexion Google Drive. Réessayez." : "Could not start the Google Drive connection. Please try again."
       );
@@ -1052,6 +1059,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       await disconnectGooglePhotos();
       setGphotosConnected(false);
     } catch (error) {
+      console.error("[Stone] Integration Gphotos action failed:", error);
       setGphotosError(
         lang === "fr" ? "Impossible de déconnecter Google Photos. Réessayez." : "Could not disconnect Google Photos. Please try again."
       );
@@ -1079,6 +1087,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
 
       window.location.assign(authUrl.toString());
     } catch (error) {
+      console.error("[Stone] Integration Gphotos action failed:", error);
       setGphotosError(
         lang === "fr" ? "Impossible de démarrer la connexion Google Photos. Réessayez." : "Could not start the Google Photos connection. Please try again."
       );
