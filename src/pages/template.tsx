@@ -10,6 +10,7 @@ import DashboardSidebar, {
   useSidebarOffset,
 } from "../components/DashboardSidebar";
 import { useTheme } from "../hooks/useTheme";
+import { useLanguage } from "../hooks/useLanguage";
 
 import NewPostModal, {
   type NewPostPayload,
@@ -159,6 +160,25 @@ const CASE_STUDIES: FeaturedTemplate[] = [
   },
 ];
 
+const FEATURED_FR: FeaturedTemplate[] = [
+  { id: "f1", emoji: "📊", name: "Présentez une expérience menée sur une semaine", description: "Racontez une expérience d’une semaine que vous avez réellement menée, ses difficultés et ce qui a changé à la fin." },
+  { id: "f2", emoji: "🟥", name: "Décrivez une règle que vous avez enfreinte", description: "Partagez une bonne pratique ou une idée reçue qui ne vous convenait plus, et expliquez ce que vous faites maintenant." },
+  { id: "f3", emoji: "💸", name: "Racontez l’évolution de vos tarifs", description: "Expliquez comment vous fixiez vos prix auparavant, ce que cela impliquait et comment vous les définissez aujourd’hui." },
+];
+const TIPS_FR: FeaturedTemplate[] = [
+  { id: "tip1", emoji: "💬", name: "La réponse complète à une question fréquente", description: "Quelle question vous pose-t-on sans cesse ? Utilisez cette idée pour rédiger la réponse que vous donneriez si vous aviez le temps." },
+  { id: "tip2", emoji: "🕯️", name: "Ce qui a failli vous faire arrêter", description: "Racontez une période où poursuivre votre travail était difficile et ce que vous en avez appris." },
+  { id: "tip3", emoji: "🔍", name: "Un retour qui s’est révélé pertinent", description: "Partagez un commentaire qui vous a d’abord déplu, mais qui vous a finalement aidé à progresser." },
+  { id: "tip4", emoji: "✏️", name: "Une erreur qui vous a appris quelque chose", description: "Pensez à une erreur qui vous a appris quelque chose que vous utilisez encore aujourd’hui. Les petites erreurs comptent aussi." },
+  { id: "tip5", emoji: "📐", name: "Un point sur lequel vous progressez encore", description: "Parlez d’un aspect de votre métier qui ne vous vient pas naturellement, même avec l’expérience." },
+];
+const CASE_STUDIES_FR: FeaturedTemplate[] = [
+  { id: "cs1", emoji: "🚀", name: "De 0 à 10 000 utilisateurs en 90 jours", description: "Détaillez les tactiques, les canaux et les étapes décisives qui ont accéléré la croissance de votre produit." },
+  { id: "cs2", emoji: "🔁", name: "Un changement de cap qui a sauvé le produit", description: "Quel signal vous a poussé à changer de direction et à quoi ce changement a-t-il réellement ressemblé ?" },
+  { id: "cs3", emoji: "📉", name: "Un lancement qui n’a pas fonctionné", description: "Expliquez ce que vous attendiez, ce qui s’est réellement passé et ce que vous feriez différemment." },
+  { id: "cs4", emoji: "🤝", name: "Le partenariat qui a débloqué la croissance", description: "Avec qui avez-vous collaboré, comment avez-vous trouvé ce partenaire et qu’avez-vous obtenu ensemble ?" },
+];
+
 /* ============================================================================
    Icônes
 ============================================================================ */
@@ -287,6 +307,9 @@ function PromptCard({
 ============================================================================ */
 
 export default function TemplatesPage() {
+  const isFrench = useLanguage() === "fr";
+  const featuredItems = isFrench ? FEATURED_FR : FEATURED;
+  const viewLabels: Record<ViewTab, string> = isFrench ? { mine: "Mes modèles", discover: "Découvrir" } : { mine: "My templates", discover: "Discover" };
   const { theme } = useTheme();
   const isDark = theme === "dark";
 
@@ -433,7 +456,7 @@ export default function TemplatesPage() {
 
   const discoverItems = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const items = [...TIPS, ...CASE_STUDIES];
+    const items = isFrench ? [...TIPS_FR, ...CASE_STUDIES_FR] : [...TIPS, ...CASE_STUDIES];
     if (!q) return items;
 
     return items.filter(
@@ -441,7 +464,7 @@ export default function TemplatesPage() {
         item.name.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q)
     );
-  }, [query]);
+  }, [query, isFrench]);
 
   const hasAnyTemplate = templates.length > 0;
 
@@ -610,10 +633,10 @@ export default function TemplatesPage() {
                   t.title,
                 ].join(" ")}
               >
-                Templates
+                {isFrench ? "Modèles" : "Templates"}
               </h1>
               <p className={["mt-1 text-[13px]", t.muted].join(" ")}>
-                Créez, réutilisez et adaptez vos templates en quelques secondes.
+                {isFrench ? "Créez, réutilisez et adaptez vos modèles en quelques secondes." : "Create, reuse and adapt your templates in seconds."}
               </p>
             </div>
 
@@ -630,7 +653,7 @@ export default function TemplatesPage() {
               ].join(" ")}
             >
               <PlusIcon />
-              Nouveau template
+              {isFrench ? "Nouveau modèle" : "New template"}
             </button>
           </div>
 
@@ -649,7 +672,7 @@ export default function TemplatesPage() {
                     t.featuredLabel,
                   ].join(" ")}
                 >
-                  Featured templates
+                  {isFrench ? "Modèles à découvrir" : "Featured templates"}
                 </span>
                 <h2
                   className={[
@@ -657,7 +680,7 @@ export default function TemplatesPage() {
                     t.featuredTitle,
                   ].join(" ")}
                 >
-                  Our top picks
+                  {isFrench ? "Nos coups de cœur" : "Our top picks"}
                 </h2>
                 <p
                   className={[
@@ -665,12 +688,12 @@ export default function TemplatesPage() {
                     t.featuredDesc,
                   ].join(" ")}
                 >
-                  Helpful starting points to plan your next post.
+                  {isFrench ? "Des idées pour préparer votre prochaine publication." : "Helpful starting points to plan your next post."}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                {FEATURED.map((item) => (
+                {featuredItems.map((item) => (
                   <PromptCard
                     key={item.id}
                     template={item}
@@ -694,7 +717,7 @@ export default function TemplatesPage() {
                 t.sectionTitle,
               ].join(" ")}
             >
-              {activeTab === "discover" ? "Discover" : "My templates"}
+              {activeTab === "discover" ? (isFrench ? "Découvrir" : "Discover") : (isFrench ? "Mes modèles" : "My templates")}
             </h2>
 
             {/* Tabs + recherche */}
@@ -703,7 +726,7 @@ export default function TemplatesPage() {
                 className={["flex gap-1 rounded-xl p-1", t.tabList].join(" ")}
                 role="tablist"
               >
-                {(Object.keys(VIEW_LABELS) as ViewTab[]).map((tab) => {
+                {(Object.keys(viewLabels) as ViewTab[]).map((tab) => {
                   const active = tab === activeTab;
                   return (
                     <button
@@ -718,7 +741,7 @@ export default function TemplatesPage() {
                         active ? t.tabActive : t.tabIdle,
                       ].join(" ")}
                     >
-                      {VIEW_LABELS[tab]}
+                      {viewLabels[tab]}
                     </button>
                   );
                 })}
@@ -729,7 +752,7 @@ export default function TemplatesPage() {
                 <input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Rechercher un template…"
+                  placeholder={isFrench ? "Rechercher un modèle…" : "Search templates…"}
                   className={[
                     "h-10 w-full rounded-xl border pl-9 pr-3 text-[13px]",
                     "outline-none transition-colors duration-150",
@@ -762,7 +785,7 @@ export default function TemplatesPage() {
                   ].join(" ")}
                 >
                   <SearchIcon className="h-5 w-5 opacity-50" />
-                  <p>{`Aucun résultat pour « ${query} ».`}</p>
+                  <p>{isFrench ? `Aucun résultat pour « ${query} ».` : `No results for “${query}”.`}</p>
                   <button
                     type="button"
                     onClick={() => setQuery("")}
@@ -774,7 +797,7 @@ export default function TemplatesPage() {
                       t.buttonGhost,
                     ].join(" ")}
                   >
-                    Effacer la recherche
+                    {isFrench ? "Effacer la recherche" : "Clear search"}
                   </button>
                 </div>
               )
@@ -874,7 +897,7 @@ export default function TemplatesPage() {
                         t.muted,
                       ].join(" ")}
                     >
-                      <span>{template.usage} utilisations</span>
+                      <span>{template.usage} {isFrench ? "utilisations" : "uses"}</span>
                       <span>{template.updatedAt}</span>
                     </div>
                   </article>
@@ -889,7 +912,7 @@ export default function TemplatesPage() {
                 ].join(" ")}
               >
                 <SearchIcon className="h-5 w-5 opacity-50" />
-                <p>{`Aucun template trouvé pour « ${query} ».`}</p>
+                <p>{isFrench ? `Aucun modèle trouvé pour « ${query} ».` : `No templates found for “${query}”.`}</p>
                 <button
                   type="button"
                   onClick={() => setQuery("")}
@@ -901,7 +924,7 @@ export default function TemplatesPage() {
                     t.buttonGhost,
                   ].join(" ")}
                 >
-                  Effacer la recherche
+                  {isFrench ? "Effacer la recherche" : "Clear search"}
                 </button>
               </div>
             ) : (
@@ -925,7 +948,7 @@ export default function TemplatesPage() {
                     t.emptyTitle,
                   ].join(" ")}
                 >
-                  Create your first template
+                  {isFrench ? "Créez votre premier modèle" : "Create your first template"}
                 </h3>
 
                 <p
@@ -934,7 +957,7 @@ export default function TemplatesPage() {
                     t.emptyDesc,
                   ].join(" ")}
                 >
-                  Once created, you'll see your templates listed here.
+                  {isFrench ? "Une fois créés, vos modèles apparaîtront ici." : "Once created, your templates will appear here."}
                 </p>
 
                 <button
@@ -947,7 +970,7 @@ export default function TemplatesPage() {
                     t.emptyButton,
                   ].join(" ")}
                 >
-                  New template
+                  {isFrench ? "Nouveau modèle" : "New template"}
                 </button>
               </div>
             )}
@@ -1002,13 +1025,13 @@ export default function TemplatesPage() {
                 <h2
                   className={["text-[16px] font-semibold", t.title].join(" ")}
                 >
-                  {isNew ? "Nouveau template" : "Éditer le template"}
+                  {isNew ? (isFrench ? "Nouveau modèle" : "New template") : (isFrench ? "Modifier le modèle" : "Edit template")}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={closeEditor}
-                aria-label="Fermer"
+                aria-label={isFrench ? "Fermer" : "Close"}
                 className={["rounded-lg p-1.5 transition-colors", t.iconBtn].join(
                   " "
                 )}
@@ -1018,7 +1041,7 @@ export default function TemplatesPage() {
             </div>
 
             <div className="mt-6 flex flex-col gap-4">
-              <Field label="Nom">
+              <Field label={isFrench ? "Nom" : "Name"}>
                 <input
                   value={draft.name}
                   onChange={(event) =>
@@ -1031,7 +1054,7 @@ export default function TemplatesPage() {
                 />
               </Field>
 
-              <Field label="Description">
+              <Field label={isFrench ? "Description" : "Description"}>
                 <input
                   value={draft.description}
                   onChange={(event) =>
@@ -1044,7 +1067,7 @@ export default function TemplatesPage() {
                 />
               </Field>
 
-              <Field label="Contenu">
+              <Field label={isFrench ? "Contenu" : "Content"}>
                 <textarea
                   value={draft.content}
                   onChange={(event) =>
@@ -1058,11 +1081,11 @@ export default function TemplatesPage() {
                 />
               </Field>
 
-              <Field label="Tags (séparés par des virgules)">
+              <Field label={isFrench ? "Étiquettes (séparées par des virgules)" : "Tags (comma-separated")}>
                 <input
                   value={tagsInput}
                   onChange={(event) => setTagsInput(event.target.value)}
-                  placeholder="growth, tips, fr"
+                  placeholder={isFrench ? "croissance, conseils, fr" : "growth, tips, en"}
                   className={[
                     "h-10 rounded-xl border px-3 text-[13px] outline-none transition-colors",
                     t.input,
@@ -1082,7 +1105,7 @@ export default function TemplatesPage() {
                     t.muted,
                   ].join(" ")}
                 >
-                  Aperçu
+                  {isFrench ? "Aperçu" : "Preview"}
                 </p>
                 <p
                   className={[
@@ -1110,7 +1133,7 @@ export default function TemplatesPage() {
                   t.buttonGhost,
                 ].join(" ")}
               >
-                Annuler
+                {isFrench ? "Annuler" : "Cancel"}
               </button>
               <button
                 type="button"
@@ -1124,7 +1147,7 @@ export default function TemplatesPage() {
                   t.buttonPrimary,
                 ].join(" ")}
               >
-                Enregistrer
+                {isFrench ? "Enregistrer" : "Save"}
               </button>
             </div>
           </div>
