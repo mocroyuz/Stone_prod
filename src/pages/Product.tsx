@@ -119,7 +119,7 @@ function ProductHeader({
                 aria-pressed={category === item}
                 onClick={() => onCategoryChange(item)}
               >
-                {item}
+                {isFrench ? ({ All: "Tout", Product: "Produit", Design: "Design", "Startup Growth": "Croissance" } as Record<ProductCategory, string>)[item] : item}
               </button>
             ))}
           </nav>
@@ -130,8 +130,8 @@ function ProductHeader({
               type="search"
               value={search}
               onChange={(event) => onSearchChange(event.target.value)}
-              placeholder="Search"
-              aria-label="Search product features"
+              placeholder={isFrench ? "Rechercher" : "Search"}
+              aria-label={isFrench ? "Rechercher une fonctionnalité" : "Search product features"}
             />
           </label>
         </div>
@@ -186,6 +186,7 @@ export default function Product() {
           onCategoryChange={setCategory}
           search={search}
           onSearchChange={setSearch}
+          isFrench={isFrench}
         />
 
         <section className="product-page-grid">
