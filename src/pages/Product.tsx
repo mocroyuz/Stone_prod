@@ -141,6 +141,28 @@ function ProductHeader({
 }
 
 export default function Product() {
+  const isFrench = useLanguage() === "fr";
+  const localizedItems = isFrench
+    ? FEATURE_ITEMS.map((item, index) => ({
+        ...item,
+        title: [
+          "Validation des publications",
+          "Serveur MCP pour l’IA",
+          "Travail en équipe",
+          "Étiquettes",
+          "Authentification à deux facteurs",
+          "Communauté",
+        ][index],
+        meta: [
+          "Relisez les brouillons, donnez votre avis et validez les publications avant leur planification.",
+          "Connectez les assistants IA à Stone pour consulter votre espace, préparer des contenus et obtenir des informations, tout en gardant le contrôle des autorisations.",
+          "Réunissez votre équipe dans un espace partagé pour répartir le travail, coordonner les calendriers et rester alignés.",
+          "Organisez vos idées, brouillons et campagnes avec vos propres étiquettes partagées.",
+          "Protégez les connexions avec une application d’authentification ou un code de vérification par e-mail.",
+          "Suivez les commentaires YouTube, marquez-les comme lus et répondez directement depuis Stone.",
+        ][index],
+      }))
+    : FEATURE_ITEMS;
   const [category, setCategory] = useState<ProductCategory>("Startup Growth");
   const [search, setSearch] = useState("");
 
