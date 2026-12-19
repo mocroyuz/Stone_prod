@@ -671,7 +671,7 @@ function IntegrationRow({
               {isFrench ? "Copié" : "Copied"}
             </>
           ) : (
-"Connect"
+(isFrench ? "Connecter" : "Connect")
           )}
         </span>
       </button>
@@ -760,13 +760,13 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
   const [gdriveConnected, setGdriveConnected] = useState(false);
   const [gdriveBusy, setGdriveBusy] = useState(false);
   const [gdriveError, setGdriveError] = useState<string | null>(
-    () => new URLSearchParams(window.location.search).get("gdrive_error")
+    () => new URLSearchParams(window.location.search).has("gdrive_error") ? (lang === "fr" ? "Impossible de connecter Google Drive. Réessayez." : "Could not connect Google Drive. Please try again.") : null
   );
 
   const [gphotosConnected, setGphotosConnected] = useState(false);
   const [gphotosBusy, setGphotosBusy] = useState(false);
   const [gphotosError, setGphotosError] = useState<string | null>(
-    () => new URLSearchParams(window.location.search).get("gphotos_error")
+    () => new URLSearchParams(window.location.search).has("gphotos_error") ? (lang === "fr" ? "Impossible de connecter Google Photos. Réessayez." : "Could not connect Google Photos. Please try again.") : null
   );
 
   useEffect(() => {
@@ -780,9 +780,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       .catch((error: unknown) => {
         if (active) {
           setCanvaError(
-            error instanceof Error
-              ? error.message
-              : "Impossible de vérifier la connexion Canva."
+            lang === "fr" ? "Impossible de vérifier la connexion Canva." : "Could not check the Canva connection."
           );
         }
       })
@@ -793,7 +791,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
     return () => {
       active = false;
     };
-  }, [markChecked]);
+  }, [markChecked, lang]);
 
   useEffect(() => {
     let active = true;
@@ -806,9 +804,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       .catch((error: unknown) => {
         if (active) {
           setDropboxError(
-            error instanceof Error
-              ? error.message
-              : "Impossible de vérifier la connexion Dropbox."
+            lang === "fr" ? "Impossible de vérifier la connexion Dropbox." : "Could not check the Dropbox connection."
           );
         }
       })
@@ -819,7 +815,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
     return () => {
       active = false;
     };
-  }, [markChecked]);
+  }, [markChecked, lang]);
 
   useEffect(() => {
     let active = true;
@@ -831,9 +827,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       .catch((error: unknown) => {
         if (active) {
           setGdriveError(
-            error instanceof Error
-              ? error.message
-              : "Impossible de vérifier la connexion Google Drive."
+            lang === "fr" ? "Impossible de vérifier la connexion Google Drive." : "Could not check the Google Drive connection."
           );
         }
       })
@@ -844,7 +838,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
     return () => {
       active = false;
     };
-  }, [markChecked]);
+  }, [markChecked, lang]);
 
   useEffect(() => {
     let active = true;
@@ -856,9 +850,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       .catch((error: unknown) => {
         if (active) {
           setGphotosError(
-            error instanceof Error
-              ? error.message
-              : "Impossible de vérifier la connexion Google Photos."
+            lang === "fr" ? "Impossible de vérifier la connexion Google Photos." : "Could not check the Google Photos connection."
           );
         }
       })
@@ -869,7 +861,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
     return () => {
       active = false;
     };
-  }, [markChecked]);
+  }, [markChecked, lang]);
 
 
   const handleBottomBarChange = (id: BottomBarTab) => {
@@ -888,7 +880,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
     const popup = openCanvaPopup();
     if (!popup) {
       setCanvaError(
-        "Autorisez les fenêtres pop-up pour ce site, puis réessayez."
+        lang === "fr" ? "Autorisez les fenêtres pop-up pour ce site, puis réessayez." : "Allow pop-up windows for this site, then try again."
       );
       return;
     }
@@ -897,12 +889,12 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
     setCanvaBusy(true);
 
     try {
-      popup.document.body.innerText = "Opening Canva…";
+      popup.document.body.innerText = lang === "fr" ? "Ouverture de Canva…" : "Opening Canva…";
       popup.location.href = await getCanvaAuthUrl();
 
       const connected = await waitForCanvaConnection(popup);
       if (!connected) {
-        throw new Error("La connexion Canva n’a pas été terminée.");
+        throw new Error(lang === "fr" ? "La connexion Canva n’a pas été terminée." : "The Canva connection was not completed.");
       }
 
       setCanvaConnected(true);
@@ -910,9 +902,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
     } catch (error) {
       popup.close();
       setCanvaError(
-        error instanceof Error
-          ? error.message
-          : "Impossible de connecter Canva. Réessayez."
+        lang === "fr" ? "Impossible de connecter Canva. Réessayez." : "Could not connect Canva. Please try again."
       );
     } finally {
       setCanvaBusy(false);
@@ -934,9 +924,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       redirecting = true;
       window.location.assign(url);
     } catch (error) {      setCanvaError(
-        error instanceof Error
-          ? error.message
-          : "Impossible de reconnecter Canva. Réessayez."
+        lang === "fr" ? "Impossible de reconnecter Canva. Réessayez." : "Could not reconnect Canva. Please try again."
       );
     } finally {
       if (!redirecting) setCanvaBusy(false);
@@ -954,9 +942,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       setCanvaConnected(false);
     } catch (error) {
       setCanvaError(
-        error instanceof Error
-          ? error.message
-          : "Impossible de déconnecter Canva. Réessayez."
+        lang === "fr" ? "Impossible de déconnecter Canva. Réessayez." : "Could not disconnect Canva. Please try again."
       );
     } finally {
       setCanvaBusy(false);
@@ -974,9 +960,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       setDropboxConnected(false);
     } catch (error) {
       setDropboxError(
-        error instanceof Error
-          ? error.message
-          : "Impossible de déconnecter Dropbox. Réessayez."
+        lang === "fr" ? "Impossible de déconnecter Dropbox. Réessayez." : "Could not disconnect Dropbox. Please try again."
       );
     } finally {
       setDropboxBusy(false);
@@ -997,7 +981,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
         authUrl.protocol !== "https:" ||
         (hostname !== "dropbox.com" && !hostname.endsWith(".dropbox.com"))
       ) {
-        throw new Error("Le backend a renvoyé une URL Dropbox invalide.");
+        throw new Error(lang === "fr" ? "Le backend a renvoyé une URL Dropbox invalide." : "The backend returned an invalid Dropbox URL.");
       }
 
       if (reconnect) {
@@ -1008,9 +992,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       window.location.assign(authUrl.toString());
     } catch (error) {
       setDropboxError(
-        error instanceof Error
-          ? error.message
-          : "Impossible de démarrer la connexion Dropbox. Réessayez."
+        lang === "fr" ? "Impossible de démarrer la connexion Dropbox. Réessayez." : "Could not start the Dropbox connection. Please try again."
       );
       setDropboxBusy(false);
     }
@@ -1027,9 +1009,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       setGdriveConnected(false);
     } catch (error) {
       setGdriveError(
-        error instanceof Error
-          ? error.message
-          : "Impossible de déconnecter Google Drive. Réessayez."
+        lang === "fr" ? "Impossible de déconnecter Google Drive. Réessayez." : "Could not disconnect Google Drive. Please try again."
       );
     } finally {
       setGdriveBusy(false);
@@ -1050,15 +1030,13 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
         authUrl.protocol !== "https:" ||
         authUrl.hostname.toLowerCase() !== "accounts.google.com"
       ) {
-        throw new Error("Le backend a renvoyé une URL Google invalide.");
+        throw new Error(lang === "fr" ? "Le backend a renvoyé une URL Google invalide." : "The backend returned an invalid Google URL.");
       }
 
       window.location.assign(authUrl.toString());
     } catch (error) {
       setGdriveError(
-        error instanceof Error
-          ? error.message
-          : "Impossible de démarrer la connexion Google Drive. Réessayez."
+        lang === "fr" ? "Impossible de démarrer la connexion Google Drive. Réessayez." : "Could not start the Google Drive connection. Please try again."
       );
       setGdriveBusy(false);
     }
@@ -1075,9 +1053,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       setGphotosConnected(false);
     } catch (error) {
       setGphotosError(
-        error instanceof Error
-          ? error.message
-          : "Impossible de déconnecter Google Photos. Réessayez."
+        lang === "fr" ? "Impossible de déconnecter Google Photos. Réessayez." : "Could not disconnect Google Photos. Please try again."
       );
     } finally {
       setGphotosBusy(false);
@@ -1104,9 +1080,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       window.location.assign(authUrl.toString());
     } catch (error) {
       setGphotosError(
-        error instanceof Error
-          ? error.message
-          : "Impossible de démarrer la connexion Google Photos. Réessayez."
+        lang === "fr" ? "Impossible de démarrer la connexion Google Photos. Réessayez." : "Could not start the Google Photos connection. Please try again."
       );
       setGphotosBusy(false);
     }
