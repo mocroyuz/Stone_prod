@@ -491,7 +491,7 @@ function IntegrationCard({
               isDark ? "border-white/[0.07]" : "border-black/[0.07]",
             ].join(" ")
           : [
-              "min-h-[196px] flex-col items-start gap-4 rounded-[22px] border p-5",
+              "min-h-[220px] flex-col items-start gap-5 rounded-[22px] border p-5 sm:p-6",
               "hover:-translate-y-1 hover:shadow-[0_14px_32px_rgba(15,23,42,0.08)]",
               isDark
                 ? "border-white/[0.09] bg-[#141416] hover:border-white/[0.16] hover:bg-[#19191c] hover:shadow-[0_14px_32px_rgba(0,0,0,0.22)]"
@@ -511,7 +511,7 @@ function IntegrationCard({
         ].join(" ")}
       >
         {Icon ? (
-          <Icon className={isConnectedRow ? "h-6 w-6 sm:h-7 sm:w-7" : "h-6 w-6"} />
+          <Icon className={isConnectedRow ? "h-6 w-6 sm:h-7 sm:w-7" : "h-8 w-8"} />
         ) : (
           <PlugIcon />
         )}
@@ -520,8 +520,8 @@ function IntegrationCard({
       <div className={isConnectedRow ? "min-w-0 flex-1" : "w-full min-w-0"}>
         <h3
           className={[
-            "truncate text-[14px] font-bold leading-[1.25] tracking-[-0.02em] sm:text-[15px]",
-            !isConnectedRow ? "sm:text-[16px]" : "",
+            "truncate text-[14px] font-semibold leading-[1.3] tracking-[-0.02em] sm:text-[18px]",
+            !isConnectedRow ? "text-[17px]" : "",
             strongClass(isDark),
           ].join(" ")}
         >
@@ -529,7 +529,7 @@ function IntegrationCard({
         </h3>
         <p
           className={[
-            "mt-0.5 line-clamp-2 text-[12px] leading-[1.4] sm:text-[13px]",
+            "mt-1.5 line-clamp-3 text-[13px] leading-[1.5] sm:text-[15px]",
             isDark ? "text-neutral-400" : "text-neutral-600",
           ].join(" ")}
         >
@@ -1234,7 +1234,8 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                 ))}
               </div>
             </section>
-          </div>          </div>
+          </div>
+          </div>
         </div>
       </div>
 
