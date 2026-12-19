@@ -623,8 +623,8 @@ function IntegrationRow({
     <li
       style={{ "--i": index + 3 } as React.CSSProperties}
       className={[
-        "integ-rise flex min-w-0 items-center gap-3.5 px-4 py-3.5 transition-colors duration-200 motion-reduce:transition-none sm:gap-4 sm:px-5 sm:py-4",
-        isDark ? "hover:bg-white/[0.025]" : "hover:bg-[#fafaf8]",
+        "integ-rise -mx-3 flex min-w-0 items-center gap-3.5 rounded-xl px-3 py-3.5 transition-colors duration-200 motion-reduce:transition-none sm:gap-4 sm:py-4",
+        isDark ? "hover:bg-white/[0.04]" : "hover:bg-black/[0.025]",
       ].join(" ")}
     >
       <div
@@ -1310,10 +1310,8 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                       </h2>
                       <ul
                         className={[
-                          "divide-y overflow-hidden rounded-2xl border",
-                          isDark
-                            ? "divide-white/[0.07] border-white/[0.09] bg-[#131316]"
-                            : "divide-black/[0.06] border-black/[0.08] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)]",
+                          "divide-y",
+                          isDark ? "divide-white/[0.07]" : "divide-black/[0.06]",
                         ].join(" ")}
                       >
                         {group.items.map((item) => (
