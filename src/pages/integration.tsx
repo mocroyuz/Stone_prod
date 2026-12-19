@@ -492,24 +492,30 @@ function IntegrationCard({
   return (
     <article
       className={[
-        "group flex min-w-0 items-center gap-3 sm:gap-4",
+        "group relative flex min-w-0 transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
         isConnectedRow
           ? [
-              "border-b px-0 py-3 sm:py-3.5",
+              "items-center gap-3 border-b px-0 py-3 sm:gap-4 sm:py-3.5",
               isDark ? "border-white/[0.07]" : "border-black/[0.07]",
             ].join(" ")
           : [
-              "rounded-xl px-2 py-2.5",
+              "min-h-[196px] flex-col items-start gap-4 rounded-[22px] border p-5",
+              "hover:-translate-y-1 hover:shadow-[0_14px_32px_rgba(15,23,42,0.08)]",
+              isDark
+                ? "border-white/[0.09] bg-[#141416] hover:border-white/[0.16] hover:bg-[#19191c] hover:shadow-[0_14px_32px_rgba(0,0,0,0.22)]"
+                : "border-[#e8e8e8] bg-white hover:border-[#d8d8d8]",
+              "focus-within:border-black/[0.18]",
             ].join(" "),
       ].join(" ")}
     >
       <div
         className={[
           "flex shrink-0 items-center justify-center overflow-hidden rounded-xl border",
-          isConnectedRow ? "h-12 w-12 sm:h-[52px] sm:w-[52px]" : "h-11 w-11",
+          isConnectedRow ? "h-12 w-12 sm:h-[52px] sm:w-[52px]" : "h-14 w-14 rounded-[16px]",
           isDark
             ? "border-white/[0.12] bg-[#202024] text-neutral-100"
-            : "border-black/[0.08] bg-white text-neutral-800",
+            : "border-black/[0.07] bg-white text-neutral-800",
+          !isConnectedRow ? "transition-transform duration-300 ease-out group-hover:scale-[1.04]" : "",
         ].join(" ")}
       >
         {Icon ? (
@@ -519,10 +525,11 @@ function IntegrationCard({
         )}
       </div>
 
-      <div className="min-w-0 flex-1">
+      <div className={isConnectedRow ? "min-w-0 flex-1" : "w-full min-w-0"}>
         <h3
           className={[
             "truncate text-[14px] font-bold leading-[1.25] tracking-[-0.02em] sm:text-[15px]",
+            !isConnectedRow ? "sm:text-[16px]" : "",
             strongClass(isDark),
           ].join(" ")}
         >
@@ -552,10 +559,10 @@ function IntegrationCard({
             aria-expanded={menuOpen || sheetOpen}
             onClick={() => (isMobile ? setSheetOpen(true) : setMenuOpen((v) => !v))}
             className={[
-              "flex h-9 items-center justify-center transition-colors",
+              "flex h-9 items-center justify-center transition-all duration-200",
               isConnectedRow
                 ? "gap-1.5 rounded-lg px-2 text-[13px] sm:px-2.5"
-                : "w-9 rounded-lg",
+                : "absolute right-4 top-4 z-10 w-9 rounded-lg opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100",
               focusRingClass(isDark),
               isDark
                 ? "text-neutral-400 hover:bg-white/[0.08] hover:text-white"
@@ -664,7 +671,10 @@ function IntegrationCard({
                 : `Connecter ${data.title}`
           }
           className={[
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors disabled:cursor-default active:scale-90",
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-all duration-200 disabled:cursor-default active:scale-90",
+            isConnectedRow
+              ? ""
+              : "absolute right-4 top-4 z-10 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100",
             service?.busy ? "animate-pulse opacity-60" : "",
             focusRingClass(isDark),
             isDark
@@ -1400,7 +1410,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                       {category}
                       <span className={mutedClass(isDark)}><ChevronRightIcon /></span>
                     </h2>
-                    <div className="grid grid-cols-1 gap-x-6 gap-y-1 lg:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:gap-6">
                       {items.map((card) => (
                         <IntegrationCard
                           key={card.title}
