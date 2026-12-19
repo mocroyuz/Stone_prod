@@ -39,11 +39,6 @@ type Template = {
 
 type ViewTab = "mine" | "discover";
 
-const VIEW_LABELS: Record<ViewTab, string> = {
-  mine: "My template",
-  discover: "Discover",
-};
-
 const sampleData: Record<string, string> = {
   product: "Stone",
   benefit: "publie plus vite, avec plus de clarté",
@@ -1081,7 +1076,7 @@ export default function TemplatesPage() {
                 />
               </Field>
 
-              <Field label={isFrench ? "Étiquettes (séparées par des virgules)" : "Tags (comma-separated")}>
+              <Field label={isFrench ? "Étiquettes (séparées par des virgules)" : "Tags (comma-separated)"}>
                 <input
                   value={tagsInput}
                   onChange={(event) => setTagsInput(event.target.value)}
