@@ -341,6 +341,10 @@ img,
     width: 196px !important;
   }
 
+  .compact-window .settings-sidebar[data-rail="true"] {
+    width: 64px !important;
+  }
+
   .compact-window .settings-content {
     padding-left: 20px !important;
     padding-right: 20px !important;

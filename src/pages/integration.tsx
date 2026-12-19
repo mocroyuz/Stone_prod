@@ -1200,10 +1200,12 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
               >
                 <div className="flex min-w-0 items-center gap-4">
                   <div className="min-w-0">
-                    <h1 className={["text-[22px] font-semibold leading-7 tracking-[-0.025em]", strongClass(isDark)].join(" ")}>
-                      Integrations
-                    </h1>
-                    <p className={["mt-0.5 max-w-[520px] text-[14px] leading-6", mutedClass(isDark)].join(" ")}>
+                    {!embedded && (
+                      <h1 className={["text-[22px] font-semibold leading-7 tracking-[-0.025em]", strongClass(isDark)].join(" ")}>
+                        Integrations
+                      </h1>
+                    )}
+                    <p className={[embedded ? "" : "mt-0.5", "max-w-[520px] text-[14px] leading-6", mutedClass(isDark)].join(" ")}>
                       Connect the tools you already use to create and import content into Stone.
                     </p>
                   </div>
@@ -1250,13 +1252,13 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
 
               <div
                 style={{ "--i": 1 } as React.CSSProperties}
-                className="integ-rise mt-6 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+                className="integ-rise mt-6 flex min-w-0 flex-wrap items-center justify-between gap-3"
               >
                 <div
                   role="group"
                   aria-label="Filter integrations"
                   className={[
-                    "flex w-full gap-1 overflow-x-auto rounded-xl border p-1 [scrollbar-width:none] sm:w-auto [&::-webkit-scrollbar]:hidden",
+                    "flex max-w-full gap-1 overflow-x-auto rounded-xl border p-1 [scrollbar-width:none] max-sm:w-full [&::-webkit-scrollbar]:hidden",
                     isDark ? "border-white/[0.08] bg-white/[0.03]" : "border-black/[0.06] bg-[#f6f4f0]",
                   ].join(" ")}
                 >
@@ -1288,7 +1290,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
 
                 <label
                   className={[
-                    "group/search flex h-10 w-full items-center gap-2.5 rounded-xl border px-3 transition-[border-color,box-shadow,width,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-within:ring-[3px] sm:w-[250px] sm:focus-within:w-[320px] motion-reduce:transition-none",
+                    "group/search flex h-10 min-w-[200px] flex-1 items-center gap-2.5 rounded-xl border px-3 transition-[border-color,box-shadow,max-width,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-within:ring-[3px] sm:max-w-[250px] sm:focus-within:max-w-[320px] motion-reduce:transition-none",
                     isDark
                       ? "border-white/[0.1] bg-white/[0.03] text-neutral-500 hover:border-white/[0.16] focus-within:border-white/[0.28] focus-within:bg-white/[0.05] focus-within:text-neutral-200 focus-within:ring-white/[0.08]"
                       : "border-black/[0.09] bg-white text-neutral-400 shadow-[0_1px_2px_rgba(15,23,42,0.05)] hover:border-black/[0.16] focus-within:border-black/[0.28] focus-within:text-neutral-700 focus-within:shadow-[0_4px_14px_-6px_rgba(15,23,42,0.18)] focus-within:ring-black/[0.05]",

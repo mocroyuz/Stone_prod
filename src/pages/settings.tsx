@@ -2081,6 +2081,7 @@ function SettingsSidebar({
   c,
   isDark,
   isSharedWorkspace,
+  rail = false,
 }: {
   active: SectionKey;
   onSelect: (key: SectionKey) => void;
@@ -2089,19 +2090,28 @@ function SettingsSidebar({
   c: Copy;
   isDark: boolean;
   isSharedWorkspace: boolean;
+  /** Barre d'icônes seule (fenêtre à moitié ouverte). */
+  rail?: boolean;
 }) {
   const groups = buildSidebarGroups(c, isDark, isSharedWorkspace);
   const { show: showMfaNudge } = useMfaNudge();
   const incomingInvitationCount = useIncomingInvitationCount();
   return (
     <aside
+      data-rail={rail ? "true" : undefined}
       className={cx(
-        "settings-sidebar flex h-full w-[232px] shrink-0 flex-col overflow-y-auto border-r transition-colors duration-300",
+        "settings-sidebar flex h-full shrink-0 flex-col overflow-y-auto overflow-x-hidden border-r transition-colors duration-300",
+        rail ? "w-[64px]" : "w-[232px]",
         tokens.sidebarBg,
         tokens.cardBorder
       )}
     >
-      <div className="flex items-center gap-2.5 px-3 pt-5 pb-3">
+      <div
+        className={cx(
+          "flex items-center gap-2.5 pt-5 pb-3",
+          rail ? "justify-center px-0" : "px-3"
+        )}
+      >
         <button
           type="button"
           onClick={onBack}
@@ -2116,22 +2126,36 @@ function SettingsSidebar({
         >
           <ArrowLeftIcon />
         </button>
-        <h2
-          className={cx(
-            "font-display text-[17px] font-semibold tracking-[-0.01em]",
-            tokens.heading
-          )}
-        >
-          {isSharedWorkspace ? c.sidebar.workspaceTitle : c.sidebar.title}
-        </h2>
+        {!rail && (
+          <h2
+            className={cx(
+              "font-display text-[17px] font-semibold tracking-[-0.01em]",
+              tokens.heading
+            )}
+          >
+            {isSharedWorkspace ? c.sidebar.workspaceTitle : c.sidebar.title}
+          </h2>
+        )}
       </div>
-      <nav aria-label={c.sidebar.navAria} className="px-3 pb-4">
+      <nav
+        aria-label={c.sidebar.navAria}
+        className={cx("pb-4", rail ? "px-[11px]" : "px-3")}
+      >
         {groups.map((group, index) => (
-          <div key={group.key} className={index === 0 ? "mt-1" : "mt-5"}>
-            <p className={cx("mb-1.5 px-3 text-[12px]", tokens.group)}>
-              {c.sidebar.groups[group.key]}
-            </p>
-            <ul className="flex flex-col gap-0.5">
+          <div
+            key={group.key}
+            className={cx(
+              index === 0 ? "mt-1" : "mt-5",
+              rail && index !== 0 && "border-t pt-3",
+              rail && index !== 0 && tokens.cardBorder
+            )}
+          >
+            {!rail && (
+              <p className={cx("mb-1.5 px-3 text-[12px]", tokens.group)}>
+                {c.sidebar.groups[group.key]}
+              </p>
+            )}
+            <ul className={cx("flex flex-col gap-0.5", rail && "items-center")}>
               {group.items.map((item) => {
                 const isActive = active === item.key;
                 return (
@@ -2140,8 +2164,11 @@ function SettingsSidebar({
                       type="button"
                       onClick={() => onSelect(item.key)}
                       aria-current={isActive ? "page" : undefined}
+                      aria-label={rail ? item.label : undefined}
+                      title={rail ? item.label : undefined}
                       className={cx(
-                        "flex h-10 w-full items-center gap-3 rounded-[10px] px-[11px] text-left text-[14px] font-medium whitespace-nowrap transition-colors",
+                        "relative flex h-10 items-center rounded-[10px] text-left text-[14px] font-medium whitespace-nowrap transition-colors",
+                        rail ? "w-10 justify-center" : "w-full gap-3 px-[11px]",
                         tokens.ring,
                         isActive
                           ? tokens.itemActive
@@ -2149,25 +2176,50 @@ function SettingsSidebar({
                       )}
                     >
                       <span className="shrink-0">{item.icon}</span>
-                      <span className="flex-1">{item.label}</span>
-                      {item.badge && (
-                        <span
-                          className={cx(
-                            "rounded-full px-1.5 py-0.5 text-[11px] font-medium",
-                            tokens.badgeNew
+                      {rail ? (
+                        <>
+                          {item.badge && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-violet-500"
+                            />
                           )}
-                        >
-                          {item.badge}
-                        </span>
-                      )}
-                      {item.key === "mfa" && showMfaNudge && (
-                        <span
-                          aria-hidden="true"
-                          className="h-2 w-2 shrink-0 rounded-full bg-amber-400"
-                        />
-                      )}
-                      {item.key === "invites" && incomingInvitationCount > 0 && (
-                        <span aria-label="Pending invitations" className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-400" />
+                          {((item.key === "mfa" && showMfaNudge) ||
+                            (item.key === "invites" &&
+                              incomingInvitationCount > 0)) && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-amber-400"
+                            />
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          <span className="flex-1">{item.label}</span>
+                          {item.badge && (
+                            <span
+                              className={cx(
+                                "rounded-full px-1.5 py-0.5 text-[11px] font-medium",
+                                tokens.badgeNew
+                              )}
+                            >
+                              {item.badge}
+                            </span>
+                          )}
+                          {item.key === "mfa" && showMfaNudge && (
+                            <span
+                              aria-hidden="true"
+                              className="h-2 w-2 shrink-0 rounded-full bg-amber-400"
+                            />
+                          )}
+                          {item.key === "invites" &&
+                            incomingInvitationCount > 0 && (
+                              <span
+                                aria-label="Pending invitations"
+                                className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-400"
+                              />
+                            )}
+                        </>
                       )}
                     </button>
                   </li>
@@ -2183,20 +2235,32 @@ function SettingsSidebar({
 
 /* ── Détection mobile + deep-link ── */
 
-const MOBILE_QUERY = "(max-width: 767px)";
+/**
+ * Vue « téléphone » : écrans étroits, ou écrans tactiles jusqu'à 767 px.
+ * Une fenêtre de bureau à moitié ouverte (≥ 640 px, souris) garde la mise
+ * en page desktop avec une sidebar réduite.
+ */
+const MOBILE_QUERY =
+  "(max-width: 639px), (max-width: 767px) and (pointer: coarse)";
+/** Sidebar réduite à une barre d'icônes (fenêtre à moitié ouverte). */
+const RAIL_QUERY = "(max-width: 799px)";
 
-function useIsMobile(): boolean {
-  const [mobile, setMobile] = useState<boolean>(() =>
-    typeof window !== "undefined" && window.matchMedia(MOBILE_QUERY).matches
+function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState<boolean>(() =>
+    typeof window !== "undefined" && window.matchMedia(query).matches
   );
   useEffect(() => {
-    const mq = window.matchMedia(MOBILE_QUERY);
-    const onChange = () => setMobile(mq.matches);
+    const mq = window.matchMedia(query);
+    const onChange = () => setMatches(mq.matches);
     onChange();
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
-  }, []);
-  return mobile;
+  }, [query]);
+  return matches;
+}
+
+function useIsMobile(): boolean {
+  return useMediaQuery(MOBILE_QUERY);
 }
 
 /**
@@ -2436,6 +2500,7 @@ export default function Settings(_props: SettingsProps) {
   const lang = useLanguage();
   const c = COPY[lang];
   const isMobile = useIsMobile();
+  const isRail = useMediaQuery(RAIL_QUERY) && !isMobile;
 
   const returning =
     typeof window !== "undefined" &&
@@ -2613,6 +2678,7 @@ export default function Settings(_props: SettingsProps) {
       <div className="flex h-full w-full">
         {!isMobile && (
           <SettingsSidebar
+            rail={isRail}
             active={active}
             onSelect={handleSelect}
             onBack={handleBack}
@@ -7504,7 +7570,7 @@ function DangerSection({
             variant="secondary"
             disabled={exporting}
             onClick={handleExport}
-            className="!px-3.5 !py-2 !font-medium"
+            className="shrink-0 !px-3.5 !py-2 !font-medium whitespace-nowrap"
           >
             {exporting ? c.common.sending : c.danger.requestExport}
           </Button>
