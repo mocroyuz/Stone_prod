@@ -305,7 +305,7 @@ export default function TemplatesPage() {
   const isFrench = useLanguage() === "fr";
   const featuredItems = isFrench ? FEATURED_FR : FEATURED;
   const viewLabels: Record<ViewTab, string> = isFrench ? { mine: "Mes modèles", discover: "Découvrir" } : { mine: "My templates", discover: "Discover" };
-  const localizedSampleData = { ...sampleData, benefit: isFrench ? "publie plus vite, avec plus de clarté" : "publishes faster, with more clarity" };
+  const localizedSampleData: Record<string, string> = { ...sampleData, benefit: isFrench ? "publie plus vite, avec plus de clarté" : "publishes faster, with more clarity" };
   const { theme } = useTheme();
   const isDark = theme === "dark";
 
