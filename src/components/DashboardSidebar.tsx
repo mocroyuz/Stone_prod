@@ -177,7 +177,7 @@ const COPY: Record<Lang, Copy> = {
     menu: {
       settings: "Settings",
       invites: "Invites",
-      workspaceSettings: "Workspace",
+      workspaceSettings: "Espace de travail",
       channels: "Channels",
       plansBilling: "Plans and Billing",
       helpSupport: "Help & Support",
@@ -249,7 +249,7 @@ const COPY: Record<Lang, Copy> = {
     menu: {
       settings: "Paramètres",
       invites: "Invites",
-      workspaceSettings: "Workspace",
+      workspaceSettings: "Espace de travail",
       channels: "Canaux",
       plansBilling: "Plans et facturation",
       helpSupport: "Aide et support",
