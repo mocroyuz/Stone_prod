@@ -396,11 +396,11 @@ function Features() {
           <div data-reveal="left" className="min-w-0 overflow-hidden rounded-[22px] border border-[#e5e5e5] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)]">
             <BestTimePreview compact />
           </div>
-          <FeatureText title={<> {useLanguage() === "fr" ? "Trouvez le meilleur moment pour publier" : "Find your best time to post"} </>} />
+          <FeatureText title={<> {isFrench ? "Trouvez le meilleur moment pour publier" : "Find your best time to post"} </>} />
         </div>
 
         <div className="grid items-center gap-10 md:grid-cols-[minmax(240px,0.55fr)_minmax(0,3fr)] md:gap-12">
-          <div className="order-2 md:order-1"><FeatureText title={<> {useLanguage() === "fr" ? "Comprenez votre activité au quotidien" : "Understand your activity by day"} </>} reveal="left" /></div>
+          <div className="order-2 md:order-1"><FeatureText title={<> {isFrench ? "Comprenez votre activité au quotidien" : "Understand your activity by day"} </>} reveal="left" /></div>
           <div data-reveal="right" className="order-1 md:order-2 min-w-0 overflow-hidden">
             <div className="rounded-[22px] border border-[#e5e5e5] bg-white p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)] sm:p-6">
               <div className="flex items-start justify-between"><div><p className="text-[13px] font-semibold text-[#171717]">{isFrench ? "Activité par jour" : "Activity by Day"}</p><p className="mt-1 text-[11px] text-[#777]">Engagement this week</p></div><span className="text-[11px] text-[#777]">Last 7 days</span></div>
@@ -413,7 +413,7 @@ function Features() {
           <div data-reveal="left" className="min-w-0 overflow-hidden rounded-[22px] border border-[#e5e5e5] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.2)]">
             <TrendsPreview />
           </div>
-          <FeatureText title={<> {useLanguage() === "fr" ? "Tendances" : "Trends"} </>} />
+          <FeatureText title={<> {isFrench ? "Tendances" : "Trends"} </>} />
         </div>
 
         <div className="h-px w-full bg-[#e0e0dd]" />
