@@ -47,6 +47,7 @@ function notificationDetails(item: WorkspaceNotification, lang: Lang): Notificat
         post_mention: "t’a mentionné dans un commentaire sur",
         workspace_role_updated: "a modifié ton rôle dans l’espace de travail",
         workspace_member_joined: "a rejoint l’espace de travail",
+        channel_added: "a ajouté un channel",
       }
     : {
         post_created: "added a post",
@@ -60,6 +61,7 @@ function notificationDetails(item: WorkspaceNotification, lang: Lang): Notificat
         post_mention: "mentioned you in a comment on",
         workspace_role_updated: "changed your workspace role",
         workspace_member_joined: "joined the workspace",
+        channel_added: "added a channel",
       };
 
   if (item.notification_type === "workspace_ownership_transferred") {
@@ -77,7 +79,7 @@ function notificationDetails(item: WorkspaceNotification, lang: Lang): Notificat
   return {
     actor: who,
     action: actions[item.notification_type] || rawMessage || (lang === "fr" ? "a effectué une action" : "performed an action"),
-    target: item.notification_type.startsWith("post_") ? targetText : undefined,
+    target: item.notification_type.startsWith("post_") || item.notification_type === "channel_added" ? targetText : undefined,
     content: isComment && !isLegacyCommentNotice && rawMessage ? rawMessage : undefined,
   };
 }
