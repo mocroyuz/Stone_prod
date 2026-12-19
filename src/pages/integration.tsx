@@ -904,6 +904,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
       setCanvaConnected(true);
       popup.close();
     } catch (error) {
+      console.error("[Stone] Integration Canva connect failed:", error);
       popup.close();
       setCanvaError(
         lang === "fr" ? "Impossible de connecter Canva. Réessayez." : "Could not connect Canva. Please try again."
@@ -1086,7 +1087,7 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
         authUrl.protocol !== "https:" ||
         authUrl.hostname.toLowerCase() !== "accounts.google.com"
       ) {
-        throw new Error("Le backend a renvoyé une URL Google invalide.");
+        throw new Error(lang === "fr" ? "Le backend a renvoyé une URL Google invalide." : "The backend returned an invalid Google URL.");
       }
 
       window.location.assign(authUrl.toString());
