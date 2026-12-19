@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
+import { useLanguage } from "../hooks/useLanguage";
 import WarpGrid, { type WarpItem } from "../components/product/WarpGrid";
 import { Nav } from "./Landing";
 
@@ -92,22 +93,24 @@ function ProductHeader({
   onCategoryChange,
   search,
   onSearchChange,
+  isFrench,
 }: {
   category: ProductCategory;
   onCategoryChange: (category: ProductCategory) => void;
   search: string;
   onSearchChange: (value: string) => void;
+  isFrench: boolean;
 }) {
   return (
     <header className="product-page-header">
       <div className="product-page-header-inner">
-        <h1 className="product-page-title">Build Better Products with Insights &amp; Inspiration.</h1>
+        <h1 className="product-page-title">{isFrench ? "Gérez vos réseaux sociaux avec Stone." : "Build Better Products with Insights &amp; Inspiration."}</h1>
         <p className="product-page-subtitle">
-          Practical insights and real stories to guide your product from vision to reality.
+          {isFrench ? "Toutes vos publications, vos équipes et vos performances réunies dans un seul espace." : "Practical insights and real stories to guide your product from vision to reality."}
         </p>
 
         <div className="product-page-controls">
-          <nav className="product-page-filters" aria-label="Filter product features">
+          <nav className="product-page-filters" aria-label={isFrench ? "Filtrer les fonctionnalités" : "Filter product features"}>
             {CATEGORIES.map((item) => (
               <button
                 key={item}
@@ -143,13 +146,13 @@ export default function Product() {
 
   const visibleItems = useMemo(() => {
     const term = search.trim().toLowerCase();
-    return FEATURE_ITEMS.filter((item) => {
+    return localizedItems.filter((item) => {
       const matchesCategory = category === "All" || item.categories.includes(category);
       const matchesSearch =
         !term || `${item.title} ${item.meta} ${item.categories.join(" ")}`.toLowerCase().includes(term);
       return matchesCategory && matchesSearch;
     });
-  }, [category, search]);
+  }, [category, search, localizedItems]);
 
   return (
     <>
@@ -168,7 +171,7 @@ export default function Product() {
             {visibleItems.length > 0 ? (
               <WarpGrid items={visibleItems} warp={1} aspect={3 / 2} />
             ) : (
-              <p className="product-page-empty">No features found. Try another search.</p>
+              <p className="product-page-empty">{isFrench ? "Aucune fonctionnalité trouvée. Essayez une autre recherche." : "No features found. Try another search."}</p>
             )}
           </div>
         </section>
