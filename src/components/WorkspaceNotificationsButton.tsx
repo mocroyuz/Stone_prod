@@ -425,7 +425,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
 
       {allOpen && typeof document !== "undefined" && createPortal(
         <div
-          className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/45 px-3 py-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/70 px-3 py-4 backdrop-blur-[2px]"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setAllOpen(false);
           }}
@@ -435,45 +435,41 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
             aria-modal="true"
             aria-labelledby="stone-notifications-modal-title"
             className={[
-              "flex max-h-[min(720px,88dvh)] w-full max-w-[460px] flex-col gap-4 overflow-hidden rounded-2xl border p-5 shadow-none",
-              isDark
-                ? "border-white/10 bg-[#151517] text-neutral-100"
-                : "border-black/[0.08] bg-white text-neutral-900",
+              "flex max-h-[min(900px,94dvh)] w-full max-w-[860px] flex-col gap-6 overflow-hidden rounded-[14px] p-5 sm:p-10",
+              isDark ? "bg-[#151515] text-white" : "bg-white text-neutral-900",
             ].join(" ")}
           >
-            <header className="flex shrink-0 items-center justify-between gap-3 pb-2">
-              <div className="min-w-0">
-                <h2 id="stone-notifications-modal-title" className="text-base font-semibold leading-none tracking-[-0.006em]">
-                  {copy.allTitle}
-                </h2>
-              </div>
-              <div className="flex shrink-0 items-center gap-1">
+            <header className="flex shrink-0 items-center justify-between gap-4">
+              <h2 id="stone-notifications-modal-title" className="text-[22px] font-semibold leading-tight tracking-[-0.02em] sm:text-[27px]">
+                {copy.allTitle}
+              </h2>
+              <div className="flex shrink-0 items-center gap-5">
                 <button
+                  ref={closeModalRef}
                   type="button"
                   onClick={() => void markAllRead()}
                   disabled={!unreadCount}
                   title={copy.allRead}
                   aria-label={copy.allRead}
-                  className={`grid h-8 w-8 place-items-center rounded-lg transition-colors disabled:opacity-35 ${isDark ? "text-neutral-400 hover:bg-white/[0.07] hover:text-white" : "text-neutral-500 hover:bg-black/[0.045] hover:text-neutral-900"}`}
+                  className={"grid h-9 w-9 place-items-center transition-colors disabled:opacity-35 " + (isDark ? "text-neutral-400 hover:text-white" : "text-neutral-500 hover:text-neutral-900")}
                 >
-                  <CheckCheck className="h-4 w-4" />
+                  <CheckCheck className="h-6 w-6" strokeWidth={1.7} />
                 </button>
-                <button
-                  ref={closeModalRef}
-                  type="button"
-                  onClick={() => setAllOpen(false)}
-                  aria-label={copy.close}
-                  title={copy.close}
-                  className={`grid h-8 w-8 place-items-center rounded-lg transition-colors ${isDark ? "text-neutral-400 hover:bg-white/[0.07] hover:text-white" : "text-neutral-500 hover:bg-black/[0.045] hover:text-neutral-900"}`}
+                <span
+                  title={lang === "fr" ? "Paramètres des notifications" : "Notification settings"}
+                  aria-label={lang === "fr" ? "Paramètres des notifications" : "Notification settings"}
+                  className={"grid h-9 w-9 place-items-center " + (isDark ? "text-neutral-500" : "text-neutral-400")}
                 >
-                  <X className="h-4 w-4" />
-                </button>
+                  <Settings className="h-7 w-7" strokeWidth={1.6} />
+                </span>
+                <button type="button" onClick={() => setAllOpen(false)} className="sr-only" aria-label={copy.close} />
               </div>
             </header>
-            <div className={`flex shrink-0 items-center gap-5 border-b ${isDark ? "border-white/[0.07]" : "border-black/[0.06]"}`}>
+
+            <div className={"flex shrink-0 items-center gap-1 overflow-x-auto rounded-[17px] p-1.5 " + (isDark ? "bg-[#262626]" : "bg-neutral-100")}>
               {([
-                { key: "all", label: copy.all, count: notifications.length },
-                { key: "activity", label: copy.activity, count: activityCount },
+                { key: "all", label: lang === "fr" ? "Tout voir" : "View all", count: notifications.length },
+                { key: "activity", label: lang === "fr" ? "Activité" : "Activity", count: activityCount },
                 { key: "mentions", label: copy.mentions, count: mentionCount },
               ] as const).map((tab) => (
                 <button
@@ -482,35 +478,36 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
                   onClick={() => setFilter(tab.key)}
                   aria-pressed={filter === tab.key}
                   className={[
-                    "inline-flex items-center gap-1.5 border-b-2 border-transparent px-0 py-2.5 text-[11px] font-medium transition-colors",
+                    "inline-flex shrink-0 items-center gap-3 rounded-[12px] px-4 py-3.5 text-[15px] font-medium transition-colors sm:px-5 sm:text-[20px]",
                     filter === tab.key
-                      ? isDark ? "border-white text-white" : "border-neutral-900 text-neutral-900"
-                      : isDark ? "text-neutral-500 hover:text-neutral-300" : "text-neutral-400 hover:text-neutral-700",
+                      ? isDark ? "bg-[#080808] text-white" : "bg-white text-neutral-950 shadow-sm"
+                      : isDark ? "text-neutral-400 hover:text-neutral-100" : "text-neutral-500 hover:text-neutral-900",
                   ].join(" ")}
                 >
                   {tab.label}
+                  <span className={"grid h-8 min-w-8 place-items-center rounded-full px-2 text-[14px] font-semibold sm:text-[16px] " + (isDark ? "bg-[#303030] text-neutral-100" : "bg-white text-neutral-700")}>
+                    {tab.count}
+                  </span>
                 </button>
               ))}
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto pb-2">
+
+            <div className="min-h-0 flex-1 overflow-y-auto pr-1">
               {loadError ? (
                 <div className="flex flex-col items-center justify-center px-4 py-14 text-center">
-                  <p className={`text-[12px] ${isDark ? "text-neutral-400" : "text-neutral-500"}`}>{copy.loadError}</p>
-                  <button type="button" onClick={() => void refresh()} className={`mt-3 rounded-lg px-3 py-2 text-[11px] font-semibold ${isDark ? "bg-white/[0.08] text-white hover:bg-white/[0.12]" : "bg-black/[0.05] text-neutral-800 hover:bg-black/[0.08]"}`}>
+                  <p className={"text-[14px] " + (isDark ? "text-neutral-400" : "text-neutral-500")}>{copy.loadError}</p>
+                  <button type="button" onClick={() => void refresh()} className={"mt-3 rounded-lg px-3 py-2 text-[12px] font-semibold " + (isDark ? "bg-white/[0.08] text-white hover:bg-white/[0.12]" : "bg-black/[0.05] text-neutral-800 hover:bg-black/[0.08]")}>
                     {copy.retry}
                   </button>
                 </div>
               ) : visibleNotifications.length === 0 ? (
-                <div className="flex flex-col items-center justify-center px-4 py-14 text-center">
-                                    <p className={`text-[12px] font-medium ${isDark ? "text-neutral-300" : "text-neutral-700"}`}>
+                <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
+                  <p className={"text-[14px] font-medium " + (isDark ? "text-neutral-300" : "text-neutral-700")}>
                     {loading ? (lang === "fr" ? "Chargement…" : "Loading…") : filter === "mentions" ? (lang === "fr" ? "Aucune mention" : "No mentions") : filter === "activity" ? (lang === "fr" ? "Aucune activité" : "No activity") : copy.empty}
-                  </p>
-                  <p className={`mt-1 text-[11px] ${isDark ? "text-neutral-500" : "text-neutral-400"}`}>
-                    {filter === "mentions" ? (lang === "fr" ? "Lorsqu’un membre te mentionnera, tu retrouveras son message ici." : "When a teammate mentions you, it will appear here.") : (lang === "fr" ? "Les nouveautés de votre espace apparaîtront ici." : "New activity in your workspace will show up here.")}
                   </p>
                 </div>
               ) : (
-                <div className={`flex flex-col divide-y ${isDark ? "divide-white/[0.06]" : "divide-black/[0.06]"}`}>
+                <div className={"flex flex-col divide-y divide-dashed " + (isDark ? "divide-white/[0.09]" : "divide-black/[0.09]")}>
                   {renderNotificationItems(visibleNotifications)}
                 </div>
               )}
