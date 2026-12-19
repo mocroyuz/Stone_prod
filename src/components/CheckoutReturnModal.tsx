@@ -5,6 +5,7 @@ import { useUser } from "../contexts/UserContext";
 import { navigate } from "../hooks/useHashRoute";
 import { useSubscription } from "../hooks/useSubscription";
 import { useTheme } from "../hooks/useTheme";
+import { useLanguage } from "../hooks/useLanguage";
 import {
   clearCheckoutParams,
   openBillingPortal,
@@ -46,6 +47,7 @@ const focusRingClass = (isDark: boolean) =>
 ============================================================ */
 
 export default function CheckoutReturnModal() {
+  const isFrench = useLanguage() === "fr";
   const { theme } = useTheme();
   const isDark = theme === "dark";
 
@@ -109,7 +111,7 @@ export default function CheckoutReturnModal() {
 
   const isSuccess = checkoutStatus === "success";
 
-  const statusLabel = loading ? "Checking" : hasActive ? "Active" : "Pending";
+  const statusLabel = loading ? (isFrench ? "Vérification…" : "Checking") : hasActive ? (isFrench ? "Actif" : "Active") : (isFrench ? "En attente" : "Pending");
 
   return (
     <div
@@ -141,7 +143,7 @@ export default function CheckoutReturnModal() {
         <button
           type="button"
           onClick={close}
-          aria-label="Close confirmation"
+          aria-label={isFrench ? "Fermer la confirmation" : "Close confirmation"}
           className={[
             "absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center",
             "rounded-full border transition",
@@ -220,7 +222,7 @@ export default function CheckoutReturnModal() {
                 isDark ? "text-neutral-500" : "text-neutral-500",
               ].join(" ")}
             >
-              {isSuccess ? "Payment received" : "Checkout"}
+              {isSuccess ? (isFrench ? "Paiement reçu" : "Payment received") : (isFrench ? "Paiement" : "Checkout")}
             </p>
 
             <h2
@@ -267,7 +269,7 @@ export default function CheckoutReturnModal() {
                     : "bg-neutral-900 text-white hover:bg-neutral-700",
                 ].join(" ")}
               >
-                {user ? "Continue to dashboard" : "Sign in to continue"}
+                {user ? (isFrench ? "Accéder au tableau de bord" : "Continue to dashboard") : (isFrench ? "Se connecter pour continuer" : "Sign in to continue")}
               </button>
 
               <button
@@ -282,7 +284,7 @@ export default function CheckoutReturnModal() {
                     : "border-black/10 text-neutral-900 hover:bg-black/[0.04]",
                 ].join(" ")}
               >
-                {hasActive ? "Manage billing" : user ? "View plans" : "Sign in"}
+                {hasActive ? (isFrench ? "Gérer la facturation" : "Manage billing") : user ? (isFrench ? "Voir les offres" : "View plans") : (isFrench ? "Se connecter" : "Sign in")}
               </button>
             </div>
           </div>
@@ -300,7 +302,7 @@ export default function CheckoutReturnModal() {
                 isDark ? "text-neutral-500" : "text-neutral-500",
               ].join(" ")}
             >
-              Subscription
+              {isFrench ? "Abonnement" : "Subscription"}
             </p>
 
             <div className="mt-3 flex items-center justify-between gap-3">
@@ -310,7 +312,7 @@ export default function CheckoutReturnModal() {
                   strongClass(isDark),
                 ].join(" ")}
               >
-                Stone plan
+                {isFrench ? "Offre Stone" : "Stone plan"}
               </h3>
 
               <span
@@ -349,25 +351,25 @@ export default function CheckoutReturnModal() {
               ].join(" ")}
             >
               <div className="flex items-center justify-between gap-4 py-3.5 text-[12px]">
-                <dt className={mutedClass(isDark)}>Email</dt>
+                <dt className={mutedClass(isDark)}>{isFrench ? "E-mail" : "Email"}</dt>
                 <dd
                   className={[
                     "max-w-[65%] truncate text-right font-semibold",
                     strongClass(isDark),
                   ].join(" ")}
                 >
-                  {user?.email ?? "Sign in required"}
+                  {user?.email ?? (isFrench ? "Connexion requise" : "Sign in required")}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-4 py-3.5 text-[12px]">
-                <dt className={mutedClass(isDark)}>Status</dt>
+                <dt className={mutedClass(isDark)}>{isFrench ? "Statut" : "Status"}</dt>
                 <dd
                   className={[
                     "text-right font-semibold capitalize",
                     strongClass(isDark),
                   ].join(" ")}
                 >
-                  {subscription?.status ?? "Awaiting confirmation"}
+                  {subscription?.status ?? (isFrench ? "En attente de confirmation" : "Awaiting confirmation")}
                 </dd>
               </div>
             </dl>
@@ -380,8 +382,7 @@ export default function CheckoutReturnModal() {
                 ].join(" ")}
                 role="status"
               >
-                Subscription details may take a moment to sync. This page
-                checks for updates automatically.
+                {isFrench ? "La synchronisation des détails de votre abonnement peut prendre quelques instants. Cette page vérifie automatiquement les mises à jour." : "Subscription details may take a moment to sync. This page checks for updates automatically."}
               </p>
             )}
           </aside>
