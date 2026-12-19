@@ -5,6 +5,7 @@ import BottomBar, { type BottomBarTab } from "../components/Bottombar";
 import HelpChatButton from "../components/Helpchatbutton";
 import type { NewIdeaValues } from "../components/Newideamodal";
 import { useTheme } from "../hooks/useTheme";
+import { useLanguage } from "../hooks/useLanguage";
 import { navigate } from "../hooks/useHashRoute";
 import { useUser } from "../contexts/UserContext";
 import { useWorkspace } from "../contexts/WorkspaceContext";
@@ -18,25 +19,19 @@ type TeamMember = {
   pending?: boolean;
 };
 
-function isFrenchLanguage(): boolean {
-  try {
-    return window.localStorage.getItem("stone:language") === "fr";
-  } catch {
-    return false;
-  }
-}
-
 function MemberAvatar({
   member,
   online,
+  isFrench,
 }: {
   member: TeamMember;
   online: boolean;
+  isFrench: boolean;
 }) {
   return (
     <div
       role="img"
-      aria-label={online ? "Membre connecté" : "Membre hors ligne"}
+      aria-label={online ? (isFrench ? "Membre connecté" : "Online member") : (isFrench ? "Membre hors ligne" : "Offline member")}
       className={[
         "relative flex h-[76px] w-[76px] shrink-0 items-center justify-center",
         "overflow-hidden rounded-full border shadow-sm transition-all duration-300",
@@ -80,7 +75,7 @@ function activityActionLabel(action: string, isFrench: boolean, metadata?: Recor
     post_comment_added: ["a commenté une publication", "commented on a post"],
     workspace_approval_setting_updated: ["a modifié la règle de validation", "changed the approval setting"],
     workspace_member_removed: ["a retiré un membre", "removed a member"],
-    workspace_member_left: ["a quitté le workspace", "left the workspace"],
+    workspace_member_left: ["a quitté l’espace de travail", "left the workspace"],
     workspace_member_role_updated: ["a modifié un rôle", "changed a member role"],
     workspace_invitations_sent: [
       `a envoyé ${count || ""} invitation${count > 1 ? "s" : ""}`.trim(),
@@ -88,7 +83,7 @@ function activityActionLabel(action: string, isFrench: boolean, metadata?: Recor
     ],
     workspace_invitation_revoked: ["a révoqué une invitation", "revoked an invitation"],
     workspace_ownership_transferred: ["a transféré la propriété", "transferred ownership"],
-    workspace_member_joined: ["a rejoint le workspace", "joined the workspace"],
+    workspace_member_joined: ["a rejoint l’espace de travail", "joined the workspace"],
   };
   const labelsForAction = labels[action];
   return labelsForAction ? labelsForAction[isFrench ? 0 : 1] : action.replace(/_/g, " ");
@@ -108,10 +103,11 @@ function activityTime(value: string, isFrench: boolean): string {
 export default function WorkspaceHome() {
   const { theme } = useTheme();
   const isDark = theme === "dark";
+  const isFrench = useLanguage() === "fr";
   const sidebarOffset = useSidebarOffset();
   const { user } = useUser();
   const { activeWorkspace, onlineMemberIds } = useWorkspace();
-  const isFrench = isFrenchLanguage();
+
   const [activity, setActivity] = useState<WorkspaceActivityEntry[]>([]);
   const refreshActivity = useCallback(async () => {
     if (!activeWorkspace?.id || activeWorkspace.kind !== "shared") {
@@ -220,14 +216,14 @@ export default function WorkspaceHome() {
                   "mt-2 break-words text-[clamp(28px,4vw,48px)] font-semibold leading-[1.05] tracking-[-0.045em]",
                   isDark ? "text-white" : "text-[#181818]",
                 ].join(" ")}>
-                  {activeWorkspace?.name || "Workspace"}
+                  {activeWorkspace?.name || (isFrench ? "Espace de travail" : "Workspace")}
                 </h1>
               </div>
             </header>
 
             <div className="mt-14">
               {onlineMembers.length > 0 && (
-                <section aria-label="Membres connectés">
+                <section aria-label={isFrench ? "Membres connectés" : "Online members"}>
                   <div className="mb-6 flex items-center gap-3">
                     <span className={[
                       "h-2 w-2 rounded-full",
@@ -242,7 +238,7 @@ export default function WorkspaceHome() {
                   </div>
                   <div className="flex flex-wrap items-center gap-5">
                     {onlineMembers.map((member) => (
-                      <MemberAvatar key={member.id} member={member} online />
+                      <MemberAvatar key={member.id} member={member} online isFrench={isFrench} />
                     ))}
                   </div>
                 </section>
@@ -250,7 +246,7 @@ export default function WorkspaceHome() {
 
               {offlineMembers.length > 0 && (
                 <section
-                  aria-label="Membres hors ligne"
+                  aria-label={isFrench ? "Membres hors ligne" : "Offline members"}
                   className={onlineMembers.length > 0
                     ? ["mt-12 border-t pt-9", isDark ? "border-white/[0.07]" : "border-black/[0.06]"].join(" ")
                     : ""}
@@ -263,7 +259,7 @@ export default function WorkspaceHome() {
                   </h2>
                   <div className="flex flex-wrap items-center gap-5">
                     {offlineMembers.map((member) => (
-                      <MemberAvatar key={member.id} member={member} online={false} />
+                      <MemberAvatar key={member.id} member={member} online={false} isFrench={isFrench} />
                     ))}
                   </div>
                 </section>
