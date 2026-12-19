@@ -1107,6 +1107,20 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
   }, []);
 
   const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // Raccourci « / » pour aller à la recherche.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      e.preventDefault();
+      searchRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
   const [filter, setFilter] = useState<FilterId>("all");
 
   const connectedCount = INTEGRATIONS.filter((i) => services[i.title]?.connected).length;
@@ -1185,16 +1199,6 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                 className="integ-rise flex min-w-0 items-start justify-between gap-4"
               >
                 <div className="flex min-w-0 items-center gap-4">
-                  <div
-                    className={[
-                      "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border",
-                      isDark
-                        ? "border-white/[0.1] bg-[#1c1c20] text-neutral-200"
-                        : "border-black/[0.07] bg-white text-neutral-800 shadow-[0_1px_3px_rgba(15,23,42,0.08),0_6px_16px_-8px_rgba(15,23,42,0.12)]",
-                    ].join(" ")}
-                  >
-                    <PlugIcon />
-                  </div>
                   <div className="min-w-0">
                     <h1 className={["text-[22px] font-semibold leading-7 tracking-[-0.025em]", strongClass(isDark)].join(" ")}>
                       Integrations
@@ -1246,24 +1250,18 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
 
               <div
                 style={{ "--i": 1 } as React.CSSProperties}
-                className={[
-                  "integ-rise mt-7 flex min-w-0 flex-col gap-3 border-b sm:flex-row sm:items-center sm:justify-between sm:gap-6",
-                  isDark ? "border-white/[0.08]" : "border-black/[0.08]",
-                ].join(" ")}
+                className="integ-rise mt-6 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div
                   role="group"
                   aria-label="Filter integrations"
-                  className="-mb-px flex w-full gap-1 overflow-x-auto [scrollbar-width:none] sm:w-auto [&::-webkit-scrollbar]:hidden"
+                  className={[
+                    "flex w-full gap-1 overflow-x-auto rounded-xl border p-1 [scrollbar-width:none] sm:w-auto [&::-webkit-scrollbar]:hidden",
+                    isDark ? "border-white/[0.08] bg-white/[0.03]" : "border-black/[0.06] bg-[#f6f4f0]",
+                  ].join(" ")}
                 >
                   {FILTERS.map((f) => {
                     const active = filter === f.id;
-                    const count =
-                      f.id === "all"
-                        ? INTEGRATIONS.length
-                        : f.id === "connected"
-                          ? connectedCount
-                          : INTEGRATIONS.filter((i) => i.category === (f.id === "ai" ? CATEGORY_AI : CATEGORY_MEDIA)).length;
                     return (
                       <button
                         key={f.id}
@@ -1271,29 +1269,18 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
                         aria-pressed={active}
                         onClick={() => setFilter(f.id)}
                         className={[
-                          "relative flex h-11 shrink-0 items-center gap-2 rounded-t-lg px-3 text-[14px] font-medium transition-colors duration-200 motion-reduce:transition-none",
-                          "after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:origin-center after:rounded-full after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:after:transition-none",
-                          isDark ? "after:bg-white" : "after:bg-neutral-900",
-                          active ? "after:scale-x-100" : "after:scale-x-0",
+                          "h-8 shrink-0 rounded-lg px-3 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-200 motion-reduce:transition-none",
                           focusRingClass(isDark),
                           active
-                            ? strongClass(isDark)
+                            ? isDark
+                              ? "bg-white/[0.1] text-white"
+                              : "bg-white text-neutral-900 shadow-[0_1px_3px_rgba(15,23,42,0.1)]"
                             : isDark
-                              ? "text-neutral-500 hover:text-neutral-200"
+                              ? "text-neutral-400 hover:text-neutral-100"
                               : "text-neutral-500 hover:text-neutral-900",
                         ].join(" ")}
                       >
                         {f.label}
-                        <span
-                          className={[
-                            "rounded-md px-1.5 py-0.5 text-[11px] tabular-nums transition-colors duration-200",
-                            active
-                              ? isDark ? "bg-white/[0.12] text-neutral-200" : "bg-black/[0.07] text-neutral-700"
-                              : isDark ? "bg-white/[0.05] text-neutral-500" : "bg-black/[0.04] text-neutral-500",
-                          ].join(" ")}
-                        >
-                          {count}
-                        </span>
                       </button>
                     );
                   })}
@@ -1301,24 +1288,62 @@ export default function Integrations({ embedded = false }: IntegrationsProps) {
 
                 <label
                   className={[
-                    "mb-3 flex h-10 w-full items-center gap-2.5 rounded-xl border px-3 transition-[border-color,box-shadow] duration-200 focus-within:ring-2 sm:mb-0 sm:w-[240px] motion-reduce:transition-none",
+                    "group/search flex h-10 w-full items-center gap-2.5 rounded-xl border px-3 transition-[border-color,box-shadow,width,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-within:ring-[3px] sm:w-[250px] sm:focus-within:w-[320px] motion-reduce:transition-none",
                     isDark
-                      ? "border-white/[0.1] bg-white/[0.03] text-neutral-400 focus-within:border-white/[0.2] focus-within:ring-white/10"
-                      : "border-black/[0.09] bg-white text-neutral-400 shadow-[0_1px_2px_rgba(15,23,42,0.04)] focus-within:border-black/[0.2] focus-within:ring-black/[0.06]",
+                      ? "border-white/[0.1] bg-white/[0.03] text-neutral-500 hover:border-white/[0.16] focus-within:border-white/[0.28] focus-within:bg-white/[0.05] focus-within:text-neutral-200 focus-within:ring-white/[0.08]"
+                      : "border-black/[0.09] bg-white text-neutral-400 shadow-[0_1px_2px_rgba(15,23,42,0.05)] hover:border-black/[0.16] focus-within:border-black/[0.28] focus-within:text-neutral-700 focus-within:shadow-[0_4px_14px_-6px_rgba(15,23,42,0.18)] focus-within:ring-black/[0.05]",
                   ].join(" ")}
                 >
                   <SearchIcon />
                   <input
-                    type="search"
+                    ref={searchRef}
+                    type="text"
+                    inputMode="search"
+                    autoComplete="off"
+                    spellCheck={false}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") {
+                        if (query) setQuery("");
+                        else e.currentTarget.blur();
+                      }
+                    }}
                     placeholder="Search integrations"
                     aria-label="Search integrations"
                     className={[
-                      "min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-neutral-400 [&::-webkit-search-cancel-button]:appearance-none",
+                      "min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-neutral-400",
                       strongClass(isDark),
                     ].join(" ")}
                   />
+                  {query ? (
+                    <button
+                      type="button"
+                      aria-label="Clear search"
+                      onClick={() => {
+                        setQuery("");
+                        searchRef.current?.focus();
+                      }}
+                      className={[
+                        "integ-fade flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors duration-150",
+                        isDark ? "bg-white/[0.12] text-neutral-300 hover:bg-white/[0.2]" : "bg-black/[0.08] text-neutral-600 hover:bg-black/[0.14]",
+                      ].join(" ")}
+                    >
+                      <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6 6 18" />
+                      </svg>
+                    </button>
+                  ) : (
+                    <kbd
+                      aria-hidden="true"
+                      className={[
+                        "hidden h-5 min-w-5 items-center justify-center rounded-md border px-1.5 font-sans text-[11px] font-medium transition-opacity duration-200 group-focus-within/search:opacity-0 sm:flex",
+                        isDark ? "border-white/[0.12] text-neutral-500" : "border-black/[0.1] text-neutral-400",
+                      ].join(" ")}
+                    >
+                      /
+                    </kbd>
+                  )}
                 </label>
               </div>
 
