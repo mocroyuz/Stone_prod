@@ -126,6 +126,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
   const [loadError, setLoadError] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const closeModalRef = useRef<HTMLButtonElement>(null);
+  const requestIdRef = useRef(0);
   const panel = usePresence(open);
   const closePanel = useCallback(() => setOpen(false), []);
   useDismiss(open, rootRef, closePanel);
@@ -163,31 +164,40 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
 
   const refresh = useCallback(async () => {
     if (!workspaceId) {
+      requestIdRef.current += 1;
       setNotifications([]);
+      setLoading(false);
       return;
     }
+
+    const requestId = ++requestIdRef.current;
     try {
       setLoading(true);
       setLoadError(false);
       const next = await fetchWorkspaceNotifications(workspaceId);
-      setNotifications(next);
+      if (requestId === requestIdRef.current) setNotifications(next);
     } catch (error) {
-      setLoadError(true);
+      if (requestId === requestIdRef.current) setLoadError(true);
       console.warn("[Stone] Could not load workspace notifications:", error);
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) setLoading(false);
     }
   }, [workspaceId]);
 
   useEffect(() => {
+    // Clear the previous workspace immediately to prevent stale notifications
+    // from flashing when the user switches between personal and team workspaces.
+    setNotifications([]);
+    setOpen(false);
+    setAllOpen(false);
+    setFilter("all");
+    setLoadError(false);
+
     if (!workspaceId) {
-      setNotifications([]);
-      setOpen(false);
-      setAllOpen(false);
-      setFilter("all");
-      setLoadError(false);
+      setLoading(false);
       return;
     }
+
     void refresh();
     const interval = window.setInterval(() => {
       if (document.visibilityState === "visible") void refresh();
@@ -282,7 +292,7 @@ export default function WorkspaceNotificationsButton({ workspaceId, isDark, lang
   const renderNotificationItems = (items: WorkspaceNotification[], compact = false) => items.map((item) => {
     const initials = (item.actor_name || (lang === "fr" ? "Membre" : "Member"))
       .trim()
-      .split(/\\s+/)
+      .split(/\s+/)
       .slice(0, 2)
       .map((part) => part.charAt(0))
       .join("")
