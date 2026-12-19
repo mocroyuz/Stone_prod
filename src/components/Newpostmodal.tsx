@@ -4839,7 +4839,17 @@ export default function NewPostModal({
                                       type="button"
                                       role="radio"
                                       aria-checked={tiktokMode === m}
-                                      onClick={() => setTiktokMode(m)}
+                                      onClick={() => {
+                                        // « Save as draft » déjà actif : le clic enregistre le
+                                        // brouillon. Sinon il ne fait que choisir le mode (évite
+                                        // un envoi accidentel en basculant entre les deux modes).
+                                        if (m === "draft" && tiktokMode === "draft") {
+                                          if (canSubmit || isWorkspaceViewer) void handleSubmit();
+                                          else if (blockingReason) setSubmitError(blockingReason);
+                                          return;
+                                        }
+                                        setTiktokMode(m);
+                                      }}
                                       className={[
                                         "cursor-pointer rounded-lg px-3.5 py-1.5 text-[13px] font-semibold transition",
                                         tiktokMode === m
